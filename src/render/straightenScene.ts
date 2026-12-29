@@ -52,9 +52,9 @@ export function drawStraighten(c: HTMLCanvasElement, { img, size, fit, corners, 
   const scene = (toS: (p: Point) => Point, scale: number) => {
     g.drawImage(img, toS({ x: 0, y: 0 }).x, toS({ x: 0, y: 0 }).y, img.naturalWidth * scale, img.naturalHeight * scale);
     const q = corners.map(toS);
-    // dim everything outside the marked area
+    // dim the photo outside the marked area (the ground round the photo is the page's)
     g.beginPath();
-    g.rect(-1e4, -1e4, 3e4, 3e4);
+    g.rect(toS({ x: 0, y: 0 }).x, toS({ x: 0, y: 0 }).y, img.naturalWidth * scale, img.naturalHeight * scale);
     q.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
     g.closePath();
     g.fillStyle = "rgba(30, 20, 10, 0.45)";

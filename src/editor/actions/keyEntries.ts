@@ -6,7 +6,7 @@ import { draftEntry, type KeyDraft } from "@/core/pattern/keyEntryDraft";
 import { invalidateColors } from "@/core/pattern/resolve";
 import { shortId } from "@/core/pattern/createPattern";
 import { isLineStyle } from "@/core/symbols/lineStyles";
-import type { CustomColor, EntryKindId, KeyIndex } from "@/core/pattern/types";
+import type { CustomColor, EntryKindId, KeyEntry, KeyIndex } from "@/core/pattern/types";
 import type { Editor } from "../createEditor";
 import type { Pattern } from "@/core/pattern/types";
 import { moveCells, retargetSpecials, swapPlacement, swapRefusal, type SwapRefusal } from "@/core/pattern/swap";
@@ -89,16 +89,30 @@ function turnSpecialOn(p: Pattern, id: string) {
   if (!p.specialsOn?.includes(id)) p.specialsOn = [...(p.specialsOn ?? []), id];
 }
 
-/** Delete an entry and everything drawn with it. Undoable (unlike the single-file app). */
+/**
+ * Delete an entry and everything drawn with it. Undoable (unlike the single-file app). Said here for one that was on the
+ * chart; one that wasn't is said by whoever removed it, with Undo (`restoreEntry`).
+ */
 export function deleteEntry(ed: Editor, i: KeyIndex) {
-  const p = ed.doc;
+  const p = ed.doc, used = usageCount(ed, i);
   ed.history.transaction("deleteEntry", () => {
     for (const l of LAYERS) l.remapKeys(l.get(p.layers), (k) => (k === i ? 0 : k));
     p.key[i] = null;
   });
   if (ed.state.activeEntry === i) ed.setActiveEntry(0);
   ed.changed({ keys: true });
-  ed.toast("toasts.entryDeleted");
+  if (used) ed.toast("toasts.entryDeleted");
+}
+
+/** Puts back an entry deleted while it wasn't on the chart; with another symbol if a new entry has taken its own. */
+export function restoreEntry(ed: Editor, i: KeyIndex, entry: KeyEntry) {
+  const p = ed.doc;
+  if (p.key[i] !== null) return;
+  ed.history.transaction("restoreEntry", () => {
+    const taken = p.key.some((e) => e && sameSymbol(e, entry));
+    p.key[i] = taken ? { ...entry, sym: nextSymbol(p, ed.state.symbols, undefined, entry.t, entry.ink) } : entry;
+  });
+  ed.changed({ keys: true });
 }
 
 export function addCustomColour(ed: Editor, c: Omit<CustomColor, "id">): string {

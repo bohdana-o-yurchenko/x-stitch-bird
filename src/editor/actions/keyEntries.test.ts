@@ -171,10 +171,17 @@ describe("backstitch symbols: line style and line colour together (SPEC §2.5)",
 });
 
 describe("deleting an entry", () => {
-  it("always asks first, used on the chart or not, and says how often it's used", async () => {
+  it("one that isn't on the chart goes at once, and can be put back", async () => {
+    const entry = ed.doc.key[red]!;
     await ed.commands.run("key.requestDelete", red);
-    expect(ed.state.dialog).toEqual({ type: "deleteEntry", index: red, count: 0 });
-    ed.closeDialog();
+    expect([ed.state.dialog, ed.doc.key[red]]).toEqual([null, null]);
+    await ed.commands.run("key.restore", { i: red, entry });
+    expect(ed.doc.key[red]).toEqual(entry);
+    ed.history.undo();
+    expect(ed.doc.key[red]).toBeNull();
+  });
+
+  it("one that is asks first, and says how often it's used", async () => {
     ed.doc.layers.stitches[0] = ed.doc.layers.stitches[1] = red;
     await ed.commands.run("key.requestDelete", red);
     expect(ed.state.dialog).toEqual({ type: "deleteEntry", index: red, count: 2 });

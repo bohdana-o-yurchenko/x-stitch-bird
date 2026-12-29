@@ -9,8 +9,8 @@ import type { DialogRequest } from "@/editor/store/editorStore";
 import { useFormat } from "../common/useFormat";
 import { useEditor, useEditorState } from "../hooks/editor";
 
-/** The side of each picture, px. */
-const PREVIEW = 200;
+/** The side each picture is drawn at, px; shown at its column's width. */
+const PREVIEW = 360;
 
 export type LiveConflictProps = Omit<Extract<DialogRequest, { type: "liveConflict" }>, "type">;
 
@@ -42,7 +42,7 @@ export function useLiveConflict({ theirs, mineAt }: LiveConflictProps) {
     }
   }, [theirs, symbols]);
   const pics = useMemo(() => ({ mine: preview(mine, ed.theme), other: preview(other, ed.theme) }), [mine, other, ed]);
-  return { side: PREVIEW, mine, other, pics, mineChanged: changed(mineAt), otherChanged: changed(theirs.updatedAt), keepMine: () => void ed.live.keepMine(theirs), takeTheirs: () => void ed.live.useTheirs(theirs) };
+  return { mine, other, pics, mineChanged: changed(mineAt), otherChanged: changed(theirs.updatedAt), keepMine: () => void ed.live.keepMine(theirs), takeTheirs: () => void ed.live.useTheirs(theirs) };
 }
 
 export type LiveConflictVM = ReturnType<typeof useLiveConflict>;

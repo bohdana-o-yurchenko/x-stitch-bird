@@ -112,11 +112,26 @@ export function useReferenceMarks(data: RefWindowData) {
   /** The last stroke (or clearing) taken back. */
   const takeBack = () => step(undoRef.current, redoRef.current);
   const redo = () => step(redoRef.current, undoRef.current);
+  /** Everything drawn goes. The result brings it back (the message's Undo), under what was drawn since. */
   const clear = () => {
-    const m = marksRef.current!;
+    const m = marksRef.current!, g = m.getContext("2d")!;
     keep();
-    m.getContext("2d")!.clearRect(0, 0, m.width, m.height);
+    const was = undoRef.current.at(-1)!.px;
+    g.clearRect(0, 0, m.width, m.height);
     hasMarksRef.current = false;
+    return () => {
+      // another page of a PDF by now: its marks are another layer
+      if (marksRef.current !== m) return false;
+      const since = document.createElement("canvas");
+      since.width = m.width;
+      since.height = m.height;
+      since.getContext("2d")!.drawImage(m, 0, 0);
+      keep();
+      g.putImageData(was, 0, 0);
+      g.drawImage(since, 0, 0);
+      hasMarksRef.current = true;
+      return true;
+    };
   };
 
   const retry = () => {

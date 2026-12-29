@@ -10,13 +10,13 @@ import { closeChecks, goToFinding, ignoreFinding, runChartChecks, stepFinding } 
 import type { TransformId } from "@/core/transform/cellTransform";
 import { MIRROR_MODES } from "@/core/transform/mirror";
 import type { Margins, MirrorFromCentre } from "@/core/transform/wholeChart";
-import type { FabricRef, GridNumbering, KeyIndex, PatternMeta } from "@/core/pattern/types";
+import type { FabricRef, GridNumbering, KeyEntry, KeyIndex, PatternMeta } from "@/core/pattern/types";
 import type { ChartView } from "@/render/chart";
 import { copyText, pickFile } from "@/platform/files";
 import { clearAmbiguous, nextAmbiguous, toggleAmbiguous } from "../actions/ambiguous";
 import type { PrintOptions } from "@/core/formats/pdf/printOptions";
 import { exportAs, exportChartPdf, exportPatternKeeper, handleDrop, loadFile, loadPdfPattern, openFromLibrary, openImageDialog, saveToLibrary, type ExportFormat } from "../actions/importExport";
-import { deleteEntry, usageCount } from "../actions/keyEntries";
+import { deleteEntry, restoreEntry, usageCount } from "../actions/keyEntries";
 import { setSpecialOn, setSpecialsEnabled, turnSpecial } from "../actions/specials";
 import { newPattern, resize, setBack, setKnots, setPartials, setPatternSettings, type CalcPatch } from "../actions/pattern";
 import { cropChart, extendChart, mirrorChart, transformChart } from "../actions/transforms";
@@ -86,8 +86,10 @@ export const COMMANDS: readonly Command[] = [
   { id: "key.add", run: (ed) => ed.openKeyForm() },
   { id: "key.edit", run: (ed, i) => ed.openKeyForm(i as KeyIndex) },
   { id: "key.duplicate", run: (ed, i) => ed.doc.key[i as KeyIndex] && ed.openKeyForm(undefined, i as KeyIndex) },
-  { id: "key.requestDelete", run: (ed, i) => ed.doc.key[i as KeyIndex] && ed.openDialog({ type: "deleteEntry", index: i as KeyIndex, count: usageCount(ed, i as KeyIndex) }) },
+  // asked about when it's on the chart; one that isn't goes at once (ED35), and `key.restore` is its Undo
+  { id: "key.requestDelete", run: (ed, i) => { const k = i as KeyIndex; if (!ed.doc.key[k]) return; const count = usageCount(ed, k); if (count) ed.openDialog({ type: "deleteEntry", index: k, count }); else deleteEntry(ed, k); } },
   { id: "key.delete", run: (ed, i) => deleteEntry(ed, i as KeyIndex), destructive: "deleteKey" },
+  { id: "key.restore", run: (ed, a) => { const { i, entry } = a as { i: KeyIndex; entry: KeyEntry }; restoreEntry(ed, i, entry); } },
   // pattern & files
   { id: "file.new", run: async (ed) => (await patternFits(ed)) && ed.openDialog({ type: "newPattern" }) },
   { id: "file.create", run: async (ed, o) => (await patternFits(ed)) && newPattern(ed, o as Parameters<typeof newPattern>[1]), destructive: "new", replacesPattern: true },
@@ -199,7 +201,7 @@ function copied(ok: boolean) {
 const PICTURES = `${PICTURE_ACCEPT},application/pdf,.pdf`;
 
 const EDITS = new Set([
-  "history.undo", "history.redo", "key.add", "key.edit", "key.duplicate", "key.requestDelete", "key.delete",
+  "history.undo", "history.redo", "key.add", "key.edit", "key.duplicate", "key.requestDelete", "key.delete", "key.restore",
   "pattern.setInfo", "pattern.setGrid", "pattern.rename", "pattern.setBrands", "pattern.setMaterials", "pattern.setFabric", "pattern.setAllowances", "pattern.setPartials", "pattern.setKnots", "pattern.setBack", "specials.setOn", "specials.setEnabled", "pattern.requestResize", "pattern.resize",
   "transform.apply", "transform.requestMirror", "transform.mirror", "transform.crop", "transform.requestExtend", "transform.extend",
   "ambiguous.toggleAtHover", "ambiguous.clearAll",

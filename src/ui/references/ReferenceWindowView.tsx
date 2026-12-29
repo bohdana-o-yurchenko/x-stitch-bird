@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { NAME } from "@/core/text/limits";
 import { Async } from "../common/Async";
-import { ConfirmDelete, ui } from "../common/widgets";
 import { Icon, IconButton, Select, Waiting, type IconName } from "../kit";
 import s from "./references.module.css";
 import type { ReferenceWindowVM } from "./useReferenceWindow";
@@ -13,7 +12,7 @@ function Tb({ name, title, on, onClick, guide }: { name: IconName; title: string
 }
 
 /** A floating reference photo with a marker layer, stitch-grid overlay and "already stitched" shading (SPEC §11). */
-export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front, dragHead, dragGrip, update, renaming, startRename, cancelRename, rename, showPage, canvas, body, info, leave, down, move, up, undoMark, redoMark, hide, fitPhoto, askClear, confirm, confirmed, cancelConfirm }: ReferenceWindowVM) {
+export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front, dragHead, dragGrip, update, renaming, startRename, cancelRename, rename, showPage, canvas, body, info, leave, down, move, up, undoMark, redoMark, hide, fitPhoto, clearMarks }: ReferenceWindowVM) {
   const t = useTranslations();
   return (
     <div className={s.win} style={{ left: pos.x, top: pos.y, width: pos.w, height: data.min ? undefined : pos.h, zIndex: z, opacity: data.op }} onPointerDownCapture={front} data-testid="reference-window" data-guide="ref-window">
@@ -54,7 +53,7 @@ export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front,
             <Tb name="grid" title={t("references.grid")} on={data.grid} onClick={() => update({ grid: !data.grid })} />
             <Tb name="check" guide="ref-done" title={t("references.done")} on={data.showSt} onClick={() => update({ showSt: !data.showSt })} />
             <Tb name="fit" title={t("references.fit")} onClick={fitPhoto} />
-            <Tb name="trash" title={t("references.clear")} onClick={askClear} />
+            <Tb name="trash" title={t("references.clear")} onClick={clearMarks} />
           </div>
           <div ref={body} className={s.body}>
             <canvas ref={canvas} style={{ cursor: data.tool === "pan" ? "grab" : "crosshair" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={leave} onContextMenu={(e) => e.preventDefault()} />
@@ -63,11 +62,6 @@ export function ReferenceWindowView({ data, ready, failed, retry, pos, z, front,
           </div>
           <div className={s.grip} title={t("references.resize")} onPointerDown={dragGrip} />
         </>
-      )}
-      {confirm && (
-        <ConfirmDelete title={t("dialogs.clearMarksTitle", { name: data.name })} confirm={t("dialogs.clear")} onConfirm={confirmed} onClose={cancelConfirm}>
-          <p className={ui.hint}>{t("dialogs.clearMarksBody", { name: data.name })}</p>
-        </ConfirmDelete>
       )}
     </div>
   );
