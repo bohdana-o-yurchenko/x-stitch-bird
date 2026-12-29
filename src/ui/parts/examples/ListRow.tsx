@@ -3,27 +3,25 @@
 import { boldNumbers } from "../../common/Facts";
 import { ListRow, NowRow } from "../../common/ListRow";
 import { ProjectLine } from "../../common/ProjectLine";
-import { MoreMenu } from "../../kit";
 import type { Pose } from "../poses";
-import { NIGHT, PICTURE } from "../samples";
+import { NIGHT, PICTURE, rowActions } from "../samples";
 import { Posed, SampleBoard } from "../StateBoard";
 
 const LONG = "Дуже довга назва вишивки — лелеки над озером";
-const more = (name: string) => <MoreMenu label={`Дії з «${name}»`} of={name} items={[{ label: "Вище в черзі", icon: "up", onClick: () => {} }, "-", { label: "Видалити…", icon: "trash", danger: true, onClick: () => {} }]} />;
 
 function Project({ n = 1, name = "Лелеки над озером", src = PICTURE, maker = "VDV", lacks = 4, share = 0.95, days, moving, testId }: { n?: number; name?: string; src?: string | null; maker?: string; lacks?: number; share?: number; days?: string; moving?: boolean; testId?: string }) {
   const need = lacks ? `бракує ${lacks}` : null, all = lacks ? null : "усе є";
   return <ListRow href="/projects" name={name} label={`Відкрити «${name}»`} src={src} place={n} line={<ProjectLine need={need} rest={[maker, all]} />} who={<ProjectLine rest={[maker]} />}
-    cells={[{ of: "need", value: <ProjectLine need={need} rest={[all]} /> }]} share={share} days={days && <ProjectLine rest={[days]} />} grip="Перетягніть, щоб змінити, хто перший" moving={moving} actions={more(name)} testId={testId} />;
+    cells={[{ of: "need", value: <ProjectLine need={need} rest={[all]} /> }]} share={share} days={days && <ProjectLine rest={[days]} />} grip="Перетягніть, щоб змінити, хто перший" moving={moving} actions={rowActions(name)} testId={testId} />;
 }
 
 function Design({ name, src, who, size, colours, crosses, changed }: { name: string; src: string | null; who?: string; size: string; colours: string; crosses: string; changed: string }) {
   return <ListRow href="/patterns" name={name} label={`Відкрити «${name}»`} src={src} line={<ProjectLine rest={[who, size, colours, crosses, changed]} />} who={who && <ProjectLine rest={[who]} />}
-    cells={[{ of: "size", value: boldNumbers(size) }, { of: "colours", value: boldNumbers(colours) }, { of: "crosses", value: boldNumbers(crosses) }, { of: "changed", value: changed }]} actions={more(name)} />;
+    cells={[{ of: "size", value: boldNumbers(size) }, { of: "colours", value: boldNumbers(colours) }, { of: "crosses", value: boldNumbers(crosses) }, { of: "changed", value: changed }]} actions={rowActions(name)} />;
 }
 
 const Touch = ({ as, name = "Лелеки над озером", on }: { as: Pose[]; name?: string; on?: boolean }) => (
-  <Posed as={as} on={as.length ? "[data-testid=touch-row] > div" : undefined}><ListRow size="lg" on={on} href="/projects" name={name} label={`Відкрити «${name}»`} src={PICTURE} line={<ProjectLine need="бракує 4" rest={["95 %"]} />} actions={more(name)} testId="touch-row" /></Posed>
+  <Posed as={as} on={as.length ? "[data-testid=touch-row] > div" : undefined}><ListRow size="lg" on={on} href="/projects" name={name} label={`Відкрити «${name}»`} src={PICTURE} line={<ProjectLine need="бракує 4" rest={["95 %"]} />} actions={rowActions(name)} testId="touch-row" /></Posed>
 );
 const Held = ({ as, on, children }: { as: Pose[]; on: string; children: React.ReactNode }) => <Posed as={as} on={on}>{children}</Posed>;
 

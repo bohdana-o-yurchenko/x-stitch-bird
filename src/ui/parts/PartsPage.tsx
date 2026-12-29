@@ -19,7 +19,7 @@ import { viewAddress, type PartsView } from "./view";
  */
 export function PartsPage(first: PartsView) {
   const [view, setView] = useState<PartsView>(first);
-  const { look, touch, part, bare } = view;
+  const { look, touch, part, bare, play } = view;
   // shown, not chosen: the look the app remembers stays, and comes back when the page is left
   useLayoutEffect(() => {
     applyLook(look);
@@ -31,8 +31,8 @@ export function PartsPage(first: PartsView) {
     window.history.replaceState(null, "", viewAddress(next));
   };
   const { bar, frame, barHeight, current, jump } = useContents({ touch, part, look, showAll: () => change({ part: null }) });
-  if (bare) return <main className={s.page}><PartsBoard part={part} bare /><Tooltips /></main>;
-  const phone = viewAddress({ ...view, touch: false, bare: true });
+  if (bare) return <main className={s.page}><PartsBoard part={part} bare play={play} /><Tooltips /></main>;
+  const phone = viewAddress({ ...view, touch: false, bare: true, play: true });
   return (
     <main className={s.page} style={{ "--bar": `${barHeight}px` } as React.CSSProperties}>
       <header ref={bar} className={s.bar}>
@@ -45,7 +45,7 @@ export function PartsPage(first: PartsView) {
       <div className={s.layout}>
         <Contents current={current} onPick={jump} />
         <div className={s.main}>
-          {touch ? <iframe ref={frame} key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} bare={false} />}
+          {touch ? <iframe ref={frame} key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} bare={false} play />}
         </div>
       </div>
       <Tooltips />
