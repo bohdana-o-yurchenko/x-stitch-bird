@@ -21,6 +21,8 @@ async function shot(page: Page, name: string, o: { clip?: string } = {}) {
     Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
     new Promise((r) => setTimeout(r, 1500)),
   ]));
+  // after a change of size Chrome may still give the old one's picture
+  await page.waitForTimeout(400);
   const path = resolve(OUT, `${name}.png`);
   if (o.clip) await page.locator(o.clip).first().screenshot({ path });
   else await page.screenshot({ path });

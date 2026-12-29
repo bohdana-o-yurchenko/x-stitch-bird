@@ -35,7 +35,7 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
   if (!allowed) return null;
   const rows = (
     <section className={s.screen} data-testid="projects-page">
-      {canEdit && <BarAction><IconButton icon="plus" variant="filled" label={t("add")} size="lg" onClick={() => setAdding({})} testId="project-add" /></BarAction>}
+      {canEdit && <BarAction><IconButton icon="plus" variant="filled" label={t("newTitle")} size="lg" onClick={() => setAdding({})} testId="project-add" /></BarAction>}
       <SearchField size="lg" label={tc("searchFor.projects")} title={t("searchProjects")} value={query} onChange={setQuery} disabled={!list} testId="projects-search" />
       <Async data={ready && shown ? shown : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")} size="md"
         isEmpty={() => !list?.length} empty={<Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")} />}>

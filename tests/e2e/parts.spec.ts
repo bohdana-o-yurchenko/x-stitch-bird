@@ -592,15 +592,6 @@ test.describe("Tooltip", () => {
     await expect(pencil).toHaveAttribute("title", "Малювати (P)");
   });
 
-  test("comes with the keyboard, not after a press; Escape hides it", async ({ page }) => {
-    const part = await openPart(page, "Tooltip");
-    const tip = page.getByTestId("tooltip");
-    await part.getByRole("button", { name: "Експорт" }).click();
-    await page.mouse.move(0, 0);
-    await expect(tip).toHaveCount(0);
-    await page.keyboard.press("Shift+Tab");
-    await expect(part.getByRole("button", { name: "Малювати (P)" })).toBeFocused();
-    await expect(tip).toContainText("Малювати");
   test("passed over one after another, none comes; among the editor's signs it comes sooner (redesign 4b, G2)", async ({ page }) => {
     const part = await openPart(page, "Tooltip"), tip = page.getByTestId("tooltip");
     /** How long after the pointer comes, by the page's own clock. */
@@ -622,6 +613,15 @@ test.describe("Tooltip", () => {
     expect(editor150).toBeLessThan(480);
   });
 
+  test("comes with the keyboard, not after a press; Escape hides it", async ({ page }) => {
+    const part = await openPart(page, "Tooltip");
+    const tip = page.getByTestId("tooltip");
+    await part.getByRole("button", { name: "Експорт" }).click();
+    await page.mouse.move(0, 0);
+    await expect(tip).toHaveCount(0);
+    await page.keyboard.press("Shift+Tab");
+    await expect(part.getByRole("button", { name: "Малювати (P)" })).toBeFocused();
+    await expect(tip).toContainText("Малювати");
     await page.keyboard.press("Escape");
     await expect(tip).toHaveCount(0);
   });
@@ -1666,7 +1666,7 @@ test.describe("ListHead", () => {
     const part = await openPart(page, "ListHead"), head = (name: string) => part.locator(`[data-state="${name}"]`);
     for (const name of ["Laptop", "While the list loads"]) expect((await sized(head(name).locator("[data-list-head]")))[1]).toBe(34);
     await expect(head("While the list loads").getByRole("searchbox")).toBeDisabled();
-    const x = (name: string) => head(name).getByRole("button", { name: "Новий проєкт" }).evaluate((b) => Math.round(b.getBoundingClientRect().left - b.closest("[data-list-head]")!.getBoundingClientRect().left));
+    const x = (name: string) => head(name).getByRole("button", { name: "Проєкт", exact: true }).evaluate((b) => Math.round(b.getBoundingClientRect().left - b.closest("[data-list-head]")!.getBoundingClientRect().left));
     expect(await x("While the list loads")).toBe(await x("Laptop"));
     await expect(head("Laptop").getByRole("heading", { level: 2, name: "Проєкти" })).toBeVisible();
     // Floss, beads, fabrics, stitches: the list is the page

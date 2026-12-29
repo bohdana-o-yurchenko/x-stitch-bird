@@ -15,7 +15,7 @@ function Head({ title = "Проєкти", count = 7, start = "", busy, order, pa
       <SearchField className={listSearchClass} label={order ? "Пошук дизайнів" : "Пошук проєктів"} value={q} onChange={setQ} disabled={busy} />
       {order && <Select className={listOrderClass} label="Порядок" value="recent" onChange={go}><option value="recent">Нещодавні</option></Select>}
       <ViewSwitch label="Вигляд" labels={{ gallery: "Галерея", list: "Список" }} value={view} onChange={setView} disabled={busy} testId="live-view" />
-      <Button variant="primary" icon="plus">{order ? "Новий" : "Новий проєкт"}</Button>
+      <Button variant="primary" icon="plus">{order ? "Дизайн" : "Проєкт"}</Button>
     </ListHead>
   );
 }

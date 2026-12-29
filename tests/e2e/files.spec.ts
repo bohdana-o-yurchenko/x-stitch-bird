@@ -325,7 +325,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await expect(dialog.getByTestId("new-later")).toContainText("You can change all of this later in the editor: This design uses.");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
   await expect(page.getByTestId("brand-button")).toHaveCount(0);
   // only what the pattern uses: no Knot, no Floss + bead, no Bead, no Special (SPEC §15.65)
@@ -348,7 +348,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await panel.getByTestId("uses-threads-mode").selectOption("several");
   await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toBeVisible();
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   await expect((await openBrands(page)).getByRole("option")).toHaveText([/^DMC/, /^Anchor/]);
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("key-form").getByRole("radio", { name: /Floss \+ bead/ })).toBeVisible();

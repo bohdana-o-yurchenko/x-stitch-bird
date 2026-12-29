@@ -13,13 +13,13 @@ const lastEntry = (page: Page) => editorState<Record<string, unknown>>(page, "(e
 
 test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker — Smyrna picked, placed turned, a placed one changed only to one its size; one's own drawn from the picker and kept for every pattern", async ({ page }) => {
   const placed = () => editorState<{ x: number; y: number; w: number; h: number; def: string }[]>(page, "(ed) => ed.doc.layers.specials.map((s) => ({ x: s.x, y: s.y, w: s.w, h: s.h, def: s.def }))");
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
   // not used in this pattern: no Special tab at all
   await expect(form.locator("[data-kind='special']")).toHaveCount(0);
   await form.getByRole("button", { name: "Cancel" }).click();
   await editorState(page, `(ed) => (ed.commands.run("specials.setEnabled", true), 0)`);
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   // Special ›, the last tab: the picker slides in over the form; Back leaves it as it was
   await form.locator("[data-kind='special']").click();
   const picker = form.getByTestId("special-picker");
@@ -62,7 +62,7 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   expect(await placed()).toHaveLength(0);
 
   // one's own: drawn from the key form's More… — a 1×2 bar — then placed turned a quarter
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   await form.locator("[data-kind='special']").click();
   await picker.getByTestId("special-draw").click();
   const editor = page.getByTestId("special-editor");

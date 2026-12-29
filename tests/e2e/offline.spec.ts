@@ -181,7 +181,7 @@ test("installed, offline: the editor's key offers one's own floss; one added the
   await context.unrouteAll({ behavior: "ignoreErrors" });
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
   await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("310-old");
   await expect(form.locator("[data-id='custom:mine']")).toBeVisible();

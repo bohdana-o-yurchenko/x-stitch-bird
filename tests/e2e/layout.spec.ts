@@ -186,7 +186,7 @@ test("a menu and a dialog open and close over the page without moving it", async
   const before = (await shifts(page)).cls;
   await page.getByRole("button", { name: "Design" }).first().click();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   await page.waitForTimeout(400);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(400);

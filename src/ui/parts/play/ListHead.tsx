@@ -18,7 +18,7 @@ function Head({ kind, title, count, counted, page, help, filter, views, disabled
     <ListHead title={title} count={counted ? count : null} page={page} help={help ? "projects#queue" : undefined}>
       {search}
       <ViewSwitch label="Вигляд" labels={{ gallery: "Галерея", list: "Список" }} value={view} onChange={setView} disabled={disabled} testId="pg-view" />
-      <Button variant="primary" icon="plus">Новий проєкт</Button>
+      <Button variant="primary" icon="plus">Проєкт</Button>
     </ListHead>
   );
 }

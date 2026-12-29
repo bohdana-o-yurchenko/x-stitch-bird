@@ -186,9 +186,9 @@ export const toastsSaid = (page: Page) => page.evaluate(() => (window as Window 
 
 export const count = (page: Page, expr: string) => editorState<number>(page, `(ed) => ${expr}`);
 export const fulls = (page: Page) => count(page, "ed.doc.layers.stitches.filter(Boolean).length");
-/** + Add to key → a floss by number → Add. `type`: the stitch type tab, as named in the form. */
+/** + Add → a floss by number → Add. `type`: the stitch type tab, as named in the form. */
 export async function addFloss(page: Page, code: string, type?: string) {
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
   if (type) await form.getByRole("radio", { name: type }).click();
   await page.getByRole("searchbox", { name: "Search DMC colours" }).fill(code);
@@ -199,7 +199,7 @@ export async function addFloss(page: Page, code: string, type?: string) {
 export const num = (page: Page, expr: string) => editorState<number>(page, `(ed) => ${expr}`);
 export const stitched = (page: Page) => num(page, "ed.doc.layers.stitches.filter(Boolean).length");
 export const addToKey = async (page: Page) => {
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   return page.getByTestId("key-form");
 };
 export const listRows = (page: Page) => page.getByTestId("sub-all").locator("[data-colour]");

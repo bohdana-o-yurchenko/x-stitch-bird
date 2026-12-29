@@ -387,7 +387,7 @@ export const HELP_EN: HelpTexts = {
               id: "add",
               q: "How do I add a thread?",
               a: [
-                "**+ Add to key** — the form opens in the side panel.",
+                "**+ Add** — the form opens in the side panel.",
                 "Type the number and press `Enter`, or pick it in the list. Choose strands and the symbol, then **Add**.",
               ],
               shot: true,
@@ -1216,7 +1216,7 @@ export const HELP_EN: HelpTexts = {
               id: "new-project",
               q: "Starting a new project",
               a: [
-                "**Projects ▸ + New project**, then where it comes from:",
+                "**Projects ▸ + Project**, then where it comes from:",
                 "**From my designs** — a design you made here; **From a design file** — .xbird, .oxs or .xsd, kept with the project as it came. Its colours, amounts and crosses are counted.",
                 "**Not in пташечка** — a kit or a paper chart: its photo (or paste one, `Ctrl/⌘+V`), and the fabric, floss and beads typed in.",
                 "Then its name, manufacturer, status, and for **Fabric**, **Floss** and **Beads** each: **kit** or **stash**. Everything can be changed later on its page.",
@@ -1235,7 +1235,7 @@ export const HELP_EN: HelpTexts = {
               id: "finished-before",
               q: "Adding a project I finished long ago",
               a: [
-                "**Stats ▸ Add a finished project…**, or **+ New project** with the status **Finished**: its dates, crosses and photo.",
+                "**Stats ▸ Add a finished project…**, or **+ Project** with the status **Finished**: its dates, crosses and photo.",
                 "It counts in that year’s [stats](stats#stats-what).",
               ],
             },

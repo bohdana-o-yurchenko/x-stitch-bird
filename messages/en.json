@@ -112,7 +112,7 @@
   "key": {
     "heading": "Key",
     "count": "{count, plural, one {# entry} other {# entries}}",
-    "add": "+ Add to key",
+    "add": "+ Add",
     "empty": "Your key is empty.",
     "emptyHint": "Add the threads, blends, beads, knots and backstitch you’ll use — with their strands, stitch type and symbol — then pick an entry and draw.",
     "rowTitle": "Click to draw with this · double-click to edit",
@@ -666,7 +666,7 @@
     "ownNotSaved": "Couldn’t keep {name} in your own colours — it’s in this design only",
     "patternGone": "“{name}” was deleted on another device",
     "patternBack": "“{name}” was deleted on another device — your changes brought it back",
-    "needKeyEmpty": "Add something to your key first — click “+ Add to key”",
+    "needKeyEmpty": "Add something to your key first — click “+ Add”",
     "needKey": "Pick an entry in the key first",
     "fillBackstitch": "Fill doesn’t apply to backstitch or knots — use draw or line",
     "nothingToPick": "Nothing here to pick",
@@ -935,7 +935,7 @@
     "key": {
       "title": "2. The key",
       "points": {
-        "1": "Every line of the paper key: <hl>+ Add to key</hl>.",
+        "1": "Every line of the paper key: <hl>+ Add</hl>.",
         "2": "Floss, beads, blends, floss + bead."
       },
       "tip": "Keep the key in view: a photo, scan or PDF of it in <hl>References ▸ Open in a window…</hl> (the picture icon at the bottom of the side panel). Tick off added lines with its <hl>marker</hl>."
@@ -1306,7 +1306,7 @@
     "sort": "Sort",
     "sortRecent": "Recent",
     "sortName": "Name",
-    "new": "New",
+    "new": "Design",
     "newBlank": "Blank design",
     "newPicture": "From a photo…",
     "newOxs": "From an .oxs or .xsd file…",
@@ -2441,7 +2441,7 @@
     "factStarted": "Started",
     "factFinished": "Finished",
     "title": "Projects",
-    "add": "New project",
+    "add": "Project",
     "unreachable": "Projects can’t be reached — try again later.",
     "status": "Status",
     "status_planned": "Planned",

@@ -4,7 +4,7 @@ import { editorState, fileAction, openEditor, pickBrand } from "./helpers";
 // The key form's colour picker (docs/refactor-plan.md, task 4.1).
 
 async function addToKey(page: Page) {
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
   await expect(form).toBeVisible();
   return form;

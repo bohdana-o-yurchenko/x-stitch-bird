@@ -441,7 +441,7 @@ Order of drawing:
 ### 6.2 Tools
 
 All painting requires an active key entry; otherwise toast:
-"Add something to your key first — click “+ Add to key”" (empty key) or "Pick an entry in the key first".
+"Add something to your key first — click “+ Add”" (empty key) or "Pick an entry in the key first".
 
 | Tool | Key | Behaviour |
 |------|-----|-----------|
@@ -562,7 +562,7 @@ One row per non-null `P.pal` entry in index order:
 - Usage count (`—` if 0) with unit `stitch`/`stitches`, `beads`, or `lines` (backstitch segments).
 - Edit ✎ and delete ✕ buttons; *new app:* also **Duplicate** ⧉ (opens the form with a copy of the entry).
 - Click → set active; double-click / ✎ → edit dialog. Active row is highlighted.
-- Empty state: "Your key is empty." + explanation + **+ Add to key** button.
+- Empty state: "Your key is empty." + explanation + **+ Add** button.
 
 **Delete entry**: if used, confirm modal "Delete <title>?" — "It’s used N times on the chart. Deleting the
 entry removes those stitches too." Deletion clears all its cells / segments, sets `P.pal[i] = null`,
@@ -795,7 +795,7 @@ too (2026-12-23), so it doesn't open again on another device.
   step counter, a title, **2–4 short bullet points**, sometimes a tip, and Skip / Back / Next. Names of buttons and
   options are **highlighted** in the text. Keys: → or Enter next, ← back, Esc closes (and closes the menu).
 - Steps (messages `guide.*`): welcome · 1 New pattern — Pattern ▾ ▸ New ▸ Blank pattern, the size, the fabric (tip:
-  From a PDF chart / From an .oxs file) · 2 the key — + Add to key (tip: the paper key in References ▸ Open in a
+  From a PDF chart / From an .oxs file) · 2 the key — + Add (tip: the paper key in References ▸ Open in a
   window…) · 3 chart behind the stitches — References ▸ Put behind the chart…, 4 corners, trace; a scan beats a photo
   (tip: the edit-image button / U and its frame) · **4 Autofill** — stitch a few cells of each symbol, Autofill
   (Shift+F), click the lined-up block, Accept or Decline (tip: only what it's sure about; check the result) · 5 Colour /
@@ -3021,9 +3021,9 @@ stitched on: §15.88 (one field, `fabric.from` says where it comes from); what e
 - **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
   (*Stitching now*, its picture, facts, *Open the project →*, ⋯); when something is missing, one line — *Your 2 open
   projects lack 3 colours* — with *Shopping list →*; then *All projects*: a status filter (*All · Planned ·
-  Stitching · Paused · Finished*), *Gallery | List*, **+ New project ▾** (*From my patterns… · Without a pattern
+  Stitching · Paused · Finished*), *Gallery | List*, **+ Project ▾** (*From my patterns… · Without a pattern
   here…*). Each project as My patterns' card (its picture, name, status chip, *N missing* / *everything's there*, ⋯)
-  or row (also its facts: size, colours, kit, started). Empty: a title, a line, *+ New project*.
+  or row (also its facts: size, colours, kit, started). Empty: a title, a line, *+ Project*.
 - **Its picture**: its pattern's preview; a project without a pattern, its own photo (the kit's — fills the box).
 - **⋯** (card, row, its page): *Rename…*, *Kit…*, without a pattern *Add / Change the photo…*, *Make the pattern
   from its photo…* (the editor's From a photo start with it), *Link a design…* (one of my designs, picked as in New project — searched, those in the stash first: its needs from
@@ -3059,7 +3059,7 @@ stitched on: §15.88 (one field, `fabric.from` says where it comes from); what e
   account, counted in the photo room and kept while a project names it).
 - **Look** (2026-12-02, after the print dialog and New pattern): every block is one **card** (`ui/projects/Card.tsx`)
   — a head with its name in small capitals, a short summary, actions on the right — then its body; tables edge to
-  edge. The Projects page has a title with *Statistics* and *+ New project* on the right; the big card shows the bar
+  edge. The Projects page has a title with *Statistics* and *+ Project* on the right; the big card shows the bar
   and how far; *What to buy*, *How the queue works* and each queue group (*Stitching · Next · Want to stitch ·
   Finished*, folded) are cards; ★ *Starred* is a toggle button. **A project's page** is two columns, like the print
   dialog: on the left its picture, name, facts, **Open the pattern** ★ ⋯, then labelled groups — *Status* (the path
@@ -3139,7 +3139,7 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
   cards; the fastest (crosses a day). The colours used most (finished projects' floss: swatches, skeins in all), the
   fabrics used.
 - **What belongs to a year**: crosses by the day logged; started / finished by their dates; colours, skeins, fabrics
-  by the finish date. **Додати завершений проєкт…** (here, and *Завершений колись…* in *+ Новий проєкт ▾*): a name,
+  by the finish date. **Додати завершений проєкт…** (here, and *Завершений колись…* in *+ Проєкт ▾*): a name,
   crosses, start and finish dates, a photo — its crosses count on its finish day (not as a day of stitching).
 
 ### 15.76 Pictures to share (2026-12-01)
@@ -3568,7 +3568,7 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   until the list comes) — no more "search past 8": nothing pops in. Projects' order is a dropdown as My designs'
   (*By status* / *By manufacturer*). Shopping's Copy and CSV are always there (disabled with nothing to buy).
 - **One row** (`common/ListRow`) for a design and a project in List view.
-- **Stats** is a tab of its own, between Projects and Floss (it was a button by *+ New project*).
+- **Stats** is a tab of its own, between Projects and Floss (it was a button by *+ Project*).
 - **Account storage** is in the pages' bar, by 👤 (the bar and the percent; what it is on hover) — on every main page,
   since designs, references and a project's files all fill it. Its place is kept from the first paint; on a narrow
   screen it's left to 👤's menu. One reading of the usage for the meter and 👤.
