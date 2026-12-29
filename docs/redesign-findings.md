@@ -66,7 +66,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 |---|---|---|---|
 | G1 | One frame for the bar and the pages | canvas | approved 29 Dec, one column (S1-projects-web-wide) |
 | G2 | When a hint shows | code | 7a56825 |
-| G3 | The new motion set | canvas | approved 29 Dec (F-motion): livelier, dialogs from their button, all the rest raised to them (top bar, “Hand over”, rows, tabs, numbers, the panel back into its edge) |
+| G3 | The new motion set | canvas | 60f6b1d, the shared code; **waits for the yes**, then G4. Left for later lines: “Hand over” with R1, the key ↔ its form (the old one doesn’t leave yet) and `useGrowing` with G4 |
 | G4 | Rows that vanish or jump | D, after G3 | — |
 | G5 | Our own dropdown | canvas | approved 29 Dec (Select-states) |
 | G6 | The side panel's top edge | code | af07205 |
