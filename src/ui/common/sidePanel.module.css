@@ -83,7 +83,8 @@
 }
 /* on top of the page: the words at the page's margin (24), the grounds 12 past them; no edge of its own */
 @media (max-width: 919px) {
-  .stack {
+  /* doubled: it outweighs the wide one's width in a narrow window */
+  .stack.stack {
     width: 100%;
     padding: 0 4px;
     overflow: visible;

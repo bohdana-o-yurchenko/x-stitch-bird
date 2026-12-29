@@ -52,6 +52,21 @@ test("a dropdown: short, long, upwards, one chosen", async ({ page }) => {
   await strip(page, "select-up-in", () => press(page.getByTestId("live-long")), IN, up);
 });
 
+test("the app check: one folds, the next unfolds", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await filmed(page);
+  await page.goto("/uk/check?file=oxs");
+  await page.getByTestId("check-item-1").waitFor();
+  await page.waitForTimeout(500);
+  const box = (await page.getByTestId("check-list").boundingBox())!, clip = { x: box.x, y: box.y - 90, width: box.width, height: 640 };
+  await strip(page, "check-open", () => press(page.getByTestId("check-item-6")), IN, clip);
+  await strip(page, "check-next", () => press(page.getByTestId("check-ok")), IN, clip);
+  await strip(page, "check-issue", () => press(page.getByTestId("check-issue")), IN, clip);
+  await strip(page, "check-on", () => press(page.getByRole("button", { name: "Далі", exact: true })), IN, clip);
+  await strip(page, "check-chart", () => press(page.getByTestId("check-area-40")), IN, clip);
+  await strip(page, "check-fold", () => press(page.getByTestId("check-item-40")), IN, clip);
+});
+
 test("the editor's panel", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 700 });
   await filmed(page);

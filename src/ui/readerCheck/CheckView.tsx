@@ -13,7 +13,7 @@ import { CheckList } from "./CheckList";
 import { CheckResults } from "./CheckResults";
 import type { ReaderCheckVM } from "./useReaderCheck";
 import s from "./check.module.css";
-import { Button, Icon, IconButton, Meter, Notice, Popover, TextField, Tree, type TreeNode } from "../kit";
+import { Button, Icon, IconButton, Meter, Notice, Popover, Roll, TextField, Tree, type TreeNode } from "../kit";
 
 export function CheckView({
   lang, signedIn, isPending, openSignIn, kind, showKind, run, ofKind, saved, openRun, startNew, store, problem, retry,
@@ -95,7 +95,7 @@ export function CheckView({
 
         <SidePanel side="right" size="wide" stack label={t("checked")} className={cx(s.side, s.results)}>
           <PanelPart className={s.progressPart}>
-            <p className={s.head} data-testid="check-progress"><Icon name="checks" />{t("checked")}<span className={frame.spacer} /><b>{t("ofTotal", { done, total: sum.total })}</b></p>
+            <p className={s.head} data-testid="check-progress"><Icon name="checks" />{t("checked")}<span className={frame.spacer} /><b><Roll text={t("ofTotal", { done, total: sum.total })} /></b></p>
             <Meter label={t("checked")} size="big" value={sum.ok} wrong={sum.issues} max={sum.total} />
           </PanelPart>
           <CheckList suite={suite} marks={run.marks} selected={selected} onSelect={setSelected} onMark={mark} lang={lang} />

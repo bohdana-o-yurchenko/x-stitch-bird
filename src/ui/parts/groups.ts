@@ -44,6 +44,7 @@ export const LEVELS: readonly PartsLevel[] = [
     groups: [
       group("Account", "AccountPanel PlanCard"),
       group("Statistics", "DayRow MonthPictures PeriodBar StatsPanel"),
+      group("App check", "CheckList"),
       group("Editor", "KeyForm MirrorFrom NewPattern NowTool Shortcuts SymbolPick ToolBar"),
     ],
   },

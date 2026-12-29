@@ -6,7 +6,7 @@
  */
 
 /** Marks of a thing that is there: a picture of it has none (nor may a radio in it take the choice of the real ones). */
-const MARKS = ["id", "name", "role", "for", "data-testid", "data-guide", "data-ref", "data-move", "data-row", "data-entry", "data-id"];
+const MARKS = ["id", "name", "role", "for", "data-testid", "data-guide", "data-ref", "data-move", "data-row", "data-entry", "data-id", "data-hand", "data-keep"];
 
 export interface Place { parent: Element; next: Node | null; scrolled: [Element, number][] }
 

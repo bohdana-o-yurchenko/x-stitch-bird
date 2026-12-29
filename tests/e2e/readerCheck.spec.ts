@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { exportAction, localRecords, openEditor } from "./helpers";
 import { signedInAccount } from "./account";
 
@@ -23,7 +23,7 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   }
   // a number on the chart opens its item in the list, and back
   await page.getByTestId("check-area-7").click();
-  await expect(page.getByTestId("check-item-7")).toHaveAttribute("aria-current", "true");
+  await expect(page.getByTestId("check-item-7")).toHaveAttribute("aria-expanded", "true");
   await page.getByTestId("check-item-12").click();
   await expect(page.getByTestId("check-area-12")).toHaveAttribute("aria-pressed", "true");
   // marked with issues, with a note; "all good" moves on to the next one not marked
@@ -32,7 +32,7 @@ test("the check page: a file per tab, the chart and the list pick each other, ma
   await page.getByTestId("check-app").fill("Pattern Keeper (Android)");
   await page.getByTestId("check-item-1").click();
   await page.getByTestId("check-ok").click();
-  await expect(page.getByTestId("check-item-2")).toHaveAttribute("aria-current", "true");
+  await expect(page.getByTestId("check-item-2")).toHaveAttribute("aria-expanded", "true");
   // kept in this browser (its local database — written a moment after the tap, B68)
   await expect.poll(async () => Object.keys((await localRecords<{ marks: object }>(page, "check"))[0]?.marks ?? {}).length).toBe(2);
   await page.reload();
@@ -145,4 +145,131 @@ test("the chart's cloth is the look's, another one when the look changes; “Che
   await expect(another).toBeVisible();
   const [a, r] = [(await another.boundingBox())!, (await run.locator("xpath=ancestor-or-self::*[contains(@class,'item') or contains(@class,'row')][1]").boundingBox())!];
   expect([Math.round(a.x), Math.round(a.width)]).toEqual([Math.round(r.x), Math.round(r.width)]);
+});
+
+test.describe("a row unfolds into its card where it stands (redesign 4b, R1)", () => {
+  const open = async (page: Page) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/en/check?file=oxs");
+    await expect(page.getByTestId("check-item-1")).toBeVisible();
+  };
+  const item = (page: Page, n: number) => page.getByTestId(`check-item-${n}`);
+  const cards = (page: Page) => page.getByTestId("check-list").getByTestId("check-ok");
+  const top = async (l: Locator) => Math.round((await l.boundingBox())!.y);
+  /** The place of a thing in every frame while `act` is under way. */
+  const track = async (page: Page, sel: string, act: () => Promise<unknown>) => {
+    await page.evaluate((sel) => {
+      const seen: number[] = [];
+      Object.assign(window, { __seen: seen, __on: true });
+      // as it is painted: after all that this frame moves
+      const look = () => {
+        requestAnimationFrame(() => {
+          const { port1, port2 } = new MessageChannel();
+          port1.onmessage = () => {
+            const el = document.querySelector(sel);
+            if (el) seen.push(el.getBoundingClientRect().top);
+            if ((window as never as { __on: boolean }).__on) look();
+          };
+          port2.postMessage(0);
+        });
+      };
+      look();
+    }, sel);
+    await act();
+    await page.waitForTimeout(600);
+    return page.evaluate(() => {
+      const w = window as never as { __seen: number[]; __on: boolean };
+      w.__on = false;
+      return w.__seen;
+    });
+  };
+
+  test("the list's top and the row pressed stay still; how it looks in the file is in view; never two at once", async ({ page }) => {
+    await open(page);
+    const first = await top(item(page, 1)), third = await top(item(page, 3));
+    const seen = await track(page, "[data-testid=check-item-3]", () => item(page, 3).click());
+    // only the card's own edge comes in over it
+    expect(Math.max(...seen.map((y) => Math.abs(y - third)))).toBeLessThanOrEqual(14);
+    expect(await top(item(page, 1))).toBe(first);
+    await expect(page.getByTestId("check-list")).toContainText("In the file: <stitch>");
+    await expect(page.getByTestId("check-list").getByText("Details")).toHaveCount(0);
+    await item(page, 5).click();
+    await expect(cards(page)).toHaveCount(1);
+    await expect(item(page, 3)).toHaveAttribute("aria-expanded", "false");
+    await item(page, 5).click();
+    await expect(cards(page)).toHaveCount(0);
+  });
+
+  test("“All good”: the next one opens with the same button under the pointer, all the way down; what is under them does not jump", async ({ page }) => {
+    await open(page);
+    await item(page, 6).click();
+    await page.waitForTimeout(500);
+    const ok = page.getByTestId("check-ok"), at = await top(ok);
+    const box = (await ok.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let n = 7; n < 12; n++) {
+      const below = await track(page, `[data-testid=check-item-${n + 4}]`, () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2));
+      await expect(item(page, n)).toHaveAttribute("aria-expanded", "true");
+      expect(Math.abs((await top(ok)) - at), `№ ${n}`).toBeLessThanOrEqual(1);
+      // it goes one way, never there and back
+      const steps = below.slice(1).map((y, i) => y - below[i]!).filter((d) => Math.abs(d) > 1);
+      expect(new Set(steps.map(Math.sign)).size, `under № ${n}: ${below.map(Math.round).join(" ")}`).toBeLessThanOrEqual(1);
+    }
+    await expect(page.getByTestId("check-progress")).toContainText("5 of 75");
+  });
+
+  test("“Issues”: the button stays, the note unfolds in the card, Next goes on; the keyboard goes along", async ({ page }) => {
+    await open(page);
+    await item(page, 2).click();
+    await page.waitForTimeout(500);
+    const issue = page.getByTestId("check-issue"), at = await top(issue);
+    await issue.click();
+    await expect(page.getByTestId("check-note")).toBeVisible();
+    expect(await top(issue)).toBe(at);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(item(page, 3)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByTestId("check-ok")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(item(page, 4)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByTestId("check-ok")).toBeFocused();
+  });
+
+  test("picked on the chart, the list goes to it; a row low in the list opens in view", async ({ page }) => {
+    await open(page);
+    await page.getByTestId("check-area-60").click();
+    await expect(page.getByTestId("check-ok")).toBeInViewport({ ratio: 1 });
+    await page.getByTestId("check-area-1").click();
+    await expect(item(page, 1)).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(500);
+    // the last row there is to see
+    const list = (await page.getByTestId("check-list").boundingBox())!;
+    await page.mouse.click(list.x + 120, list.y + list.height - 14);
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId("check-issue")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("a narrow window: the page scrolls, the list is as wide as it, the same button stays under the pointer", async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 1000 });
+    await page.goto("/en/check?file=oxs");
+    await item(page, 3).click();
+    await page.waitForTimeout(500);
+    expect((await page.getByTestId("check-list").boundingBox())!.width).toBeGreaterThan(680);
+    const ok = page.getByTestId("check-ok"), at = await top(ok);
+    for (let n = 4; n < 7; n++) {
+      await ok.click();
+      await expect(item(page, n)).toHaveAttribute("aria-expanded", "true");
+      await page.waitForTimeout(450);
+      expect(Math.abs((await top(ok)) - at), `№ ${n}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("less motion: the same places, at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    await item(page, 6).click();
+    const ok = page.getByTestId("check-ok"), at = await top(ok);
+    await ok.click();
+    await expect(item(page, 7)).toHaveAttribute("aria-expanded", "true");
+    expect(Math.abs((await top(ok)) - at)).toBeLessThanOrEqual(1);
+  });
 });

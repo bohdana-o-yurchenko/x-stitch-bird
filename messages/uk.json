@@ -1621,7 +1621,6 @@
   "readerCheck": {
     "checked": "Перевірено",
     "ofTotal": "{done} з {total}",
-    "details": "Подробиці",
     "more": "Ще: {name}",
     "howTo": "Як перевіряти",
     "title": "Чи прочитає ваш застосунок?",

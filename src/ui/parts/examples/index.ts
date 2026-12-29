@@ -11,6 +11,7 @@ import { BuyButtonsExample } from "./BuyButtons";
 import { CalendarExample } from "./Calendar";
 import { CardExample } from "./Card";
 import { CheckExample } from "./Check";
+import { CheckListExample } from "./CheckList";
 import { ChipExample } from "./Chip";
 import { ChoiceExample } from "./Choice";
 import { ChoicesExample } from "./Choices";
@@ -112,6 +113,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   Calendar: CalendarExample,
   Card: CardExample,
   Check: CheckExample,
+  CheckList: CheckListExample,
   Chip: ChipExample,
   Choice: ChoiceExample,
   Choices: ChoicesExample,

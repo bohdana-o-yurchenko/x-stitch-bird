@@ -1621,7 +1621,6 @@
   "readerCheck": {
     "checked": "Checked",
     "ofTotal": "{done} of {total}",
-    "details": "Details",
     "more": "More: {name}",
     "howTo": "How to check",
     "title": "Does your app read it?",

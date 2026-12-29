@@ -62,4 +62,5 @@ export { useSidePane } from "./sidePane";
 export { Moving, lookAt, moveFrom } from "./Moving";
 export { Step } from "./Step";
 export { Room } from "./Room";
+export { HandOver } from "./HandOver";
 export { Roll } from "./Roll";

@@ -180,7 +180,7 @@
   z-index: 1;
 }
 
-/* the right panel: the sum and the picked one stand, the list scrolls */
+/* the right panel: the sum stands, the list scrolls */
 .results {
   display: flex;
   flex-direction: column;
@@ -189,40 +189,29 @@
 .progressPart {
   flex: none;
 }
-.picked {
-  flex: none;
-  max-height: 70%;
-  overflow-y: auto;
-  padding: 0 0 var(--space-3) var(--space-3);
+/* the one picked: its row and what unfolds under it on one ground; the rest are lines */
+.row {
+  margin-inline: calc(-1 * var(--space-3));
+  border-radius: var(--radius-ground);
+  transition: background-color var(--dur-slow) var(--ease-out);
+}
+.on {
+  composes: onSoft from "../kit/ground.module.css";
+  margin-block: 6px;
+  padding-top: 7px;
+  background: var(--fill);
 }
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-block: var(--space-3);
+  padding: 6px var(--space-3) var(--space-3);
 }
-.card.card {
-  padding-inline: var(--space-3);
-}
-.pickedHead {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin: 0;
-  font: var(--type-name);
-}
-.pickedHead > b {
-  color: var(--accent);
-  font: var(--type-chosen);
-}
-.how,
-.absent {
-  margin: 0;
+.how {
+  margin: 0 0 var(--space-3);
   font: var(--type-note);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 .how code {
+  font-family: ui-monospace, Menlo, monospace;
   color: var(--ink);
 }
 .marks {
@@ -233,6 +222,11 @@
 .marks > button {
   flex: 1;
 }
+.noted {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
 .note {
   width: 100%;
   box-sizing: border-box;
@@ -241,48 +235,65 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 0 var(--space-4) var(--space-3);
+  overflow-anchor: none;
+  /* under the group's heading, that stays */
+  scroll-padding: 40px 0 var(--space-3);
+  padding: 0 20px var(--space-4);
 }
 .group h3 {
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: 0;
-  padding: var(--space-3) var(--space-2) var(--space-1);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-3) var(--space-3) var(--space-1);
   background: var(--panel);
-  font: var(--type-caption);
+  font: var(--type-note);
   color: var(--muted);
 }
 .group ol {
   list-style: none;
   margin: 0;
   padding: 0;
+  /* two margins that meet are not one: the way from card to card is the same all along */
+  display: flex;
+  flex-direction: column;
 }
 .item {
   width: 100%;
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  padding: 6px var(--space-2);
+  min-height: 32px;
+  padding: 5px var(--space-3);
   border: 0;
-  border-radius: var(--radius-btn-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font: var(--type-body);
+  line-height: 1.3;
   text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
-.item:hover {
-  background: var(--hover);
+.row:not(.on) > .item:hover {
+  background: var(--fill);
 }
-.itemOn,
-.itemOn:hover {
-  background: var(--sel);
+.item:focus-visible {
+  outline-offset: -2px;
+}
+.on > .item {
+  font-weight: 600;
 }
 .num {
   flex: none;
-  min-width: 26px;
+  width: 28px;
   color: var(--accent);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+/* marked: quieter than those left */
+.did > .item,
+.did .num {
+  color: var(--muted);
 }
 .what {
   flex: 1;
@@ -296,12 +307,11 @@
   align-self: center;
   width: var(--icon-sm);
   display: flex;
+  color: var(--success);
 }
-.itemOk .state,
 .good {
   color: var(--success);
 }
-.itemBad .state,
 .bad {
   color: var(--danger);
 }
@@ -387,10 +397,12 @@
   .results {
     overflow: visible;
   }
-  .picked,
   .list {
-    max-height: none;
     overflow: visible;
-    padding-inline: var(--space-4);
+  }
+  /* the page scrolls: nothing to stay under */
+  .group h3 {
+    position: static;
+    background: none;
   }
 }

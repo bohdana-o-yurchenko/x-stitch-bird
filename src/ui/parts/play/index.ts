@@ -10,6 +10,7 @@ import { BuyButtonsPlay } from "./BuyButtons";
 import { CalendarPlay } from "./Calendar";
 import { CardPlay } from "./Card";
 import { CheckPlay } from "./Check";
+import { CheckListPlay } from "./CheckList";
 import { ChipPlay } from "./Chip";
 import { ChoicePlay } from "./Choice";
 import { ChoicesPlay } from "./Choices";
@@ -112,6 +113,7 @@ export const PLAYS: Record<string, Play> = {
   Calendar: CalendarPlay,
   Card: CardPlay,
   Check: CheckPlay,
+  CheckList: CheckListPlay,
   Chip: ChipPlay,
   Choice: ChoicePlay,
   Choices: ChoicesPlay,

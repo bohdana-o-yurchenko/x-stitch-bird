@@ -42,6 +42,21 @@ Important:
 - Follow these preferences in every conversation by default.
 
 
+## Design source of truth
+
+The design canvas is the source of truth for the redesign. Match sizes, spacing, button tones and exact wording to the board before reporting a part as done, and list any remaining differences explicitly.
+
+### Canvas work
+
+Publish new boards on the exact canvas page the user linked, and keep further brainstorming there. For animations, check both opening and closing: panels must slide back to the edge they came from, with no jumps between items.
+
+## Workflow
+
+### Parallel agents and token budget
+
+Use the lighter two-tier process for page rebuilds: cheaper Sonnet agents for routine work and one orchestrator check at the end. Before launching agents, state how many will run and what each will do. Merge each finished task before starting more, so a usage limit never strands several half-done tasks.
+
+
 # Layers
 
 The map of the code: `docs/ARCHITECTURE.md` (levels §2, UI §14, one feature end to end §15, guards §12.3).
@@ -246,7 +261,7 @@ toast, never a banner inserted above the content; something true for as long as 
   still picture (`data-still`): the page is free at the press, an owner just stops drawing the thing, no `leaving` state and no timer. A new thing that opens: `useGround(kind)` on its box, `useUnfold` on a fold, `useSidePane` on a column.
 - **A list whose rows change places**: `Moving` round it, `data-move` with a name of its own on each row (and on a group's line); rows keyed by id. It does the new one, the gone one, the order, a folded group, Undo. `by` the state of the list, `view` what is
   looked at (another view is simply there). Never a row that just disappears.
-- **The rest**: `Roll` a number that changes where it stands; `Step` one step deeper or back, one month to another (the old one leaves too); `useGlide` the tint of the chosen one (`motion.glide` + `motion.tint`); `Room` a place in a column that is not always taken (a section, a chart's settings); `useGrowing` a ground with more or less in it (`Modal` has it); `useBecame` + `motion.signIn` a sign that became another.
+- **The rest**: `Roll` a number that changes where it stands; `Step` one step deeper or back, one month to another (the old one leaves too); `useGlide` the tint of the chosen one (`motion.glide` + `motion.tint`); `Room` a place in a column that is not always taken (a section, a chart's settings); `HandOver` a list gone through a card at a time (`data-hand` a row's fold, `data-keep` the buttons that go from card to card); `useGrowing` a ground with more or less in it (`Modal` has it); `useBecame` + `motion.signIn` a sign that became another.
 - By a class, from `src/ui/kit/motion.module.css` via `composes: fadeIn from "../kit/motion.module.css";` (first line of the rule), in a script `motion.fadeIn`: `fadeIn` (content that has loaded), `signIn` (a small sign became another), `draw` (✓), `slideIn/Back`,
   `flash` (a row that changed), `nudge` (a new mistake), `after`, `pulse`, `done`. What each is for: the comments there.
 - Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (sizes only in the kit's own scripts). At rest nothing has a `transform`. What is small goes too far and back (`--ease-snap`), a ground never. Focus, Esc and typing never wait.
