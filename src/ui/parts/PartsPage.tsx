@@ -5,9 +5,11 @@ import { COLOURS, lookColour, lookShade, SHADES } from "@/core/looks";
 import { Tooltips } from "../common/Tooltips";
 import { Select, Tabs } from "../kit";
 import { applyLook, savedLook } from "../theme/appTheme";
-import { EXAMPLES } from "./examples";
+import { Contents } from "./Contents";
+import { ORDER } from "./groups";
 import { PartsBoard } from "./PartsBoard";
 import s from "./parts.module.css";
+import { useContents } from "./useContents";
 import { viewAddress, type PartsView } from "./view";
 
 /**
@@ -28,18 +30,24 @@ export function PartsPage(first: PartsView) {
     setView(next);
     window.history.replaceState(null, "", viewAddress(next));
   };
-  if (bare) return <main className={s.page}><PartsBoard part={part} /><Tooltips /></main>;
+  const { bar, frame, barHeight, current, jump } = useContents({ touch, part, look, showAll: () => change({ part: null }) });
+  if (bare) return <main className={s.page}><PartsBoard part={part} bare /><Tooltips /></main>;
   const phone = viewAddress({ ...view, touch: false, bare: true });
   return (
-    <main className={s.page}>
-      <header className={s.bar}>
+    <main className={s.page} style={{ "--bar": `${barHeight}px` } as React.CSSProperties}>
+      <header ref={bar} className={s.bar}>
         <h1 className={s.title}>Parts</h1>
         <Tabs label="Light or dark" testId="parts-shade" value={lookShade(look)} options={SHADES.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${lookColour(look)}-${v}` })} />
         <Tabs label="Colour" testId="parts-colour" value={lookColour(look)} options={COLOURS.map((v) => ({ value: v, label: v }))} onChange={(v) => change({ look: `${v}-${lookShade(look)}` })} />
         <Tabs label="Device" testId="parts-device" value={touch} options={[{ value: false, label: "laptop" }, { value: true, label: "touch" }]} onChange={(v) => change({ touch: v })} />
-        <Select label="Part" testId="parts-one" value={part ?? ""} options={[{ value: "", label: "All parts" }, ...Object.keys(EXAMPLES).map((n) => ({ value: n, label: n }))]} onChange={(v) => change({ part: v || null })} />
+        <Select label="Part" testId="parts-one" value={part ?? ""} options={[{ value: "", label: "All parts" }, ...ORDER.map((n) => ({ value: n, label: n }))]} onChange={(v) => change({ part: v || null })} />
       </header>
-      {touch ? <iframe key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} />}
+      <div className={s.layout}>
+        <Contents current={current} onPick={jump} />
+        <div className={s.main}>
+          {touch ? <iframe ref={frame} key={phone} className={s.phone} title="Touch" src={phone} data-testid="parts-touch" /> : <PartsBoard part={part} bare={false} />}
+        </div>
+      </div>
       <Tooltips />
     </main>
   );

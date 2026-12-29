@@ -19,6 +19,76 @@
   padding: var(--space-3) 32px;
   background: var(--bg);
 }
+.layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+}
+.main {
+  min-width: 0;
+}
+.contents {
+  position: sticky;
+  top: var(--bar);
+  max-height: calc(var(--screen-h) - var(--bar));
+  overflow-y: auto;
+  padding: 0 var(--space-3) var(--space-5) var(--space-4);
+}
+.tocLevel {
+  margin: var(--space-4) 0 0;
+  font: var(--type-name);
+}
+.tocGroup {
+  margin: var(--space-3) 0 var(--space-1);
+  font: var(--type-caption);
+  color: var(--muted);
+}
+.tocList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tocLink {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font: var(--type-note);
+  color: var(--ink);
+  text-decoration: none;
+}
+.tocLink:hover {
+  background: var(--hover);
+}
+.tocLink[aria-current] {
+  background: var(--sel);
+}
+.levelHead {
+  padding: var(--section-before) 32px 0;
+}
+.level {
+  margin: 0;
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+}
+.line {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}
+.group {
+  margin: 0;
+  padding: var(--space-5) 32px 0;
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
+  color: var(--muted);
+}
+@media (max-width: 919px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contents {
+    display: none;
+  }
+}
 .title {
   margin: 0;
   font: var(--type-group);
@@ -95,6 +165,9 @@
   gap: var(--space-4);
   max-width: 1000px;
   margin-top: var(--space-4);
+}
+:global(html[data-form="phone"]) :is(.levelHead, .group) {
+  padding-inline: var(--space-4);
 }
 :global(html[data-form="phone"]) .part {
   padding: var(--space-4);

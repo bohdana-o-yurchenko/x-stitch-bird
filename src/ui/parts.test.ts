@@ -8,6 +8,7 @@ import nextConfig from "../../next.config";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import parts from "./parts.json";
 import { EXAMPLES } from "./parts/examples";
+import { ORDER } from "./parts/groups";
 import { posed } from "./parts/poses";
 
 // a part that leads somewhere has the app's link, which asks for Next's router: not here
@@ -35,6 +36,10 @@ describe("every part of the canvas has its place", () => {
   it("a built one is on /dev/parts", () => expect(names.filter((n) => state[n] === "built" && !EXAMPLES[n])).toEqual([]));
 
   it("what is on /dev/parts is one of them", () => expect(Object.keys(EXAMPLES).filter((n) => !state[n])).toEqual([]));
+
+  it("each part shown is in exactly one group, and the groups name nothing else", () => {
+    expect([...ORDER].sort()).toEqual(Object.keys(EXAMPLES).sort());
+  });
 
   it("one file for each part shown: parts.spec takes its pictures by these names", () => {
     const files = readdirSync(join(__dirname, "parts/examples")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(".tsx", ""));
