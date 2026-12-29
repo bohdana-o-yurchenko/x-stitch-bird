@@ -320,18 +320,8 @@ Names in a row 16, text 15, small controls 14, second lines 13, heads of columns
 
 ### 1.7 Motion (drawn 25 Dec for the editor, longer and on every page since 26 Dec)
 
-**29 Dec (G3): stronger, drawn 29 Dec, waits for the yes.** `F-motion` shows old, calmer and livelier beside each other; the pick is livelier, and the whole canvas moves with it. The tables below have the pick; the strength is only variables
-(`[data-mv=…]` in the canvas's `kit.css`), so another choice changes numbers, not parts:
-
-| | Old | Calmer | Livelier (pick) |
-|---|---|---|---|
-| press: gives, springs back | by 1.5 % | 120 ms, 2.5 % | 150 ms, 5 % |
-| base / slow / out | 200 / 320 / 160 | 190 / 300 / 140 | 230 / 380 / 150 |
-| pop from / rise from / slide from | .96 / 12 px / 32 px | .92 / 20 / 44 | .84 / 36 / 64 |
-| a small sign from | .8 | .7 | .5 |
-| rows: too far and back; one after another | – ; together | 2 %; 20 ms | 4 %; 30 ms (200 ms in all at most) |
-| ease-out | .2 .8 .2 1 | .2 .9 .25 1 | .3 .8 .3 1 |
-| ease-snap (rows, signs) | = ease-out | .25 1.25 .5 1 | .32 1.36 .6 1 |
+**29 Dec (G3): stronger, chosen: the livelier of two strengths** ⇒ replaces 120 / 200 / 320 with "no bounce". What `globals.css` and `kit/motion.ts` get besides the times below: `--ease-out` .3 .8 .3 1 · `--ease-snap` .32 1.36 .6 1
+(rows, small signs) · the press springs back with .3 2.4 .5 1 · pop from .84 · rise from 36 px · slide from 64 px · a small sign from .5 · rows 30 ms apart, 200 ms in all at most.
 
 One set for the whole system, live on the canvas: Foundations, board `F-motion`. Names as in the app's `src/ui/kit/motion.module.css`.
 A new screen takes from it, never makes its own.
@@ -339,7 +329,8 @@ A new screen takes from it, never makes its own.
 | Motion | What it does | In / out | Editor | Elsewhere | In the app |
 |---|---|---|---|---|---|
 | Pop | grows from .84 at the corner of its button | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner |
-| Rise | up by 36 px, no overshoot; the page behind dims | slow / out | every dialog, toast | every dialog, toast | `riseIn`, `riseOut` |
+| Open | a dialog comes out of the button that opens it, whole after a third of the way, and goes back into it; no overshoot; the page behind dims (drawn 29 Dec, to be looked at) | slow / 1.3 × out | every dialog a button opens | the same | new: the press gives `Modal` its place |
+| Rise | up by 36 px, no overshoot | slow / out | a toast; a dialog a key opened, or one in another's place | the same | `riseIn`, `riseOut` |
 | Fade | in the same place | base / out | a section's content, ✓ saved, a warning | after a skeleton, a tab's content | `fadeIn`, `fadeOut` |
 | Slide | 64 px: deeper from the right, back from the left | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog | `slideIn`, `slideBack` |
 | Side | a panel from its edge; what is beside it moves with it | slow / base | the side panel (K) | panels that open over a page | new |
@@ -369,7 +360,7 @@ One tempo on every page, the editor too; the app still has the old numbers (`glo
 
 | What happens | Motion | Step | In the app |
 |---|---|---|---|
-| Something new comes | fade; by its button pop; dialog, toast rise; on a phone sheet; a panel side | base, slow | `usePresence` + the classes above |
+| Something new comes | fade; by its button pop; a dialog out of its button; a toast rises; on a phone sheet; a panel side | base, slow | `usePresence` + the classes above |
 | Something goes | the same way back, as a still picture; the page is free at once | out | `usePresence` |
 | One thing takes the place of another | the old one leaves first; the new one starts at .6 of its time: never two texts on each other | out, base | new: a delay on `fadeIn` |
 | A row changes its place, or its neighbour goes | every row glides to where it is now | slow | `smoothly()`, `useLeavingList`; rows keyed by id, never by index |
@@ -399,6 +390,7 @@ On the canvas all this is one file, `motion.js`: it compares the page before and
   once, and the stitch goes where the pointer is.
 - **What closes is gone at the press**: it can't be pressed and covers nothing; only its picture fades. Anything can be pressed again halfway.
 - Only `transform` and `opacity`; two sizes change, what unfolds and a ground around it. Ease-out in, ease-in-out out; a small overshoot only for what is pressed, rows and small signs, never for dialogs, panels or the chart. **At rest nothing has a transform**: a menu inside would open in the wrong place.
+- **One folds, the next unfolds** (a check's marks): the same time and the same curve, so what is below stays still; the ground goes with its content. Never hold a ground's height (`useGrowing`) while a fold inside it moves: it stays empty and then jumps (seen on the canvas, 29 Dec).
 - A far row isn't travelled to: the tint and the rows that were out of view just fade.
 - **Reduced motion**: only fades, 80 ms in, 60 out; no travel, unfolding or shaking. The words, the red field and the row in view stay.
 

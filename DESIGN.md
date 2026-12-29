@@ -352,7 +352,7 @@ thousands and before %.
 
 ## Layout
 
-- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (drawn 29 Dec, waits for the yes; the app: 1344 without panels). Only the editor has no margins.
+- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (chosen 29 Dec; the app still has 1344 without panels). Only the editor has no margins.
 - **Rhythm**: 4 a label and its field, 8 buttons side by side, 12 an icon and its words, 16 small gaps, 24 inside dialogs. Much air
   before a section and little after its name: 44 and 12.
 - **Side panels** (laptop only): 276 for a list to choose from, 312 to 372 (26 % of the window) for a project and the account, 328 on the right for what is
@@ -496,7 +496,7 @@ Things say where they came from, leave faster than they arrive, and never make t
 | out | 150 ms | menus, dialogs, toasts and rows that leave |
 | chart | 140 ms | zoom and fit by a button |
 
-The numbers are the livelier strength of 29 Dec, drawn on `F-motion` beside a calmer one; it waits for the yes, the app still has 200 / 320 / 160.
+The numbers are the livelier strength, chosen 29 Dec; the app still has 200 / 320 / 160. A dialog comes out of the button that opens it and goes back into it.
 
 Ease-out in, ease-in-out out. Rows go one after another, 30 ms apart, 4 % too far and back; dialogs, panels and the chart never overshoot. Hover never moves the thing pointed at. Only `transform` and `opacity`; two heights change, a fold and a ground round it. Nothing just appears, and nothing performs when a page opens. With reduced motion only
 fades stay, 80 ms in and 60 out.

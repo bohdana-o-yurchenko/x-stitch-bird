@@ -24,7 +24,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [F-space](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-space) | Space, radii, heights, icons | 1180 × 756 |  | 3.1 |
 | [F-press](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-press) | What can be pressed | 1180 × 712 |  | 3.1 |
 | [F-icons](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-icons) | One action, one icon | 1180 × 1469 |  | 3.4a |
-| [F-motion](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-motion) | Motion · every one of them, live | 1400 × 6505 | 5 | 3.2 |
+| [F-motion](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-motion) | Motion · every one of them, live | 1400 × 5800 | 5 | 3.2 |
 | [F-shadow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-shadow) | Shadows: two | 1180 × 228 |  | 3.1 |
 | [F-themes](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-themes) | Five colours, light and dark | 2516 × 1142 | 2 | 3.1 |
 | [F-theme-937](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-theme-937) | 937: green, light and dark | 1400 × 1316 |  | 3.1 |
@@ -32,8 +32,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [F-theme-550](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-theme-550) | 550: violet, light and dark | 1400 × 1316 |  | 3.1 |
 | [F-theme-3350](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-theme-3350) | 3350: rose, light and dark | 1400 × 1316 |  | 3.1 |
 | [F-theme-900](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-F-theme-900) | 900: orange, light and dark | 1400 × 1316 |  | 3.1 |
-| [S1-projects-web-wide](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-web-wide) | 1920 · Projects: one column of rows, my pick | 1920 × 1455 | 2 |  |
-| [S1-projects-web-wide-two](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-web-wide-two) | 1920 · Projects, the other way: two columns of rows | 1920 × 1100 | 2 |  |
+| [S1-projects-web-wide](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-web-wide) | 1920 · Projects | 1920 × 1455 | 2 |  |
 | [S3-floss-web-wide](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S3-floss-web-wide) | 1920 · Floss: bar and panels to the edges | 1920 × 1000 | 2 |  |
 | [S2-project-web-wide](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-web-wide) | 1920 · A project | 1920 × 1042 | 2 |  |
 
@@ -447,4 +446,5 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [Brand-logo](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-logo) | The logo: the soaring stork | 2080 × 1230 | 2 |  |
 | [Brand-logo-themes](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-logo-themes) | The logo in the ten looks, nothing behind it | 2080 × 1280 | 2 |  |
 | [Brand-storks](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-storks) | The storks of the empty and error pages | 2080 × 680 | 2 |  |
+| [Idea-stork-stories](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-stories) | To choose · The storks of the empty and error pages: new poses, new stories | 2080 × 4624 | 8 |  |
 | [Brand-start-pattern](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-start-pattern) | The start pattern: “Лелека”, with every kind of stitch | 1500 × 1200 |  |  |
