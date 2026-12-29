@@ -67,7 +67,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | G1 | One frame for the bar and the pages | canvas | approved 29 Dec, one column (S1-projects-web-wide) |
 | G2 | When a hint shows | code | 7a56825 |
 | G3 | The new motion set | canvas | 60f6b1d, 4dc781f; **approved 30 Dec**. “Hand over” comes with R1 |
-| G4 | Rows that vanish or jump | D, after G3 | @@; a project’s materials, its things to get, colours typed by hand, the side panel’s sections, the key and its form, Print’s charts; a dialog grows with what is in it |
+| G4 | Rows that vanish or jump | D, after G3 | 77a4591; a project’s materials, its things to get, colours typed by hand, the side panel’s sections, the key and its form, Print’s charts; a dialog grows with what is in it |
 | G5 | Our own dropdown | canvas | approved 29 Dec (Select-states) |
 | G6 | The side panel's top edge | code | af07205 |
 | G7 | "+ ‹thing›" on every add button | code + canvas only | f935e54; the canvas’s words drawn 29 Dec |
