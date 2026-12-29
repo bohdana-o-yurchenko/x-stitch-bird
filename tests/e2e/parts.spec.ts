@@ -101,11 +101,11 @@ test.describe("contents and playgrounds", () => {
     await openParts(page);
     const button = page.getByTestId("play-Button");
     await button.getByTestId("knob-label").getByRole("textbox").fill("Нова назва");
-    await button.getByTestId("knob-disabled").getByText("disabled").click();
+    await button.getByTestId("knob-disabled").getByRole("switch").click();
     await expect(button.getByRole("button", { name: "Нова назва" })).toBeDisabled();
     const stepper = page.getByTestId("play-Stepper");
     await stepper.getByRole("button", { name: "Більше" }).click();
-    await expect(stepper.getByTestId("knob-value").getByRole("textbox")).toHaveValue("2.5");
+    await expect(stepper.getByTestId("knob-value").locator("input")).toHaveValue("2.5");
   });
 
   test("bare has no contents and no playground; play=1 brings the playground", async ({ page }) => {
