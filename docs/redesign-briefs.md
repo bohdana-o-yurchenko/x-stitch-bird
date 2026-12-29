@@ -224,7 +224,7 @@ Folder `MAIN/.claude/worktrees/redesign-h` (new), branch `redesign-h`, port 3217
 
 **Round 7, side by side:** H1b, H2a, H2b (two worktrees more: from `redesign`, `pnpm install --frozen-lockfile`). They share `dialogs/`: each touches only the files its brief names, and adds its texts beside its own. Done 2026-12-29.
 
-**Round 8:** H1c alone (it changes what nearly every e2e opens). **Round 9:** I3, the very last. All e2e in three shards, each in its own worktree (`--shard=1/3 --workers=3`, own port): 5 minutes. Known picture failures till the person's yes: `shareDrawing` (10) and 37 of `parts` (28 pictures never recorded, 9 changed in earlier rounds).
+**Round 8:** H1c alone (it changes what nearly every e2e opens). Done 2026-12-29. The great tit is in `ui/landing/chickadee.ts`: when I3 stops drawing it, it moves to `tests/support/`. `looks.spec` has 18 stale tests from earlier rounds (`side-*`, `replace-colour`): the end of the phase. **Round 9:** I3, the very last. All e2e in three shards, each in its own worktree (`--shard=1/3 --workers=3`, own port): 5 minutes. Known picture failures till the person's yes: `shareDrawing` (10) and 37 of `parts` (28 pictures never recorded, 9 changed in earlier rounds).
 
 ## H1b · The files' and the pictures' dialogs (logic)
 Folder `MAIN/.claude/worktrees/redesign-h`, branch `redesign-h` (first `git merge --ff-only redesign`), port 3217. One stage.
