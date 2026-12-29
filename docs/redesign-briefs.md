@@ -224,7 +224,7 @@ Folder `MAIN/.claude/worktrees/redesign-h` (new), branch `redesign-h`, port 3217
 
 **Round 7, side by side:** H1b, H2a, H2b (two worktrees more: from `redesign`, `pnpm install --frozen-lockfile`). They share `dialogs/`: each touches only the files its brief names, and adds its texts beside its own. Done 2026-12-29.
 
-**Round 8:** H1c alone (it changes what nearly every e2e opens). Done 2026-12-29. The great tit is in `ui/landing/chickadee.ts`: when I3 stops drawing it, it moves to `tests/support/`. `looks.spec` has 18 stale tests from earlier rounds (`side-*`, `replace-colour`): the end of the phase. **Round 9:** I3, the very last. All e2e in three shards, each in its own worktree (`--shard=1/3 --workers=3`, own port): 5 minutes. Known picture failures till the person's yes: `shareDrawing` (10) and 37 of `parts` (28 pictures never recorded, 9 changed in earlier rounds).
+**Round 8:** H1c alone (it changes what nearly every e2e opens). Done 2026-12-29. `looks.spec` has 18 stale tests from earlier rounds (`side-*`, `replace-colour`): the end of the phase. **Round 9:** I3, the very last. All e2e in three shards, each in its own worktree (`--shard=1/3 --workers=3`, own port): 5 minutes. Known picture failures till the person's yes: `shareDrawing` (10) and 37 of `parts` (28 pictures never recorded, 9 changed in earlier rounds).
 
 ## H1b · The files' and the pictures' dialogs (logic)
 Folder `MAIN/.claude/worktrees/redesign-h`, branch `redesign-h` (first `git merge --ff-only redesign`), port 3217. One stage.
@@ -260,3 +260,5 @@ Folder `MAIN/.claude/worktrees/redesign-h3` (new), branch `redesign-h3`, port 32
 Folder `redesign-h` (first `git merge --ff-only redesign`), port 3217, alone. L21: build-plan §5.
 - `src/core/pattern/demo.ts` (112 × 126, from the canvas: board `Idea-start-pattern`); a design already begun stays what it is; nothing stored changes.
 - Nearly every e2e opens the demo and counts on it ("451 full", 60 × 60, DMC 798): keep today's one as a fixture that `openEditor` loads, so that the tests stay as they are; one new test opens the real start design.
+
+**Round 9:** I3 alone, built by the keeper (one task; most of it a drawing engine, no page of parts). Done 2026-12-29. The great tit moved to `tests/support/`. Drawn whole at 1440 × 8100 it is the board's picture but for the editor's window, which is made of the app's real parts. **Not to be released before B5 is answered** (who gets the stitcher role from "Почати проєкт"). Left of phase 4: its end (contact sheets, the stale `looks.spec` tests, the person's look).

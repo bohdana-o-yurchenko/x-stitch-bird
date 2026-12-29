@@ -63,6 +63,18 @@ for (const path of ["/en", "/en/start", "/en/editor", "/en/stitches", "/en/help"
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
+// the landing's first screen has its size before the first paint, however wide the window
+for (const [width, height] of [[1920, 1080], [1280, 590], [720, 900], [390, 844]] as const)
+  test(`the landing at ${width} × ${height} doesn't shift while it loads`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "sizes of its own");
+    await page.setViewportSize({ width, height });
+    await watchShifts(page);
+    await page.goto("/uk");
+    await settle(page);
+    const r = await shifts(page);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
 for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/projects", "/en/projects/stats", "/en/projects/stats/2026-01", "/en/account", "/en/receive", "/en/stats", "/en/access", "/en/editor"])
   test(`signed in, ${path} doesn't shift while it loads`, async ({ page }) => {
     await watchShifts(page);

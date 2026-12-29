@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { afterSignIn, backTo, PAGES, startOf, type Visitor } from "@/core/nav/pages";
+import { afterSignIn, backTo, PAGES, startOf, startsProject, type Visitor } from "@/core/nav/pages";
 import type { RoleId } from "@/core/access/access";
 import { lastKnownAccess } from "@/editor/access";
 import { useRouter } from "@/i18n/navigation";
@@ -41,7 +41,9 @@ export function StartPage() {
     const signIn = query.has("sign-in");
     // signed in on a page of a role (useAfterSignIn): back there, or home when it isn't theirs
     const back = backTo(query.get("back"));
-    const go = (w: Visitor) => router.replace((back && afterSignIn(back, w, mode)) || target(query.get("to"), w, mode));
+    // "Start a project" on the landing: on to Projects, or home without that role
+    const to = back ?? (startsProject(window.location.search) ? PAGES.projects.path : null);
+    const go = (w: Visitor) => router.replace((to && afterSignIn(to, w, mode)) || target(query.get("to"), w, mode));
     // the landing page's Sign in: the dialog here; signed in, on to the main page (not the editor)
     // (come from a page that asked to sign in, the session is a moment late: what that page said stays, no dialog again)
     if (signIn && !isPending && !who.signedIn) return back ? undefined : openSignIn();
@@ -54,7 +56,8 @@ export function StartPage() {
   }, [known, who, mode, router, isPending, openSignIn]);
   // come to sign in, signed out: asked on the page too (the dialog may be closed)
   const asked = useSyncExternalStore(() => () => {}, () => new URLSearchParams(window.location.search).has("sign-in"), () => false);
+  const project = useSyncExternalStore(() => () => {}, () => startsProject(window.location.search), () => false);
   // till the account says where to (the spinner comes after a second)
   if (!asked || isPending || who.signedIn) return <Waiting />;
-  return <SignInFirst title={t("title")} body={t(tablet ? "whyProjects" : "why")} onSignIn={openSignIn} />;
+  return <SignInFirst title={t("title")} body={t(tablet || project ? "whyProjects" : "why")} onSignIn={openSignIn} />;
 }

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
-import { chickadeePattern } from "../../src/ui/landing/chickadee";
+import { chickadeePattern } from "../support/chickadee";
 
 /**
  * The editor as the page exposes it (`window.__xbird`, set in ui/EditorApp.tsx) — typed loosely, for what tests reach
