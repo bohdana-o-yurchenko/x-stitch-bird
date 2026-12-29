@@ -20,7 +20,7 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 | B2 | Laptop and phone together? | **Shared parts for both at once; then laptop pages; then phone.** The phone stays off in production till its phase ends | **Yes, laptop first** (2026-12-26) |
 | B3 | Someone has the old theme terracotta or black: what do they get? | terracotta → 900 orange, light; black → 937 green, dark. The rest: olive → 937 light, royal → 797 light, rose → 3350 light, dark → 550 dark | **terracotta → 900 light; black → 797 blue, dark**; the rest as recommended (2026-12-26) |
 | B4 | A sync conflict names the device and the time, and can be undone (L9) | **Yes.** The server already stores both; its answers get optional fields. No migration expected | **Yes** (2026-12-26) |
-| B5 | "Почати проєкт" on the landing needs the stitcher role to be given by itself (L20) | Build the landing with the button; **decide who gets the role before the release**. Until then it can't go live | |
+| B5 | "Почати проєкт" on the landing needs the stitcher role to be given by itself (L20) | Build the landing with the button; **decide who gets the role before the release**. Until then it can't go live | **Everyone gets the stitcher role by default once they sign in** (2026-12-29). Built in 4b |
 | B6 | The landing in dark themes; the app's icon and favicon | Landing: **always light**, as drawn. Icon: the new logo | **As drawn** (2026-12-26) |
 | B7 | How many pages at the same time? | **One pilot page first, then up to 4 lanes at once** (this computer: 12 cores, 24 GB; each lane builds the app and runs Chrome) | **Yes** (2026-12-26). **Changed 2026-12-27: no pilot**, up to 4 lanes at once from the start, all run by one session |
 
@@ -48,7 +48,7 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 ## 3. Order
 
 ```
-0 Prepare ─ 1 Words ─┬─ 2 Logic (no looks) ─────┬─ 4 Laptop lanes, parallel ─ 5 Phone ─ 6 The whole
+0 Prepare ─ 1 Words ─┬─ 2 Logic (no looks) ─────┬─ 4 Laptop lanes, parallel ─ 4b The second look ─ 5 Phone ─ 6 The whole
                      └─ 3 Foundations and parts ┘
 ```
 
@@ -109,7 +109,7 @@ Magic wand, which work there · L19 the copy sign on the row pointed at (today t
 | L17 ✓ | Greyed tools are really off (`disabled`), and say why | `header/ToolBarView.tsx`, the live and picture-editing modes | no |
 | L18 ✓ | Signing out → landing; signing in on a page the role lacks → home; app check only in the designer's menu | `useSignOut`, `staysAfterSignIn`, `core/nav/pages.ts` | no |
 | L19 ✓ | Codes copy in Ordering, "Купити", "Усі"; "?" opens the question about the open tab or view | `useCopyCode`; the map is in redesign-decisions.md (26 Dec), each address must exist in the help | no |
-| L20 | The stitcher role by itself for who comes from "Почати проєкт" | `server/access.ts`: "never stitching, which is only given by hand" | **roles: B5** |
+| L20 | The stitcher role by itself for who comes from "Почати проєкт" | `server/access.ts`: "never stitching, which is only given by hand" | **roles: B5**, answered: everyone, by default. In 4b |
 | L21 | The start pattern is "Лелека" (112 × 126) | the sample pattern; a new fixture; old designs stay | no |
 
 ---
@@ -182,6 +182,13 @@ copies are deleted in the same task. Marked *lane*: the part is ready, and the p
 ### Phase 4 — Laptop pages
 All lanes, up to 4 at a time (B7): Sonnet agents, run by one Opus session that keeps the parts and merges. The keeper looks at each lane beside the canvas and merges it. → **You look** once, at the end of the phase (2026-12-27), at a page with every screen beside its board.
 First A, C, D, E; then G and I, B after A, F after B, H after E, the landing last.
+
+### Phase 4b — The second look
+Added 2026-12-29. What the person found by using the app, the answers to phase 4's questions, the comments on the canvas, and small last changes of the design, as one list:
+[redesign-findings.md](redesign-findings.md). Sorted and approved (4b.1) → what changes the design is drawn on the canvas and approved (4b.2) → built, global faults first, then page by
+page (4b.3); parts for laptop and touch at once, so phase 5 starts from the final ones. It repeats until the person says yes; `looks` and `shareDrawing` are recorded after that.
+
+**Done when:** every line of the list is built, in BACKLOG, or dropped by the person's word, and all e2e are green.
 
 ### Phase 5 — Phone and tablet
 Shell first (P4 of mobile-parity-plan.md), then lanes in parallel: projects · a project · stash · stats · Я, sync, received, texts. The old `ui/mobile` screens are

@@ -1,0 +1,255 @@
+# Redesign — the second look: what to fix
+
+The list for phase 4b of [redesign-prompts.md](redesign-prompts.md). Part 1 is the person's; part 2 comes from `redesign-pictures/phase4/questions.md` (not in git); part 3 is filled in by step 4b.1.
+
+## 1. The person's findings
+
+One line each, in any words: **where** (page, theme; phone and tablet pages are phase 5) · **what is wrong** · a screenshot if it helps (put it in `docs/redesign-pictures/phase4b/`).
+Not sure where it belongs: put it anywhere, 4b.1 sorts it.
+
+**Global** (the same thing on many pages)
+i want new design for animations 
+where animations are currently added : need it smoother and more fluid. let's go away from the standard bullshit. let's make the animations visible to the user. just not slow anought for them to irritate. 
+The other global ones (hints, page width, dropdowns, "Куплено", the list of checks) and the canvas comments of 29 Dec: part 3.
+
+
+
+- 
+
+**Bugs** (doesn't work)
+- 
+
+**Missing** (was there, or is drawn, and isn't)
+- 
+
+**Tiny** (a gap, a colour, a word)
+- 
+
+**To redesign** (built as drawn, but I want it different)
+- 
+
+## 2. Answers to the questions of phase 4 (2026-12-29)
+
+**To do**
+
+| № | What | Task |
+|---|---|---|
+| 1 | Everyone gets the stitcher role by default once they sign in (B5, L20). A change of `server/access.ts`: unit test first; say what happens to accounts that exist and have no role | I3 |
+| 2 | "Too many attempts" at sign-in: a sentence of our own, uk and en; add it to the canvas | D2 |
+| 3 | Drop "in your stash: …" in a colour's panel while designing | C1 |
+| 3 | Drop the maker under a tile in Projects, gallery by status | A1 |
+| 5 | New project from a file, the account is full: as drawn, the project is created without the file, and the person is told | A2 |
+| 6 | A stash amount slid to a number counts the same as a typed one in a conflict | C2 |
+| 8 | The key's button says "+ Додати" | E2, E3 |
+| 11 | What a design uses: the switches of stitches show the key's drawings. Check whether H1 already did it | C4 |
+| 12 | **Redesign.** The key form: no sorting; the filter by series stays, perhaps inside the brand dropdown. On the canvas first | E3 |
+| 16 | Drop the tip about a star cut out of a circle | E3 |
+| 21 | Privacy policy: the first words as drawn, a new date, both languages | I1 |
+| 29 | Pattern Keeper shows quarter stitches by a half stitch: find out if it is a bug (wrong file) or only the drawing in the dialog. A bug: into BACKLOG | H1b |
+| 30 | Print: the switches look different from the others; no border | H2b |
+
+**Answered later:** 9, app check, how a problem looks in the file: always in view in the card, without a fold (R1).
+
+**Stays as built:** 3 ("≈ N днів" in Projects), 4, 7, 10, 13, 14, 15, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 30 (the arrows).
+
+## 3. The whole list, sorted (step 4b.1)
+
+**Begun 2026-12-29**: the person's five global points and their 20 canvas comments of 29 Dec, each checked in the code and, unless it says otherwise, seen in the app (`next dev`, commit d05993a).
+**Not sorted in yet**: part 2. Pictures: `docs/redesign-pictures/phase4b/` (not in git), named by the line's number.
+Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once (4b.3) · **canvas only** = the app is right, the board isn't.
+
+### Global
+
+**G1. The bar and the pages have different widths** · canvas, then code
+- Seen: right at 1440 (every board is 1440 wide), wrong on anything wider. Where things start on a 1920 window:
+
+| | the bar's logo | the content |
+|---|---|---|
+| Projects, Designs, "Щось не так?" | 288 | 288 (a column of 1344 in the middle) |
+| Floss, Beads, Fabrics, Stitches, app check, a project, Stats, account, help | 288 | the side panel at **0**, its words at 48; the right panel ends at 1920, the bar at 1632 |
+
+- Cause: `common/pageBar.module.css` `.bar` and `list.module.css`, `home.module.css`, `stats.module.css`, `access.module.css` each write `max-width: calc(1344px + 2 * var(--page-margin))`; pages with a
+  `SidePanel` have no limit at all. Two layouts, one bar.
+- Fix: one frame for the bar and every page, as one token, not five copies. Suggest: **the bar and the panels both go to the window's edges** (margins 48), and pages without a panel use the same margins, up to a
+  limit still to be drawn. The other way (everything, panels too, held in the middle) leaves panels floating away from the window's side.
+- To draw: Projects, Floss and a project at **1440 and 1920** side by side; Projects needs its own answer for a wide window (its columns, not only longer lines). From now on a page's board says what happens past 1440.
+- Test: `layout.spec.ts` at 1920: the logo and the first word of the page stand on one line, and so do the account button and the page's right edge.
+- Comments: "aspect ratio… must be unified" (S1-projects-web), "toolbar is much more narrow and NOT aligned with the side panel" (S3-floss-web-dark).
+
+**G2. When a hint shows** · code · answered (1)
+- Now: one number for everything, `DELAY_MS = 100` in `common/Tooltips.tsx`. Too fast on pages: crossing a list opens hint after hint.
+- Fix: two times, both in that one file: **500 ms** for the whole app, **150 ms** in the editor's top toolbar, its side panel and the bottom bar of signs. Not a prop on every button: each of the three marks
+  itself once (e.g. `data-hints="quick"`) and `Tooltips` looks for it with `closest`. By keyboard: at once, as now.
+- Touches: `editor.spec.ts:547` ("tooltips appear quickly"), `parts.spec.ts` 569–603 and 992, DESIGN.md (the step "fast… a hint").
+
+**G3. Animations: visible, polished, snappy, fun** · canvas, then code
+- This **replaces** rule 10 of redesign-style.md ("Motion you don't notice"), its "no effect that draws attention to itself", and DESIGN.md's "felt rather than noticed" and "no bounce".
+  Change them with the boards, or the next lane builds the old rule.
+- The idea to draw from: **thread**. A thing is pulled into place and settles, like a stitch drawn tight. One idea for all of it, not a new effect per page. Fun comes from things the person already sees moving with
+  character (the row, its sample, the sign, the number), never from added decoration.
+- What to set:
+  - Press: answers in 100–150 ms and can be felt (the button gives a little, then springs back).
+  - Menus, lists, pop-ups: 180–240 ms, from their button, a clear start (today .96 and a fade: almost nothing to see).
+  - Dialogs, panels, rows changing places: 280–400 ms, a longer way than today's 12 px.
+  - **A small overshoot (2–4 %) that settles: yes** for what is pressed and for rows; never for dialogs, never on the chart (answered, 2).
+  - Several rows at once: one after another, 20–30 ms apart, 200 ms in all at most.
+  - Leaving stays faster than arriving; a second press halfway goes on from where it is.
+  - One moment per page that is really its own: "Куплено", a cross count going up, a project changing its status, a check marked. The three long moments ("Готово!", "Позначити зібраним", sharing) stay.
+- What stays: on the chart everything is there at once; typing and dragging never wait; nothing performs when a page opens; only `transform` and `opacity` (heights by `unfold`, `useGrowing`); reduced motion keeps the fades.
+- **Hover never moves the thing pointed at or its neighbours**: only something inside it moves.
+- To draw: the board `F-motion` anew, live, old beside new, two strengths to choose from (calmer, livelier). Then the parts, not page by page: `globals.css` `--dur-*`, `--ease-*`, `kit/motion.module.css`, `kit/motion.ts`
+  (its `DUR` and `EASE_OUT` are copies of the tokens: change both). `motion.test.ts`, `motion.spec.ts`.
+- Check with filmstrips (normal and reduced motion), not by one screenshot.
+
+**G4. Places with no animation at all** · code, with G3's set (the person adds more places here)
+- **"Куплено" in a project's materials — the most wanted.** Seen: 3 rows, one frame later 2; the row is gone and the ones below jump up 60 px. The toast is the only sign (`G3-buy-*.png`).
+  - Cause: `useChange().run` slides rows only with `{ smooth: true }`, and only projects' status, order and finishing pass it (`useProjectGroups`, `useProjectPage`, `useFinish`). Nothing in materials does; `ColourTableView` gives `GetRow`
+    no `slideAs`, so even then nothing would be known by name.
+  - Wanted: the row answers the press (its state becomes "Куплено"), then: it leaves the list → it goes out and the rest close up; it goes to another place ("Готові кольори", "В дорозі") → it travels there; that group is
+    folded → towards its line, whose count changes. Undo brings it back the same way.
+  - The same in: "Уже замовлено", "Прийшло", the fabric (`FabricCardView`), "Що роздобути" (`ExtrasView`), changing Kit / Stash, `ColourRows`. "Замовлення" already slides (`OrderingView`, `useSlidingList`): use its way; not watched in the app yet.
+- **Built but used nowhere**: `useGrowing` (a ground with more or less in it), `motion.after` (one text in place of another). `useLeavingList` serves only toasts; `sideIn` only the materials' panel. So 1.7's table is half built: grounds,
+  rows and swapped texts still jump.
+- Found on the way: opening a section in the editor's side panel (`SidePanelView`), opening and moving a chart in Print (`PrintView`: `isOpen &&`), deleting a colour of the key, the card of a check (R1), every native dropdown (G5).
+- From the person: …
+
+**G5. The dropdown is the browser's own** · canvas, then code
+- Now: `kit/Select.tsx` is a native `<select>`: the field is ours, the list that opens is the system's grey one, with no animation and no way to style it. It is in about 25 places (sorting, grouping, maker, type, page, size, years, currency, print…).
+- Fix: inside `Select` only, so every page gets it at once and its props stay: our own list in what floats (`--float`, `--shadow-float`, `popIn` from the field, as wide as the field at least), the chosen one tinted with ✓. The look is there:
+  `Menu match`, as in `StatusSelect`. **On a phone and a tablet too** (answered, 3): a sheet there, as menus do.
+- Must keep: arrows, Home / End, typing the first letters, Enter, Esc, Tab; a long list scrolls to the chosen one; `role="combobox"` + `listbox` (lint allows them only in the kit); groups and disabled options; children `<option>`s
+  still work or are all moved to `options`.
+- Cost to mind: e2e use Playwright's `selectOption` in 19 spec files, which works only on a native select: one helper in `helpers.ts` first.
+- To draw: `Select-states`: closed, open, pointed at, chosen, long, near the window's bottom, sm / md / lg, the phone's sheet, light and dark. CLAUDE.md's "`Select` (native)" changes with it.
+
+**G6. The side panel has no top edge** · code · `B4-panel-top-app.png`, `-board.png`
+- Seen on Floss; the same part on every page with a `SidePanel`: the soft line goes down the side and stops at the corner; on the board it runs along the top too.
+- Cause: the line is a 1 px ring outside the panel (`--shadow-panel`), and the panel stands at the very top of `.scroller` (`page.module.css`, `overflow-y: auto`), which cuts everything above it.
+- Fix: the line inside the panel, or the panel 1 px lower. Once, in `sidePanel.module.css`. Comment: "misses the top border OR it gets overflown": the second.
+
+**G7. "+ ‹thing›" on every add button** · code
+- "+ Новий проєкт" → **"+ Проєкт"** (`projectsPage.add`; the dialog's title stays "Новий проєкт", `newTitle`). The same fault on Designs: "+ Новий" → **"+ Дизайн"** (`home.new`, `NewMenu.tsx`; its items "Порожній дизайн", … stay).
+- Right already: Муліне, Бісер, Тканина, Стібок. The key's button: part 2, № 8. Both languages; the canvas too; `add` is also the phone's `aria-label`; specs that find the buttons by name.
+
+**G8. A new design's cloth is transparent: it follows the theme** · canvas, then code · answered (4) · **a new optional field in the design**
+- The person's rule: a new design has no real fabric, only an abstract cloth of N count. So every new design starts **transparent**: the cloth takes the theme's tone. A colour set by hand, or a real fabric: that colour, always.
+- **A colour is a colour**: designs made before keep their cream cloth in every theme. Nothing is guessed from the colour; only the new field says "transparent".
+- The field: optional, only ever `true` (e.g. `clearCloth`), in the `.xbird` and the account's copy. Without it: the design's own colour. `fabric` still holds `#F7F4EC` beside it, so older versions of the app show cream and nothing breaks.
+  An optional field raises neither `XBIRD_VERSION` nor `SCHEMA`, no migration (SPEC and the commit's notes name it).
+- Where it is turned on: in the **actions that start a design** (`newPattern`, `emptyPattern`, `startDesign`), also with "Like this pattern" and a preset. **Never in `createPattern`**: `parsePattern` starts from it, so every old file would turn transparent.
+- It goes off with a colour set by hand or a real fabric (`setPatternSettings`). Mind: an older app keeps the field it doesn't know (`Pattern.extra`) while its person changes the colour. So it counts only while there is no `fabricRef` and
+  `fabric` is still `#F7F4EC`; turning it on puts that colour back.
+- **Where the person sets it: only the side panel, "Тканина" → "Загальна"**: a tick "Прозора" by "Колір" (`Check`), on in a new design. Ticked: the colour field is disabled, its place stays. Unticked: cream, and the colour can be chosen.
+  With "З каталогу" there is no tick. **New design's dialog: nothing is added.**
+- The tone: light in dark themes too, or black thread, symbols and the grid are lost; `S6-check-web-dark` has it already (pale violet on 550), `S6-check-web-marks` on 937. One token for each theme, the same for the app check (M3).
+  Check in all ten looks: the grid, DMC 310, DMC B5200 and the symbols can be told from the cloth.
+- Where it shows: the editor's chart (`render/chart.ts:71`, and 111, a darker tone of the cloth) and the key's icons (`KeyIcon.tsx`).
+- Where it doesn't: PDF, PNG, .oxs and shared or saved pictures use `#F7F4EC`: a file can't depend on the theme of whoever made it. Our own .oxs carries the field in `xbird_fabric`, as it does the real fabric.
+- To check when building: designs made from a photo, a PDF or another app's file. Suggest: a file that says its cloth's colour keeps it; a photo or a PDF says none, so transparent.
+- To draw: `S8-side-material` (its "Тканина") with the tick on and off; the editor in 937 and 550.
+- Tests: an old file without the field → cream in every theme; a new design → the theme's tone; colour by hand, a real fabric → stay; the tick there and back, undo; saved, synced and opened again → kept; exports as before.
+- Comment: "canvas color must be also dependent on the theme" (S8-editor-themes).
+
+### Bugs
+
+**B1. A hint at the very top, half of it cut off** · code · `B1-hint-cut.png`
+- Seen in the editor: the pointer on the edge of the side panel (the handle that changes its width): the hint stands at y = −13 over the toolbar.
+- Cause: `Tooltips.tsx` puts a hint above its element when there is no room below, and never checks the top. The handle is as tall as the window, so there is no room on either side.
+- Fix: keep the hint inside the window at the top too; for something taller than the window, by the pointer. The section's handle in the same panel has the same kind of hint. Unit or e2e test: no hint's box leaves the window.
+
+**B2. Dragging a project: the wrong status lights up** · code · `B2-drag-names.png`
+- Seen with 21 projects: the names of all the statuses come to the window's edge, 46 px apart. On a name the right one is tinted. **On the quiet line under it the next status is** ("першими отримують матеріали" of "Вишиваю" →
+  "На паузі"), and a drop there would go to that one. The tint also cuts through the quiet line.
+- Cause: in `group.module.css` `.beside > .head` has 21 px of empty room at its top (`padding-top`), and the names are stacked 46 px apart (`NAME` in `useDragNames.ts`): each name's empty room lies over the line of the one above.
+- Fix: while dragging, a name's target is what is tinted (name + its line), none over another; the tint round both lines. Test: every name and every line under it gives its own status, also with empty ones.
+- If the person meant something else by "the appearing list of all the states is broken when I start hovering": the status menu on a project's page was tried as well and is fine.
+
+**B3. The tint under a row is cut at both sides** · code · `B3-row-hover-cut.png`
+- Seen in a project's Materials (fabric, floss): square corners, the sample stands right on the edge. On the board the tint goes past the words and is round.
+- Cause: the rows go out of the column on purpose (`materials.module.css` `.table` −20 px, `.list` −12 px), but they are in a `Group`, and the fold cuts what sticks out (`motion.module.css` `.unfold > * { overflow: hidden }`).
+- Fix in the fold, not in the table: cut only while it moves, or cut with room at the sides (`overflow: clip` + `overflow-clip-margin`). Then look at every `Group` and `Disclosure` with rows in it.
+
+**B4. A square design is small in its square on a project's page** · code · not seen, worked out from the code
+- Cause: the account's picture of a design is about 240 px on its long side in whole pixels per cell (`uploadPreview`, `importExport.ts`), so a design of 121–240 cells is drawn 1 px per cell: 125 × 125 is a picture of 125 px. The frame is
+  about 316 px, and `ProjectHeadView.tsx:46` shows it at its own size (`fit="contain"` without `grow`).
+- Fix: `grow` there. The same without `grow`: `LinkRow.tsx:34`, `ProjectFilesView.tsx:44`. Lists and tiles use `cover` and are fine. If a design has much empty cloth round it, that stays: it is the design.
+- Test: a 125 × 125 design's picture fills the frame.
+
+**B5. ⇅: the word doesn't press, only the sign** · code · `common/PageBar.tsx`, `AppBrand.tsx`
+- Cause: "вишивальниця" is inside the link to the main page and hidden from screen readers; the switch is a separate `IconButton` beside it. So a press on the word leads home.
+- Fix: one button = the word + ⇅, with one hover and one name ("Перейти в режим…"); the link home is the stork + "пташечка-". Mind: the word's width changes while it rolls; under 1040 px the name hides and only ⇅ is left.
+
+### Missing
+
+**M1. Print: the switches** · code · `M1-print-switches.png` · the same as part 2, № 30
+- On the board the switches on a soft ground have no line, only the page's colour; in the app they have a line and no ground. All of them: presets, paper, direction, crosses, backstitch, shared rows.
+- Cause: the look exists (`Tabs soft`), Print doesn't ask for it. Suggest: `Card block` gives it by itself, as it does for fields and buttons, so nobody can forget. Then look at the other `Tabs` in a `Card block` or a `Notice`.
+
+**M2. Print: "Готую PDF…"** · code · `M2-print-making.png`
+- It is built and matches the board, but on an 18-page chart it was there for **0.2 s**, so it can't be seen; its bar is slower than the pages (12 of 18 said, a sixth filled).
+- Fix: once shown, it stays at least about 0.6 s and ends full, then the dialog closes; or, when the file is quick, the button only spins. Suggest the first. "Зупинити" is quiet on the board (words, no ground).
+
+**M3. App check: the chart's cloth follows the theme** · code · `R1-check-*.png`
+- On the board it is a tone of the theme, in the app beige in every theme: `CheckChart.tsx` draws with `defaultCanvasTheme` and the test design's own fabric. Asked on 25 Dec, drawn, never built. Only on screen: the files stay as they are.
+- The same token as G8.
+
+**M4. A stitch's "Дублювати" has the copy sign** · code · tiny
+- `StitchCard.tsx:40` still has `icon: "copy"`; floss, beads and fabrics have `duplicate`. Left from the open thread of 26 Dec.
+
+### Tiny
+
+**T1. The key's row: no double click, no hint** · code · `T1-key-hint.png`
+- Remove `onOpen` and `hint` from `KeyRow` as `KeyPanelView.tsx:19` passes them, and `rowTitle` in both languages. The hint also covers the next colour. Editing stays: the pencil on the row, the pencil by "Чим малюю".
+- Keep the other hint of that place ("not used by Autofill"), it explains a pale row. Look at `ReplaceKeyView`, help and tips for the words "double click". Four tests in `editor.spec.ts` open the form by `dblclick` (950, 1035, 1083, 1114).
+
+**T2. App check: "Перевірити інший застосунок" is as wide as the rows over it** · code
+- Now 208 px (48–256), the rows' tint 232 px (36–268), and the words almost touch its sides. Fix: the button goes out by `--block-out` as the tint does; the longest Ukrainian words must have their padding.
+
+**T3. The editor's bottom bar of signs, thinner** · canvas (small) · answered (5): the whole bar
+- `side.module.css` `.rail`: 43 px high (signs 34 + 4 + 4). Suggest signs of 30 (`sm`) and the bar about 36.
+
+**T4. Straightening a photo: no numbers at the corners** · canvas only
+- The app draws none. Remove 1 2 3 4 from `S9-straighten-web`.
+
+**T5. "≈ N днів" on projects that aren't being stitched** · canvas only
+- The app shows it already: planned, paused and wished-for (seen: "≈ 8 днів"), whenever the number of crosses is known. `S1-projects-web` and its parts show it only while stitching: add it. Agrees with part 2, № 3 ("stays").
+
+### To redesign
+
+**R1. App check: the card opens at the check itself** · canvas, then code
+- Seen: the card stands over the list and changes its height, so the list's top jumps: 134 px (none picked) → 288 (picked) → 418 (a problem) → 308 (another picked).
+- Wanted, as it was before: the picked row **becomes** the card in its own place in the list, the top stays still (the sum and its bar).
+- To draw: the row unfolds into the card (number and words stay where they are, the rest unfolds under them); "Усе добре" → this one folds with its ✓, the next one unfolds; the pressed place stays under the pointer as far as
+  possible; "Є проблеми" → the note unfolds in the card; picked on the chart → the list scrolls to it. Two cards never stand open.
+- Layout: the card is the only strong thing in the panel; the marked rows are quieter than the ones left. "Подробиці" (how it looks in the file) is always in view in the card, one quiet line without a fold (answered, 6; closes part 2, № 9).
+- Code: `CheckList.tsx` (the `picked` block over the list goes), `check.module.css` `.picked`; the scroll effect; `readerCheck.spec.ts`. No rule and no stored data change. Boards: `S6-check-web-marks`, `-dark`, `-parts`.
+
+**R2. The key form: the brand's list has its series** · canvas, then code · with part 2, № 12
+- Now: a button with the brand (`BrandMenu.tsx`, a flat list), and a second row under the search: a native dropdown of series and the button "За номером / За кольором" (`KeyColourPickerView.tsx`).
+- Wanted: one control. The list is the tree of the Floss and Beads pages (`Tree`, as in `MaterialsNavView`): brands with their counts, the open brand's series under it, each with its count.
+  - A press on a brand chooses all of it and unfolds its series; the list stays open. A press on a series chooses it and closes. The series is optional; a press on the brand again takes it off.
+  - The button says what is on: "DMC", "DMC · Étoile" (a long one ends in "…", the whole name in the hint).
+  - Stays in it: "в ключі" beside a brand, ✕ for a brand the key doesn't use, the field that adds a brand. Preciosa's "finishes" are its series.
+  - The second row goes, sorting with it: always by number.
+- Code: `useKeyColourPicker` has it all already (`branches`, `series`, `setSeries`). The two stay in one hook; `BrandMenu` gets the tree. `keyPicker.spec.ts`, `keyForm.spec.ts`. No stored data.
+- To draw: closed, open, a brand with many series, beads; a design with one brand: no button if the brand has one series, else the button with its series only (answered, 7; changes the decision of 25 Dec).
+- Settled already: the search is first and has the focus (25 Dec).
+
+### Answered by the person (2026-12-29)
+
+| № | Answer | Line |
+|---|---|---|
+| 1 | Hints: 500 ms everywhere; 150 ms in the editor's top toolbar, side panel and bottom bar | G2 |
+| 2 | A small overshoot for what is pressed and for rows; never for dialogs or on the chart | G3 |
+| 3 | Our own dropdown on a phone and a tablet too | G5 |
+| 4 | Every new design starts "transparent": the cloth follows the theme. A new optional field, a tick in the side panel's "Тканина", nothing in New design's dialog. Designs made before keep their colour; so do a colour set by hand and a real fabric | G8 |
+| 5 | The editor's whole bottom bar gets thinner | T3 |
+| 6 | App check: "Подробиці" always in view in the card | R1 |
+| 7 | The key form with one brand: the button is there if the brand has several series | R2 |
+
+### The canvas's older open threads (25–26 Dec)
+
+All were answered on the canvas then. Compared with the code now:
+- Built: the row of statuses is gone and names come to the edge (its bug: B2); the designer's panel for beads and fabrics; the editor's zoom in the app check; one padding for all side panels; the key form slides when its kind changes.
+- Not all built: copy and duplicate have two signs (M4).
+- **Not compared yet**: the app check has too much on it (goes with R1); the ground of "Порядок вишивання" in a stitch's panel; the colour of notices; the pop-up with all the symbols; the "broken rows" of Designs.

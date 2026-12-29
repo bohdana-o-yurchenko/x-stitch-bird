@@ -12,11 +12,11 @@ Do step 3.4a of docs/redesign-prompts.md
 | 2 | Opus, high | `claude --model opus --effort high` | rules and synced data |
 | **3.1–3.6** | **Opus, xhigh** | `claude --model opus --effort xhigh` | everything later stands on it |
 | 3.7, 3.8 | Opus, high | `claude --model opus --effort high` | built from finished parts |
-| **4, 5.2** | **one Opus session, high, that runs up to 4 Sonnet agents, high** | `claude --model opus --effort high` | you talk to one session; it answers the lanes, adds what a part lacks, merges |
-| 5.1, 5.3, 6.2 | Opus, high | `claude --model opus --effort high` | the shell, touch, a strict last look |
+| **4, 4b.3, 5.2** | **one Opus session, high, that runs up to 4 Sonnet agents, high** | `claude --model opus --effort high` | you talk to one session; it answers the lanes, adds what a part lacks, merges |
+| 4b.1, 4b.2, 5.1, 5.3, 6.2 | Opus, high | `claude --model opus --effort high` | the shell, touch, a strict last look |
 | 6.1, 6.3 | Sonnet, high | `claude --model sonnet --effort high` | clean-up |
 
-**You look** after: 3.4b, 3.8, phase 4 as a whole, 5.1, 5.2 as a whole, 6.2 (decided 2026-12-27: once at the end, not after every lane). The next step waits for your yes.
+**You look** after: 3.4b, 3.8, phase 4 as a whole, 4b.1 (the list), 4b.2 (the canvas), 4b.3, 5.1, 5.2 as a whole, 6.2 (decided 2026-12-27: once at the end, not after every lane). The next step waits for your yes.
 
 ---
 
@@ -233,7 +233,8 @@ the commit in Done, remove the worktree. One lane at a time. Don't wait for the 
 Keep for the end, in docs/redesign-pictures/phase4/ of the main folder: each task's pictures (937 light, 550 dark; 1440 and 720), and what differs from the canvas and why.
 The computer: 12 cores. Agents run e2e with --workers=2; while you run all e2e, start no new agent. A picture test that fails by a few pixels: run it again alone before calling it broken.
 End: every task has its Done, all e2e green on redesign. Make docs/redesign-pictures/phase4/index.html: every screen beside its board, lane by lane, its differences under it. Give the
-person its path and the address to see the app itself, and stop. What they name is fixed on redesign. After their yes: record looks and shareDrawing. Phase 5 is another session.
+person its path and the address to see the app itself, and stop. What they name is fixed on redesign. looks and shareDrawing are recorded
+after 4b.3 (changed 2026-12-29). Phase 4b is another session.
 ```
 
 | Task | Boards | What, and what to mind | Port | Done |
@@ -264,6 +265,46 @@ person its path and the address to see the app itself, and stop. What they name 
 | **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | 2026-12-29, ce6424f |
 | **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 | 2026-12-29, b0422de |
 | **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 | 2026-12-29, b055532 |
+
+---
+
+## Phase 4b — The second look
+
+Added 2026-12-29. The person clicked through phase 4 and found bugs, missing things, small and **global** faults; the questions of phase 4 are answered; some things are to be drawn anew.
+All of it is one list, [redesign-findings.md](redesign-findings.md): the person adds to part 1 at any time until 4b.1 starts.
+
+**4b.1 One list**
+```text
+Make one list of everything to fix, in part 3 of docs/redesign-findings.md. Fix nothing yet.
+- Sources: parts 1 and 2 of that file; docs/redesign-pictures/phase4/questions.md; every comment on the canvas (artifact
+  848e6cb2-36b5-40a1-9e5c-e431b081e075). read_comments gives only the threads sent to Claude: read_all_comments has the rest (the person is asked to allow it). An open thread isn't
+  always undone, a resolved one isn't always built: check each against the canvas and the app.
+- See each fault yourself in the app before you write it down, on the laptop. What is only the phone's or the tablet's page goes to its task of phase 5 (M1–M5), as a note there. For each: where, what, its cause in the code, a picture in docs/redesign-pictures/phase4b/.
+- One cause = one line. The same fault on several pages is global: name the part or token, and every page it touches. Look for other places with the same cause.
+- Kinds: global · bug · missing · tiny · redesign. Mark what needs the canvas first, what touches rules or stored data, and what you couldn't reproduce.
+- Doubles and things that contradict each other, the canvas or an earlier decision: ask, all together, with your suggestion.
+Then stop: the person approves the list and says what is left out or goes to BACKLOG.
+```
+
+**4b.2 On the canvas first**
+```text
+Draw what the list marks as redesign, and only that. Minor changes: the same system, parts and tokens (DESIGN.md), no new elements without a yes.
+Change the part, then the boards that show it; every state, laptop and touch, 937 light and 550 dark. Where there is a real choice: two variants side by side, with your pick.
+Then bring the saved canvas up to date (the prompt of 0.2, 0.3), and DESIGN.md and redesign-decisions.md where a rule changed. Answer the comments this settles; the person resolves them.
+Stop: the person approves the boards. Nothing of this kind is built before that.
+```
+
+**4b.3 Build it** (the keeper's prompt of phase 4, agents only for the pages)
+```text
+Build the approved list, in this order:
+1. Global: tokens, ui/kit, ui/common. The keeper, alone, one commit each, with its state on /dev/parts and its test. A part is fixed for laptop and touch at once.
+   Then look at every laptop page it touches.
+2. Bugs and missing things: a failing test first, then the fix. A rule or stored data: its own commit, "Stop and ask" as always.
+3. Tiny things and redesigned pages, page by page in lanes: one page is opened once.
+pnpm check per commit; all e2e, laptop and mobile build, once per round. Write the commit beside each line of the list.
+End: docs/redesign-pictures/phase4b/index.html, before and after beside the board, line by line. Every line is done, in BACKLOG, or dropped by the person's word. Stop: the person looks.
+What they name joins the list and 4b.3 runs again. After their yes: record looks and shareDrawing. Phase 5 starts only then.
+```
 
 ---
 
