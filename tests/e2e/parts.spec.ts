@@ -1562,6 +1562,23 @@ test.describe("DeviceRow", () => {
 });
 
 test.describe("PageBar", () => {
+  test("the role and its ⇅ are one button: the word presses too, and only the name leads home (redesign 4b, B5)", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const bar = (await openPart(page, "PageBar")).getByTestId("live-bar"), flip = bar.getByTestId("mode-switch"), url = page.url();
+    const word = (await bar.getByTestId("mode-stitch").boundingBox())!, box = (await flip.boundingBox())!, name = (await bar.locator("header a").first().boundingBox())!;
+    // the button holds the word and goes on from the name, "пташечка-вишивальниця"
+    expect(word.x).toBeGreaterThanOrEqual(box.x);
+    expect(word.x + word.width).toBeLessThan(box.x + box.width);
+    expect(Math.abs(word.x - (name.x + name.width))).toBeLessThanOrEqual(1);
+    await page.mouse.click(word.x + word.width / 2, word.y + word.height / 2);
+    await expect(bar.getByRole("link", { name: "Дизайни" })).toBeVisible();
+    expect(page.url()).toBe(url);
+    // the name is hidden: the sign alone
+    await page.setViewportSize({ width: 1000, height: 900 });
+    await expect(bar.getByTestId("mode-design")).toBeHidden();
+    expect(await sized(flip)).toEqual([34, 34]);
+  });
+
   test("56 high, no line; the page is said; ⇅ rolls the role over and the pages change with it", async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 900 });
     const bar = (await openPart(page, "PageBar")).getByTestId("live-bar"), header = bar.locator("header");
@@ -1570,7 +1587,7 @@ test.describe("PageBar", () => {
     await expect(bar.getByRole("link", { name: "Проєкти" })).toHaveAttribute("aria-current", "page");
     const flip = bar.getByTestId("mode-switch");
     await expect(flip).toHaveAccessibleName("Перемкнутися: дизайнерка");
-    expect(await sized(flip)).toEqual([34, 34]);
+    expect((await sized(flip))[1]).toBe(34);
     await flip.click();
     await expect(bar.getByRole("link", { name: "Дизайни" })).toBeVisible();
     await expect(flip).toHaveAccessibleName("Перемкнутися: вишивальниця");

@@ -27,7 +27,6 @@
 .start {
   display: flex;
   align-items: center;
-  gap: 4px;
 }
 .end {
   display: flex;
@@ -58,10 +57,20 @@
   font-weight: 600;
 }
 
-/* the role, a part of the name: ⇅ rolls the word over (the two stacked, one shown, as the html marks) */
-.role {
-  display: flex;
+/* the role goes on from the name, "пташечка-вишивальниця", and is one button with its ⇅: it rolls the word over (the two
+   stacked, one shown, as the html marks). Its ground, when pointed at, begins under the hyphen */
+.join {
   white-space: pre;
+}
+.start .switch {
+  margin-left: -5px;
+  padding: 0 7px 0 5px;
+}
+.switch svg {
+  color: var(--muted);
+}
+.switch:hover svg {
+  color: var(--ink);
 }
 .roll {
   position: relative;
@@ -88,7 +97,7 @@
   transform: translateY(-1.2em);
 }
 /* one role: no switch */
-:global(html:not([data-modes="both"])) :is(.role, .switch),
+:global(html:not([data-modes="both"])) :is(.join, .switch),
 :global(html[data-mode="stitch"]) .forDesign,
 :global(html:not([data-mode="stitch"])) .forStitch,
 /* until the session is known: as this browser was last time (<html data-account="in">) */
@@ -107,6 +116,16 @@
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
+/* the name is hidden (AppBrand): only the sign is left */
+@media (max-width: 1040px) {
+  .start .switch {
+    margin-left: 4px;
+    padding: 0 8px;
+  }
+  .switch .roll {
+    display: none;
+  }
+}
 @media (max-width: 1180px) {
   .bar {
     gap: 20px;
