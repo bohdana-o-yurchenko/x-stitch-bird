@@ -42,3 +42,17 @@ test("a project's All and To buy: a code pressed is copied; any fabric has none 
   await page.getByTestId("project-fabric").getByTestId("copy-code").click();
   expect(await clipboard()).toMatch(/^DMC Aida 14 ct /);
 });
+
+test("a row's tint goes past the words at both sides, not cut by the fold it stands in (redesign 4b, B3)", async ({ page, context }) => {
+  await account(context, { projects: [floss()] });
+  await page.goto("/en/projects/floss001");
+  await page.getByTestId("tab-materials").click();
+  await page.getByTestId("filter-all").click();
+  const row = page.locator("li[data-row]").filter({ hasText: "DMC 310" });
+  await row.scrollIntoViewIfNeeded();
+  // what is cut can't be pointed at: 2 px inside its left and its right edge it is still the row
+  expect(await row.evaluate((el) => {
+    const b = el.getBoundingClientRect(), y = b.top + b.height / 2;
+    return [b.left + 2, b.right - 2].map((x) => el.contains(document.elementFromPoint(x, y)));
+  })).toEqual([true, true]);
+});

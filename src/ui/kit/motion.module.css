@@ -156,9 +156,10 @@
   grid-template-rows: 0fr;
   transition: grid-template-rows var(--dur-base) var(--ease-in-out);
 }
+/* cut only over and under: a row's tint goes past the words at its sides */
 .unfold > * {
   min-height: 0;
-  overflow: hidden;
+  overflow: visible clip;
   visibility: hidden;
   transition: visibility var(--dur-base);
 }
