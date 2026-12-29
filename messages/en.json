@@ -1853,6 +1853,7 @@
   },
   "print": {
     "title": "Print",
+    "presetsLabel": "Ready sets",
     "preset": {
       "full": "Full design",
       "me": "For me",
