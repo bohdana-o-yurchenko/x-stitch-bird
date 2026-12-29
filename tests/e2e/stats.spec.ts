@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { SyncServer } from "../support/syncServer";
 import { seed } from "./account";
 import { account, lastMonth } from "./byHand";
+import { choose } from "./helpers";
 
 // My stats (SPEC §15.75): the period is in the address.
 
@@ -24,7 +25,7 @@ test("the period: months by the arrows, a year by the list, all time — the add
   await expect(crosses).toContainText("0");
 
   await page.getByTestId("stats-view-year").click();
-  await page.getByTestId("stats-year").selectOption(String(thisYear - 2));
+  await choose(page.getByTestId("stats-year"), String(thisYear - 2));
   await expect(page).toHaveURL(new RegExp(`/projects/stats/${thisYear - 2}$`));
   await expect(crosses).toContainText("70");
 

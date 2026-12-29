@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SyncServer } from "../support/syncServer";
-import { editorState, openEditor } from "./helpers";
+import { editorState, openEditor, choose, withOptions } from "./helpers";
 import { signedInAccount, patternRoutes, seed } from "./account";
 
 // The fabric picker (docs/refactor-plan.md, task 4.1).
@@ -24,16 +24,16 @@ test.describe("the editor's pickers", () => {
     await openFabricPicker(page);
     const all = await fabrics(page).count();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: "Maker" }).selectOption("DMC");
+    await choose(dialog.getByRole("combobox", { name: "Maker" }), "DMC");
     const dmc = await fabrics(page).count();
     expect(dmc).toBeLessThan(all);
     await expect(fabrics(page).filter({ hasText: /^DMC / })).toHaveCount(dmc);
-    await dialog.getByRole("combobox", { name: "Type" }).selectOption("linen");
+    await choose(dialog.getByRole("combobox", { name: "Type" }), "linen");
     const linen = await fabrics(page).count();
     expect(linen).toBeLessThan(dmc);
     await expect(fabrics(page).filter({ hasText: "Linen" })).toHaveCount(linen);
-    await dialog.getByRole("combobox", { name: "Maker" }).selectOption("");
-    await dialog.getByRole("combobox", { name: "Type" }).selectOption("");
+    await choose(dialog.getByRole("combobox", { name: "Maker" }), "");
+    await choose(dialog.getByRole("combobox", { name: "Type" }), "");
     await fabricSearch(page).fill("belfast 32");
     await expect(fabrics(page).first()).toContainText("Belfast 32 ct");
     await expect(fabrics(page).filter({ hasText: "Belfast 32 ct" })).toHaveCount(await fabrics(page).count());
@@ -44,7 +44,7 @@ test.describe("the editor's pickers", () => {
   test("fabric picker: fabrics of the design's count, and of twice it, come first", async ({ page }) => {
     await page.getByTestId("rail-fabric").click();
     for (const [count, first] of [["16", /\b(16|32) ct\b/], ["18", /\b(18|36) ct\b/]] as const) {
-      await page.getByTestId("fabric-count").selectOption(count);
+      await choose(page.getByTestId("fabric-count"), count);
       await openFabricPicker(page);
       const names = await fabrics(page).locator("b").allTextContents();
       const fit = names.map((n) => first.test(n));
@@ -88,7 +88,7 @@ test("fabric picker: one's own fabric of unknown colour is offered, and keeps th
   await openEditor(page);
   const [, colour] = await docFabric(page);
   await openFabricPicker(page);
-  await expect(page.getByRole("dialog").getByRole("combobox", { name: "Maker" }).locator("option", { hasText: "Home Weaver" })).toHaveCount(1);
+  await withOptions(page.getByRole("dialog").getByRole("combobox", { name: "Maker" }), (all) => expect(all.filter({ hasText: "Home Weaver" })).toHaveCount(1));
   await fabricSearch(page).fill("mystery");
   await expect(fabrics(page)).toHaveCount(1);
   await expect(fabrics(page).first()).toContainText("yours");

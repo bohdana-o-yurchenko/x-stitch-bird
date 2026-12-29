@@ -223,3 +223,34 @@ export async function pickBrand(page: Page, brand: string) {
   await menu.getByRole("option", { name: brand }).click();
   await expect(menu).toHaveCount(0);
 }
+
+/** The dropdown's options, open while `look` runs (kit `Select`). */
+export async function withOptions(select: Locator, look: (options: Locator) => Promise<unknown>) {
+  if (await select.evaluate((el) => el.tagName === "SELECT")) return void (await look(select.locator("option")));
+  await select.click();
+  const list = select.page().locator(`[id="${await select.getAttribute("aria-controls")}"]`);
+  await expect(list).toBeVisible();
+  await look(list.getByRole("option"));
+  if (await list.isVisible()) await select.page().keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+}
+
+/** One of `withOptions`, by its value. */
+export const optionOf = (options: Locator, value: string) => options.and(options.page().locator(`option[value=${JSON.stringify(value)}], [data-value=${JSON.stringify(value)}]`));
+
+/** Takes an option of a dropdown, by its value or by its words (in place of Playwright's own, which knows only the browser's). */
+export async function choose(select: Locator, option: string | { label: string }) {
+  if (await select.evaluate((el) => el.tagName === "SELECT")) return void (await select.selectOption(option));
+  await withOptions(select, async (options) => {
+    const one = typeof option === "string" ? optionOf(options, option) : options.filter({ hasText: option.label }).first();
+    await one.click();
+  });
+}
+
+/** What a dropdown has chosen, by its value or by its words. */
+export async function expectChosen(select: Locator, option: string | { label: string }) {
+  await expect(select).toBeVisible();
+  const native = await select.evaluate((el) => el.tagName === "SELECT");
+  if (typeof option !== "string") return expect(native ? select.locator("option:checked") : select).toHaveText(option.label);
+  return native ? expect(select).toHaveValue(option) : expect(select).toHaveAttribute("data-value", option);
+}

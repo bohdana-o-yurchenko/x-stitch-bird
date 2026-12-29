@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { editorState, fileAction, fixture, openEditor, exportAction, saveFile } from "./helpers";
+import { editorState, fileAction, fixture, openEditor, exportAction, saveFile, choose, expectChosen } from "./helpers";
 
 // PDF charts read and written, and printing.
 
@@ -89,7 +89,7 @@ test("Print dialog: presets fill the chart list; a chart's own settings; the cho
   await dialog.getByRole("button", { name: "For me" }).click();
   await expect(list).toHaveCount(1);
   const before = await dialog.getByTestId("print-pages").textContent();
-  await dialog.getByTestId("print-cell").selectOption("8");
+  await choose(dialog.getByTestId("print-cell"), "8");
   // changed by hand: no preset is highlighted any more
   await expect(dialog.getByTestId("print-presets").getByRole("button", { pressed: true })).toHaveCount(0);
   await expect(dialog.getByTestId("print-pages")).not.toHaveText(before!);
@@ -107,7 +107,7 @@ test("Print dialog: presets fill the chart list; a chart's own settings; the cho
   await dialog.getByRole("button", { name: "Download PDF" }).click();
   await download;
   await exportAction(page, "PDF chart to print");
-  await expect(page.getByRole("dialog", { name: "Print" }).getByTestId("print-cell")).toHaveValue("8");
+  await expectChosen(page.getByRole("dialog", { name: "Print" }).getByTestId("print-cell"), "8");
 });
 
 test("New ▸ From a PDF chart… says first what it is; this app's PDF comes back as the same pattern, a new one; another PDF can't be read (SPEC §15.46)", async ({ page }) => {
@@ -213,7 +213,7 @@ test("a chart with things to settle: the grids (not the size stated), faded cell
   await next.click();
   // the key: the white thread wasn't read; Next waits for it. The PDF beside it, at that symbol's row of the key
   const key = page.getByTestId("pdf-chart-key");
-  await expect(key.getByTestId("pdf-viewer-page")).toHaveValue("2");
+  await expectChosen(key.getByTestId("pdf-viewer-page"), "2");
   await expect(key.getByTestId("pdf-viewer-mark")).toBeVisible();
   await expect(key.getByTestId("pdf-viewer-zoom")).toHaveText("200%");
   await key.getByRole("tab", { name: "Design" }).click();
@@ -250,7 +250,7 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   const pageNo = key.getByTestId("pdf-viewer-page"), zoom = key.getByTestId("pdf-viewer-zoom");
   const scroll = () => viewer.evaluate((v) => [v.children[1]!.scrollLeft, v.children[1]!.scrollTop]);
   // it opens at the symbol being set up: its row of the key, closer
-  await expect(pageNo).toHaveValue("2");
+  await expectChosen(pageNo, "2");
   await expect(zoom).toHaveText("200%");
   await expect(key.getByTestId("pdf-viewer-mark")).toBeInViewport();
   await expect(viewer.locator("img")).toBeVisible();
@@ -265,12 +265,12 @@ test("the key: the PDF stays where it's put — another symbol picked, the Chart
   expect([await pageNo.inputValue(), await zoom.textContent(), await scroll()]).toEqual(["2", "200%", at]);
   expect(await dialog.boundingBox()).toEqual(box);
   // put elsewhere, then the Chart tab and back: where it was left
-  await pageNo.selectOption("0");
+  await choose(pageNo, "0");
   await key.getByRole("button", { name: "Fit width" }).click();
   await key.getByRole("tab", { name: "Design" }).click();
   await expect(key.getByTestId("pdf-chart-preview")).toBeVisible();
   await key.getByRole("tab", { name: "PDF" }).click();
-  await expect(pageNo).toHaveValue("0");
+  await expectChosen(pageNo, "0");
   await expect(zoom).toHaveText("100%");
 });
 
@@ -295,12 +295,12 @@ test("a PDF behind the chart: its pages one at a time, each where it was placed;
   await page.getByRole("button", { name: "Line up page 2" }).click();
   await page.getByTestId("straighten").getByRole("button", { name: "Use as it is" }).click();
   const select = page.getByTestId("underlay-page");
-  await expect(select.locator("option:checked")).toHaveText("Page 2 of 3");
+  await expectChosen(select, { label: "Page 2 of 3" });
   const underlay = () => editorState<{ page: number; rect: { x: number; y: number } } | null>(page, "(ed) => ed.underlay.data && { page: ed.underlay.data.pdf.page, rect: ed.underlay.data.rect }");
   // the page is drawn sharp: 4600 px on its long side
   expect(await editorState<number>(page, "(ed) => ed.underlay.data.imageH")).toBe(4600);
   await editorState(page, "(ed) => ed.commands.run('underlay.update', { rect: { ...ed.underlay.data.rect, x: 7, y: 5 } })");
-  await select.selectOption("3");
+  await choose(select, "3");
   await expect.poll(async () => (await underlay())?.page).toBe(3);
   expect((await underlay())!.rect.x).not.toBe(7);
   await page.getByTestId("underlay-pages").getByRole("button", { name: "Previous page" }).click();
@@ -341,7 +341,7 @@ test("a PDF behind the chart: its pages one at a time, each where it was placed;
   await fileAction(page, "Open .xbird work file…");
   await (await chooser).setFiles(path);
   await expect(page.getByText(/^Loaded /)).toBeVisible();
-  await expect(select.locator("option:checked")).toHaveText("Page 2 of 3");
+  await expectChosen(select, { label: "Page 2 of 3" });
   await expect(page.getByTestId("reference-window").getByTestId("ref-pages")).toBeVisible();
 });
 

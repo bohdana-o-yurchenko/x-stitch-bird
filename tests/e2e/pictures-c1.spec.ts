@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { account, openColour, project, th, type Rec } from "./demoAccount";
 import { seed } from "./account";
+import { choose } from "./helpers";
 
 // the main folder's, also from a worktree under it
 const OUT = join(resolve(process.cwd().split("/.claude/worktrees/")[0]!), "docs/redesign-pictures/phase4/C1");
@@ -56,7 +57,7 @@ for (const [width, height] of WIDTHS) for (const look of ["937-light", "550-dark
     if (width >= 920) await openColour(page, "312");
     await page.getByTestId("thread-search").fill("");
     await page.locator("[data-family=blue]").click();
-    await page.getByTestId("thread-sort").selectOption("colour");
+    await choose(page.getByTestId("thread-sort"), "colour");
     await shoot(page, `S3-floss-web-dark-${mode}-${width}`);
   });
 }

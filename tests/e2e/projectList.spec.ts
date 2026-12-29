@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { serializePattern } from "../../src/core/formats/json/serialize";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { account, project, th } from "./demoAccount";
+import { choose, expectChosen } from "./helpers";
 
 // The projects' list: its groups, and a design linked to a project.
 
@@ -25,16 +26,16 @@ test("Projects grouped by status, by manufacturer and by readiness", async ({ pa
   // no row of statuses over the list, no card about the queue (redesign A1): the groups' names are on the side
   await expect(page.getByTestId("status-rail")).toHaveCount(0);
   await expect(page.getByTestId("queue-intro")).toHaveCount(0);
-  await groupBy.selectOption("maker");
+  await choose(groupBy, "maker");
   await expect(page.getByTestId("queue").locator('[data-testid^="group-"]')).toHaveCount(2);
   await expect(page.getByTestId("queue").locator('[data-testid^="group-"]').filter({ hasText: "Lanarte" })).toContainText("Wren");
-  await groupBy.selectOption("readiness");
+  await choose(groupBy, "readiness");
   await expect(group("all")).toContainText("Owl");
   await expect(group("missing")).toContainText("Wren");
   await expect(group("unknown")).toContainText("Tit");
   await page.reload();
-  await expect(groupBy).toHaveValue("readiness");
-  await groupBy.selectOption("status");
+  await expectChosen(groupBy, "readiness");
+  await choose(groupBy, "status");
   await expect(group("active")).toContainText("Owl");
 });
 

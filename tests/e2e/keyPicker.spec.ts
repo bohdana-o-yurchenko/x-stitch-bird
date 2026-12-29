@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { editorState, fileAction, openEditor, pickBrand } from "./helpers";
+import { editorState, fileAction, openEditor, pickBrand, choose, withOptions } from "./helpers";
 
 // The key form's colour picker (docs/refactor-plan.md, task 4.1).
 
@@ -23,12 +23,13 @@ test.describe("the editor's pickers", () => {
     await expect(colours(page).first()).toHaveAttribute("data-id", "dmc:B5200");
     const all = await colours(page).count();
     const series = form.getByRole("combobox", { name: "All series" });
-    const value = await series.locator("option").nth(2).getAttribute("value");
-    await series.selectOption(value!);
+    let third = "";
+    await withOptions(series, async (all) => void (third = (await all.nth(2).textContent())!));
+    await choose(series, { label: third });
     const some = await colours(page).count();
     expect(some).toBeGreaterThan(0);
     expect(some).toBeLessThan(all);
-    await series.selectOption("all");
+    await choose(series, "all");
     const first = () => colours(page).first().getAttribute("data-id");
     await form.getByRole("button", { name: "By number" }).click();
     await expect.poll(first).not.toBe("dmc:B5200");
@@ -70,7 +71,7 @@ test.describe("the editor's pickers", () => {
   test("key form: the numbered organizer asks for its first number at once, then offers the next", async ({ page }) => {
     await fileAction(page, "New", "Blank design…");
     const dialog = page.getByRole("dialog");
-    await dialog.getByTestId("uses-threads-mode").selectOption("organizer");
+    await choose(dialog.getByTestId("uses-threads-mode"), "organizer");
     await dialog.getByRole("button", { name: "Create" }).click();
     const form = await addToKey(page);
     // the organizer is always alone: no brand, only its search and + Number

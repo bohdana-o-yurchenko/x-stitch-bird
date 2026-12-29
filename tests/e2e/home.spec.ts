@@ -5,7 +5,7 @@ import { serializePattern } from "../../src/core/formats/json/serialize";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, patternRoutes, signedInAccount } from "./account";
-import { editorState, openEditor } from "./helpers";
+import { editorState, openEditor, choose } from "./helpers";
 
 const file = (id: string, name: string, designer?: string) => {
   const doc = { ...serializePattern(createPattern(10, 10, name)), id, name };
@@ -139,9 +139,9 @@ test("the order: by name, or in groups by designer", async ({ context }) => {
   // saved in this order, so the newest — first as the page opens — is Crane
   const { page } = await designs(context, file("bird", "Bird", "Zoe"), file("ant", "Ant"), file("crane", "Crane", "Ann"));
   const names = () => page.getByTestId("home-pattern").allInnerTexts().then((all) => all.map((x) => x.match(/Ant|Bird|Crane/)?.[0]));
-  await page.getByTestId("home-sort").selectOption("name");
+  await choose(page.getByTestId("home-sort"), "name");
   await expect.poll(names).toEqual(["Ant", "Bird", "Crane"]);
-  await page.getByTestId("home-sort").selectOption("designer");
+  await choose(page.getByTestId("home-sort"), "designer");
   const groups = page.getByTestId("designer-group");
   await expect(groups).toHaveCount(3);
   // A–Z, those with no designer last
@@ -155,7 +155,7 @@ test("the order: by name, or in groups by designer", async ({ context }) => {
 
 test("a designer's group folds by its name, and stays folded after a reload", async ({ context }) => {
   const { page } = await designs(context, file("bird", "Bird", "Zoe"), file("ant", "Ant", "Ann"));
-  await page.getByTestId("home-sort").selectOption("designer");
+  await choose(page.getByTestId("home-sort"), "designer");
   const toggle = page.getByTestId("designer-group-toggle").filter({ hasText: "Zoe" });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");

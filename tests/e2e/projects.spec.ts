@@ -7,7 +7,7 @@ import { parsePattern } from "../../src/core/formats/json/parse";
 import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, patternRoutes, seed, signedInAccount } from "./account";
-import { fixture } from "./helpers";
+import { fixture, choose, expectChosen, withOptions } from "./helpers";
 
 const { pattern } = parsePattern(JSON.parse(readFileSync(fixture("1.json"), "utf8")), ALL_SYMBOLS);
 const BIRD = { ...serializePattern(pattern), id: "bird", name: "Bird" };
@@ -46,7 +46,7 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();
-  await dialog.getByTestId("fabric-count").selectOption("16");
+  await choose(dialog.getByTestId("fabric-count"), "16");
   await expect(dialog.getByTestId("base-thickness")).toHaveValue("3");
   await dialog.getByTestId("base-own").click();
   await dialog.getByTestId("base-label").fill("heart blank");
@@ -93,22 +93,22 @@ test("a piece of the project's fabric: picked by its size; Undo goes back", asyn
   await account(context, { projects: [project({ fabric: { from: "stash", ref: aida14, name: "DMC Aida 14 ct · White" } })], stash: [piece("a14~1", aida14, 70, 70), piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
   await page.goto(URL);
   const pick = page.getByTestId("project-piece");
-  await expect(pick.locator("option")).toHaveText(["Buy a new piece", "70 × 70 cm"]);
-  await pick.selectOption("stash:a14~1");
+  await withOptions(pick, (all) => expect(all).toHaveText(["Buy a new piece", "70 × 70 cm"]));
+  await choose(pick, "stash:a14~1");
   await expect(toast(page)).toContainText("Now on");
-  await expect(pick).toHaveValue("stash:a14~1");
+  await expectChosen(pick, "stash:a14~1");
   await undo(page);
-  await expect(pick).toHaveValue("");
+  await expectChosen(pick, "");
 });
 
 test("linen over two: any 18 ct fabric takes a 36 count piece, which asks, and over two it's stitched on 18", async ({ page, context }) => {
   await account(context, { projects: [project({ fabric: { from: "stash", count: 18 }, sources: KIT })], stash: [piece("l36~1", "fabric:zweigart-3217/52", 80, 80)] });
   await page.goto(URL);
-  await page.getByTestId("project-piece").selectOption("stash:l36~1");
+  await choose(page.getByTestId("project-piece"), "stash:l36~1");
   await expect(page.getByTestId("over-dialog")).toBeVisible();
   await page.getByTestId("over-two").click();
   await expect(page.getByTestId("project-fabric")).toContainText("18 ct");
-  await expect(page.getByTestId("project-piece")).toHaveValue("stash:l36~1");
+  await expectChosen(page.getByTestId("project-piece"), "stash:l36~1");
 });
 
 test("a checklist: add two (Enter), tick one, order the other, change its text, remove it — Undo puts it back; as left after a reload", async ({ page, context }) => {

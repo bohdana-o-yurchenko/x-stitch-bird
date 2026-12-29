@@ -1,5 +1,5 @@
 import { expect, test, type Page, type FileChooser } from "@playwright/test";
-import { cellPoint, editorState, fileAction, fixture, openEditor, pretendSignedIn, saveFile, fixtureDataUrl, stitched, num } from "./helpers";
+import { cellPoint, editorState, fileAction, fixture, openEditor, pretendSignedIn, saveFile, fixtureDataUrl, stitched, num, choose } from "./helpers";
 
 /*
  * The editor's dialogs, each opened from its menu, button or command and taken to its end (docs/refactor-plan.md 6.1):
@@ -81,7 +81,7 @@ test("Resize: the size typed, held to what's allowed, from the top-left corner",
   await expect(width).toHaveValue("1000");
   await width.fill("70");
   await dialog.getByLabel("Height (stitches)").fill("80");
-  await dialog.getByLabel("Anchor").selectOption("topLeft");
+  await choose(dialog.getByLabel("Anchor"), "topLeft");
   await expect(dialog).not.toContainText("Some stitches won’t fit");
   await width.fill("20");
   await expect(dialog).toContainText("Some stitches won’t fit. They will be cut off.");
@@ -249,8 +249,8 @@ test("image import: size, colours and background say what will be made, then it 
   expect(await page.evaluate(() => document.body.dataset.wasOff)).toBe("1");
   expect(await sizes()).toEqual(before);
   await dialog.getByLabel("Width (stitches)").fill("20");
-  await dialog.getByLabel("Background").selectOption("s");
-  await dialog.locator("label").filter({ hasText: /^Use/ }).locator("select").selectOption("b");
+  await choose(dialog.getByLabel("Background"), "s");
+  await choose(dialog.locator("label").filter({ hasText: /^Use/ }).getByRole("combobox"), "b");
   await dialog.getByRole("checkbox", { name: /reference window/ }).uncheck();
   await dialog.getByRole("button", { name: "Create design" }).click();
   await expect(dialog).toHaveCount(0);

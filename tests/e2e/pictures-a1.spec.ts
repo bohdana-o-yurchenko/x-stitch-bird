@@ -8,6 +8,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { account, project, th, type Rec } from "./demoAccount";
 import { seed } from "./account";
 import { seen } from "./sample";
+import { choose } from "./helpers";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken by hand");
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "laptop pictures"));
@@ -119,13 +120,13 @@ for (const look of LOOKS) {
   test(`the list another way, ${look.look}`, async ({ page, context }) => {
     await page.setViewportSize({ width: 1440, height: 1455 });
     await open(page, context, look);
-    await page.getByTestId("projects-group-by").selectOption("readiness");
+    await choose(page.getByTestId("projects-group-by"), "readiness");
     await settle(page);
     await shot(page, "S1-projects-web-parts-readiness", look, 1440);
-    await page.getByTestId("projects-group-by").selectOption("maker");
+    await choose(page.getByTestId("projects-group-by"), "maker");
     await settle(page);
     await shot(page, "S1-projects-web-parts-maker", look, 1440);
-    await page.getByTestId("projects-group-by").selectOption("status");
+    await choose(page.getByTestId("projects-group-by"), "status");
     await page.getByTestId("projects-view-gallery").click();
     await settle(page);
     await shot(page, "S1-projects-web-parts-gallery", look, 1440);

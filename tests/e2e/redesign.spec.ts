@@ -6,7 +6,7 @@
 import { expect, devices, test, type Page } from "@playwright/test";
 import { MOBILE_SCREENS } from "../../src/core/nav/formFactor";
 import { asInstalled, patternRoutes, seed, signedInAccount } from "./account";
-import { dragCells, editorState, fileAction, fixture, openEditor } from "./helpers";
+import { dragCells, editorState, fileAction, fixture, openEditor, choose as chooseOption } from "./helpers";
 import { NOW, sample, seen } from "./sample";
 
 test.beforeEach(({}, info) => test.skip(!process.env.REDESIGN_PICTURES || info.project.name !== "desktop", "pictures on request"));
@@ -113,8 +113,8 @@ const LAPTOP: Record<string, Take> = {
   // ——— projects ———
   "projects-loading": async (p) => { await account(p); await p.context().route("**/api/sync/pull*", hang); await p.goto("/en/projects"); await see(p, "projects-loading"); },
   "projects-empty": async (p) => { const { SyncServer } = await import("../support/syncServer"); await go(p, "/projects", { server: new SyncServer() }); await see(p, "projects-empty"); },
-  "projects-by-readiness": async (p) => { await go(p, "/projects"); await p.getByTestId("projects-group-by").selectOption("readiness"); },
-  "projects-by-maker": async (p) => { await go(p, "/projects"); await p.getByTestId("projects-group-by").selectOption("maker"); },
+  "projects-by-readiness": async (p) => { await go(p, "/projects"); await chooseOption(p.getByTestId("projects-group-by"), "readiness"); },
+  "projects-by-maker": async (p) => { await go(p, "/projects"); await chooseOption(p.getByTestId("projects-group-by"), "maker"); },
   "projects-view-rows": async (p) => { await go(p, "/projects"); await p.getByTestId("projects-view-list").click(); },
 
   "project-menu": async (p) => { await project(p); await p.getByTitle(/More for/).first().click(); await expect(p.getByRole("menu")).toBeVisible(); },

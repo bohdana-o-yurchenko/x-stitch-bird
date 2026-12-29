@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { settled } from "./helpers";
+import { settled, choose, expectChosen } from "./helpers";
 import { account, AIDA, project, floss, openColour } from "./demoAccount";
 import { seed } from "./account";
 
@@ -67,15 +67,15 @@ test("a fabric to buy: a cut size picked, put on the list, then ordered and rece
   await page.getByTestId("thread-list").locator("[data-colour]").first().click();
   const section = page.getByTestId("stash-section");
   const size = section.getByTestId("piece-size");
-  await size.selectOption("50x70");
+  await choose(size, "50x70");
   await section.getByTestId("fabric-list").click();
   await expect(toast(page)).toContainText("50 × 70 cm");
   await expect.poll(() => [...server.items("want").values()]).toMatchObject([{ what: "fabric", w: 50, h: 70 }]);
   await page.getByTestId("view-shopping").click();
   const todo = page.getByTestId("order-todo").getByTestId("order-row");
   await expect(todo).toHaveCount(1);
-  await expect(todo.getByTestId("piece-size")).toHaveValue("50x70");
-  await todo.getByTestId("piece-size").selectOption("35x50");
+  await expectChosen(todo.getByTestId("piece-size"), "50x70");
+  await choose(todo.getByTestId("piece-size"), "35x50");
   await todo.getByTestId("order").click();
   const way = page.getByTestId("order-way").getByTestId("order-row");
   await expect(way).toHaveCount(1);

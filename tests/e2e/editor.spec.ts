@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
-import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched, openBrands } from "./helpers";
+import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched, openBrands, choose, expectChosen } from "./helpers";
 
 test.beforeEach(async ({ page }) => openEditor(page));
 
@@ -1044,7 +1044,7 @@ test("a long key can be searched, sorted and grouped by type; a short one stays 
   await tools.getByRole("button", { name: "Group by type" }).click();
   await expect(page.locator("[data-key-group]")).toHaveCount(0);
   await expect(page.locator("[data-entry]")).toHaveCount(total);
-  await tools.getByRole("combobox").selectOption("number");
+  await choose(tools.getByRole("combobox"), "number");
   await expect(page.locator("[data-entry]").first()).toContainText("DMC B5200");
 });
 
@@ -1192,9 +1192,9 @@ test("chart checks are opt-in, run on demand, and their findings can be stepped 
   const checksPanel = page.getByTestId("checks-panel");
   await expect(checksPanel.getByTestId("lone-reach")).toHaveCount(0);
   await checksPanel.getByRole("checkbox", { name: "Lone stitches" }).check();
-  await expect(checksPanel.getByLabel("Group size")).toHaveValue("1");
+  await expectChosen(checksPanel.getByLabel("Group size"), "1");
   await expect(checksPanel.getByRole("checkbox", { name: "Also when it stands alone on empty fabric" })).toBeChecked();
-  await checksPanel.getByLabel("None of its colour").selectOption({ label: "within 3 cells" });
+  await choose(checksPanel.getByLabel("None of its colour"), { label: "within 3 cells" });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("xbird.checks")!).lone.reach)).toBe(3);
 });
 
@@ -1494,7 +1494,7 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   // Simple: DMC; then several brands — DMC and one of one's own
-  await dialog.getByTestId("uses-threads-mode").selectOption("several");
+  await choose(dialog.getByTestId("uses-threads-mode"), "several");
   const threads = dialog.getByTestId("materials-threads");
   await threads.getByRole("button", { name: "Your own" }).click();
   await dialog.getByPlaceholder("Brand name").fill("Kreinik");
@@ -1574,7 +1574,7 @@ test("bead brands: Mill Hill and Preciosa in the brand menu, a finish filter, yo
   let menu = await openBrands(page);
   await expect(menu.getByRole("option")).toHaveText([/^Mill Hill/, /^Preciosa/]);
   await menu.getByRole("option", { name: "Preciosa" }).click();
-  await form.getByRole("combobox", { name: "All finishes" }).selectOption("Opaque - Matt");
+  await choose(form.getByRole("combobox", { name: "All finishes" }), "Opaque - Matt");
   await expect(page.locator("[data-id='preciosa:13600/33139001']")).toBeVisible();
   await expect(page.locator("[data-id='preciosa:13600']")).toHaveCount(0);
   // a brand of your own, typed under Add a brand: chosen, and the form for its first bead
@@ -1701,7 +1701,7 @@ test("Fabric: either a generic base or a real fabric from the catalogue — neve
   // back to generic: the real fabric let go, its count kept
   await panel.getByTestId("fabric-generic").click();
   await expect(panel.getByTestId("real-fabric")).toHaveCount(0);
-  await expect(panel.getByTestId("fabric-count")).toHaveValue("12.5");
+  await expectChosen(panel.getByTestId("fabric-count"), "12.5");
   expect(await editorState<unknown>(page, "(ed) => ed.doc.fabricRef ?? null")).toBeNull();
   // the grid, the size and the numbering: a section of their own
   await page.getByTestId("rail-grid").click();

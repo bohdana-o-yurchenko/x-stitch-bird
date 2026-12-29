@@ -4,7 +4,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { LOOKS } from "../../src/core/looks";
 import { finger } from "./finger";
-import { settled } from "./helpers";
+import { settled, choose, expectChosen } from "./helpers";
 import { openPart, openParts, PARTS_SHOWN, shown, TOUCH } from "./parts";
 
 // painted whole, as in looks.spec: a rounded corner repainted alone comes out a shade off
@@ -49,7 +49,7 @@ test.describe("the page of parts", () => {
 
   test("touch is a phone's window, in the same look, and one part can be alone", async ({ page }) => {
     await openParts(page, { look: "550-dark" });
-    await page.getByTestId("parts-one").selectOption("Button");
+    await choose(page.getByTestId("parts-one"), "Button");
     await page.getByTestId("parts-device").getByRole("radio", { name: "touch" }).click();
     const phone = page.frameLocator('[data-testid="parts-touch"]');
     await expect(phone.getByTestId("part-Button")).toBeVisible();
@@ -91,7 +91,7 @@ test.describe("contents and playgrounds", () => {
   test("from one part alone it goes back to all, and on touch it scrolls the frame", async ({ page }) => {
     await openParts(page, { part: "Button", touch: "1" });
     await page.getByTestId("parts-contents").getByRole("link", { name: "Meter", exact: true }).click();
-    await expect(page.getByTestId("parts-one")).toHaveValue("");
+    await expectChosen(page.getByTestId("parts-one"), "");
     const phone = page.frameLocator('[data-testid="parts-touch"]');
     await expect(phone.getByTestId("part-Meter")).toBeInViewport();
     await atTop(phone.getByTestId("part-Meter"));
@@ -275,8 +275,8 @@ test.describe("TextField", () => {
     const select = shown(part, "Select", "Normal");
     const at = (await frame(part, "Select").boundingBox())!;
     expect(await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [at.x + at.width - 14, at.y + at.height / 2])).toBe("SELECT");
-    await select.getByRole("combobox").selectOption("colour");
-    await expect(select.getByRole("combobox")).toHaveValue("colour");
+    await choose(select.getByRole("combobox"), "colour");
+    await expectChosen(select.getByRole("combobox"), "colour");
     await shown(part, "Number", "Normal").getByText("ct").click();
     await expect(shown(part, "Number", "Normal").getByRole("spinbutton")).toBeFocused();
   });

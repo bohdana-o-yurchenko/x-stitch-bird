@@ -1,6 +1,7 @@
 // B56: a project's prices — set in the project (its currency, what it uses), the totals on its page.
 import { expect, test, type Page } from "@playwright/test";
 import { seed, signedInAccount } from "./account";
+import { choose } from "./helpers";
 
 const project = {
   id: "project:abcd1234", name: "Storks", status: "planned", fabric: { from: "stash" }, sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, created: 1, stitches: 24000,
@@ -32,7 +33,7 @@ test("a project's prices: only what it uses, own colours and checklist things ea
   const dialog = page.getByTestId("prices-dialog");
   // only what this project uses: one DMC row, its own colour, its bead series, the fabric, the frame
   await expect(dialog.getByRole("spinbutton")).toHaveCount(5);
-  await page.getByTestId("prices-currency").selectOption("EUR");
+  await choose(page.getByTestId("prices-currency"), "EUR");
   await page.getByTestId("price-floss-DMC").fill("2");
   await page.getByTestId("price-own-custom:mine1").fill("3");
   await page.getByTestId("price-beads-Mill Hill/Glass Seed").fill("4");

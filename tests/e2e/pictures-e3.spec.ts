@@ -4,7 +4,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, type Locator, type Page } from "@playwright/test";
-import { editorState, openEditor } from "./helpers";
+import { editorState, openEditor, choose } from "./helpers";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken on request");
 test.describe.configure({ timeout: 90_000 });
@@ -104,7 +104,7 @@ for (const width of WIDTHS)
     const d = page.getByTestId("special-editor");
     await d.waitFor();
     if (width === 1440) await shot(page, "draw-stitch-empty");
-    await d.getByTestId("special-start").selectOption("smyrna2");
+    await choose(d.getByTestId("special-start"), "smyrna2");
     await d.getByTestId("special-row").nth(1).click();
     for (const theme of ["light", "dark"] as const) await shot(page, "draw-stitch", theme);
   });

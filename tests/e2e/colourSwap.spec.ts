@@ -1,7 +1,7 @@
 import { expect, test, type Page, type BrowserContext } from "@playwright/test";
 import { SyncServer } from "../support/syncServer";
 import { signedInAccount, seed } from "./account";
-import { listRows } from "./helpers";
+import { listRows, choose } from "./helpers";
 
 // Replacing a colour in a project (docs/refactor-plan.md, task 4.1).
 
@@ -27,13 +27,13 @@ test("replacing a colour: the closest four, a brand's colours only, only my stas
   await project(context);
   await replace(page);
   await expect(page.getByTestId("sub-pick")).toHaveCount(4);
-  await page.getByTestId("sub-brand").selectOption("Anchor");
+  await choose(page.getByTestId("sub-brand"), "Anchor");
   await expect(listRows(page).first()).toHaveAttribute("data-colour", /^anchor:/);
   await expect(page.getByTestId("sub-all").locator('[data-colour^="dmc:"]')).toHaveCount(0);
   await page.getByTestId("sub-in-stash").check();
   await expect(listRows(page)).toHaveCount(1);
   await expect(listRows(page)).toHaveAttribute("data-colour", "anchor:403");
-  await page.getByTestId("sub-brand").selectOption("");
+  await choose(page.getByTestId("sub-brand"), "");
   await page.getByTestId("sub-in-stash").uncheck();
   await page.getByTestId("sub-search").fill("310");
   // the colour being replaced is not offered

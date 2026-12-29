@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { dragCells, editorState, fileAction, fixture, loadFixture, openEditor, pretendSignedIn, exportAction, saveFile, fulls, openBrands, settled } from "./helpers";
+import { dragCells, editorState, fileAction, fixture, loadFixture, openEditor, pretendSignedIn, exportAction, saveFile, fulls, openBrands, settled, choose, expectChosen, withOptions, optionOf } from "./helpers";
 
 // What comes into the editor and goes out of it: new patterns, files and pictures.
 
@@ -149,9 +149,9 @@ test("New pattern: presets set the form, which is always there; a change of one'
   await expect(presets.locator("[aria-checked='true']")).toHaveCount(0);
   // the form never changes the dialog's height
   const box = await page.getByRole("dialog").boundingBox();
-  await form.getByTestId("uses-beads-mode").selectOption("organizer");
+  await choose(form.getByTestId("uses-beads-mode"), "organizer");
   expect((await page.getByRole("dialog").boundingBox())!.height).toBe(box!.height);
-  await form.getByTestId("uses-beads-mode").selectOption("several");
+  await choose(form.getByTestId("uses-beads-mode"), "several");
   await dlg.getByTestId("save-preset").getByRole("button").click();
   await dlg.getByPlaceholder("Preset name").fill("No partials");
   await dlg.getByPlaceholder("Preset name").press("Enter");
@@ -320,8 +320,8 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await fileAction(page, "New", "Blank design…");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("presets").locator("[data-preset='simple']")).toHaveAttribute("aria-checked", "true");
-  await expect(dialog.getByTestId("uses-threads-mode")).toHaveValue("one");
-  await expect(dialog.getByTestId("uses-beads-mode")).toHaveValue("none");
+  await expectChosen(dialog.getByTestId("uses-threads-mode"), "one");
+  await expectChosen(dialog.getByTestId("uses-beads-mode"), "none");
   await expect(dialog.getByTestId("new-later")).toContainText("You can change all of this later in the editor: This design uses.");
   await dialog.getByRole("button", { name: "Create" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toHaveCount(0);
@@ -344,8 +344,8 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   const panel = page.getByTestId("materials");
   await panel.getByRole("switch", { name: "French knots" }).check();
   await panel.getByRole("switch", { name: "Partial stitches" }).check();
-  await panel.getByTestId("uses-beads-mode").selectOption("one");
-  await panel.getByTestId("uses-threads-mode").selectOption("several");
+  await choose(panel.getByTestId("uses-beads-mode"), "one");
+  await choose(panel.getByTestId("uses-threads-mode"), "several");
   await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toBeVisible();
   await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
@@ -371,8 +371,8 @@ test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in 
   await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
   await form.getByTestId("base").locator("[data-base='wood']").click();
   // wood offers the same counts as fabric
-  await expect(form.getByTestId("fabric-count").locator("option").first()).toHaveText("11 ct");
-  await form.getByTestId("fabric-count").selectOption("16");
+  await withOptions(form.getByTestId("fabric-count"), (all) => expect(all.first()).toHaveText("11 ct"));
+  await choose(form.getByTestId("fabric-count"), "16");
   await expect(dialog).toContainText("on 16 ct");
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   expect(await editorState<[string, number]>(page, "(ed) => [ed.doc.base, ed.doc.count]")).toEqual(["wood", 16]);
@@ -394,15 +394,15 @@ test("New ▸ Like this pattern: its key, brands and settings come along; what t
   await expect(pressed("Anchor")).toHaveAttribute("aria-pressed", "true");
   await expect(pressed("DMC")).toBeDisabled();
   // the key has beads: No beads is ruled out; a numbered organizer too (the key has brand floss)
-  await expect(dialog.getByTestId("uses-beads-mode").locator("option[value=\'none\']")).toBeDisabled();
-  await expect(dialog.getByTestId("uses-threads-mode").locator("option[value=\'organizer\']")).toBeDisabled();
+  await withOptions(dialog.getByTestId("uses-beads-mode"), (all) => expect(optionOf(all, "none")).toBeDisabled());
+  await withOptions(dialog.getByTestId("uses-threads-mode"), (all) => expect(optionOf(all, "organizer")).toBeDisabled());
   // what the key doesn't use can still change
   await pressed("Anchor").click();
   await expect(pressed("Anchor")).toHaveAttribute("aria-pressed", "false");
   await dialog.getByTestId("presets").locator("[data-preset='simple']").click();
-  await expect(dialog.getByTestId("uses-threads-mode")).toHaveValue("one");
-  await expect(dialog.getByTestId("uses-beads-mode")).toHaveValue("none");
-  await expect(dialog.getByTestId("uses-beads-mode").locator("option[value=\'none\']")).toBeEnabled();
+  await expectChosen(dialog.getByTestId("uses-threads-mode"), "one");
+  await expectChosen(dialog.getByTestId("uses-beads-mode"), "none");
+  await withOptions(dialog.getByTestId("uses-beads-mode"), (all) => expect(optionOf(all, "none")).toBeEnabled());
 });
 
 test("a very large photo is kept as it is, after a word that the app may pause; “don’t ask again” is remembered", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { cellPoint, editorState, localRecords, openEditor, addToKey, addFloss, count, settled } from "./helpers";
+import { cellPoint, editorState, localRecords, openEditor, addToKey, addFloss, count, settled, choose } from "./helpers";
 
 // The key form: every kind of entry, and special stitches from it.
 
@@ -282,7 +282,7 @@ test("drawing a special stitch: a row turned the other way, taken away by its bu
   await editorState(page, `(ed) => (ed.commands.run("specials.open"), 0)`);
   const editor = page.getByTestId("special-editor"), rows = editor.getByTestId("special-row"), lines = editor.getByTestId("special-line");
   await expect(editor.getByTestId("special-play")).toBeDisabled();
-  await editor.getByTestId("special-start").selectOption("smyrna2");
+  await choose(editor.getByTestId("special-start"), "smyrna2");
   await expect(lines).toHaveCount(4);
   const x1 = () => lines.first().locator("line").first().getAttribute("x1");
   const before = await x1();
