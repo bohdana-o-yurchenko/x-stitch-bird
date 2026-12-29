@@ -156,6 +156,27 @@ test("a PDF that can't be read offers the two ways on as rows, as a dropped PDF 
   await expect(page.getByRole("button", { name: "Show page 1" })).toBeVisible();
 });
 
+test("a PDF behind the chart whose pages can't be pictured: said in words, a button to each page, the picked one pressed (ED47)", async ({ page }) => {
+  await page.evaluate(() => void (HTMLCanvasElement.prototype.toBlob = (done) => done(null)));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("rail-references").click();
+  await page.getByTestId("underlay-add").click();
+  await (await chooser).setFiles("tests/fixtures/pages.pdf");
+  const dialog = page.getByRole("dialog"), pages = page.getByTestId("pdf-pages");
+  await expect(dialog).toContainText("The previews can’t be shown");
+  await expect(pages.getByRole("option")).toHaveText(["Page 1", "Page 2", "Page 3"]);
+  await pages.getByRole("option", { name: "Page 2" }).click();
+  await expect(pages.getByRole("option", { name: "Page 2" })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("button", { name: "Line up page 2" })).toBeVisible();
+  // one Tab stop: the arrows, Home and End go from page to page
+  await page.keyboard.press("ArrowRight");
+  await expect(pages.getByRole("option", { name: "Page 3" })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Line up page 3" })).toBeVisible();
+  await page.keyboard.press("Home");
+  await expect(dialog.getByRole("button", { name: "Line up page 1" })).toBeVisible();
+  await expect(pages.locator('[tabindex="0"]')).toHaveCount(1);
+});
+
 test("New ▸ From a PDF chart… reads another app's chart: nothing to settle — \"Pattern read\", then the pattern with the PDF behind it, lined up (SPEC §15.47, §15.48)", async ({ page }) => {
   await readPdfChart(page, "other-app-chart.pdf");
   await expect(page.getByTestId("pdf-chart-summary")).toHaveText("Snowy Owl: W 30 × H 20 stitches, 3 colours, 2 backstitch lines.");
