@@ -3220,8 +3220,8 @@ the account's guess). Who has which is the account's **roles** (grants `design`,
 switch; none — design, as the app always was. The stitching role is also checked by the server: the stash, projects
 and their progress are its (§15.68). A page of the other role reached by a link says whose it is (§15.85).
 - **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
-  Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
-  line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
+  Floss / Beads: *Лише мої*, *У моїх схемах*;
+  a colour's card shows the patterns using it and nothing of the stash (redesign 4b). Fabrics likewise.
 - **Вишивка**: tabs *Проєкти · Муліне · Бісер · Тканини*; the logo leads to Projects. Floss / Beads / Fabrics: the
   stash's filters; a colour's card shows *Мої запаси* (amounts, the set aside | free bar) and *У проєктах* — drawn as
   the designer's *У ваших схемах*: a row each (picture, name, status · need, its chips), → opens the project; no patterns.

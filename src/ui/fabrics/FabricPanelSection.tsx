@@ -1,7 +1,7 @@
 "use client";
 
 import { fabricTitle } from "@/core/fabrics/fabrics";
-import { FabricProjects, StashNote, StashSection } from "../stash/StashSection";
+import { FabricProjects, StashSection } from "../stash/StashSection";
 import { EmptyPanel } from "../common/MaterialPanel";
 import { FabricCard } from "./FabricCard";
 import type { FabricList } from "./useFabricList";
@@ -29,7 +29,7 @@ export function FabricPanelSection({ list, panel, edits }: { list: FabricList; p
           onDuplicate={() => setEditing({ copyOf: pickedItem.fabric })}
           onEdit={pickedItem.fabric.own ? () => setEditing({ fabric: pickedItem.fabric }) : undefined}
           onDelete={pickedItem.fabric.own ? () => void remove(pickedItem.fabric) : undefined}
-          extra={stitching ? <StashSection refId={pickedItem.fabric.id} kind="fabric" label={fabricTitle(pickedItem.fabric)} /> : <StashNote refId={pickedItem.fabric.id} kind="fabric" />}
+          extra={stitching ? <StashSection refId={pickedItem.fabric.id} kind="fabric" label={fabricTitle(pickedItem.fabric)} /> : undefined}
         />
       )}
     </>

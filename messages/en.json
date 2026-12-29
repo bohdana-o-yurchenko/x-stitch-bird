@@ -2241,7 +2241,6 @@
     "coverage": "{have} of {all} in stash",
     "coverageTitle": "How many of the design's colours the stash has free",
     "removeAll": "Remove from my stash",
-    "noteIn": "In my stash: {what}",
     "readOnly": "Read only. Changing the stash needs the Pro plan. You can still remove things.",
     "takeFrom": "Take from {code}: {what}",
     "addTo": "Add to {code}: {what}",

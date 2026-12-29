@@ -18,6 +18,8 @@ test("Projects grouped by status, by manufacturer and by readiness", async ({ pa
   const groupBy = page.getByTestId("projects-group-by");
   const group = (key: string) => page.getByTestId(`group-${key}`);
   await expect(group("active")).toContainText("Owl");
+  // by status a tile has no manufacturer (redesign 4b, T7)
+  await expect(group("active")).not.toContainText("VDV");
   await expect(group("planned")).toContainText("Wren");
   await expect(group("planned")).toContainText("Tit");
   // no row of statuses over the list, no card about the queue (redesign A1): the groups' names are on the side

@@ -106,9 +106,11 @@ test("a colour's panel: amounts, a note, the designs and projects it's in; More 
 });
 
 test("a colour's panel, designing: the designs that use it, each a way into the editor", async ({ page, context }) => {
-  await account(context, { mode: "design" });
+  await account(context, { mode: "design", stash: [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 3, metres: 0 }] });
   await page.goto("/en/threads");
   await openColour(page);
+  // the stash is the stitcher's: nothing of it here (redesign 4b, T6)
+  await expect(page.getByTestId("colour-panel")).not.toContainText("In my stash");
   const uses = page.getByTestId("colour-panel").getByTestId("colour-patterns");
   await expect(uses.locator("li")).toContainText("Bird");
   await expect(uses.locator("li a")).toHaveAttribute("href", /\?open=bird/);

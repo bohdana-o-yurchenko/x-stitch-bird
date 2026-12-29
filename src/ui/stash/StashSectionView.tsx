@@ -77,32 +77,6 @@ export function FabricPiecesView({ pieces, canEdit, plan, f, toBuy }: { pieces: 
   );
 }
 
-/**
- * The stash in a line, for designing (SPEC §15.79): "у запасах: 3 мотки · відкладено 16 м · вільно 8 м" — nothing when
- * there's none of it (and no stash at all signed out).
- */
-export function StashNoteView({ refId, kind, mine, plan, amount, note }: { refId: string; kind: "thread" | "bead" | "fabric"; mine: StashItem[]; plan: Plan | null; amount: (i: StashItem) => string; /** The thing's note. */ note: string }) {
-  const t = useTranslations("stash");
-  if (!mine.some((i) => i.what !== "fabric" || !i.ordered)) return null;
-  const parts: string[] = [];
-  if (kind === "fabric") {
-    const here = mine.filter((p) => !p.ordered), set = here.filter((p) => plan?.pieces.has(p.id)).length;
-    parts.push(t("badgePieces", { n: here.length }));
-    if (set) parts.push(t("setAsideN", { n: set }));
-  } else {
-    parts.push(mine.map(amount).join(" · "));
-    const h = plan?.held.get(refId);
-    const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));
-    if (h && h.booked > 0) parts.push(t("setAsideN", { n: n(Math.min(h.booked, h.have + h.coming)) }), t("freeN", { n: n(Math.max(0, h.have + h.coming - h.booked)) }));
-  }
-  return (
-    <p className={s.note} data-testid="stash-note">
-      {t("noteIn", { what: parts.join(" · ") })}
-      {note && <span className={s.noteOwn}>{note}</span>}
-    </p>
-  );
-}
-
 function ColourProjectsOf({ refId, kind, plan, renderUse }: { refId: string; kind: "thread" | "bead"; plan: Plan; renderUse: (pp: ProjectPlan, l: Line<ThreadNeed | BeadNeed>, n: (v: number) => string) => ReactNode }) {
   const t = useTranslations("stash");
   const n = (v: number) => (kind === "thread" ? t("amount_metre", { n: Math.round(v * 10) / 10 }) : t("amount_bead", { n: Math.ceil(v) }));

@@ -10,7 +10,7 @@ import type { PatternSummary } from "@/editor/types";
 import { useProjectPicture } from "../projects/useProjectPicture";
 import { BuyActions } from "./StashManager";
 import { FabricToBuy } from "./ShopControls";
-import { ColourProjectsView, FabricPiecesView, FabricProjectsView, FabricProjectUseView, ProjectUseView, NoteFieldView, StashNoteView, StashSectionView } from "./StashSectionView";
+import { ColourProjectsView, FabricPiecesView, FabricProjectsView, FabricProjectUseView, ProjectUseView, NoteFieldView, StashSectionView } from "./StashSectionView";
 import { ColourStockView, PreciosaStockView, type NeedMeter } from "./ColourStockView";
 import { useNeedMeter } from "./useNeedMeter";
 import { useItemNote, useNotes } from "./useNotes";
@@ -68,16 +68,6 @@ function FabricPieces({ refId, label, pieces, canEdit, plan }: { refId: string; 
   const f = useFabricPieces(refId, plan);
   return <FabricPiecesView pieces={pieces} canEdit={canEdit} plan={plan} f={f} toBuy={<FabricToBuy refId={refId} label={label} canEdit={canEdit} stacked />}
  />;
-}
-
-/** The stash in a line, for designing (SPEC §15.79): "у запасах: 3 мотки · відкладено 16 м · вільно 8 м". */
-export function StashNote({ refId, kind }: { refId: string; kind: "thread" | "bead" | "fabric" }) {
-  const st = useStashSection(refId);
-  const notes = useNotes();
-  const { mine } = st;
-  if (st.level === "none" || !st.items) return null;
-  if (!mine.some((i) => i.what !== "fabric" || !i.ordered)) return null;
-  return <StashNoteView refId={refId} kind={kind} mine={mine} plan={st.plan} amount={st.amount} note={notes.byRef.get(refId) ?? ""} />;
 }
 
 /** The projects a colour is in (SPEC §15.78), stitching (§15.79). */

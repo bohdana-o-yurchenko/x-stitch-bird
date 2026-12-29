@@ -37,7 +37,7 @@ export function StitchCard({ def, name, sheet, uses, preview, onClose, onEdit, o
       tags={st.builtIn ? [] : [{ text: t("yours") }]}
       menu={st.builtIn ? [] : [
         { id: "edit", label: t("change"), icon: "edit", onClick: onEdit },
-        { id: "copy", label: t("copy"), icon: "copy", onClick: onCopy },
+        { id: "copy", label: t("copy"), icon: "duplicate", onClick: onCopy },
         { id: "delete", label: t("delete"), icon: "trash", danger: true, onClick: onDelete },
       ]}
       act={st.builtIn && <Button wide icon="duplicate" onClick={onCopy}>{t("makeOwn")}</Button>}

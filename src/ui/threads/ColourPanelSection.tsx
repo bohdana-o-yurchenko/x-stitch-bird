@@ -1,6 +1,6 @@
 "use client";
 
-import { ColourProjects, StashNote, StashSection } from "../stash/StashSection";
+import { ColourProjects, StashSection } from "../stash/StashSection";
 import { ColourCard } from "./ColourCard";
 import { EmptyPanel } from "../common/MaterialPanel";
 import type { ColourPanelState } from "./useColourPanel";
@@ -27,7 +27,7 @@ export function ColourPanelSection({ kind, list, panel, edits }: { kind: "thread
           onDuplicate={() => setEditing({ kind, copyOf: pickedItem.own ?? asCustom(pickedItem.entry) })}
           onEdit={pickedItem.own ? () => setEditing({ kind, thread: pickedItem.own! }) : undefined}
           onDelete={pickedItem.own ? () => void remove(pickedItem.own!) : undefined}
-          extra={stitching ? <StashSection refId={pickedItem.entry.id} entry={pickedItem.entry} kind={kind} /> : <StashNote refId={pickedItem.entry.id} kind={kind} />}
+          extra={stitching ? <StashSection refId={pickedItem.entry.id} entry={pickedItem.entry} kind={kind} /> : undefined}
           projects={stitching ? <ColourProjects refId={pickedItem.entry.id} kind={kind} lib={lib} patternOf={patternOf} /> : undefined}
         />
       )}

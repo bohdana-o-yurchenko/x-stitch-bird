@@ -51,8 +51,3 @@
 .noteField {
   width: 100%;
 }
-.noteOwn {
-  display: block;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
