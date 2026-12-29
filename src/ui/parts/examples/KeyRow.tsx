@@ -4,7 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { KeyRow } from "../../common/KeyRow";
 import { IconButton } from "../../kit";
 import { Posed, SampleBoard } from "../StateBoard";
-import { keySample } from "./KeyIcon";
+import { keySample } from "../slotSamples";
 
 const none = () => {};
 const actions = <><IconButton icon="duplicate" size="sm" label="Дублювати елемент" onClick={none} /><IconButton icon="edit" size="sm" label="Редагувати елемент" onClick={none} /><IconButton icon="trash" size="sm" variant="danger" label="Видалити елемент" onClick={none} /></>;

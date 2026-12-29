@@ -3,7 +3,7 @@
 import { NumberField, SearchField, TextArea, TextField, type ControlSize } from "../../kit";
 import { choice, definePlay, flag, text, width } from "./play";
 
-// `error` isn't given to the search box: it takes none (it would reach the <input>)
+// `error` isn't given to the search box: it takes none (it would reach the DOM)
 export const TextFieldPlay = definePlay({
   knobs: {
     kind: choice<"text" | "search" | "number" | "area">({ text: 1, search: 1, number: 1, area: 1 }, "text"),
