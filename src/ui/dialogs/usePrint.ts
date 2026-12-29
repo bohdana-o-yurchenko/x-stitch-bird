@@ -15,6 +15,8 @@ import { useEditor, useEditorState } from "../hooks/editor";
 const SIDE = 1500;
 /** The pages are planned and the page drawn again this long after the last change. */
 const WAIT = 300;
+/** "Making the PDF…" is there at least so long, and ends full: a quick file would only flash it. */
+const SEEN = 600, FULL = 250;
 
 /** The Print dialog's settings, the preview of the page looked at, and making the file. */
 export function usePrint(onClose: () => void) {
@@ -111,7 +113,14 @@ export function usePrint(onClose: () => void) {
     const controller = new AbortController();
     stop.current = controller;
     setBuilding({ done: 0, total });
+    const from = performance.now();
     const result = await exportChartPdf(ed, o, { signal: controller.signal, progress: (done, all) => setBuilding({ done, total: all }) });
+    if (result === "done" && !controller.signal.aborted) {
+      setBuilding((b) => ({ done: b?.total ?? total, total: b?.total ?? total }));
+      await new Promise((r) => setTimeout(r, Math.max(FULL, SEEN - (performance.now() - from))));
+      // closed meanwhile: it closed itself
+      if (controller.signal.aborted) return;
+    }
     stop.current = null;
     setBuilding(null);
     if (result === "done") onClose();

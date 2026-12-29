@@ -379,3 +379,29 @@ test("Print: a preset, a chart added and removed, paged through, downloaded with
   expect(pdf.match(/\/Type \/Page /g)).toHaveLength(total);
   await expect(dialog).toBeHidden();
 });
+
+test("“Making the PDF…” is there long enough to be seen, ends full, then the dialog closes (redesign 4b, M2)", async ({ page }) => {
+  await exportAction(page, "PDF chart to print");
+  const dialog = page.getByRole("dialog", { name: "Print" });
+  await expect(dialog.getByTestId("print-preview")).toBeVisible();
+  // how long the card is there and what its bar says last, by the page's own clock
+  await page.evaluate(() => {
+    const seen = { from: 0, to: 0, last: "" };
+    (window as unknown as { seen: typeof seen }).seen = seen;
+    const look = () => {
+      const bar = document.querySelector('[data-testid="print-building"] [role="progressbar"]');
+      if (bar) {
+        seen.from ||= performance.now();
+        seen.last = `${bar.getAttribute("aria-valuenow")} of ${bar.getAttribute("aria-valuemax")}`;
+      } else if (seen.from && !seen.to) seen.to = performance.now();
+      if (!seen.to) requestAnimationFrame(look);
+    };
+    look();
+  });
+  await dialog.getByRole("button", { name: "Download PDF" }).click();
+  await expect(dialog).toHaveCount(0);
+  const seen = await page.evaluate(() => (window as unknown as { seen: { from: number; to: number; last: string } }).seen);
+  expect(seen.to - seen.from).toBeGreaterThanOrEqual(560);
+  const [done, all] = seen.last.split(" of ");
+  expect(done).toBe(all);
+});
