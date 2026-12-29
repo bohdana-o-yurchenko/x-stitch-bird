@@ -147,8 +147,8 @@
 /* ——— the first screen ——— */
 .knob {
   position: absolute;
-  top: calc(72px + 690px * var(--f, 0.84));
-  left: calc(452px * var(--f, 0.84));
+  top: 0;
+  left: 0;
   z-index: 5;
   display: grid;
   place-items: center;

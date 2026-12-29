@@ -162,8 +162,7 @@ export class LandingPage {
   /** `gone`: how far the first screen is left behind. */
   private knob(gone = 0) {
     const { knob } = this.el, e = smooth(gone * 2.2), low = this.within(-1e9), high = this.within(1e9);
-    knob.style.left = `${lerp(this.edge(), -60, e)}px`;
-    knob.style.top = `${this.scenes.top + 53.67 * this.scenes.hz}px`;
+    knob.style.translate = `${lerp(this.edge(), -60, e)}px ${this.scenes.top + 53.67 * this.scenes.hz}px`;
     knob.style.visibility = e < 1 ? "" : "hidden";
     knob.setAttribute("aria-valuenow", String(clamp(Math.round(((this.x - low) / (high - low)) * 100), 0, 100)));
   }
