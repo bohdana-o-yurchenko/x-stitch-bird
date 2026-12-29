@@ -99,7 +99,7 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | R1 | App check: the card in its row | canvas | approved 29 Dec but for a jump, fixed the same day: to be looked at (S6-check-web-marks, CheckList) |
 | R2 | Brands with their series | canvas | approved 29 Dec (P-key-kinds, BrandMenu-states) |
 
-**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C is drawn and approved, on the canvas since version `1798540575-9ef6`.** Next: the person looks at the two things redrawn after that (dialogs from their button; R1 from one mark to the next), then D, a new session: 4b.3.
+**Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C is drawn and approved, on the canvas since version `1798540942-84c8`.** Next: the person looks at the two things redrawn after that (dialogs from their button; R1 from one mark to the next), then D, a new session: 4b.3.
 - Checked at the end of B: `pnpm check`; laptop e2e with offline 586 passed (without the pictures: `parts`, `looks`, `shareDrawing`); phone and tablet 100 passed, 2 failed: the account page's shift
   (0.017, 0.029), the same on the code from before B (phase 5, M5).
 - The saved pictures of `parts.spec.ts` are older than the code for some parts (Meter, Figures, PickList…): record them after the person's look, with the others.

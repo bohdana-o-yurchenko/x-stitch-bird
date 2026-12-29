@@ -329,7 +329,7 @@ A new screen takes from it, never makes its own.
 | Motion | What it does | In / out | Editor | Elsewhere | In the app |
 |---|---|---|---|---|---|
 | Pop | grows from .84 at the corner of its button | base / out | every menu | menus, lists of choices, panels by a button | `popIn`, `popOut`; new: the corner |
-| Open | a dialog comes out of the button that opens it, whole after a third of the way, and goes back into it; no overshoot; the page behind dims (drawn 29 Dec, to be looked at) | slow / 1.3 × out | every dialog a button opens | the same | new: the press gives `Modal` its place |
+| Open | a dialog comes out of the button that opens it as an empty sheet, on a slight curve (sideways first, up or down after it), and unpacks: head, content, buttons 30 ms apart from 14 px below, its sign grows in; the page behind dims. Closed: its content goes first, it flies the same curve back, the button gives as it takes it. The button is gone: it just leaves. No overshoot (drawn 29 Dec, to be looked at) | slow / 260 ms | every dialog a button opens | the same | new: the press gives `Modal` its place |
 | Rise | up by 36 px, no overshoot | slow / out | a toast; a dialog a key opened, or one in another's place | the same | `riseIn`, `riseOut` |
 | Fade | in the same place | base / out | a section's content, ✓ saved, a warning | after a skeleton, a tab's content | `fadeIn`, `fadeOut` |
 | Slide | 64 px: deeper from the right, back from the left | slow / – | key ↔ its form, special stitches, own thread, steps of a PDF | steps of a dialog | `slideIn`, `slideBack` |
