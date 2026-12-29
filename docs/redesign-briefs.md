@@ -222,7 +222,9 @@ Folder `MAIN/.claude/worktrees/redesign-h` (new), branch `redesign-h`, port 3217
 
 ---
 
-**Round 7, side by side:** H1b, H2a, H2b (two worktrees more: from `redesign`, `pnpm install --frozen-lockfile`). They share `dialogs/`: each touches only the files its brief names, and adds its texts beside its own. **Then** H1c alone (it changes what nearly every e2e opens), and I3 the very last.
+**Round 7, side by side:** H1b, H2a, H2b (two worktrees more: from `redesign`, `pnpm install --frozen-lockfile`). They share `dialogs/`: each touches only the files its brief names, and adds its texts beside its own. Done 2026-12-29.
+
+**Round 8:** H1c alone (it changes what nearly every e2e opens). **Round 9:** I3, the very last. All e2e in three shards, each in its own worktree (`--shard=1/3 --workers=3`, own port): 5 minutes. Known picture failures till the person's yes: `shareDrawing` (10) and 37 of `parts` (28 pictures never recorded, 9 changed in earlier rounds).
 
 ## H1b · The files' and the pictures' dialogs (logic)
 Folder `MAIN/.claude/worktrees/redesign-h`, branch `redesign-h` (first `git merge --ff-only redesign`), port 3217. One stage.
@@ -255,6 +257,6 @@ Folder `MAIN/.claude/worktrees/redesign-h3` (new), branch `redesign-h3`, port 32
 - Spec: `pdfPrint` (`-g "Print|print"`), `layout` if it names the dialog.
 
 ## H1c · The start design is "Лелека" (logic)
-Folder `redesign-h`, after round 7 is merged; port 3217; alone. L21: build-plan §5.
+Folder `redesign-h` (first `git merge --ff-only redesign`), port 3217, alone. L21: build-plan §5.
 - `src/core/pattern/demo.ts` (112 × 126, from the canvas: board `Idea-start-pattern`); a design already begun stays what it is; nothing stored changes.
 - Nearly every e2e opens the demo and counts on it ("451 full", 60 × 60, DMC 798): keep today's one as a fixture that `openEditor` loads, so that the tests stay as they are; one new test opens the real start design.

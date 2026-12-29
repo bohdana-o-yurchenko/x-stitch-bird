@@ -259,8 +259,8 @@ person its path and the address to see the app itself, and stop. What they name 
 | **F2** Sharing a month, a year | S4-share-web-parts | After B3, with its ShareCard. L13 | 3215 | 2026-12-29, 9df109f |
 | **G1** My designs | P-designs-laptop, S6-designs-web-dark, -web-parts | L4: three in focus | 3216 | 2026-12-28, 8b88af4 |
 | **G2** App check | S6-check-web-dark, -web-marks, -web-parts | The chart and the steps are by hand on purpose; Zoom is the part | 3216 | 2026-12-28, cfec0ce |
-| **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | H1a: 2026-12-29, 0160b9d. Left: H1b, H1c |
-| **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 | |
+| **H1** New, size, files, picture | S9-new-web, S9-size-web, S9-files-web, S9-picture-web, S9-straighten-web | After E. Own parts: NewPattern, MirrorFrom. L10, L21 | 3217 | H1a: 2026-12-29, 0160b9d; H1b: 2026-12-29, da6d913. Left: H1c |
+| **H2** PDF and print | S9-pdf-web, S9-pdf-chart-web, S9-print-web | The yellow fold rows are by hand on purpose. What is printed doesn't change | 3217 | 2026-12-29, f1160b9, 0ea318e |
 | **I1** Help, support, privacy | S7-help-web, -web-page, -web-parts, S7-support-web, S7-privacy-web | Every help address still opens | 3218 | 2026-12-29, ce6424f |
 | **I2** Admin | S7-usage-web, S7-access-web, S7-admin-web-parts | `Table` stays here | 3218 | 2026-12-29, b0422de |
 | **I3** Landing | S7-landing-web | The very last: it shows the finished editor. Always light. L20: not live before B5 is answered | 3218 | |
