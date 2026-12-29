@@ -931,6 +931,8 @@ test.describe("Preview", () => {
     const part = await openPart(page, "Preview");
     for (const name of ["Picture", "Loading", "None: cloth"]) expect(await sized(sample(part, name).locator("> div > *"))).toEqual([150, 150]);
     await expect(sample(part, "No photo yet: the place adds one").getByRole("button", { name: "Додати фото…" })).toBeEnabled();
+    // grown: a tall one is whole in its place, not cut at the bottom (redesign 4b, B4)
+    expect(await sized(sample(part, "A small tall one, grown to its place").locator("img"))).toEqual([150, 150]);
   });
 });
 
@@ -1573,8 +1575,6 @@ test.describe("PageBar", () => {
     await page.mouse.click(word.x + word.width / 2, word.y + word.height / 2);
     await expect(bar.getByRole("link", { name: "Дизайни" })).toBeVisible();
     expect(page.url()).toBe(url);
-    // the name is hidden: the sign alone
-    await page.setViewportSize({ width: 1000, height: 900 });
     // the other word, shorter, begins at the same place and is whole
     const other = await bar.getByTestId("mode-design").evaluate((e) => {
       const r = document.createRange();
@@ -1584,6 +1584,8 @@ test.describe("PageBar", () => {
     });
     expect(other[0]).toBe(0);
     expect(other[1]).toBeLessThanOrEqual(0);
+    // the name is hidden: the sign alone
+    await page.setViewportSize({ width: 1000, height: 900 });
     await expect(bar.getByTestId("mode-design")).toBeHidden();
     expect(await sized(flip)).toEqual([34, 34]);
   });
