@@ -87,7 +87,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 
 | Need | Use |
 |---|---|
-| Button | `Button`: `soft` (the default, all the others), `primary` (one in a place, in a dialog the last), `danger` (filled: only the last button of a dialog that deletes), `dangerText` (red words, elsewhere), `outline` (adds one more beside things of its kind); `icon`, `busy`, `pressed`. A link: `buttonClass()` on a `<Link>` |
+| Button | `Button`: `soft` (the default, all the others), `primary` (one in a place, in a dialog the last), `danger` (filled: only the last button of a dialog that deletes), `dangerText` (red words, elsewhere), `outline` (adds one more beside things of its kind), `field` with `caret` (a dropdown's frame, only for a list `Select` can't show); `icon`, `busy`, `pressed`. A link: `buttonClass()` on a `<Link>` |
 | A sign alone; a sign | `IconButton` (`label` required: its name and hint; `quiet` ✕ and grips, `filled` ＋ on touch); `Icon` (`kit/icons.ts`: one meaning each) |
 | Something to get: already ordered, it came, bought | `common/OrderButton`; both halves `common/BuyButtons`; how many `Stepper` with `common/useBuyStepper`, a piece `common/CutSelect` |
 | Text, search, number, several lines | `TextField`, `common/SearchField`, `NumberField` (`unit`), `TextArea`: one frame; never a raw `<input>` |
@@ -132,7 +132,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | A section of a page; a group on it; a group of settings in a dialog or a panel | `Card section` (+ `icon`, `tone="danger"` where it deletes); `Card`; `Card block` (+ `icon`) |
 | A design or a project: row, tile, in focus | `common/ListRow`; `Tile` in `Tiles`, `TopCard` in `TopCards` (`common/Tiles`); in focus on a phone `common/FocusRow`; being stitched, in Stats: `NowRow` (`common/ListRow`) |
 | The line under a project's name | `common/ProjectLine` |
-| Brands → series; the help's questions | `Tree`; on the material pages `threads/MaterialsNavView` |
+| Brands → series; the help's questions | `Tree` (`menu` in a pop-up, with `note` and `drop` on a row); on the material pages `threads/MaterialsNavView` |
 | A row that leads somewhere; a device | `common/LinkRow` (`PictureRow` there: with a picture and a button); `common/DeviceRow` |
 | Names and values; big numbers | `common/Facts` (`boldNumbers` for a line); `common/Figures` |
 | A graph | `Bars`, `ProgressLine` (`charts/Charts`) |

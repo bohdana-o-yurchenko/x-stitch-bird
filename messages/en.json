@@ -371,10 +371,7 @@
   },
   "picker": {
     "searchBead": "Search beads",
-    "byNumber": "By number",
-    "byColour": "By colour",
     "allSeries": "All series",
-    "series": "{name} ({count})",
     "customThread": "+ Custom thread",
     "customBead": "+ Custom bead",
     "add": "Add",
@@ -403,7 +400,7 @@
     "numberShort": "+ Number",
     "brand": "Brand",
     "inDesign": "In this design",
-    "inKey": "In the key",
+    "inKey": "in the key",
     "addBrandTitle": "Add a brand"
   },
   "dialogs": {

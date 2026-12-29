@@ -151,3 +151,28 @@
 :global(html:is([data-form="phone"], [data-form="tablet"])) .btn.sm::before {
   inset: -9px;
 }
+
+/* a dropdown's frame (field.module.css): what is chosen, ⌄ at its end */
+.field {
+  position: relative;
+  cursor: pointer;
+}
+.field .label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field .label > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field .label > svg {
+  flex: none;
+  color: var(--muted);
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+.field[aria-expanded="true"] .label > svg {
+  rotate: 180deg;
+}

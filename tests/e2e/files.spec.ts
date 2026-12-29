@@ -327,7 +327,8 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toHaveCount(0);
   await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
-  await expect(page.getByTestId("brand-button")).toHaveCount(0);
+  // one brand: only its series to choose from
+  await expect(page.getByTestId("brand-button")).toHaveText("All series");
   // only what the pattern uses: no Knot, no Floss + bead, no Bead, no Special (SPEC §15.65)
   // only the chosen kind shows its word
   await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveCount(2);
@@ -349,7 +350,7 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await panel.getByTestId("materials-threads").getByRole("button", { name: "Anchor" }).click();
   await expect(page.getByTestId("toolbar").getByRole("button", { name: /^Partial stitches/ })).toBeVisible();
   await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
-  await expect((await openBrands(page)).getByRole("option")).toHaveText([/^DMC/, /^Anchor/]);
+  await expect((await openBrands(page)).locator("[data-brand]")).toHaveText([/^DMC/, /^Anchor/]);
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("key-form").getByRole("radio", { name: /Floss \+ bead/ })).toBeVisible();
   await expect(page.getByTestId("key-form").locator("[data-kind='knot']")).toBeVisible();

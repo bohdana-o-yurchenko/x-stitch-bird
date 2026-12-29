@@ -23,6 +23,11 @@ function Brands({ start = "DMC", few, testId }: { start?: string; few?: boolean;
 const posed = (as: Pose[]) => <Posed as={as} on="nav > div:nth-of-type(3) button"><Brands /></Posed>;
 const line = (label: string, current = false): TreeNode => ({ key: label, label, current, onSelect: () => {} });
 
+const inMenu = (at: string): TreeNode[] => [
+  { key: "Mill Hill", label: "Mill Hill", note: "у ключі", count: 802, current: at === "Mill Hill", onSelect: () => {}, branches: [], open: false },
+  { key: "Preciosa", label: "Preciosa", count: 619, current: at === "Preciosa", onSelect: () => {}, open: true, branches: ["Crystal - Copper Lined", "Transparent - Silver Lined and Rainbow"].map((x) => ({ ...line(x, at === x), count: 6 })), drop: { label: "Прибрати Preciosa", onClick: () => {} } },
+];
+
 export function TreeExample() {
   return (
     <SampleBoard items={[
@@ -36,6 +41,7 @@ export function TreeExample() {
       { name: "One’s own brand, its ⋯", width: 208, draw: <Brands start="Моя пряжа" /> },
       { name: "Loading", width: 208, draw: <Tree label="Бренди" nodes={[]} waiting /> },
       { name: "Headings, no counts", width: 208, draw: <Tree label="Довідка" nodes={[line("Початок", true), { key: "h", head: "Схема" }, line("Малювання"), line("Ключ")]} /> },
+      { name: "In a pop-up: a word, ✕, a long name whole", width: 292, draw: <Tree menu label="Бренди" nodes={inMenu("Transparent - Silver Lined and Rainbow")} /> },
       { name: "Touch", width: 208, draw: <Tree size="lg" label="Довідка" nodes={[line("Початок", true), line("Малювання")]} /> },
     ]} />
   );

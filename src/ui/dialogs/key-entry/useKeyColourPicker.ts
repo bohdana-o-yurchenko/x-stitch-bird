@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BEAD_CATALOGUES, THREAD_CATALOGUES, byNumber } from "@/core/catalog/catalog";
-import { byColour, seriesChoices, seriesOf } from "@/core/catalog/colourInfo";
-import { topPick } from "@/core/catalog/pick";
+import { seriesChoices, seriesOf } from "@/core/catalog/colourInfo";
+import { makerSeries, topPick } from "@/core/catalog/pick";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, canRemoveBeadBrand, canRemoveBrand, materials, usedBeadBrands, usedThreadBrands, materialsOf, nextOrganizerCode, organizerCodeTaken } from "@/core/pattern/brands";
 import { resolveColor } from "@/core/pattern/resolve";
@@ -31,7 +31,6 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   // brands and your own threads live in the pattern: redraw when it changes
   const revision = useEditorState((st) => st.keyRevision);
   const doc = useEditorState((st) => st.doc);
-  const [sort, setSort] = useState<"num" | "hue">("num");
   const inventory = useEditorState((st) => st.inventory);
   // threads: the pattern's brands; beads: the built-in bead brands, then your own
   // the pattern's brands for this kind (SPEC §15.31); just one brand: nothing to choose it from, no + of one's own
@@ -45,10 +44,13 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   const mine = [...Object.values(doc.customs), ...(inventory ?? []).filter((c) => !doc.customs[c.id] && c.brand !== ORGANIZER)].filter((c) => c.kind === kind);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const own = useMemo(() => mine, [kind, mine.length, doc.customs, revision, inventory]);
-  // a brand's series (Mill Hill's, Preciosa's finishes, DMC's lines): a filter when it has several
-  const { items: found, branches, series, setSeries, query, setQuery } = useColourCatalogue({ kind, own, tab: brand });
+  const { all: everything, brands: counts, items: found, series, setSeries, query, setQuery } = useColourCatalogue({ kind, own, tab: brand });
   const all = found.map((i) => i.entry);
-  const items = kind === "thread" ? all.sort(sort === "num" ? byNumber : byColour) : all;
+  const items = kind === "thread" ? all.sort(byNumber) : all;
+
+  // each brand's series (Mill Hill's, Preciosa's finishes, DMC's lines), when it has several
+  const names = brands.join("\n");
+  const seriesBy = useMemo(() => new Map(names.split("\n").map((b) => [b, makerSeries(everything, b)])), [everything, names]);
 
   const [form, setForm] = useState<FormState>({ mode: "closed" });
   // signed out, the first time a thread or bead of your own is being made: where it's kept, and what an account adds
@@ -71,8 +73,12 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   };
 
   useEffect(() => {
-    if (!query) list.current?.querySelector("[data-on='true']")?.scrollIntoView({ block: "nearest" });
-  }, [query, selected]);
+    if (query) return;
+    const on = list.current?.querySelector("[data-on='true']");
+    if (on) on.scrollIntoView({ block: "nearest" });
+    // another brand or series without it: from its beginning
+    else list.current?.scrollTo({ top: 0 });
+  }, [query, selected, brand, series]);
 
   const otherBrands = [...new Set([...(kind === "thread" ? BUILT_IN_THREAD_BRANDS : BUILT_IN_BEAD_BRANDS), ...[...Object.values(doc.customs), ...(inventory ?? [])].filter((c) => c.kind === kind).map((c) => c.brand)])].filter((b) => b !== ORGANIZER && !brands.includes(b));
   // the numbered organizer is a mode of its own, instead of brands: just numbers, kept in this pattern, nothing else moved in
@@ -89,9 +95,11 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   const codeTaken = (f: ThreadFields) => (f.brand === ORGANIZER && organizerCodeTaken(doc, kind, f.code, form.mode === "edit" ? form.id : undefined) ? t("organizerCodeTaken") : null);
   // the picker only shows tabs when it's not "only one": what it changes stays "several"
   const setBrands = (list: string[]) => run("pattern.setMaterials", { ...materialsOf(doc), ...(kind === "thread" ? { brands: list, onlyBrand: false } : { beadBrands: list, onlyBeadBrand: false }) });
-  const showBrand = (b: string) => {
+  /** A brand, all of it or one of its series; what was typed is about the one before. */
+  const showBrand = (b: string, x: string | null = null) => {
     setTab(b);
-    setSeries(null);
+    setSeries(x);
+    setQuery("");
   };
   const addBrand = (b: string) => {
     const name = b.trim();
@@ -130,15 +138,12 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   const inKey = kind === "thread" ? usedThreadBrands(doc) : usedBeadBrands(doc);
 
   return {
-    kind, selected, single, brand, inOrganizer, otherBrands, items, list, query, setQuery, sort, series, setSeries,
+    kind, selected, single, brand, inOrganizer, otherBrands, items, list, query, setQuery, series,
     /** The design's brands; one the key uses, or the last, can't leave. */
-    brands: brands.map((b) => ({ brand: b, inKey: inKey.has(b), removable: kind === "thread" ? canRemoveBrand(doc, b) : canRemoveBeadBrand(doc, b) })),
-    /** The brand's series with their counts; none when it hasn't several. */
-    seriesList: branches,
+    brands: brands.map((b) => ({ brand: b, count: counts.find(([x]) => x === b)?.[1] ?? 0, series: seriesBy.get(b) ?? [], inKey: inKey.has(b), removable: kind === "thread" ? canRemoveBrand(doc, b) : canRemoveBeadBrand(doc, b) })),
     /** The brand has a catalogue built in. */
     builtIn: !!catalogues[brand]?.length,
     showBrand, addBrand, removeBrand, pick,
-    toggleSort: () => setSort(sort === "num" ? "hue" : "num"),
     /** Enter in the search: the exact number, else the first shown. False: nothing to pick. */
     pickTop: () => {
       const top = topPick(items, query);

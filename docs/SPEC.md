@@ -669,7 +669,10 @@ finder went with the redesign (2026-12-26).
 ### 8.1 Pick list (`pickList`, `index.html:1774`)
 *New app:* one tab per brand of the pattern (§15.28, §15.30) or the numbered organizer (§15.52); **+ Brand**; **+** on
 the search row adds a colour of your own (brand, code, name, colour — §15.28), ✎ changes one, ⧉ duplicates any colour
-into one of your own. Sort by number or **by colour** (§15.57). The rest of this section is the old app.
+into one of your own. *Since the redesign (2026-12-30)* one button beside the search has the brand and its series ("DMC", "DMC · Étoile"): its
+list is the tree of the Floss and Beads pages — a brand takes all of it and unfolds its series, a series closes the list, the brand again
+takes the series off; ✕ for a brand the key doesn't use, a field to add one. One brand in the design: the button has only its series, and
+isn't there when it has none. Always by number. The rest of this section is the old app.
 - Search box. Matching (case-insensitive): code **starts with** query, or name **contains** query, or (beads)
   `"dmc " + dmcEquivalent` starts with query, or series contains query.
 - Threads: sort toggle **By number** (DMC first in file order, then customs) / **By colour** (`hue` key).
@@ -2604,7 +2607,7 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   families** as one pill of dots, the chosen one named in it (reds … whites, greys & blacks —
   `core/catalog/colourInfo.ts` `familyOf`). On Beads the chosen brand's **series** (Mill Hill's series, Preciosa's
   glass) are a branch under it in the brands (a choice beside the search on a phone). Sorts: by code, name, **colour** (by family
-  round the wheel, then light to dark within each — also the key form's By colour), **light to dark**. Views: gallery and compact (the large list is gone).
+  round the wheel, then light to dark within each), **light to dark**. Views: gallery and compact (the large list is gone).
 - **Tools**: the title (brand · series) with how many, the view and + Floss / + Bead; under it search, families, sort.
 - **Scrolling**: from 720 px the page itself doesn't scroll — the brands, the list and the panel each scroll on
   their own, so nothing beside the list moves while it scrolls.

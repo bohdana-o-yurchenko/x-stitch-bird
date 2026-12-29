@@ -37,6 +37,12 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+.item > em {
+  flex: none;
+  color: var(--muted);
+  font: var(--type-note);
+  font-weight: 400;
+}
 .branch {
   min-height: var(--control-sm);
   padding-left: 28px;
@@ -73,7 +79,7 @@
   color: var(--ink);
   font-weight: 600;
 }
-.on > small {
+.on > :is(small, em) {
   color: var(--ink);
 }
 .withMore .item {
@@ -92,6 +98,18 @@
   margin: 0 -12px;
   padding: 0 12px;
 }
+/* in a pop-up: a long name whole, and as high chosen (bold) as not */
+.menu .item > span {
+  display: grid;
+  overflow: visible;
+  white-space: normal;
+}
+.menu .item > span::after {
+  content: attr(data-label);
+  height: 0;
+  font-weight: 600;
+  visibility: hidden;
+}
 .head {
   margin: 16px 0 4px;
   color: var(--muted);
@@ -105,15 +123,15 @@
 
 /* a phone: the rows wrap as chips, the branches are a select elsewhere */
 @media (max-width: 720px) {
-  .tree {
+  .wraps {
     flex-direction: row;
     flex-wrap: wrap;
     padding: 0 12px;
   }
-  .item {
+  .wraps .item {
     width: auto;
   }
-  .tree [role="group"] {
+  .wraps [role="group"] {
     display: none;
   }
 }

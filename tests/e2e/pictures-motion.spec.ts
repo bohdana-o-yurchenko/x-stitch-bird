@@ -52,6 +52,26 @@ test("a dropdown: short, long, upwards, one chosen", async ({ page }) => {
   await strip(page, "select-up-in", () => press(page.getByTestId("live-long")), IN, up);
 });
 
+test("the key form's brands: a brand unfolds, another's folds, one is taken out", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await filmed(page);
+  await openEditor(page);
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
+  const form = page.getByTestId("key-form");
+  await form.waitFor();
+  await page.waitForTimeout(500);
+  const box = (await form.boundingBox())!, clip = { x: box.x, y: box.y + 180, width: box.width, height: 480 };
+  await strip(page, "brands-open", () => press(page.getByTestId("brand-button")), IN, clip);
+  await strip(page, "brands-out", () => press(page.getByRole("button", { name: "Remove Madeira from this design" })), IN, clip);
+  await strip(page, "brands-close", () => press(page.locator("[data-series='Étoile']")), IN, clip);
+  await form.locator("[data-kind='bead']").click();
+  await page.waitForTimeout(400);
+  await press(page.getByTestId("brand-button"));
+  await page.waitForTimeout(500);
+  await page.locator("[data-brand='Preciosa']").scrollIntoViewIfNeeded();
+  await strip(page, "brands-other", () => press(page.locator("[data-brand='Preciosa']")), IN, clip);
+});
+
 test("the app check: one folds, the next unfolds", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await filmed(page);

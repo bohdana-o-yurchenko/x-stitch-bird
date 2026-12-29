@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import s from "./motion.module.css";
 import { typing } from "./press";
+import { scrollerOf } from "./scroller";
 
 /*
  * The motion set in a script (DESIGN.md, Motion): its times and curves, and the small helpers the others stand on.
@@ -110,7 +111,9 @@ export function useGlide(group: RefObject<HTMLElement | null>, { chosen = CHOSEN
     if (!now || before === undefined) return;
     const to = now.getBoundingClientRect(), c = getComputedStyle(now, pseudo);
     const tint = { width: parseFloat(c.width), height: parseFloat(c.height) };
-    if (!from || calm() || Math.abs(from.top - to.top) >= window.innerHeight * 0.6) {
+    // from far, or from where it was scrolled out of sight: it is just there
+    const box = scrollerOf(now), view = box === document.scrollingElement ? null : box.getBoundingClientRect();
+    if (!from || calm() || Math.abs(from.top - to.top) >= window.innerHeight * 0.6 || (view && (from.top + from.height <= view.top || from.top >= view.bottom))) {
       play(now, [{ opacity: 0 }, { opacity: 1 }], calm() ? CALM.in : DUR.base, { pseudoElement: pseudo });
       return;
     }
@@ -129,7 +132,7 @@ export function useGlide(group: RefObject<HTMLElement | null>, { chosen = CHOSEN
 }
 
 /** Something in it takes its height by itself just now: a fold, a `Step`, a `Room`. */
-const unfolding = (el: Element) => el.getAnimations({ subtree: true }).some((a) => underWay(a) && ((a as CSSTransition).transitionProperty === "grid-template-rows" || (a.effect as KeyframeEffect).getKeyframes().some((k) => "height" in k)));
+export const unfolding = (el: Element) => el.getAnimations({ subtree: true }).some((a) => underWay(a) && ((a as CSSTransition).transitionProperty === "grid-template-rows" || (a.effect as KeyframeEffect).getKeyframes().some((k) => "height" in k)));
 
 /**
  * A ground (a dialog) that has more or less in it goes to its new height, and what is below moves with it; `scrolls`: the part of

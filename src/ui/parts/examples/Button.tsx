@@ -28,6 +28,7 @@ export function ButtonExample() {
         row("Small", { size: "sm" }),
         row("With a sign", { size, icon: "share" }, "Поділитися…"),
         row("A menu", { size, caret: true }, "Експорт"),
+        row("A dropdown’s frame, for a tree", { size, caret: true, variant: "field" }, "DMC · Étoile"),
         row("On", { size, pressed: true }, "Лише символи"),
         row("Google", { size, icon: "google" }, "Google"),
         row("Good", { size, variant: "good", icon: "check", pressed: false }, "Так"),

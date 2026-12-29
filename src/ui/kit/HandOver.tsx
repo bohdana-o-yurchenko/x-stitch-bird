@@ -4,14 +4,10 @@ import { Component, createRef, type ReactNode } from "react";
 import { focusables } from "./focusables";
 import { follow, partsOf } from "./ground";
 import { calm, CALM, DUR, EASE, play, underWay, WAY } from "./motion";
+import { scrollerOf } from "./scroller";
 import { placeOf, still, type Place } from "./still";
 
 const foldOf = (root: Element, key: string) => root.querySelector<HTMLElement>(`[data-hand="${CSS.escape(key)}"]`);
-/** What scrolls it: a box of its own, or the page. */
-const scrollerOf = (el: Element): Element => {
-  for (let p: Element | null = el; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p !== document.body && p !== document.documentElement) return p;
-  return document.scrollingElement!;
-};
 /** What a row's own look adds round it: it comes with the fold, in the same time. */
 const edges = (row: Element) => {
   const { marginTop, marginBottom, paddingTop } = getComputedStyle(row);

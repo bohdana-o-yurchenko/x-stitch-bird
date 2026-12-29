@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { editorState, fileAction, openEditor, pickBrand, choose, withOptions } from "./helpers";
+import { editorState, fileAction, openBrands, openEditor, choose, settled } from "./helpers";
 
 // The key form's colour picker (docs/refactor-plan.md, task 4.1).
 
@@ -14,42 +14,80 @@ const colours = (page: Page) => page.getByTestId("key-form").getByRole("listbox"
 test.describe("the editor's pickers", () => {
   test.beforeEach(async ({ page }) => openEditor(page));
 
-  test("key form: the brand beside the search, DMC's series, sorted by number or by colour", async ({ page }) => {
-    const form = await addToKey(page);
-    await expect(form.getByTestId("brand-button")).toContainText("DMC");
-    await pickBrand(page, "Anchor");
-    await expect(colours(page).first()).toHaveAttribute("data-id", /^anchor:/);
-    await pickBrand(page, "DMC");
-    await expect(colours(page).first()).toHaveAttribute("data-id", "dmc:B5200");
-    const all = await colours(page).count();
-    const series = form.getByRole("combobox", { name: "All series" });
-    // Esc closes the list, not the form
-    await series.click();
-    await expect(series).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(series).toHaveAttribute("aria-expanded", "false");
-    await expect(form).toBeVisible();
-    let third = "";
-    await withOptions(series, async (all) => void (third = (await all.nth(2).textContent())!));
-    await choose(series, { label: third });
-    const some = await colours(page).count();
-    expect(some).toBeGreaterThan(0);
-    expect(some).toBeLessThan(all);
-    await choose(series, "all");
-    const first = () => colours(page).first().getAttribute("data-id");
-    await form.getByRole("button", { name: "By number" }).click();
-    await expect.poll(first).not.toBe("dmc:B5200");
-    await form.getByRole("button", { name: "By colour" }).click();
+  test("key form: one control for the brand and its series (redesign 4b, R2): a brand takes all of it and unfolds, a series closes, the brand again takes it off", async ({ page }) => {
+    const form = await addToKey(page), button = form.getByTestId("brand-button"), first = () => colours(page).first().getAttribute("data-id");
+    await expect(button).toHaveText("DMC");
+    // always by number, and no second row
     await expect.poll(first).toBe("dmc:B5200");
+    await expect(form.getByRole("button", { name: /^By (number|colour)$/ })).toHaveCount(0);
+    await expect(form.getByRole("combobox", { name: "All series" })).toHaveCount(0);
+    const all = await colours(page).count();
+    let menu = await openBrands(page);
+    const brand = (b: string) => menu.locator(`[data-brand="${b}"]`), series = (x: string) => menu.locator(`[data-series="${x}"]`);
+    await expect(brand("DMC")).toHaveAttribute("aria-current", "true");
+    await expect(brand("DMC")).toHaveText(`DMCin the key${all}`);
+    await expect(series("Étoile")).toBeVisible();
+    // Esc closes the list, not the form
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(button).toBeFocused();
+    menu = await openBrands(page);
+    const some = Number(await series("Étoile").locator("small").textContent());
+    await series("Étoile").click();
+    await expect(menu).toHaveCount(0);
+    await expect(button).toHaveText("DMC · Étoile");
+    await expect(button).toHaveAttribute("title", "DMC · Étoile");
+    await expect(colours(page)).toHaveCount(some);
+    // from its beginning, and the series isn't said again in each row
+    await expect(colours(page).first()).toBeInViewport();
+    await expect(colours(page).first()).not.toContainText("Étoile");
+    // the brand again: all of it, and the list stays
+    menu = await openBrands(page);
+    await expect(series("Étoile")).toHaveAttribute("aria-current", "true");
+    await brand("DMC").click();
+    await expect(menu).toBeVisible();
+    await expect(button).toHaveText("DMC");
+    await expect(colours(page)).toHaveCount(all);
+    // a brand without series: taken, and closed
+    await brand("Anchor").click();
+    await expect(menu).toHaveCount(0);
+    await expect(button).toHaveText("Anchor");
+    await expect.poll(first).toMatch(/^anchor:/);
+  });
+
+  test("key form: a brand pressed under another's long list of series stays under the pointer, its series in view", async ({ page }) => {
+    const form = await addToKey(page);
+    await form.locator("[data-kind='bead']").click();
+    const menu = await openBrands(page), brand = (b: string) => menu.locator(`[data-brand="${b}"]`);
+    // Mill Hill's fifteen are open: Preciosa is far down
+    await brand("Preciosa").scrollIntoViewIfNeeded();
+    await settled(menu);
+    const before = (await brand("Preciosa").boundingBox())!.y;
+    await brand("Preciosa").click();
+    await settled(menu);
+    const list = (await menu.getByTestId("brand-list").boundingBox())!, after = (await brand("Preciosa").boundingBox())!.y;
+    expect(after).toBeGreaterThanOrEqual(list.y);
+    expect(after).toBeLessThanOrEqual(before + 1);
+    const wide = await menu.boundingBox(), row = (await form.getByRole("searchbox").boundingBox())!;
+    expect(Math.round(wide!.width)).toBeLessThanOrEqual(360);
+    expect(wide!.x).toBeLessThanOrEqual(row.x + 1);
+    await expect(menu.locator("[data-series]").filter({ visible: true }).first()).toBeInViewport();
+    // a long name is whole, on two lines
+    const long = menu.locator('[data-series="Transparent - Silver Lined and Rainbow"]');
+    await long.scrollIntoViewIfNeeded();
+    expect(await long.locator("span").first().evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await long.click();
+    await expect(form.getByTestId("brand-button")).toHaveAttribute("title", "Preciosa · Transparent - Silver Lined and Rainbow");
+    // opened again at the one chosen
+    await openBrands(page);
+    await expect(long).toBeInViewport();
   });
 
   test("key form: Enter picks the exact code, else the first match", async ({ page }) => {
     const form = await addToKey(page);
     const search = form.getByRole("searchbox", { name: "Search DMC colours" });
-    // by colour, 31 isn't the first of what "31" matches — Enter still takes its own code
-    await form.getByRole("button", { name: "By number" }).click();
     await search.fill("31");
-    await expect(colours(page).first()).not.toHaveAttribute("data-id", "dmc:31");
     await search.press("Enter");
     await expect(page.getByTestId("key-preview")).toContainText(/DMC 31\D/);
     await expect(search).toHaveValue("");
@@ -106,15 +144,27 @@ test.describe("the editor's pickers", () => {
     await expect(search).toHaveAttribute("placeholder", "Search");
   });
 
-  test("key form: with one brand there is only the search, which names it; no own thread beside it, but Duplicate stays", async ({ page }) => {
+  test("key form: with one brand the search is alone, or with its series; no own thread beside it, but Duplicate stays", async ({ page }) => {
     // a blank design: the demo's key has a Kreinik thread
     await fileAction(page, "New", "Blank design…");
     await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
     await editorState(page, `(ed) => (ed.commands.run("pattern.setMaterials", { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }), 0)`);
     const form = await addToKey(page), search = form.getByRole("searchbox");
     const own = form.getByRole("button", { name: /^\+ Custom/ });
-    await expect(search).toHaveAttribute("placeholder", "Search DMC colours");
-    await expect(form.getByTestId("brand-button")).toHaveCount(0);
+    // several series: the button has only them
+    const button = form.getByTestId("brand-button");
+    await expect(search).toHaveAttribute("title", "Search DMC colours");
+    await expect(button).toHaveText("All series");
+    let menu = await openBrands(page);
+    await expect(menu.locator("[data-brand]")).toHaveCount(0);
+    await expect(menu.getByRole("combobox")).toHaveCount(0);
+    await menu.locator('[data-series="Étoile"]').click();
+    await expect(menu).toHaveCount(0);
+    await expect(button).toHaveText("Étoile");
+    menu = await openBrands(page);
+    await menu.getByRole("button", { name: /^All series/ }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(button).toHaveText("All series");
     await expect(own).toHaveCount(0);
     await search.fill("zzzz");
     await expect(form).toContainText("Nothing matches.");
@@ -128,8 +178,14 @@ test.describe("the editor's pickers", () => {
     await tf.getByRole("button", { name: "Add" }).click();
     await expect(page.getByTestId("key-preview")).toContainText("DMC 666x");
     await form.locator("[data-kind='bead']").click();
-    await expect(search).toHaveAttribute("placeholder", "Search Mill Hill beads");
+    await expect(search).toHaveAttribute("title", "Search Mill Hill beads");
     await expect(own).toHaveCount(0);
+    // one brand without series: only the search, which names it
+    await form.getByRole("button", { name: "Close" }).click();
+    await editorState(page, `(ed) => (ed.commands.run("pattern.setMaterials", { brands: ["Anchor"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }), 0)`);
+    await addToKey(page);
+    await expect(search).toHaveAttribute("placeholder", "Search Anchor colours");
+    await expect(button).toHaveCount(0);
   });
 
   test("key form: nothing found offers one's own thread; its form takes the whole of the key form, with a way back", async ({ page }) => {

@@ -371,10 +371,7 @@
   },
   "picker": {
     "searchBead": "Пошук бісеру",
-    "byNumber": "За номером",
-    "byColour": "За кольором",
     "allSeries": "Усі серії",
-    "series": "{name} ({count})",
     "customThread": "+ Своя нитка",
     "customBead": "+ Свій бісер",
     "add": "Додати",
@@ -403,7 +400,7 @@
     "numberShort": "+ Номер",
     "brand": "Бренд",
     "inDesign": "У цьому дизайні",
-    "inKey": "Є в ключі",
+    "inKey": "у ключі",
     "addBrandTitle": "Додати бренд"
   },
   "dialogs": {

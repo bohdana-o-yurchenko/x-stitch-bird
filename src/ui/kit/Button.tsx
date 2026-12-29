@@ -3,14 +3,16 @@ import { cx } from "./cx";
 import { GoogleSign } from "./GoogleSign";
 import { Icon, type IconName } from "./Icon";
 import { Spinner } from "./Spinner";
+import f from "./field.module.css";
 import s from "./button.module.css";
 
 /**
  * soft: every button that isn't the main one · primary: filled, one in a place · danger: filled red, the last button of a
  * dialog that deletes · dangerText: red words, a delete that asks first · good, bad: the two answers of the app check
- * (`pressed`: the one given) · outline: an edge only, adding one more beside things of its kind · bare: without a shape, only for a menu's name with a caret in a bar.
+ * (`pressed`: the one given) · outline: an edge only, adding one more beside things of its kind · bare: without a shape, only for a menu's name with a caret in a bar ·
+ * field: a dropdown's frame, for a list that `Select` can't show (a tree); with `caret`, its words cut.
  */
-export type ButtonVariant = "soft" | "primary" | "danger" | "dangerText" | "good" | "bad" | "outline" | "bare";
+export type ButtonVariant = "soft" | "primary" | "danger" | "dangerText" | "good" | "bad" | "outline" | "bare" | "field";
 /** sm 30: dense places · md 34 · lg 48: a touch target. */
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -19,6 +21,7 @@ export type ButtonSize = "sm" | "md" | "lg";
  * or a menu's button.
  */
 export function buttonClass({ variant = "soft", size = "md", wide }: { variant?: ButtonVariant; size?: ButtonSize; wide?: boolean } = {}) {
+  if (variant === "field") return cx(f.frame, size !== "md" && f[size], s.field, wide && s.wide);
   return cx(s.btn, variant !== "soft" && s[variant], size !== "md" && s[size], wide && s.wide);
 }
 

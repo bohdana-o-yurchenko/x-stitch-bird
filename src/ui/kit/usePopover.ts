@@ -27,21 +27,21 @@ export function placeBy(anchor: Element, match = false, host: Element | null = n
 /**
  * A popover's place while it's open: `place()` sets it (call it when opening it); it follows the anchor on scroll and
  * resize. Esc closes it when it is the top one (`onEscape`, else `onClose`); so does a press outside both (`inside`:
- * what else counts as inside, e.g. "[role=menu]" for submenus). `hold`: something else keeps it open (the guide) —
+ * what else counts as inside, e.g. "[role=menu]" for submenus). `under`: placed by it, not by the anchor. `hold`: something else keeps it open (the guide) —
  * outside presses don't close it then. `pressedOut`: a press outside closed it, so the focus is where that press was.
  */
-export function usePopover(anchor: RefObject<Element | null>, { open, onClose, onEscape, inside, match, hold, need }: { open: boolean; onClose: () => void; onEscape?: () => void; inside?: string; match?: boolean; hold?: boolean; need?: number }) {
+export function usePopover(anchor: RefObject<Element | null>, { open, onClose, onEscape, inside, match, hold, need, under = anchor }: { open: boolean; under?: RefObject<Element | null>; onClose: () => void; onEscape?: () => void; inside?: string; match?: boolean; hold?: boolean; need?: number }) {
   const [pos, setPos] = useState<PopoverPos | null>(null);
   const pressedOut = useRef(false);
   const host = useFloatHost();
   const place = () => {
-    if (anchor.current) setPos(placeBy(anchor.current, match, host, need));
+    if (under.current) setPos(placeBy(under.current, match, host, need));
   };
   useLayer(open && !host, onEscape ?? onClose);
   useEffect(() => {
     if (!open) return;
     pressedOut.current = false;
-    const place = () => anchor.current && setPos(placeBy(anchor.current, match, host, need));
+    const place = () => under.current && setPos(placeBy(under.current, match, host, need));
     const outside = (e: PointerEvent) => {
       const t = e.target as Element;
       if (hold || host || anchor.current?.contains(t) || (inside && t.closest?.(inside))) return;
@@ -56,7 +56,7 @@ export function usePopover(anchor: RefObject<Element | null>, { open, onClose, o
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, onClose, inside, anchor, hold, match, host, need]);
+  }, [open, onClose, inside, anchor, under, hold, match, host, need]);
   // kept after closing: a popover going out stays where it was
   return { pos, place, pressedOut };
 }

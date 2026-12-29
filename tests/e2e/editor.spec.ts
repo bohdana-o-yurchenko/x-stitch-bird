@@ -1503,8 +1503,8 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await dialog.getByRole("button", { name: "Create" }).click();
   await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   let menu = await openBrands(page);
-  await expect(menu.getByRole("option")).toHaveText([/^DMC/, /^Kreinik/]);
-  await menu.getByRole("option", { name: "Kreinik" }).click();
+  await expect(menu.locator("[data-brand]")).toHaveText([/^DMC/, /^Kreinik/]);
+  await menu.locator('[data-brand="Kreinik"]').click();
   await expect(page.getByText("No Kreinik threads yet")).toBeVisible();
   // your own thread, in the brand chosen
   await page.getByRole("button", { name: "+ Custom thread" }).click();
@@ -1537,10 +1537,10 @@ test("thread brands: chosen for a new pattern, one tab each in the picker, your 
   await page.locator("[data-id^='custom:']", { hasText: "032" }).click();
   // Kreinik is used now: it can't be removed; DMC can
   menu = await openBrands(page);
-  await expect(menu.getByRole("option", { name: "Kreinik" })).toContainText("In the key");
+  await expect(menu.locator('[data-brand="Kreinik"]')).toContainText("in the key");
   await expect(menu.getByRole("button", { name: "Remove Kreinik from this design" })).toHaveCount(0);
   await menu.getByRole("button", { name: "Remove DMC from this design" }).click();
-  await expect(menu.getByRole("option")).toHaveText([/^Kreinik/]);
+  await expect(menu.locator("[data-brand]")).toHaveText([/^Kreinik/]);
   await page.keyboard.press("Escape");
   await page.getByTestId("key-form").getByRole("button", { name: "Close" }).click();
   await expect(page.locator("[data-entry]")).toContainText("Pearl gold");
@@ -1572,9 +1572,9 @@ test("bead brands: Mill Hill and Preciosa in the brand menu, a finish filter, yo
   const form = page.getByTestId("key-form");
   await form.getByRole("radio", { name: "Bead", exact: true }).click();
   let menu = await openBrands(page);
-  await expect(menu.getByRole("option")).toHaveText([/^Mill Hill/, /^Preciosa/]);
-  await menu.getByRole("option", { name: "Preciosa" }).click();
-  await choose(form.getByRole("combobox", { name: "All finishes" }), "Opaque - Matt");
+  await expect(menu.locator("[data-brand]")).toHaveText([/^Mill Hill/, /^Preciosa/]);
+  await menu.locator('[data-brand="Preciosa"]').click();
+  await menu.locator('[data-series="Opaque - Matt"]').click();
   await expect(page.locator("[data-id='preciosa:13600/33139001']")).toBeVisible();
   await expect(page.locator("[data-id='preciosa:13600']")).toHaveCount(0);
   // a brand of your own, typed under Add a brand: chosen, and the form for its first bead
@@ -1586,7 +1586,7 @@ test("bead brands: Mill Hill and Preciosa in the brand menu, a finish filter, yo
   await tf.getByLabel("Code").fill("25");
   await tf.getByRole("button", { name: "Add" }).click();
   menu = await openBrands(page);
-  await expect(menu.getByRole("option")).toHaveText([/^Mill Hill/, /^Preciosa/, /^Toho/]);
+  await expect(menu.locator("[data-brand]")).toHaveText([/^Mill Hill/, /^Preciosa/, /^Toho/]);
   await page.keyboard.press("Escape");
   await form.getByRole("button", { name: "Add to key", exact: true }).click();
   await expect(page.locator("[data-entry]").last()).toContainText("Toho 25");

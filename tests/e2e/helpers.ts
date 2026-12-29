@@ -211,7 +211,7 @@ export async function openBlack(page: Page) {
   await expect(page.getByTestId("stash-section")).toBeVisible();
 }
 
-/** The key form's brand menu (the design's brands, and adding one), opened from the brand beside the search. */
+/** The key form's brand menu (the design's brands with their series, and adding one), opened from the brand beside the search. */
 export async function openBrands(page: Page) {
   await page.getByTestId("brand-button").click();
   const menu = page.getByTestId("brand-menu");
@@ -220,7 +220,9 @@ export async function openBrands(page: Page) {
 }
 export async function pickBrand(page: Page, brand: string) {
   const menu = await openBrands(page);
-  await menu.getByRole("option", { name: brand }).click();
+  await menu.locator(`[data-brand="${brand}"]`).click();
+  // a brand with series keeps it open, for one of them
+  if ((await page.getByTestId("brand-button").getAttribute("aria-expanded")) === "true") await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
 }
 
