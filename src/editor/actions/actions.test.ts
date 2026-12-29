@@ -176,6 +176,7 @@ describe("commands", () => {
     // not on the chart: gone without a dialog
     await ed.commands.run("key.requestDelete", blue);
     expect([ed.state.dialog, ed.doc.key[blue]]).toEqual([null, null]);
+    ed.history.undo(); // blue is chosen below
     await ed.commands.run("key.requestDelete", 99); // no such entry
     expect(ed.state.dialog).toBeNull();
     await ed.commands.run("key.edit", red);

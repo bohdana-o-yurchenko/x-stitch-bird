@@ -6,6 +6,7 @@ import { place, WINDOW_MIN } from "@/core/geometry/windowPlace";
 import type { RefWindowData } from "@/editor/types";
 import { WheelReader } from "@/editor/viewport/viewport";
 import { drawReference } from "@/render/referenceRenderer";
+import { showToast } from "../common/PageToast";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { useReferenceMarks } from "./useReferenceMarks";
 
@@ -22,7 +23,6 @@ export function useReferenceWindow(data: RefWindowData) {
   const [z, setZ] = useState(() => ++topZ);
   const [renaming, setRenaming] = useState(false);
   const [info, setInfo] = useState("");
-  const [confirm, setConfirm] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, redo, clear } = useReferenceMarks(data);
@@ -158,13 +158,13 @@ export function useReferenceWindow(data: RefWindowData) {
     redraw();
     update({ view: viewRef.current });
   };
-  const askClear = () => {
-    if (hasMarksRef.current) setConfirm(true);
-  };
-  const confirmed = () => {
-    clear();
+  // without a question (ED11): the message and the window's Undo both bring the marks back
+  const clearMarks = () => {
+    if (!hasMarksRef.current) return;
+    const bringBack = clear();
     redraw();
     saveMarks();
+    showToast(t("dialogs.marksCleared", { name: data.name }), async () => { if (bringBack()) saveMarks(); });
   };
 
   // a native listener (React's are passive, so the browser would zoom the page too), on the canvas whenever it is
@@ -185,11 +185,10 @@ export function useReferenceWindow(data: RefWindowData) {
     showPage: (page: number) => void ed.references.showPage(data.id, page),
     canvas, body, info,
     leave: () => setInfo(""),
-    down, move, up, fitPhoto, askClear, confirm, confirmed,
+    down, move, up, fitPhoto, clearMarks,
     undoMark: () => stepped(takeBack()),
     redoMark: () => stepped(redo()),
     hide: () => ed.references.hide(data.id),
-    cancelConfirm: () => setConfirm(false),
   };
 }
 

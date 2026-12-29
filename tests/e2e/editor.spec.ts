@@ -426,7 +426,7 @@ test("✕ hides a reference window and the panel shows it again; ⋯ deletes it 
   await win.getByRole("button", { name: "Clear all marks" }).click();
   await expect.poll(marks).toBeNull();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const cleared = page.getByTestId("page-toast").filter({ hasText: "Marks on “underlay.png” cleared" });
+  const cleared = page.getByTestId("page-toast").filter({ hasText: "Marks on “underlay” cleared" });
   await cleared.getByRole("button", { name: "Undo" }).click();
   await expect.poll(marks).toBe(drawn);
   await win.getByRole("button", { name: "Clear all marks" }).click();

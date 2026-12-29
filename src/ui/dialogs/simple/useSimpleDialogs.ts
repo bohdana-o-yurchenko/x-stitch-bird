@@ -11,6 +11,9 @@ import { useEntryLabel } from "../../i18n/labels";
 
 /* One small hook for each of the simple dialogs that needs the editor. */
 
+/** The design's fabric, under a sample drawn as the key draws it. */
+export const useFabricColour = () => useEditorState((st) => st.doc.fabric);
+
 export function useDeleteEntry(index: number) {
   const run = useCommand();
   const label = useEntryLabel();

@@ -2,14 +2,31 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import type { PkReport } from "@/core/formats/pdf/patternKeeper";
+import type { PkIssueKind, PkReport } from "@/core/formats/pdf/patternKeeper";
+import type { PaletteSlot } from "@/core/pattern/palette";
+import { defaultCanvasTheme } from "@/render/theme";
+import { KeyIconView } from "../../common/KeyIcon";
 import { Modal, ui } from "../../common/widgets";
-import { TextArea } from "../../kit";
-import { usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
+import { Card, TextArea } from "../../kit";
+import s from "./fileQuestions.module.css";
+import { useFabricColour, usePatternKeeperExport, usePickPdfPattern, useTextFallback } from "./useSimpleDialogs";
 
 /* What is said around PDFs and files that couldn't be saved: the two PDF chart notes, the text to copy, Pattern Keeper's. */
 
 type Close = { onClose: () => void };
+
+/* each kind Pattern Keeper can't track, drawn as the key draws it, in sample colours */
+const FLOSS = { hex: "#48688c", ink: "#ffffff", sym: "", n: 2, st: "full", t: "thread" } as const;
+const BEAD = { hex: "#ad8b3a", ink: "#ffffff", shape: {} };
+const SAMPLES: Record<PkIssueKind, PaletteSlot> = {
+  half: { ...FLOSS, hex: "#8ca57a", st: "half" },
+  partial: { ...FLOSS, st: "halfb" },
+  blend: { ...FLOSS, hex: "#70401f" },
+  combo: { ...FLOSS, t: "combo", bead: BEAD },
+  bead: { ...FLOSS, hex: BEAD.hex, t: "bead", bead: BEAD },
+  back: { ...FLOSS, hex: "#3a3a34", t: "back" },
+  knot: { ...FLOSS, t: "knot" },
+};
 
 /** New ▸ From a PDF chart…: what this is — reading the pattern itself, not a reference to trace — before the PDF is picked. */
 export function PdfPatternIntroDialog({ onClose }: Close) {
@@ -55,7 +72,7 @@ export function TextFallbackDialog({ ext, text, onClose }: Close & { ext: string
   const t = useTranslations();
   const { copy } = useTextFallback(text);
   return (
-    <Modal icon="file" title={t("dialogs.saveToFileTitle")} onClose={onClose} buttons={[{ label: t("dialogs.copy"), primary: true, onClick: copy }, { label: t("dialogs.close") }]}>
+    <Modal icon="file" title={t("dialogs.saveToFileTitle")} onClose={onClose} buttons={[{ label: t("dialogs.close") }, { label: t("dialogs.copy"), primary: true, onClick: copy }]}>
       <p className={ui.hint}>{t("dialogs.copyFallback", { ext })}</p>
       <TextArea readOnly style={{ width: "100%", maxHeight: 200, overflow: "auto", fontFamily: "monospace" }} maxLength={undefined} value={text} onChange={() => {}} />
     </Modal>
@@ -66,12 +83,20 @@ export function TextFallbackDialog({ ext, text, onClose }: Close & { ext: string
 export function PatternKeeperDialog({ issues, onClose }: Close & { issues: PkReport["issues"] }) {
   const t = useTranslations("dialogs");
   const exportPdf = usePatternKeeperExport();
+  const fabric = useFabricColour();
   return (
     <Modal icon="file" title={t("pkTitle")} help="export#pattern-keeper" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("pkExport"), primary: true, onClick: exportPdf }]}>
       <p>{t("pkIntro")}</p>
-      <ul data-testid="pk-issues" style={{ margin: "0 0 4px", paddingLeft: 20, lineHeight: 1.6 }}>
-        {issues.map((i) => <li key={i.kind}>{t(`pkIssue.${i.kind}`, { count: i.count })}</li>)}
-      </ul>
+      <Card block>
+        <ul className={s.left} data-testid="pk-issues">
+          {issues.map((i) => (
+            <li key={i.kind}>
+              <KeyIconView slot={SAMPLES[i.kind]} size={24} view="color" theme={defaultCanvasTheme} fabric={fabric} />
+              {t(`pkIssue.${i.kind}`, { count: i.count })}
+            </li>
+          ))}
+        </ul>
+      </Card>
       <p className={ui.hint}>{t("pkTwoCharts")}</p>
     </Modal>
   );

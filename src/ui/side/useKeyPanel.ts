@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { entryCount, partialCount } from "@/core/calculator/usage";
 import { isPointBead } from "@/core/entryKinds/registry";
@@ -7,6 +8,7 @@ import { keyView, LONG_KEY, UNIT, type KeySort } from "@/core/pattern/keyView";
 import type { KeyIndex } from "@/core/pattern/types";
 import { readStored, writeStored } from "@/core/storedJson";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
+import { showToast } from "../common/PageToast";
 import { useEntryLabel } from "../i18n/labels";
 import { useListScroll } from "./useListScroll";
 import { useUsage } from "./useUsage";
@@ -24,6 +26,7 @@ const savedView = (): { sort: KeySort; grouped: boolean } =>
 export function useKeyPanel() {
   const run = useCommand();
   const ed = useEditor();
+  const t = useTranslations("dialogs");
   const key = useEditorState((st) => st.doc.key);
   useEditorState((st) => st.keyRevision);
   const palette = useEditorState((st) => st.palette);
@@ -65,7 +68,15 @@ export function useKeyPanel() {
     select: (i: KeyIndex) => run("key.select", i),
     edit: (i: KeyIndex) => run("key.edit", i),
     duplicate: (i: KeyIndex) => run("key.duplicate", i),
-    requestDelete: (i: KeyIndex) => run("key.requestDelete", i),
+    requestDelete: async (i: KeyIndex) => {
+      const doc = ed.doc, entry = doc.key[i];
+      if (!entry) return;
+      const name = label(i).title;
+      ed.usage.count("key.requestDelete", i, "click");
+      await ed.commands.run("key.requestDelete", i);
+      // gone without a question (it wasn't on the chart): the message brings it back — to this design only
+      if (!ed.doc.key[i]) showToast(t("entryRemoved", { name }), async () => void (ed.doc === doc && (await ed.commands.run("key.restore", { i, entry }))));
+    },
     add: () => run("key.add"),
     toggleHighlight: () => run("view.toggleHighlight"),
   };

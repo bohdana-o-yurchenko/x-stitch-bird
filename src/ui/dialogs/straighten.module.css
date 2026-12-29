@@ -1,37 +1,39 @@
+/* as large as the window: the head, the photo, its numbers on one ground, the two answers */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(40, 30, 20, 0.45);
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
   display: flex;
-  padding: 16px;
+  padding: var(--space-4);
 }
 .panel {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
   min-height: 0;
-  background: var(--panel);
-  border-radius: 14px;
-  box-shadow: 0 20px 60px rgba(40, 25, 10, 0.25);
-  overflow: hidden;
-}
-.head {
-  padding: 14px 18px 8px;
+  padding: var(--space-4) var(--space-5);
+  background: var(--float);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dialog);
+  overflow: auto;
 }
 .head h2 {
-  margin: 0 0 2px;
-  font-family: var(--font-heading);
-  font-size: 19px;
+  margin: 0 0 var(--space-1);
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
 }
 .head p {
   margin: 0;
 }
 .area {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  background: #2a2420;
+  flex: 1 0 200px;
+  border-radius: var(--radius-ground);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 0.9px, transparent 1.2px) 0 0 / 7px 7px var(--fill);
+  overflow: hidden;
 }
 .area canvas {
   position: absolute;
@@ -43,31 +45,43 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: #ddd;
 }
-.foot {
+.numbers {
+  flex: none;
+}
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--line);
+  gap: var(--space-3) var(--space-5);
 }
 .group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font: var(--type-control);
 }
 .num {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
   color: var(--muted);
 }
 .num input {
   width: 64px;
 }
-.spacer {
-  flex: 1;
+.reset {
+  margin-left: auto;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+/* what is wrong, at the left of the buttons */
+.wrong {
+  flex: 1 1 260px;
 }
