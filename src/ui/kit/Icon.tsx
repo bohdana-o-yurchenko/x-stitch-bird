@@ -10,7 +10,8 @@ export type IconSize = "sm" | "md" | "lg";
 export function Icon({ name, size = "md", on, className }: { name: IconName; size?: IconSize; /** Filled: the star of what is in focus. */ on?: boolean; className?: string }) {
   return (
     <svg className={cx(s.icon, size !== "md" && s[size], (name === "dots" || name === "grip") && s.dots, on && s.on, className)} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={ICONS[name]} />
+      {/* one length for ✓: it can be drawn (`motion.draw`) */}
+      <path d={ICONS[name]} pathLength={name === "check" ? 1 : undefined} />
     </svg>
   );
 }

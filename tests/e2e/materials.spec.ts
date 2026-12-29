@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settled } from "./helpers";
 import { account, AIDA, project, floss, openColour } from "./demoAccount";
 import { seed } from "./account";
 
@@ -337,6 +338,7 @@ test("Floss at 1440: the brand is the page's name, the list 40 px from both pane
   await expect(use).toContainText("set aside 20 m");
   expect((await use.innerText()).match(/20 m/g)).toHaveLength(1);
   const stash = panel.getByTestId("stash-section");
+  await settled(panel);
   const rows = await box(stash.getByTestId("add-skein")), buy = await box(stash.getByTestId("buy-actions")), note = await box(stash.getByTestId("stash-note-input"));
   expect(Math.round(buy.y - (rows.y + rows.height))).toBe(16);
   expect(Math.round(note.y - (buy.y + buy.height))).toBe(16);

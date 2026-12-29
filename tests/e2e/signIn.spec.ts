@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
-import { openEditor, pretendSignedIn, menuAction } from "./helpers";
+import { openEditor, pretendSignedIn, menuAction, settled } from "./helpers";
 
 // Signing in and out, the account in the pages' bar, what a new version says, and the installed app's manifest.
 
@@ -246,6 +246,7 @@ test("sign in: the stork over its words, both ways in as big buttons; the email'
   await page.getByTestId("sign-in").click();
   const dialog = signInDialog(page);
   await expect(dialog.locator('svg[viewBox="-7 15 241 241"]')).toBeVisible();
+  await settled(dialog);
   for (const id of ["sign-in-google", "sign-in-email", "sign-in-submit"]) expect((await page.getByTestId(id).boundingBox())!.height).toBe(48);
   await expect(page.getByTestId("sign-in-submit")).toBeDisabled();
   await page.getByTestId("sign-in-email").fill("me@example.com");

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { PaletteSlot } from "@/core/pattern/palette";
-import { cx } from "../kit";
+import { cx, Roll } from "../kit";
 import { KeyIcon } from "./KeyIcon";
 import s from "./keyRow.module.css";
 
@@ -55,7 +55,7 @@ export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, n
         </span>
         <span className={s.name}><span className={s.cut}>{name}{rest.length > 0 && ","}</span>{rest.length > 0 && <span className={s.rest}>{rest.join(", ")}</span>}</span>
       </span>
-      {count !== undefined && <span className={s.count}>{count}{unit && <span className={s.said}> {unit}</span>}{parts && <small>{parts}</small>}</span>}
+      {count !== undefined && <span className={s.count}><Roll text={count} />{unit && <span className={s.said}> {unit}</span>}{parts && <small>{parts}</small>}</span>}
     </>
   );
   const look = cx(s.row, on && s.on, idle && s.idle, !!actions && s.has);

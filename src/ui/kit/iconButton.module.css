@@ -12,7 +12,7 @@
   border-radius: var(--radius);
   background: var(--b);
   color: var(--sign-rest, var(--ink));
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), scale calc(var(--dur-press) * 1.6) var(--ease-press);
 }
 .sm {
   width: var(--control-sm);
@@ -30,7 +30,8 @@
 }
 .button:active {
   background: var(--sign-ground, color-mix(in srgb, var(--ink) 17%, var(--b)));
-  transition-duration: 0s;
+  scale: var(--press-small);
+  transition: scale 60ms var(--ease-out);
 }
 .button[aria-pressed="true"] {
   --b: var(--sel);
@@ -64,6 +65,7 @@
   --sign-ground: initial;
 }
 .button:disabled {
+  scale: none;
   background: var(--b);
   opacity: 0.45;
   cursor: default;

@@ -241,13 +241,14 @@ toast, never a banner inserted above the content; something true for as long as 
 
 ## 6. Motion — only the kit's set
 
-- Animations come from `src/ui/kit/motion.module.css` via `composes: popIn from "../kit/motion.module.css";` (first line of the rule), in a script `motion.popIn`: `popIn/Out` (menus, pop-ups; the corner is `--from`),
-  `riseIn/Out` (dialogs, toasts), `sheetIn/Out`, `sideIn/Out` (+ `fromLeft`), `fadeIn/Out` (content that has loaded, view switches), `signIn` (a small sign became another), `slideIn/Back` (a step deeper, back),
-  `after` (waits till the old one is gone), `unfold` + `unfolded`, `glide` + `tint` (the chosen one's tint), `flash` (a row that changed), `nudge`, `pulse`, `done`. What each is for: the comments there. The kit's
-  parts have theirs already.
-- Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (heights only by `unfold` and `useGrowing`). At rest nothing has a `transform`.
-- Things leave with an exit: `usePresence` (one thing), `useLeavingList` (a list), `smoothly()` / `useSlidingList` for a list that reorders in place, `useGlide` (the tint of the chosen one), `useGrowing` (a ground with
-  more or less in it).
+- **What opens and floats moves by itself**: `Modal`, `Menu`, `Popover`, `PickField`, `SidePanel`, toasts, `Disclosure`, `Group`, `Tabs`, `Tree`, `Check`, the buttons. The ground first, then what is in it; closed, back into what opened it. What leaves is a
+  still picture (`data-still`): the page is free at the press, an owner just stops drawing the thing, no `leaving` state and no timer. A new thing that opens: `useGround(kind)` on its box, `useUnfold` on a fold, `useSidePane` on a column.
+- **A list whose rows change places**: `Moving` round it, `data-move` with a name of its own on each row (and on a group's line); rows keyed by id. It does the new one, the gone one, the order, a folded group, Undo. `by` the state of the list, `view` what is
+  looked at (another view is simply there). Never a row that just disappears.
+- **The rest**: `Roll` a number that changes where it stands; `Step` one step deeper or back, one month to another (the old one leaves too); `useGlide` the tint of the chosen one (`motion.glide` + `motion.tint`); `useGrowing` a ground with more or less in it.
+- By a class, from `src/ui/kit/motion.module.css` via `composes: fadeIn from "../kit/motion.module.css";` (first line of the rule), in a script `motion.fadeIn`: `fadeIn` (content that has loaded), `signIn` (a small sign became another), `draw` (✓), `slideIn/Back`,
+  `flash` (a row that changed), `nudge` (a new mistake), `after`, `pulse`, `done`. What each is for: the comments there.
+- Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (sizes only in the kit's own scripts). At rest nothing has a `transform`. What is small goes too far and back (`--ease-snap`), a ground never. Focus, Esc and typing never wait.
 - **On the chart everything drawn, erased or changed is there at once**; a tool, a colour, typing, dragging too. Only the view glides, when a button moved it (`--dur-chart`). A page that opens performs nothing.
 - No new `@keyframes`, `animation`, `.animate()` or ad-hoc `transition` outside the kit — `src/ui/motion.test.ts` fails on them. Reduce-motion is handled by the tokens (only short fades stay); don't add
   your own media query.

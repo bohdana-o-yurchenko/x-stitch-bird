@@ -3,8 +3,6 @@
   flex: none;
   position: relative;
   z-index: 5;
-  /* its own layer while rows slide (view transitions): rows scrolled out of view aren't drawn over it (globals.css) */
-  view-transition-name: app-bar;
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
@@ -40,8 +38,7 @@
   min-width: 0;
 }
 .pages a {
-  padding: 6px 0;
-  border-bottom: 1.5px solid transparent;
+  padding: 6px 0 7.5px;
   color: var(--muted);
   font: var(--type-body);
   text-decoration: none;
@@ -51,10 +48,31 @@
 .pages a:hover {
   color: var(--ink);
 }
-.pages a[aria-current="page"] {
-  border-color: var(--accent);
+/* the page one is on, or has just pressed: the line is pulled to it (usePageLine) */
+.pages a[data-on] {
   color: var(--ink);
   font-weight: 600;
+}
+.pages a::after {
+  inset: auto 0 0;
+  height: 1.5px;
+  border-radius: 0;
+  background: var(--accent);
+}
+.pages a[data-on]::after {
+  opacity: 1;
+}
+/* the chosen word is heavier: its place is kept for that, so the others don't move */
+.word {
+  display: grid;
+  justify-items: center;
+}
+.word::after {
+  content: attr(data-word);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
 }
 
 /* the role goes on from the name, "пташечка-вишивальниця", and is one button with its ⇅: it rolls the word over (the two
@@ -76,6 +94,7 @@
   position: relative;
   display: block;
   height: 1.2em;
+  /* on ⇅ its width goes to the other word's (usePageLine) */
   overflow: hidden;
 }
 .size {
@@ -106,16 +125,6 @@
 :global(html:not([data-account="in"])) .ifSignedIn,
 :global(html[data-account="in"]) .ifSignedOut {
   display: none;
-}
-
-/* changing the role: the page and the names of the pages fade out, change, fade in — nothing jumps (SPEC §15.79) */
-:global(html[data-switching="out"]) .pages {
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-:global(html[data-switching="in"]) .pages {
-  opacity: 1;
-  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 /* the name is hidden (AppBrand): only the sign is left */

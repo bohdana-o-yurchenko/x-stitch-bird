@@ -63,9 +63,13 @@
 .in {
   font-weight: 600;
 }
+/* the tint under it: `motion.tint`, pulled from the one before */
+.item::after {
+  background: var(--sel);
+}
 .on,
 .on:hover {
-  background: var(--sel);
+  background: none;
   color: var(--ink);
   font-weight: 600;
 }

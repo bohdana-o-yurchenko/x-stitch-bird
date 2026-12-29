@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import type { Status } from "@/core/projects/projects";
-import { cx, Icon, motion, type IconName } from "../kit";
+import { cx, Icon, motion, Roll, useUnfold, type IconName } from "../kit";
 import { StatusSign } from "./StatusSign";
 import s from "./group.module.css";
 
@@ -39,17 +39,18 @@ export function Group({ title, count, status, icon, info, shut, hint, tools, bes
   const id = useId();
   const [own, setOwn] = useState(defaultOpen);
   const open = given ?? own;
+  const fold = useUnfold(open);
   const word = open ? info : (shut ?? info);
   return (
     <section className={cx(beside && s.beside, className)} data-testid={testId}>
-      <div className={cx(s.head, over && s.over, headClassName)}>
+      <div data-move={`${id} line`} className={cx(s.head, over && s.over, headClassName)}>
         <h2 className={s.name}>
           <button type="button" className={s.button} aria-expanded={open} aria-controls={id} data-testid={testId && `${testId}-toggle`} onClick={() => {
             setOwn(!open);
             onToggle?.(!open);
           }}>
             {(status || icon) && <span className={s.sign}>{status ? <StatusSign status={status} /> : <Icon name={icon!} />}</span>}
-            <span>{title}{count !== undefined && <span className={s.count}> {count}</span>}</span>
+            <span>{title}{count !== undefined && <span className={s.count}> <Roll text={count} /></span>}</span>
             {word && <span className={s.info}>{word}</span>}
             <Icon name="down" size="sm" className={s.arrow} />
           </button>
@@ -57,7 +58,7 @@ export function Group({ title, count, status, icon, info, shut, hint, tools, bes
         {hint && <span className={s.hint}>{hint}</span>}
         {open && tools && <div className={s.tools}>{tools}</div>}
       </div>
-      <div id={id} className={cx(motion.unfold, open && motion.unfolded)} inert={!open}><div>{children}</div></div>
+      <div ref={fold} id={id} className={cx(motion.unfold, open && motion.unfolded)} inert={!open}><div>{children}</div></div>
     </section>
   );
 }

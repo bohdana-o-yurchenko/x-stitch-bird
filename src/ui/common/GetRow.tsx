@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { cx, Icon, MoreMenu, Swatch, transitionName, useDevice, type MenuItem } from "../kit";
+import { cx, Icon, MoreMenu, Swatch, useDevice, type MenuItem } from "../kit";
 import { BuyButtons } from "./BuyButtons";
 import { ColourWords } from "./ColourCell";
 import r from "./materialRow.module.css";
@@ -50,7 +50,7 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   read?: boolean;
   /** Which thing it is (`data-ref`). */
   dataRef?: string;
-  /** In a list that slides (`useSlidingList`): what it is known by while it moves, one on the page. */
+  /** In a list that slides (`Moving`): what it is known by while it moves, one on the page. */
   slideAs?: string;
   testId?: string;
 }) {
@@ -70,7 +70,7 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   const both = !read && state === "get" && onOrdered && onBought && <BuyButtons what={what} size={size} wide={touch} under={touch} onOrdered={onOrdered} onBought={onBought} />;
   const got = state === "got" && <StateCell kind="ok">{t("boughtState")}</StateCell>;
   const look = cx(r.row, s[view], touch && s.touch, view === "buy" && state === "got" && s.got);
-  const own = { className: look, "data-row": true, "data-ref": dataRef, "data-testid": testId, style: slideAs ? { viewTransitionName: transitionName(slideAs) } : undefined };
+  const own = { className: look, "data-row": true, "data-ref": dataRef, "data-testid": testId, "data-move": slideAs };
 
   if (view === "all") return touch
     ? <li {...own}>{sample}<span className={s.grow}><b>{thing.title}</b><span className={s.under}>{said}</span></span>{more}</li>

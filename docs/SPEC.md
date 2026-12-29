@@ -3097,7 +3097,7 @@ Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (
   list, what it lacked is pinned to it (📌 *«Ялинка»*); from the all-projects list, the queue decides.
 - **Every change says what it did**, in a toast with *Скасувати* (8 s): *«Маки» — № 1 у черзі · DMC 310 тепер для
   «Маки» (було для «Ялинка»)*, *Замовлено 1 моток DMC 310*, *DMC 310 — у запасах*; the rows that changed flash once;
-  where the browser can, rows slide to their new places (view transitions; not with reduced motion).
+  rows go to their new places, the one that passes others over them (not with reduced motion).
 - **The stash panel** (Floss, Beads): who each colour is for — *📌 4 м для «Ялинка»*, *6 м для «Маки»*, *вільно 4 м*,
   *в дорозі 1 моток*.
 - First visit after this: a card *Як працює черга* (four lines with the marks), *Зрозуміло* (once; signed in,
@@ -3555,11 +3555,12 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   Try again** (it asks again). My designs that can't be listed say so (before: an empty page).
 - **Changes**: the button waits while it runs; a toast says what happened (Undo where it can be undone); a change that
   couldn't be saved says so — own floss, beads and fabrics too (before: nothing).
-- **Motion, one set** (redesign, 2026-12-26; tokens `--dur-*`, `--ease-*`): things say where they came from and leave
-  faster than they arrive. Menus, popovers and lists grow from the corner by their button (200 ms, back 160); dialogs and
-  toasts rise by 12 px (320, 160); sheets and side panels come from their edge (320, 200); new content fades in (200); the
-  key form's views slide by 32 px (320); rows slide to their places (320); a changed row flashes; "can't yet" nudges by
-  5 px. Only opacity and movement, but a fold and the ground round what changed. On the chart what is drawn, erased or
+- **Motion, one set** (redesign, 2026-12-29; tokens `--dur-*`, `--ease-*`; DESIGN.md, Motion): things say where they came from and leave
+  faster than they arrive, the ground first, then what is in it. Menus and popovers grow from the corner by their button (230 ms, back 150);
+  a dialog flies out of its button and back into it (380, 262), without one it rises by 36 px, as toasts do; sheets and side panels come from their
+  edge and go back into it (380, 230); a step deeper slides by 64 px, the old one leaves too; rows go to their places, the one that passes others
+  over them; the chosen tint and the line of the top bar are pulled at the press; numbers roll; "can't yet" nudges by 7 px. What
+  leaves can't be pressed: the page is free at once. On the chart what is drawn, erased or
   changed is there at once. *Reduce motion*: nothing travels, what comes and goes fades (80 ms in, 60 out).
 - **Esc** closes a menu or popover first, then the top dialog only.
 

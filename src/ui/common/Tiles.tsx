@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
-import { cx, Meter } from "../kit";
+import { cx, Meter, Roll } from "../kit";
 import { ItemPicture, type PictureSrc } from "./ItemPicture";
 import { percent } from "./progressFormat";
 import s from "./tiles.module.css";
@@ -60,7 +60,7 @@ export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share
       <ItemPicture src={src} photo={photo} className={s.picture} />
       {share != null && (<>
         <span className={s.bar}>{share > 0 && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} testId="tile-bar" />}</span>
-        <span className={cx(s.percent, !share && s.none)} aria-hidden>{percent(share, locale)}</span>
+        <span className={cx(s.percent, !share && s.none)} aria-hidden><Roll text={percent(share, locale)} /></span>
       </>)}
       <div className={s.about}>
         <div>
@@ -123,7 +123,7 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
           {line}
           {(share !== undefined || done) && (
             <div className={cx(s.progress, !share && s.none)}>
-              <div><span>{done}</span>{share != null && <b>{number}<small>{sign === undefined ? "" : " %"}</small></b>}</div>
+              <div><span>{done}</span>{share != null && <b><Roll text={number!} /><small>{sign === undefined ? "" : " %"}</small></b>}</div>
               <span className={s.bar}>{!!share && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} />}</span>
             </div>
           )}

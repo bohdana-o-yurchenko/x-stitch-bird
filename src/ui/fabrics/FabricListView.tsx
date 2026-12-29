@@ -10,7 +10,6 @@ import { FabricStockRow as PlainRow } from "../stash/StockRow";
 import { FabricStockRow } from "../stash/StockRows";
 import { AsyncView, Button, Placeholder, Notice, unknownSwatchClass, Waiting } from "../kit";
 import { listStyles } from "../common/materialsStyles";
-import { LIST_SLIDES } from "../threads/listSlides";
 import { ThreadList } from "../threads/ThreadList";
 import type { RowAt } from "../threads/ThreadListView";
 import type { FabricItem, FabricList } from "./useFabricList";
@@ -57,7 +56,7 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
       wanted={[...(wants.items?.values() ?? [])].filter((w) => w.what === "fabric" && w.ref === f.id).map((w) => w.id)} canEdit={stash.level === "use"} />;
   };
   return (
-    <div className={listStyles.scroll} style={LIST_SLIDES}>
+    <div className={listStyles.scroll}>
       <AsyncView data={own} failed={failed} fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
         size="md" waiting={<Waiting height={616} />}>
         {() => (

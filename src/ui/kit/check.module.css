@@ -46,15 +46,27 @@
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1.5px var(--outline);
   color: transparent;
-  transition: background-color var(--dur-fast) var(--ease-out), background-size var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), background-size var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), scale calc(var(--dur-press) * 1.6) var(--ease-press);
+}
+.check:active > input:enabled + .box {
+  scale: var(--press-small);
 }
 .lg .box {
   width: 24px;
   height: 24px;
 }
+/* ✓ is drawn in it */
 .box > svg {
-  transform: scale(0.5);
+  transform: scale(var(--sign-from));
   transition: transform var(--dur-base) var(--ease-out);
+}
+.box > svg path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset var(--dur-base) var(--ease-out);
+}
+.check > input:checked + .box > svg path {
+  stroke-dashoffset: 0;
 }
 .check > input:checked + .box {
   background-color: var(--accent);
@@ -90,9 +102,9 @@
   display: block;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: 10px;
   background: var(--muted);
-  transition: transform var(--dur-base) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-snap), width var(--dur-fast) var(--ease-out), margin var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .lg .switch {
   width: 44px;
@@ -112,6 +124,20 @@
 }
 .lg > input:checked + .switch > i {
   transform: translateX(18px);
+}
+
+/* held, the knob gets longer, towards the other side */
+.check:active > input:enabled + .switch > i {
+  width: 18px;
+}
+.check:active > input:enabled:checked + .switch > i {
+  margin-left: -4px;
+}
+.lg:active > input:enabled + .switch > i {
+  width: 25px;
+}
+.lg:active > input:enabled:checked + .switch > i {
+  margin-left: -5px;
 }
 
 .check:hover > input:enabled + span {

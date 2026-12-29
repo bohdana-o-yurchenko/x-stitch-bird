@@ -4,11 +4,11 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type InputHTM
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import f from "./field.module.css";
+import { useGround } from "./ground";
 import { useFloatHost } from "./host";
 import { Icon } from "./Icon";
 import { PICK_MAX, pickStyles as s } from "./PickList";
 import { TEXT_MAX, frameClass, pressFrame, useFieldIds, type ControlSize } from "./control";
-import { motion } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
 
 /** The choices that hold what's typed anywhere in them ("ть" finds "Чарівна Мить"), any case; nothing typed: all. */
@@ -47,6 +47,7 @@ export function PickField({ value, onChange, onPick, options, createLabel, plain
   const id = useId(), host = useFloatHost();
   const frame = useRef<HTMLSpanElement>(null), input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [ground] = useGround("pop", { opener: frame });
   const [typed, setTyped] = useState(false);
   const [active, setActive] = useState(-1);
   const close = useCallback(() => setOpen(false), []);
@@ -123,7 +124,7 @@ export function PickField({ value, onChange, onPick, options, createLabel, plain
         <Icon name="down" size="sm" />
       </span>
       {open && pos && rows > 0 && createPortal(
-        <div id={`${id}-list`} data-pick-list={id} role="listbox" aria-label={label} className={cx(s.under, motion.popIn)} style={{ ...popoverStyle(pos), width: Math.max(pos.minWidth ?? 0, 200), maxHeight: Math.min(pos.maxHeight ?? PICK_MAX, PICK_MAX) }} onPointerDown={(e) => e.preventDefault()}>
+        <div ref={ground} id={`${id}-list`} data-pick-list={id} role="listbox" aria-label={label} className={s.under} style={{ ...popoverStyle(pos), width: Math.max(pos.minWidth ?? 0, 200), maxHeight: Math.min(pos.maxHeight ?? PICK_MAX, PICK_MAX) }} onPointerDown={(e) => e.preventDefault()}>
           {shown.map((o, i) => (
             <div key={`${o.value}|${i}`} id={optId(i)} role="option" aria-selected={o.value === value} className={cx(s.row, i === active && s.active)} onPointerEnter={() => setActive(i)} onClick={() => pick(o.value)}>
               <span className={s.words}>{o.value}</span>

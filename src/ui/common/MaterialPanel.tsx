@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { cx, Disclosure, exitMs, IconButton, Modal, MoreMenu, motion, Tag, unknownSwatchClass, useDevice, type MenuItem } from "../kit";
+import { cx, Disclosure, IconButton, Modal, MoreMenu, Tag, unknownSwatchClass, useDevice, type MenuItem } from "../kit";
 import { useChoice } from "../hooks/useChoice";
 import { CopyCode } from "./CopyCode";
 import { PanelPart, PanelParts, SidePanel } from "./SidePanel";
@@ -58,17 +58,11 @@ export function MaterialPanel({ sheet, label, bodyKey, onClose, testId, hex, unk
 }) {
   const t = useTranslations("threadsPage");
   const touch = useDevice() !== "laptop", over = sheet && !touch;
-  const [closing, setClosing] = useState(false);
-  const close = () => {
-    setClosing(true);
-    setTimeout(onClose, exitMs());
-  };
   useEffect(() => {
     if (!over) return;
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key !== "Escape" || document.querySelector("[role=dialog], [role=menu]")) return;
-      setClosing(true);
-      setTimeout(onClose, exitMs());
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -83,7 +77,7 @@ export function MaterialPanel({ sheet, label, bodyKey, onClose, testId, hex, unk
           <div className={s.words}>{inSheet ? words : <h2>{code ? <CopyCode text={code} sign="title" /> : label}</h2>}</div>
           <span className={s.tools}>
             {!!menu?.length && <MoreMenu label={t("panelMore")} of={label} items={menu} testId="panel-more" />}
-            {over && <IconButton icon="x" label={t("close")} onClick={close} />}
+            {over && <IconButton icon="x" label={t("close")} onClick={onClose} />}
           </span>
         </div>
         {!inSheet && words}
@@ -97,7 +91,7 @@ export function MaterialPanel({ sheet, label, bodyKey, onClose, testId, hex, unk
   );
   if (inSheet) return <Modal sheet title={label} onClose={onClose} testId={testId}><PanelParts>{parts}</PanelParts></Modal>;
   return (
-    <SidePanel side="right" over={over} label={label} testId={testId} className={cx(over && s.over, over && (closing ? motion.sideOut : motion.sideIn))}>
+    <SidePanel key={over ? "over" : "beside"} side="right" over={over} label={label} testId={testId} className={cx(over && s.over)}>
       <div key={bodyKey} className={s.body}>{parts}</div>
     </SidePanel>
   );

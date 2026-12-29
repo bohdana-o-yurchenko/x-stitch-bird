@@ -115,8 +115,11 @@ test("versions that can't be read are said, with Try again", async ({ page }) =>
   await page.getByTestId("rail-versions").click();
   const panel = page.getByTestId("versions-panel");
   await expect(panel).toContainText("The versions couldn’t be read");
-  await page.evaluate(() => void ((window as unknown as { broken: boolean }).broken = false));
-  await panel.getByRole("button", { name: "Try again" }).click();
+  // in one go: the list is also read again by itself, once editing pauses
+  await panel.getByRole("button", { name: "Try again" }).evaluate((el: HTMLElement) => {
+    (window as unknown as { broken: boolean }).broken = false;
+    el.click();
+  });
   await expect(panel).not.toContainText("couldn’t be read");
   await expect(panel).toContainText("No snapshots yet.");
 });
@@ -1127,7 +1130,7 @@ test("a cut-out removes what is under it: filled circle, then a star cut out of 
   // an example loads a ready drawing to look at and change
   await editEntry(page);
   await page.getByTestId("symbol-draw").click();
-  await page.locator("[data-example=squareHole]").click();
+  await drawer.locator("[data-example=squareHole]").click();
   await expect(page.getByTestId("draw-count")).toHaveText("2 of 8 shapes");
   await drawer.getByRole("button", { name: "Use this symbol" }).click();
   await page.getByRole("button", { name: "Save changes" }).click();

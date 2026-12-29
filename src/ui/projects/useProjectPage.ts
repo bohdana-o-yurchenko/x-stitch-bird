@@ -57,7 +57,7 @@ export function useProjectPage(id: string) {
   /** Finished: at once, then the congratulations; any other status is a change with Undo. */
   const setStatus = (st: Status) => void (st === "done"
     ? finish(p!, pp, stashList).then((ok) => ok && setCelebrating({ plan: pp }))
-    : run(() => changeStatus(p!.id, st), undefined, { smooth: true }));
+    : run(() => changeStatus(p!.id, st)));
   /** A kit's photo picked and kept (the person says why not). */
   const photo = async () => {
     const image = await pickProjectPhoto(setNotice, t);

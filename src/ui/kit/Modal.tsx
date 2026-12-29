@@ -1,17 +1,17 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import { cx } from "./cx";
 import { useDevice } from "./device";
+import { useDialogGround } from "./dialogGround";
 import { focusables } from "./focusables";
 import { shouldCommit, useDrag } from "./gesture";
 import { useFloatHost } from "./host";
 import { Icon, type IconName } from "./Icon";
 import { IconButton } from "./IconButton";
 import { useLayer } from "./layers";
-import { exitMs, motion } from "./motion";
 import { useBackClose } from "./overlays";
 import { useKitTexts } from "./texts";
 import s from "./modal.module.css";
@@ -27,9 +27,9 @@ export interface ModalButton {
   testId?: string;
 }
 
-/** The open dialog's close (with its exit): for a foot of its own (`ModalClose`) and what's inside. */
+/** The open dialog's close: for a foot of its own (`ModalClose`) and what's inside. */
 const CloseContext = createContext<() => void>(() => {});
-/** Closes the dialog it is in, as Esc and ✕ do (it plays the exit). */
+/** Closes the dialog it is in, as Esc and ✕ do. */
 export const useModalClose = () => useContext(CloseContext);
 const SheetContext = createContext(false);
 
@@ -112,32 +112,9 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
   }, [before]);
-  /**
-   * Closing tells the owner at once (the app's state moves on — a next dialog may open in its place); what's seen going
-   * out is a still copy of it playing the exit, inert, gone after it.
-   */
-  const backdrop = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => {
-    const ms = exitMs(sheet ? "base" : "out");
-    const el = backdrop.current;
-    if (ms && el) {
-      const ghost = el.cloneNode(true) as HTMLElement;
-      ghost.inert = true;
-      ghost.setAttribute("aria-hidden", "true");
-      ghost.removeAttribute("data-testid");
-      ghost.querySelectorAll("[data-testid], [role=dialog]").forEach((n) => {
-        n.removeAttribute("data-testid");
-        n.removeAttribute("role");
-      });
-      ghost.classList.replace(motion.fadeIn!, motion.fadeOut!);
-      const box = ghost.firstElementChild as HTMLElement | null;
-      box?.classList.replace(motion.riseIn!, motion.riseOut!);
-      box?.classList.replace(motion.sheetIn!, motion.sheetOut!);
-      document.body.appendChild(ghost);
-      setTimeout(() => ghost.remove(), ms);
-    }
-    onClose();
-  }, [onClose, sheet]);
+  /** It closes by its owner, at once (a next dialog may open in its place); what is seen leaving is a still picture of it. */
+  const ground = useDialogGround(box, sheet);
+  const close = onClose;
   const shut = still || locked || pending !== null;
   // Android back closes it (a sheet only: a laptop's dialog has no back)
   useBackClose(sheet && !still && !locked && !host, close);
@@ -189,14 +166,15 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
   const x = !still && <IconButton icon="x" size={sheet ? "lg" : "md"} label={texts.close} className={cx(s.close, hideTitle && s.corner)} onClick={close} disabled={shut} />;
   const Box = onSubmit ? "form" : "div";
   const dialog = (
-    <div ref={backdrop} className={cx(s.backdrop, sheet && s.fromBottom, motion.fadeIn)} onPointerDown={(e) => e.target === e.currentTarget && !shut && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
+    <div ref={ground} className={cx(s.backdrop, sheet && s.fromBottom)} onPointerDown={(e) => e.target === e.currentTarget && !shut && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
       <Box
         ref={box as React.RefObject<never>}
         tabIndex={-1}
-        className={cx(s.modal, narrow && s.narrow, mid && s.mid, wide && s.wide, max && s.max, full && s.full, sheet && s.sheet, sheet ? motion.sheetIn : motion.riseIn, className)}
+        className={cx(s.modal, narrow && s.narrow, mid && s.mid, wide && s.wide, max && s.max, full && s.full, sheet && s.sheet, className)}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-dialog
         data-testid={testId}
         onKeyDown={trapTab}
         noValidate={onSubmit ? true : undefined}
@@ -210,7 +188,7 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
         {sheet && !still && <button type="button" className={s.grab} tabIndex={-1} aria-hidden {...pulled} onClick={() => !shut && close()}><i /></button>}
         {hideTitle ? x : (
           <header className={cx(s.head, pulled && s.pulled)} {...pulled}>
-            {icon && <span className={cx(s.sign, sign && s[sign])}><Icon name={icon} size={sheet ? "lg" : "md"} /></span>}
+            {icon && <span className={cx(s.sign, sign && s[sign])} data-sign><Icon name={icon} size={sheet ? "lg" : "md"} /></span>}
             <h2>
               {titleCopy ? (
                 <button type="button" className={s.copy} title={titleCopy.label} onClick={titleCopy.onCopy}>{titleCopy.code}<Icon name="copy" /></button>

@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { keyOf } from "@/core/keys/keyOf";
-import { Toast, TOAST_MS, ToastStack, useLeavingList } from "../kit";
+import { Toast, TOAST_MS, ToastStack } from "../kit";
 
 /*
  * One message at the bottom of the main pages (SPEC §15.73): what a change did, with Undo while it shows (and Ctrl+Z).
@@ -66,15 +66,11 @@ export function PageToast({ bottom }: { bottom?: number } = {}) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [toast]);
-  // the last one stays while it goes out
-  const shown = useLeavingList(list, (x) => x.id);
-  if (!shown.length) return null;
   return (
     <ToastStack bottom={bottom}>
-      {shown.map(({ item: x, leaving }) => (
+      {list.map((x) => (
         <Toast
           key={x.id}
-          leaving={leaving}
           testId="page-toast"
           bad={x.bad}
           onClose={() => hide(x.id)}

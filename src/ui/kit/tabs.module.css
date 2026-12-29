@@ -24,14 +24,16 @@
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), scale calc(var(--dur-press) * 1.6) var(--ease-press);
 }
 .choice :is(button, a):active,
 .page :is(button, a):active {
-  opacity: 0.7;
+  scale: var(--press-small);
+  transition: scale 60ms var(--ease-out);
 }
 .choice :is(button, a):is(:disabled, [aria-disabled="true"]),
 .page :is(button, a):is(:disabled, [aria-disabled="true"]) {
+  scale: none;
   opacity: 0.45;
   cursor: default;
 }
@@ -172,11 +174,10 @@
   height: 2px;
   border-radius: 1px;
   background: var(--ink);
-  transform: scaleX(0);
-  transition: transform var(--dur-base) var(--ease-out);
+  opacity: 0;
 }
 .page :is([aria-selected="true"], [aria-current])::after {
-  transform: none;
+  opacity: 1;
 }
 .page.lg {
   gap: 22px;

@@ -88,7 +88,7 @@ export function Tabs<T extends string | number | boolean | null>({ options, valu
 }) {
   const group = useRef<HTMLDivElement>(null), none = useRef<HTMLDivElement>(null);
   const labelId = useContext(FieldContext)?.labelId;
-  useGlide(still || look !== "choice" ? none : group);
+  useGlide(still || look === "round" ? none : group);
   const chosen = options.findIndex((o) => o.value === value);
   const line = beside !== undefined && look === "page";
   const tabs = (

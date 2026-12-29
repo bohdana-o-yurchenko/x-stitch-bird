@@ -4,6 +4,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { LOOKS } from "../../src/core/looks";
 import { finger } from "./finger";
+import { settled } from "./helpers";
 import { openPart, openParts, PARTS_SHOWN, shown, TOUCH } from "./parts";
 
 // painted whole, as in looks.spec: a rounded corner repainted alone comes out a shade off
@@ -581,6 +582,7 @@ test.describe("Tooltip", () => {
     await expect(tip).toHaveCount(0);
     await expect(tip).toBeVisible({ timeout: 900 });
     expect(await tip.evaluate((el) => [el.firstChild!.textContent, el.querySelector("kbd")!.textContent])).toEqual(["Малювати", "P"]);
+    await settled(tip);
     const under = (await pencil.boundingBox())!, at = (await tip.boundingBox())!;
     expect(Math.round(at.y - under.y - under.height)).toBe(6);
     const off = (await part.getByRole("button", { name: "Повернути (⌘Z)" }).boundingBox())!;
@@ -672,6 +674,7 @@ test.describe("Popover", () => {
     await expect(pop).toHaveCount(0);
     await expect(button).toBeFocused();
     await button.click();
+    await settled(pop);
     const under = (await button.boundingBox())!, at = (await pop.boundingBox())!;
     expect(Math.abs(at.x - under.x)).toBeLessThan(1);
     expect(Math.round(at.y - under.y - under.height)).toBe(4);
@@ -777,6 +780,7 @@ test.describe("Dialog", () => {
     const open = part.getByRole("button", { name: "Відкрити" }), dialog = page.getByTestId("live-dialog");
     await open.click();
     await expect(dialog).toBeFocused();
+    await settled(dialog);
     expect((await sized(dialog))[0]).toBe(520);
     await page.keyboard.press("Shift+Tab");
     await expect(dialog.getByRole("button", { name: "Зберегти" })).toBeFocused();

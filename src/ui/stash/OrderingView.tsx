@@ -6,11 +6,9 @@ import { GetRow } from "../common/GetRow";
 import { Group } from "../common/Group";
 import { CutSelect } from "../common/CutSelect";
 import { rowStyles } from "../common/materialRowStyles";
-import { Button, Card, Field, Icon, motion, NumberField, Placeholder, Stepper, useDevice, useSlidingList } from "../kit";
+import { Button, Card, Field, Icon, motion, Moving, NumberField, Placeholder, Stepper, useDevice } from "../kit";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
-
-const key = (r: OrderRowVM) => r.key;
 
 /** `slideAs`: the colour when this is its one row, so a row ordered moves to On its way. */
 function Row({ row, canEdit, slideAs }: { row: OrderRowVM; canEdit: boolean; slideAs: string }) {
@@ -35,12 +33,11 @@ export function OrderingView({ vm, canEdit, closed }: {
 }) {
   const t = useTranslations("stash");
   const tc = useTranslations("common");
-  const shown = useSlidingList(vm.rows, key);
   const perColour = new Map<string, number>();
-  for (const r of shown) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
-  if (!shown.length) return <Placeholder art="sleep" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
+  for (const r of vm.rows) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
+  if (!vm.rows.length) return <Placeholder art="sleep" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
   const section = (id: "todo" | "way", count: number) => {
-    const rows = shown.filter((r) => r.section === id);
+    const rows = vm.rows.filter((r) => r.section === id);
     return (
       <Group title={t(`sec_${id}`)} count={count} icon={id === "todo" ? "cart" : "truck"} hint={t(`sec_${id}_hint`)} testId={`order-${id}`}
         open={!closed.isClosed(id)} onToggle={(open) => closed.setClosed(id, !open)}>
@@ -52,8 +49,10 @@ export function OrderingView({ vm, canEdit, closed }: {
   };
   return (
     <div className={cx(s.ordering, motion.fadeIn)} data-testid="ordering">
+      <Moving by={vm.rows.map((r) => `${r.section} ${r.key}`).join()}>
       {section("todo", vm.todo)}
       {section("way", vm.way)}
+      </Moving>
       <Card block>
         <div className={s.foot} data-testid="order-foot">
           <Icon name="cart" />

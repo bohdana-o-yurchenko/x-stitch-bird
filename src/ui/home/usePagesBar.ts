@@ -32,34 +32,11 @@ export function usePagesBar({ section, signedIn, pending }: { section: PageId | 
     if (onlyFor(section, "design")) setMode("design");
   }, [section, both]);
   const other: Mode = mode === "design" ? "stitch" : "design";
-  /**
-   * The other mode: the page and the tabs fade out (0.15 s, as the app fades), the mode changes — on a page of the other
-   * mode only, to this one's main page — and, once the new page is drawn, they fade back in.
-   */
+  /** The other mode — on a page of this mode only, also its main page; the bar's line goes along (`usePageLine`). */
+  const away = onlyFor(section, mode), home = homeOf(other);
   const onSwitch = () => {
-    const away = onlyFor(section, mode);
-    const change = () => {
-      setMode(other);
-      if (away) router.push(homeOf(other));
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
-    const html = document.documentElement;
-    html.dataset.switching = "out";
-    setTimeout(() => {
-      change();
-      const started = Date.now(), target = homeOf(other);
-      const back = () => {
-        // the new page (when there is one) has come and been drawn: two frames after
-        if (away && !location.pathname.endsWith(target) && Date.now() - started < 2000) return void setTimeout(back, 30);
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          html.dataset.switching = "in";
-          setTimeout(() => {
-            if (html.dataset.switching === "in") delete html.dataset.switching;
-          }, 220);
-        }));
-      };
-      setTimeout(back, away ? 60 : 0);
-    }, 150);
+    setMode(other);
+    if (away) router.push(home);
   };
   // until the session is known, both rows are drawn and the guess from last time (accountHint) shows one: nothing moves
   const known = signedIn || pending, inMark = pending ? "in" as const : undefined, outMark = pending ? "out" as const : undefined;
@@ -71,7 +48,7 @@ export function usePagesBar({ section, signedIn, pending }: { section: PageId | 
   ];
   return {
     pages, link: known,
-    role: known ? { now: mode, onSwitch, signed: inMark } : undefined,
+    role: known ? { now: mode, onSwitch, signed: inMark, home: away ? TAB_PAGES.find((id) => hrefOf(id) === home) : undefined } : undefined,
     /** Signed out on a page open to everyone: the way to the editor. */
     toEditor: !signedIn && !!section && OPEN_TABS.includes(section),
   };

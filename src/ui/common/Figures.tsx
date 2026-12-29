@@ -1,4 +1,4 @@
-import { cx, Icon, type IconName } from "../kit";
+import { cx, Icon, Roll, type IconName } from "../kit";
 import s from "./figures.module.css";
 
 export interface Figure {
@@ -21,7 +21,7 @@ export function Figures({ rows, look = "grid", className, testId }: { rows: read
       {rows.map((r) => (
         <li key={r.label} data-testid={r.testId}>
           {r.icon && look !== "row" && look !== "tiles" && <Icon name={r.icon} />}
-          <b>{r.value}</b>
+          <b><Roll text={r.value} /></b>
           <span>{r.label}</span>
         </li>
       ))}

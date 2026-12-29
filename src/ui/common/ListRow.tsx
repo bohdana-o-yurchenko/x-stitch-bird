@@ -3,7 +3,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { cx, Icon, iconsInRowClass, Meter } from "../kit";
+import { cx, Icon, iconsInRowClass, Meter, Roll } from "../kit";
 import { ItemPicture, type PictureSrc } from "./ItemPicture";
 import { percent } from "./progressFormat";
 import s from "./listRow.module.css";
@@ -70,7 +70,7 @@ export function ListRow({ href, onOpen, name, label, src, photo, place, line, wh
         {cells?.map((c) => <span key={c.of} className={cx(s.cell, s[c.of])}>{c.value}{c.of === "need" && days && <span className={s.under}>{days}</span>}</span>)}
         {share !== undefined && (<>
           <span className={s.bar}>{!!share && <Meter label={t("progressTitle")} value={Math.round(share * 100)} />}</span>
-          <span className={cx(s.percent, !share && s.none)}>{share !== null && percent(share, locale)}</span>
+          <span className={cx(s.percent, !share && s.none)}>{share !== null && <Roll text={percent(share, locale)} />}</span>
           <span className={cx(s.cell, s.days)}>{days}</span>
         </>)}
         {grip && <span className={s.grip} title={grip} aria-hidden><Icon name="grip" /></span>}

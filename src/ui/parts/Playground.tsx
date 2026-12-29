@@ -1,24 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Field, ICONS, NumberField, Select, TextField, type IconName } from "../kit";
+import { Check, Field, ICONS, Select, Stepper, TextField, type IconName } from "../kit";
 import { PLAYS } from "./play";
 import type { Knobs, Play } from "./play/play";
 import s from "./parts.module.css";
 
 const ICON_OPTIONS = Object.keys(ICONS).map((n) => ({ value: n, label: n }));
 
+/** With − and +: a part whose number rolls is seen doing it. */
 function NumberKnob({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
-  // what is being typed, while it stands for the value
-  const [typed, setTyped] = useState<{ text: string; n: number } | null>(null);
+  const set = (v: number) => onChange(Number((Math.round(v / step) * step).toFixed(4)));
   return (
     <Field label={`${label} (${min}–${max})`}>
-      <NumberField value={typed && typed.n === value ? typed.text : value} onChange={(text) => {
-        const read = text.trim() ? Number(text.replace(",", ".")) : NaN;
-        const n = Number.isFinite(read) ? Math.min(max, Math.max(min, Math.round(read / step) * step)) : value;
-        setTyped({ text, n });
-        onChange(Number(n.toFixed(4)));
-      }} />
+      <Stepper label={label} labels={{ dec: `${label} −`, inc: `${label} +` }} value={value} min={min} max={max} step={step} onStep={(by) => set(value + by)} onValue={set} wide />
     </Field>
   );
 }

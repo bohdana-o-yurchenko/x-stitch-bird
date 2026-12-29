@@ -12,7 +12,6 @@ import { StockRow } from "../stash/StockRow";
 import { ColourStockRow } from "../stash/StockRows";
 import { AsyncView, Button, Notice, Placeholder, Waiting } from "../kit";
 import { listStyles } from "../common/materialsStyles";
-import { LIST_SLIDES } from "./listSlides";
 import { ThreadList } from "./ThreadList";
 import type { InventoryList } from "./useInventoryList";
 
@@ -38,7 +37,7 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
   /** The Stash view waits for the stash: its rows are the stash's. */
   const stashed = stitching && shownView === "compact";
   return (
-      <div className={listStyles.scroll} style={LIST_SLIDES} data-testid="thread-scroll">
+      <div className={listStyles.scroll} data-testid="thread-scroll">
       {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
       <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} fallback={NONE_OWN}
         errorTitle={t("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}

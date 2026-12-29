@@ -21,19 +21,19 @@
   font-weight: 550;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), scale calc(var(--dur-press) * 1.6) var(--ease-press);
 }
 .btn:hover {
   background: color-mix(in srgb, var(--ink) 9%, var(--b));
 }
 .btn:active {
   background: color-mix(in srgb, var(--ink) 17%, var(--b));
-  transform: scale(0.985);
-  transition-duration: 0s;
+  scale: var(--press);
+  transition: scale 60ms var(--ease-out);
 }
 .btn:disabled {
   background: var(--b);
-  transform: none;
+  scale: none;
   opacity: 0.45;
   cursor: default;
 }

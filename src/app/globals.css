@@ -419,24 +419,31 @@
   --screen-h: 100vh; /* the visible height, under the browser's bars where 100dvh is known */
 
   /* motion (DESIGN.md, Motion; the set is ui/kit/motion.module.css, the same numbers in ui/kit/motion.ts) */
+  --dur-press: 150ms; /* a button gives and springs back */
   --dur-fast: 120ms; /* the state of a control, a hint */
-  --dur-base: 200ms; /* the chosen tint; a panel, a sheet, a fold that closes */
-  --dur-slow: 320ms; /* folds, rows, a ground that grows */
+  --dur-base: 230ms; /* a menu, a fade, a switch; a panel, a sheet, a fold that closes */
+  --dur-slow: 380ms; /* dialogs, toasts, panels, folds, rows, the chosen tint, a number */
   --dur-chart: 140ms; /* the chart's view, moved by a button; what is drawn is there at once */
   /* what comes and goes: under reduced motion these stay, as short fades, and the ways below are nothing */
   --dur-in: var(--dur-base);
   --dur-in-slow: var(--dur-slow);
-  --dur-out: 160ms;
+  --dur-out: 150ms;
   --dur-out-slow: var(--dur-base);
-  --pop-from: 0.96;
-  --sign-from: 0.8;
-  --rise-by: 12px;
-  --slide-by: 32px;
+  --press: 0.95; /* a button gives by 5 %; a small one by 8 */
+  --press-small: 0.92;
+  --pop-x: 0.86;
+  --pop-y: 0.46;
+  --sign-from: 0.5;
+  --rise-by: 36px;
+  --come-by: 6px; /* a fade, from just below */
+  --slide-by: 64px;
   --edge-by: 100%;
   --edge-opacity: 1; /* a panel and a sheet come from their edge, not out of nothing */
-  --nudge-by: 5px;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nudge-by: 7px;
+  --ease-out: cubic-bezier(0.3, 0.8, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-snap: cubic-bezier(0.32, 1.36, 0.6, 1); /* a little too far and back: rows, signs, a knob; never a ground */
+  --ease-press: cubic-bezier(0.3, 2.4, 0.5, 1);
 }
 
 @media (max-width: 919px) {
@@ -485,9 +492,17 @@ html[data-form="tablet"] {
   }
 }
 
+/* the strength of the tint that runs along a changed row (`flash`): registered, so it can fade */
+@property --flash {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 /* less motion asked for: nothing travels, unfolds or shakes; what comes and goes fades, 80 ms in and 60 out */
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --dur-press: 1ms;
     --dur-fast: 1ms;
     --dur-base: 1ms;
     --dur-slow: 1ms;
@@ -496,9 +511,13 @@ html[data-form="tablet"] {
     --dur-in-slow: 80ms;
     --dur-out: 60ms;
     --dur-out-slow: 60ms;
-    --pop-from: 1;
+    --press: 1;
+    --press-small: 1;
+    --pop-x: 1;
+    --pop-y: 1;
     --sign-from: 1;
     --rise-by: 0px;
+    --come-by: 0px;
     --slide-by: 0px;
     --edge-by: 0%;
     --edge-opacity: 0;
@@ -554,35 +573,4 @@ button {
 :where(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-/*
- * Rows sliding to their new places (view transitions, Projects): each row is lifted above the page while it moves.
- * Rows aren't clipped by the scrolling page then: the bars that stay in view (the app's bar, the status bar on top)
- * are lifted too, and over the rows — nothing is drawn over them, and they don't blink.
- * The way is the set's (rows: slow); a row that only comes or goes fades in its own time. The pictures of one that
- * stays share one time: two would let the page behind shine through.
- */
-::view-transition-group(*) {
-  animation-duration: var(--dur-slow);
-  animation-timing-function: var(--ease-out);
-}
-::view-transition-new(*):only-child {
-  animation-duration: var(--dur-in);
-}
-::view-transition-old(*):only-child {
-  animation-duration: var(--dur-out);
-}
-::view-transition-group(app-bar),
-::view-transition-group(status-rail) {
-  z-index: 10;
-  animation: none;
-}
-::view-transition-old(app-bar),
-::view-transition-old(status-rail) {
-  display: none;
-}
-::view-transition-new(app-bar),
-::view-transition-new(status-rail) {
-  animation: none;
 }

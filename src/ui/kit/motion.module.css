@@ -1,80 +1,59 @@
 /*
- * The motion set: one set of animations for the whole app (DESIGN.md, Motion), on the tokens of globals.css. Things say
- * where they came from and leave faster than they arrive. "In" when a thing comes, "Out" while it goes.
+ * The motion set: one set of animations for the whole app (DESIGN.md, Motion), on the tokens of globals.css. Like a thread
+ * pulled tight: at once, then it settles. What is small goes a little too far and back (--ease-snap), a ground never.
+ * What opens and closes — menus, pop-ups, dialogs, sheets, panels, toasts — is moved by the kit's scripts (ground.ts), rows by
+ * `Moving`, a step by `Step`, a number by `Roll`; here is what a class is enough for.
  * - Only opacity and transform. Two heights change: `unfold`, and a ground round what changed (`useGrowing`).
  * - At rest nothing has a transform (a menu inside would open in the wrong place): "In" never holds its last frame.
- * - "Out" has its own keyframes: the same ones reversed wouldn't play when a class takes the other's place.
  * - Reduced motion: the tokens turn every way to nothing, so only the fades stay (80 ms in, 60 out).
  * Nothing here is for the chart: what is drawn, erased or changed on it is there at once.
  */
 
-/* a small thing by its button (a menu, a list, a pop-up): from the corner next to it. `popoverStyle` gives the corner;
-   placed by hand, set --from ("100% 0": the top right one) */
+/* a small thing that comes by itself next to what it speaks of (a tip): from the corner given in --from ("100% 0": the top
+   right one). What a button opens is `Menu`, `Popover` */
 .popIn {
   transform-origin: var(--from, 0 0);
   animation: popIn var(--dur-in) var(--ease-out) backwards;
 }
-.popOut {
-  transform-origin: var(--from, 0 0);
-  animation: popOut var(--dur-out) var(--ease-in-out) both;
-  pointer-events: none;
-}
+/* whole after a third of the way: what is under it never shows through its lines */
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: scale(var(--pop-from));
+    transform: scale(var(--pop-x), var(--pop-y));
   }
-}
-@keyframes popOut {
-  to {
-    opacity: 0;
-    transform: scale(var(--pop-from));
+  30% {
+    opacity: 1;
   }
 }
 
-/* a dialog, a toast; the page behind it dims with fadeIn */
+/* a card that comes by itself, from below (the tip of the day) */
 .riseIn {
   animation: riseIn var(--dur-in-slow) var(--ease-out) backwards;
-}
-.riseOut {
-  animation: riseOut var(--dur-out) var(--ease-in-out) both;
-  pointer-events: none;
 }
 @keyframes riseIn {
   from {
     opacity: 0;
     transform: translateY(var(--rise-by));
   }
-}
-@keyframes riseOut {
-  to {
-    opacity: 0;
-    transform: translateY(var(--rise-by));
+  40% {
+    opacity: 1;
   }
 }
 
-/* in the same place: what has loaded, a tab's content, a word or a number that became another (on a changed `key`) */
+/* in the same place, from just below: what has loaded, a word that became another (on a changed `key`) */
 .fadeIn {
   animation: fadeIn var(--dur-in) var(--ease-out) backwards;
-}
-.fadeOut {
-  animation: fadeOut var(--dur-out) var(--ease-in-out) both;
-  pointer-events: none;
 }
 @keyframes fadeIn {
   from {
     opacity: 0;
-  }
-}
-@keyframes fadeOut {
-  to {
-    opacity: 0;
+    translate: 0 var(--come-by);
   }
 }
 
 /* a small sign that became another (on a changed `key`) */
 .signIn {
-  animation: signIn var(--dur-in) var(--ease-out) backwards;
+  animation: signIn var(--dur-in) var(--ease-snap) backwards;
 }
 @keyframes signIn {
   from {
@@ -83,7 +62,18 @@
   }
 }
 
-/* one step deeper, or later: from the right; back, or earlier: from the left */
+/* ✓ is drawn, from its short end to the long one (on what has just been done, not on what was done long ago) */
+.draw path {
+  stroke-dasharray: 1 2;
+  animation: draw calc(var(--dur-in-slow) * 0.8) var(--ease-out) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+/* a part that only this kind has: from the side of the one pressed. A whole step is `Step` */
 .slideIn {
   animation: slideIn var(--dur-in-slow) var(--ease-out) backwards;
 }
@@ -103,37 +93,9 @@
   }
 }
 
-/* a panel from the edge it stands at: the right one, or the left one with `fromLeft` */
-.sideIn {
-  animation: sideIn var(--dur-in-slow) var(--ease-out) backwards;
-}
-.sideOut {
-  animation: sideOut var(--dur-out-slow) cubic-bezier(0.8, 0, 0.8, 0.2) both;
-  pointer-events: none;
-}
-.fromLeft {
-  --side: -1;
-}
-@keyframes sideIn {
-  from {
-    opacity: var(--edge-opacity);
-    transform: translateX(calc(var(--side, 1) * var(--edge-by)));
-  }
-}
-@keyframes sideOut {
-  to {
-    opacity: var(--edge-opacity);
-    transform: translateX(calc(var(--side, 1) * var(--edge-by)));
-  }
-}
-
-/* phones and tablets: from the bottom edge */
+/* phones and tablets: a part that stands at the bottom edge */
 .sheetIn {
   animation: sheetIn var(--dur-in-slow) var(--ease-out) backwards;
-}
-.sheetOut {
-  animation: sheetOut var(--dur-out-slow) cubic-bezier(0.8, 0, 0.8, 0.2) both;
-  pointer-events: none;
 }
 @keyframes sheetIn {
   from {
@@ -141,15 +103,9 @@
     transform: translateY(var(--edge-by));
   }
 }
-@keyframes sheetOut {
-  to {
-    opacity: var(--edge-opacity);
-    transform: translateY(var(--edge-by));
-  }
-}
 
-/* a fold: `unfold` round one child, with `unfolded` while it is open. What is under it moves away while it opens;
-   closed, its content can't be reached */
+/* a fold: `unfold` round one child, with `unfolded` while it is open, and `useUnfold` for its lines. What is under it moves
+   away while it opens; closing, its lines are gone before the place is; closed, its content can't be reached */
 .unfold {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -161,17 +117,22 @@
   min-height: 0;
   overflow: visible clip;
   visibility: hidden;
-  transition: visibility var(--dur-base);
+  opacity: 0;
+  transition: visibility var(--dur-base), opacity calc(var(--dur-base) * 0.7) linear;
 }
 .unfolded {
   grid-template-rows: 1fr;
   transition: grid-template-rows var(--dur-slow) var(--ease-out);
 }
+/* open, it cuts nothing: a row on its way to another group goes over its edge */
 .unfolded > * {
   visibility: visible;
+  opacity: 1;
+  overflow: visible;
+  transition: overflow 0s var(--dur-slow) allow-discrete;
 }
 
-/* one of several: `glide` on the group, `tint` on each of them, `useGlide` moves the tint to the one chosen. The tint is
+/* one of several: `glide` on the group, `tint` on each of them, `useGlide` pulls the tint to the one chosen. The tint is
    the item's ::after, under every word of the group; its colour, corners and inset are the part's own.
    Not for the tools: the one in hand is lit at once */
 .glide {
@@ -194,37 +155,70 @@
   opacity: 1;
 }
 
-/* a row, a chip that changed: one soft tint, then back */
+/* a row, a chip that changed: a soft tint runs along it from its sample, stays a moment, goes */
 .flash {
-  animation: flash var(--dur-slow) var(--ease-out) 2 alternate;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) var(--flash), transparent) 70%, transparent) 0 / 0 100% no-repeat;
+  animation: flash calc(var(--dur-slow) * 2) linear;
 }
 @keyframes flash {
-  to {
-    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+  0% {
+    --flash: 18%;
+    background-size: 0 100%;
+    animation-timing-function: var(--ease-out);
+  }
+  45% {
+    --flash: 18%;
+    background-size: 145% 100%;
+    animation-timing-function: var(--ease-in-out);
+  }
+  100% {
+    --flash: 0%;
+    background-size: 145% 100%;
   }
 }
 
-/* "no": one short shake sideways, when the mistake is new; the reason is written. `translate`, so a centring
-   transform stays */
+/* "no": it swings and dies down, as a thread let go, when the mistake is new; the reason is written. `translate`, so a
+   centring transform stays */
 .nudge {
-  animation: nudge calc(var(--dur-base) * 2) var(--ease-in-out);
+  animation: nudge calc(var(--dur-base) * 2) linear;
 }
 @keyframes nudge {
-  25% {
-    translate: calc(-1 * var(--nudge-by)) 0;
+  0% {
+    translate: 0;
+    animation-timing-function: var(--ease-out);
   }
-  75% {
-    translate: var(--nudge-by) 0;
+  14% {
+    translate: calc(-1 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  36% {
+    translate: calc(0.7 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  58% {
+    translate: calc(-0.43 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  80% {
+    translate: calc(0.14 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  100% {
+    translate: 0;
   }
 }
 
-/* a gentle call to look here (the guide's target, a tip's button) */
+/* a gentle call to look here (the guide's target, a tip's button): a ring leaves it and is gone before the next one */
 .pulse {
-  animation: pulse 1.6s var(--ease-in-out) infinite;
+  animation: pulse 1.6s var(--ease-out) infinite;
 }
 @keyframes pulse {
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 
@@ -247,7 +241,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pulse {
+  .pulse,
+  .flash,
+  .draw path {
     animation: none;
   }
   /* there, then gone */

@@ -29,7 +29,7 @@
 }
 .arrow {
   color: var(--muted);
-  transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-slow) var(--ease-snap), color var(--dur-fast) var(--ease-out);
 }
 .line[aria-expanded="true"] .arrow {
   transform: rotate(180deg);

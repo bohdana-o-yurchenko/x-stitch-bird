@@ -61,9 +61,6 @@ export function usePopover(anchor: RefObject<Element | null>, { open, onClose, o
   return { pos, place, pressedOut };
 }
 
-/** The corner of a popover at `pos` that is next to its button: it grows from there (`motion.popIn`). */
-export const popCorner = (pos: PopoverPos) => `${pos.left === undefined && pos.right !== undefined ? "100%" : "0"} ${pos.top === undefined && pos.bottom !== undefined ? "100%" : "0"}`;
-
 /** The style of a fixed popover at `pos`. */
 export const popoverStyle = (pos: PopoverPos) => ({
   position: "fixed" as const,
@@ -73,5 +70,4 @@ export const popoverStyle = (pos: PopoverPos) => ({
   right: pos.right ?? "auto",
   maxHeight: pos.maxHeight,
   minWidth: pos.minWidth,
-  "--from": popCorner(pos),
 });

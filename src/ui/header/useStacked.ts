@@ -15,7 +15,8 @@ const natural = (group: HTMLElement, tight = false): number =>
 
 /**
  * The toolbar shares the header's row while everything fits (the name may be as narrow as its `data-min`); else it has a
- * row over the chart's column, and across the window when that column is narrower than the tools.
+ * row over the chart's column, and across the window when that column is narrower than the tools. While the panel at the side comes or
+ * goes (`data-room`, useSidePane) it stays as it is beside the open panel.
  */
 export function useStacked(bar: RefObject<HTMLElement | null>) {
   const [place, setPlace] = useState<ToolsPlace>("one");
@@ -32,7 +33,7 @@ export function useStacked(bar: RefObject<HTMLElement | null>) {
       const used = items.reduce((w, c) => w + (c.dataset.slot === "spacer" ? 0 : c.dataset.min ? Number(c.dataset.min) : c.offsetWidth), 0);
       // in one row there are two spacers with the tools between them; a gap between each two items
       const gaps = parseFloat(style.columnGap) * (items.filter((c) => c.dataset.slot !== "spacer").length + 2);
-      setPlace(used + gaps + natural(tools, true) <= room ? "one" : main.clientWidth >= wide + 24 ? "two" : "across");
+      setPlace(used + gaps + natural(tools, true) <= room ? "one" : (Number(root.dataset.room) || main.clientWidth) >= wide + 24 ? "two" : "across");
     };
     // once now, before the first paint (B65: the toolbar's row is there from the start, nothing is pushed down)
     measure();

@@ -1,9 +1,10 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { useUnfold } from "./ground";
 import { MoreMenu } from "./Menu";
-import { motion } from "./motion";
+import { motion, useGlide } from "./motion";
 import { Waiting } from "./Spinner";
 import s from "./tree.module.css";
 
@@ -44,9 +45,10 @@ function arrows(e: KeyboardEvent<HTMLElement>) {
 
 function Row({ node, branch }: { node: TreeNode; branch?: boolean }) {
   const hasBranches = !!node.branches?.length;
+  const fold = useUnfold(!!node.open);
   const row = (
     <div className={s.row}>
-      <button type="button" data-tree-row className={cx(s.item, branch && s.branch, node.current ? s.on : node.branches?.some((b) => b.current) && s.in)} aria-current={node.current || undefined}
+      <button type="button" data-tree-row className={cx(s.item, motion.tint, branch && s.branch, node.current ? s.on : node.branches?.some((b) => b.current) && s.in)} aria-current={node.current || undefined}
         aria-expanded={hasBranches ? !!node.open : undefined} disabled={node.disabled} onClick={node.onSelect} data-testid={node.testId} {...node.data}>
         <span>{node.label}</span>
         {node.count !== undefined && <small>{node.count}</small>}
@@ -59,7 +61,7 @@ function Row({ node, branch }: { node: TreeNode; branch?: boolean }) {
     <div>
       {row}
       {/* always there, folded away unless open: opening and closing slide */}
-      <div className={cx(motion.unfold, node.open && motion.unfolded)} inert={!node.open}>
+      <div ref={fold} className={cx(motion.unfold, node.open && motion.unfolded)} inert={!node.open}>
         <div role="group" className={s.series} aria-label={node.branchesLabel} data-testid={node.open ? node.branchesTestId : undefined}>
           {node.branches!.map((b) => <Row key={b.key} node={b} branch />)}
         </div>
@@ -75,8 +77,10 @@ function Row({ node, branch }: { node: TreeNode; branch?: boolean }) {
  * `filters`: over the whole column, above the rows (`common/QuickFilters`).
  */
 export function Tree({ nodes, label, filters, waiting, size = "md", children, className, testId }: { nodes: readonly (TreeNode | { key: string; head: ReactNode })[]; label: string; filters?: ReactNode; waiting?: boolean; /** lg 48: touch. */ size?: "md" | "lg"; /** Under the rows (notes). */ children?: ReactNode; className?: string; testId?: string }) {
+  const tree = useRef<HTMLElement>(null);
+  useGlide(tree);
   return (
-    <nav className={cx(s.tree, size === "lg" && s.lg, nodes.some((n) => "more" in n && n.more) && s.withMore, className)} aria-label={label} aria-busy={waiting || undefined} data-testid={testId} onKeyDown={arrows}>
+    <nav ref={tree} className={cx(s.tree, motion.glide, size === "lg" && s.lg, nodes.some((n) => "more" in n && n.more) && s.withMore, className)} aria-label={label} aria-busy={waiting || undefined} data-testid={testId} onKeyDown={arrows}>
       {filters && <div className={s.filters}>{filters}</div>}
       {waiting ? <Waiting height={256} /> : nodes.map((n) => ("head" in n ? <p key={n.key} className={s.head}>{n.head}</p> : <Row key={n.key} node={n} />))}
       {children}

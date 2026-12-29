@@ -41,7 +41,7 @@ export function ProjectLineView({ p, place, pic, facts, by, flash, over, inHand,
   // where all is there is the group's name, the row doesn't say it again
   const enough = by === "readiness" && !facts.need && p.status !== "wish" ? null : facts.enough;
   return (
-    <ListRow className={cx(flash && shared.flash, over && s.dropBefore, inHand && s.inHand)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }} testId="project-item"
+    <ListRow className={cx(flash && shared.flash, over && s.dropBefore, inHand && s.inHand)} {...drag} data-move={p.id} testId="project-item"
       href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo} place={place}
       line={<ProjectLine need={facts.need} status={status} rest={[...who, facts.coming, enough, facts.days]} />}
       who={<ProjectLine status={status} rest={who} />}

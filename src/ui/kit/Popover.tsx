@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useId, useLayoutEffect, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import { useDevice } from "./device";
 import { focusables } from "./focusables";
+import { useGround } from "./ground";
 import { useFloatHost } from "./host";
 import { Modal } from "./Modal";
-import { motion, usePresence } from "./motion";
 import { popoverStyle, usePopover } from "./usePopover";
 import s from "./popover.module.css";
 
@@ -39,7 +39,6 @@ export function Popover(props: PopoverProps) {
 
 function Floating({ anchor, open, onClose, label, titled, children, className, testId, data }: PopoverProps) {
   const id = useId();
-  const box = useRef<HTMLDivElement>(null);
   const host = useFloatHost();
   // a menu opened from inside it is rendered into <body>, and a press there isn't a press outside
   const { pos, place, pressedOut } = usePopover(anchor, { open, onClose, inside: `[data-popover="${id}"], [role=menu], [role=listbox]` });
@@ -47,7 +46,7 @@ function Floating({ anchor, open, onClose, label, titled, children, className, t
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-  const { shown, leaving } = usePresence(open);
+  const [ground, box] = useGround("pop", { opener: anchor });
   const there = open && !!pos;
   useLayoutEffect(() => {
     if (!there) return;
@@ -59,10 +58,10 @@ function Floating({ anchor, open, onClose, label, titled, children, className, t
       const to = button?.matches("button, a[href]") ? button : button ? focusables(button)[0] : null;
       to?.focus({ preventScroll: true });
     };
-  }, [there, anchor, pressedOut]);
-  if (!shown || !pos || typeof document === "undefined") return null;
+  }, [there, anchor, pressedOut, box]);
+  if (!open || !pos || typeof document === "undefined") return null;
   return createPortal(
-    <div ref={box} tabIndex={-1} className={cx(s.popover, leaving ? motion.popOut : motion.popIn, className)} style={popoverStyle(pos)} role="dialog" aria-label={label} data-popover={id} data-testid={leaving ? undefined : testId} inert={leaving || undefined} aria-hidden={leaving || undefined} {...(leaving ? {} : data)}>
+    <div ref={ground} tabIndex={-1} className={cx(s.popover, className)} style={popoverStyle(pos)} role="dialog" aria-label={label} data-popover={id} data-testid={testId} {...data}>
       {titled && <p className={s.title}>{label}</p>}
       {children}
     </div>,

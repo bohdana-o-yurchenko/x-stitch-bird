@@ -15,7 +15,7 @@
   font: var(--type-control);
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), scale calc(var(--dur-press) * 1.6) var(--ease-press);
 }
 .lg {
   height: var(--control-lg);
@@ -35,9 +35,11 @@
 }
 .chip:active {
   background: color-mix(in srgb, var(--ink) 17%, var(--b));
-  transition-duration: 0s;
+  scale: var(--press-small);
+  transition: scale 60ms var(--ease-out);
 }
 .chip:disabled {
+  scale: none;
   background: var(--b);
   opacity: 0.45;
   cursor: default;

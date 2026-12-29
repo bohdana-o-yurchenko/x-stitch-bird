@@ -5,8 +5,9 @@ import type { Project } from "@/core/projects/projects";
 import { Group } from "../common/Group";
 import { Tiles } from "../common/Tiles";
 import { cx } from "../common/widgets";
+import { Moving } from "../kit";
 import s from "./list.module.css";
-import type { View } from "@/core/projects/queueGroups";
+import type { GroupBy, View } from "@/core/projects/queueGroups";
 import type { useProjectGroups } from "./useProjectGroups";
 
 /**
@@ -17,16 +18,19 @@ import type { useProjectGroups } from "./useProjectGroups";
  * edge, the empty statuses' too. By manufacturer and by readiness nothing moves.
  * What is dragged and dropped comes in `q` (useProjectGroups); `item` draws one project; `dialogs` the Finish dialog.
  */
-export function ProjectGroupsView({ q, listRef, view, item, dialogs }: {
+export function ProjectGroupsView({ q, listRef, view, by, item, dialogs }: {
   q: ReturnType<typeof useProjectGroups>;
   /** While something is dragged, the names are moved (useDragNames). */
   listRef: Ref<HTMLDivElement>;
   view: View;
+  by: GroupBy;
   item: (p: Project, i: number, items: Project[], movable: boolean) => ReactNode;
   dialogs: ReactNode;
 }) {
   return (
     <div ref={listRef} className={cx(s.queue, q.dragging && s.dragging)} data-testid="queue" onDragOver={q.queueDragOver}>
+      {/* another way to look at them (a search, a grouping, tiles) is simply there; a project that goes to another place travels */}
+      <Moving by={q.groups.map((g) => `${g.key}: ${g.items.map((p) => p.id).join()}`).join("\n")} view={`${view} ${by}`}>
       {q.groups.map((g) => {
         const d = q.groupDrag(g), empty = !g.items.length;
         return (
@@ -43,6 +47,7 @@ export function ProjectGroupsView({ q, listRef, view, item, dialogs }: {
           </div>
         );
       })}
+      </Moving>
 
       {dialogs}
     </div>

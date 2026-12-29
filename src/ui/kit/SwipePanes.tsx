@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { cx } from "./cx";
 import { useDevice } from "./device";
 import { calm } from "./motion";
+import { Step } from "./Step";
 import { Tabs, type TabOption } from "./Tabs";
 import s from "./swipePanes.module.css";
 
@@ -16,7 +17,7 @@ export interface Pane<T> extends Pick<TabOption<T>, "value" | "testId"> {
  * The tabs of a page and what is under them. On touch the next one is also a swipe away: they stand side by side in a strip the
  * browser itself scrolls, one at a time, so a row in them that is pulled sideways (`SwipeRow`) keeps the finger. The page
  * scrolls, not a pane: it is as high as the current one. A pane is drawn when it is first seen, and stays. On a laptop: the
- * tabs and the current one.
+ * tabs and the current one, which comes from its side.
  */
 export function SwipePanes<T extends string>({ panes, value, onChange, label, className, testId }: {
   panes: readonly Pane<T>[];
@@ -76,13 +77,16 @@ export function SwipePanes<T extends string>({ panes, value, onChange, label, cl
       el.removeEventListener("scrollend", settled);
     };
   }, [touch]);
+  /** From which side the open one came. */
+  const [from, setFrom] = useState<{ at: number; way: 1 | -1 }>({ at, way: 1 });
+  if (from.at !== at) setFrom({ at, way: at > from.at ? 1 : -1 });
   const pane = (p: Pane<T>, on: boolean) => (
     <div key={p.value} className={cx(touch && s.pane)} role="tabpanel" aria-label={p.label} data-on={on || undefined} inert={!on}>{(on || seen.includes(p.value)) && p.content}</div>
   );
   return (
     <div className={className} data-testid={testId}>
       <Tabs look="page" size={touch ? "lg" : "md"} label={label} options={panes} value={value} onChange={onChange} />
-      {touch ? <div ref={strip} className={s.strip}>{panes.map((p, i) => pane(p, i === at))}</div> : panes[at] && pane(panes[at], true)}
+      {touch ? <div ref={strip} className={s.strip}>{panes.map((p, i) => pane(p, i === at))}</div> : panes[at] && <Step by={value} way={from.way}>{pane(panes[at], true)}</Step>}
     </div>
   );
 }

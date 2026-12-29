@@ -496,7 +496,7 @@ Things say where they came from, leave faster than they arrive, and never make t
 | out | 150 ms | menus, dialogs, toasts and rows that leave |
 | chart | 140 ms | zoom and fit by a button |
 
-The numbers are the livelier strength, chosen 29 Dec; the app still has 200 / 320 / 160. A dialog comes out of the button that opens it and goes back into it.
+The numbers are the livelier strength, chosen 29 Dec. A dialog comes out of the button that opens it and goes back into it.
 Everything that opens has the same order: the ground first, then what is in it, one after another; closed, the other way round. The chosen tint, and the line of the top bar, are pulled to the one pressed like a thread; numbers roll, ✓ is drawn.
 
 Ease-out in, ease-in-out out. Rows go one after another, 30 ms apart; what is small (a press, a sign, a knob, a row) goes 4 % too far and back, a ground (dialog, menu, panel, tint) and the chart never. Hover never moves the thing pointed at. Only `transform` and `opacity`; two heights change, a fold and a ground round it. Nothing just appears, and nothing performs when a page opens. With reduced motion only

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { dragCells, editorState, fileAction, fixture, loadFixture, openEditor, pretendSignedIn, exportAction, saveFile, fulls, openBrands } from "./helpers";
+import { dragCells, editorState, fileAction, fixture, loadFixture, openEditor, pretendSignedIn, exportAction, saveFile, fulls, openBrands, settled } from "./helpers";
 
 // What comes into the editor and goes out of it: new patterns, files and pictures.
 
@@ -362,6 +362,7 @@ test("New pattern: the whole dialog fits a 1280 × 720 window with any built-in 
   const scrolls = () => dialog.evaluate((d) => [d, ...d.querySelectorAll("*")].some((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)));
   for (const preset of ["simple", "everything", "like"]) {
     await dialog.getByTestId("presets").locator(`[data-preset='${preset}']`).click();
+    await settled(dialog);
     const box = (await dialog.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(720);

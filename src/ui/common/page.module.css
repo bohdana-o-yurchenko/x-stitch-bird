@@ -69,14 +69,4 @@
   margin-top: 14px;
 }
 
-/* switching modes: the page and the tabs fade out, change, fade in — nothing jumps (SPEC §15.79) */
-:global(html[data-switching="out"]) .scroller {
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-:global(html[data-switching="in"]) .scroller {
-  opacity: 1;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-
 /* the editor, opened by an account that only stitches (SPEC §15.80): said plainly */

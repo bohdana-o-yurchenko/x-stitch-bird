@@ -55,7 +55,7 @@ export function ProjectGroupsSection({ lib, list, plans, patternOf, patterns, st
     const props = { ...base, drag, lib, p, plan: plans.get(p.id), pattern: patternOf(p), patterns, canEdit, onNotice };
     return view === "list" ? <ProjectLineSection key={p.id} {...props} /> : <ProjectCardSection key={p.id} {...props} />;
   };
-  return <ProjectGroupsView q={q} listRef={listRef} view={view} item={item}
+  return <ProjectGroupsView q={q} listRef={listRef} view={view} by={by} item={item}
     dialogs={done && <Celebrating lib={lib} p={done} plan={q.celebrating!.plan} pattern={patternOf(done)} onClose={q.closeCelebration} />} />;
 }
 

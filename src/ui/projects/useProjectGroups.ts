@@ -51,12 +51,12 @@ export function useProjectGroups({ list, plans, stash, by, canEdit, searching }:
       const plan = plans.get(p.id);
       return void finish(p, plan, stash).then((ok) => ok && setCelebrating({ id: p.id, plan }));
     }
-    void run(() => changeStatus(p.id, st), () => t("movedTo", { name: p.name, status: t(`status_${st}`) }), { smooth: true });
+    void run(() => changeStatus(p.id, st), () => t("movedTo", { name: p.name, status: t(`status_${st}`) }));
   };
   const dropBefore = (before: string | null) => {
     const p = dragging;
     stop();
-    if (p && p.id !== before) void run(() => moveProject(p.id, before), undefined, { smooth: true });
+    if (p && p.id !== before) void run(() => moveProject(p.id, before));
   };
   // drag events: over an item of its own group (its place), or over another group / a status chip (a new status)
   const overItem = (q: Project) => (e: DragEvent) => {
@@ -116,7 +116,7 @@ export function useProjectGroups({ list, plans, stash, by, canEdit, searching }:
     itemProps: (p: Project, i: number, items: Project[], movable: boolean) => ({
       by, flash: flash.has(p.id), over: over === p.id, inHand: dragging?.id === p.id, movable,
       first: i === 0, last: i === items.length - 1,
-      onNudge: (d: -1 | 1) => void run(() => nudge(p.id, d), undefined, { smooth: true }),
+      onNudge: (d: -1 | 1) => void run(() => nudge(p.id, d)),
       drag: movable ? {
         draggable: true,
         onDragStart: (e: DragEvent) => {

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { cellPoint, editorState, localRecords, openEditor, addToKey, addFloss, count } from "./helpers";
+import { cellPoint, editorState, localRecords, openEditor, addToKey, addFloss, count, settled } from "./helpers";
 
 // The key form: every kind of entry, and special stitches from it.
 
@@ -71,6 +71,7 @@ test("special stitches (SPEC §15.58, §15.65): Special › slides in the picker
   await editor.getByTestId("special-h").fill("2");
   await editor.getByTestId("special-h").press("Tab");
   await editor.getByTestId("special-name").fill("Bar");
+  await settled(editor);
   const area = (await editor.getByTestId("special-area").boundingBox())!;
   // the block sits 16 px in from the area's edges: top middle to bottom middle
   await page.mouse.move(area.x + area.width / 2, area.y + 16);

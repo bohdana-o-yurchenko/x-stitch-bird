@@ -14,7 +14,7 @@ export function ProjectCardView({ p, pic, facts, by, flash, over, inHand, drag, 
   const t = useTranslations("projectsPage");
   const withStatus = by !== "status";
   return (
-    <div className={cx(s.tileWrap, flash && shared.flash, over && s.dropBeforeTile, inHand && s.inHand)} {...drag} style={{ viewTransitionName: `q-${p.id.slice(8)}` }}>
+    <div className={cx(s.tileWrap, flash && shared.flash, over && s.dropBeforeTile, inHand && s.inHand)} {...drag} data-move={p.id}>
       <Tile noDrag href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="project-item"
         share={facts.share}
         sub={<ProjectLine need={facts.need} status={withStatus ? p.status : undefined} rest={[facts.coming, facts.enough, facts.finished, facts.days]} />}

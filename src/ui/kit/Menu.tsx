@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { buttonClass } from "./Button";
 import { cx } from "./cx";
 import { useDevice } from "./device";
+import { useGround } from "./ground";
 import { useFloatHost } from "./host";
 import { Icon, type IconName } from "./Icon";
 import { iconButtonClass, iconsInRowClass } from "./IconButton";
 import { Modal } from "./Modal";
-import { motion, usePresence } from "./motion";
 import { whenBack } from "./overlays";
 import { popoverStyle, usePopover, type PopoverPos } from "./usePopover";
 import s from "./menu.module.css";
@@ -40,13 +40,13 @@ function moveFocus(list: HTMLElement, key: string) {
   return !!next;
 }
 
-/** The rows of one list, the same in a menu and in a sheet. */
+/** The rows of one list, the same in a menu and in a sheet. `onOver`: the pointer moved over it — not the list under a pointer that rests, as it grows. */
 function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** Which submenu is open. */ sub?: number; onPick: (item: Action, at: number, el: HTMLElement, keys: boolean) => void; onOver?: (at: number | null, el: HTMLElement) => void }) {
   return items.map((i, n) =>
     i === "-" ? (
       <hr key={n} className={s.sep} />
     ) : "node" in i ? (
-      <div key={i.id} className={s.own} onPointerEnter={(e) => onOver?.(null, e.currentTarget)}>{i.node}</div>
+      <div key={i.id} className={s.own} onPointerMove={(e) => onOver?.(null, e.currentTarget)}>{i.node}</div>
     ) : "heading" in i ? (
       <div key={i.id} className={s.head} data-guide={`menu:${i.id}`} role="presentation">{i.heading}</div>
     ) : (
@@ -63,7 +63,7 @@ function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** 
         disabled={i.disabled}
         data-guide={i.id && `menu:${i.id}`}
         className={cx(s.item, i.danger && s.danger)}
-        onPointerEnter={(e) => onOver?.(i.items ? n : null, e.currentTarget)}
+        onPointerMove={(e) => onOver?.(i.items ? n : null, e.currentTarget)}
         onClick={(e) => onPick(i, n, e.currentTarget, e.detail === 0)}
       >
         {i.icon && <Icon name={i.icon} />}
@@ -77,30 +77,32 @@ function Rows({ items, sub, onPick, onOver }: { items: readonly MenuItem[]; /** 
 }
 
 /** `reveal`: ids of submenus to open, outermost first (the guide pointing at an option deep in the menu). */
-function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, size, width }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; onBack?: () => void; testId?: string; reveal?: string[]; /** Where the focus goes as it opens. */ focus?: "first" | "list"; leaving?: boolean; size?: "md" | "lg"; width?: number }) {
-  const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean } | null>(null);
-  const list = useRef<HTMLDivElement>(null);
+function MenuList({ items, pos, onDone, opener, onBack, testId, reveal, focus, size, width }: { items: MenuItem[]; pos: PopoverPos; onDone: (refocus: boolean) => void; /** It grows from it, and goes back into it. */ opener: RefObject<Element | null>; onBack?: () => void; testId?: string; reveal?: string[]; /** Where the focus goes as it opens. */ focus?: "first" | "list"; size?: "md" | "lg"; width?: number }) {
+  const [sub, setSub] = useState<{ index: number; pos: PopoverPos; focus: boolean; line: HTMLElement } | null>(null);
+  const [ground, listRef] = useGround("pop", { opener });
   const revealKey = reveal?.join("/");
   const openSub = (index: number, el: HTMLElement, focus = false) => {
-    const r = el.getBoundingClientRect();
+    // where the line is once the list has grown (its own place has no transform in it)
+    const list = listRef.current!, left = list.offsetLeft + list.clientLeft + el.offsetLeft;
+    const r = { top: list.offsetTop + list.clientTop + el.offsetTop - list.scrollTop, left, right: left + el.offsetWidth };
     // to the right unless that would leave the screen
-    setSub({ index, focus, pos: r.right + 260 < window.innerWidth ? { top: r.top - 6, left: r.right + 2 } : { top: r.top - 6, right: window.innerWidth - r.left + 2 } });
+    setSub({ index, focus, line: el, pos: r.right + 260 < window.innerWidth ? { top: r.top - 6, left: r.right + 2 } : { top: r.top - 6, right: window.innerWidth - r.left + 2 } });
   };
   const subItems = sub && items[sub.index];
   useLayoutEffect(() => {
     const id = reveal?.[0];
     const n = items.findIndex((i) => typeof i === "object" && "label" in i && i.id === id && i.items);
-    const el = n >= 0 ? list.current?.querySelector<HTMLElement>(`[data-guide="menu:${id}"]`) : null;
+    const el = n >= 0 ? listRef.current?.querySelector<HTMLElement>(`[data-guide="menu:${id}"]`) : null;
     if (el) openSub(n, el);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealKey]);
   useLayoutEffect(() => {
-    if (focus) (focus === "first" ? list.current?.querySelector<HTMLElement>(':scope > [aria-checked="true"]') ?? list.current?.querySelector<HTMLElement>(ITEMS) : list.current)?.focus({ preventScroll: true });
-  }, [focus]);
+    if (focus) (focus === "first" ? listRef.current?.querySelector<HTMLElement>(':scope > [aria-checked="true"]') ?? listRef.current?.querySelector<HTMLElement>(ITEMS) : listRef.current)?.focus({ preventScroll: true });
+  }, [focus, listRef]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = e.target as HTMLElement;
-    if (at !== list.current && !at.matches("button[role^=menuitem]")) return; // a row of its own (theme, language)
-    if (moveFocus(list.current!, e.key)) return e.preventDefault();
+    if (at !== listRef.current && !at.matches("button[role^=menuitem]")) return; // a row of its own (theme, language)
+    if (moveFocus(listRef.current!, e.key)) return e.preventDefault();
     if (e.key === "ArrowRight" && at.getAttribute("aria-haspopup")) {
       e.preventDefault();
       openSub(Number(at.dataset.index), at, true);
@@ -112,8 +114,8 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, 
   };
   return (
     <>
-      <div ref={list} tabIndex={-1} className={cx(s.menu, size === "lg" && s.lg, leaving ? motion.popOut : motion.popIn)} role="menu" data-testid={leaving ? undefined : testId} style={{ ...popoverStyle(pos), ...(width && { width, maxWidth: "calc(100vw - 16px)" }) }} onKeyDown={onKeyDown} inert={leaving || undefined} aria-hidden={leaving || undefined}>
-        <Rows items={items} sub={sub?.index} onOver={(n, el) => (n === null ? setSub(null) : openSub(n, el))} onPick={(i, n, el, keys) => {
+      <div ref={ground} tabIndex={-1} className={cx(s.menu, size === "lg" && s.lg)} role="menu" data-testid={testId} style={{ ...popoverStyle(pos), ...(width && { width, maxWidth: "calc(100vw - 16px)" }) }} onKeyDown={onKeyDown}>
+        <Rows items={items} sub={sub?.index} onOver={(n, el) => n !== (sub?.index ?? null) && (n === null ? setSub(null) : openSub(n, el))} onPick={(i, n, el, keys) => {
           if (i.items) return openSub(n, el, keys);
           onDone(true);
           i.onClick?.();
@@ -123,10 +125,12 @@ function MenuList({ items, pos, onDone, onBack, testId, reveal, focus, leaving, 
         <MenuList
           items={subItems.items}
           pos={sub.pos}
+          opener={{ current: sub.line }}
+          key={sub.index}
           onDone={onDone}
           focus={sub.focus ? "first" : undefined}
           onBack={() => {
-            const at = list.current?.querySelector<HTMLElement>(`[data-index="${sub.index}"]`);
+            const at = listRef.current?.querySelector<HTMLElement>(`[data-index="${sub.index}"]`);
             setSub(null);
             at?.focus();
           }}
@@ -204,7 +208,6 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
     if (refocus) button.current?.focus({ preventScroll: true });
   };
   const { pos, place } = usePopover(button, { open: open && !phone, onClose: close, onEscape: () => done(true), inside: "[role=menu]", match, hold: revealKey !== null });
-  const { shown, leaving } = usePresence(open && !phone);
   useLayoutEffect(() => {
     if (revealKey !== null) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,8 +251,8 @@ export function Menu({ label, title, items, className, of, top, reveal, testId, 
         {label}
       </button>
       {phone && open && <MenuSheet icon={sign} title={of ?? name ?? title ?? (typeof label === "string" ? label : "")} top={top} items={items} onDone={close} testId={menuTestId} />}
-      {shown && pos && createPortal(
-        <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} leaving={leaving} size={device === "tablet" ? "lg" : "md"} width={width} />,
+      {open && !phone && pos && createPortal(
+        <MenuList key={revealKey ?? ""} items={items} pos={pos} onDone={done} opener={button} testId={menuTestId} reveal={reveal ?? undefined} focus={manual === "keys" ? "first" : manual ? "list" : undefined} size={device === "tablet" ? "lg" : "md"} width={width} />,
         host ?? document.body,
       )}
     </>

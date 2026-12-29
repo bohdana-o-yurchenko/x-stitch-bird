@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Icon, type IconName } from "./Icon";
+import { useUnfold } from "./ground";
 import { motion } from "./motion";
 import s from "./disclosure.module.css";
 
@@ -29,6 +30,7 @@ export function Disclosure({ label, children, look = "plain", icon, note, size =
   const id = useId();
   const [own, setOwn] = useState(defaultOpen);
   const open = given ?? own;
+  const fold = useUnfold(open);
   return (
     <div className={className} data-testid={testId} {...data}>
       <button type="button" className={cx(s.line, look !== "plain" && s[look], size === "lg" && s.lg)} aria-expanded={open} aria-controls={id} data-testid={testId && `${testId}-toggle`}
@@ -41,7 +43,7 @@ export function Disclosure({ label, children, look = "plain", icon, note, size =
         {note && <span className={s.note}>{note}</span>}
         <Icon name="down" className={s.arrow} />
       </button>
-      <div id={id} className={cx(motion.unfold, open && motion.unfolded)} inert={!open}>
+      <div ref={fold} id={id} className={cx(motion.unfold, open && motion.unfolded)} inert={!open}>
         <div><div className={s.in}>{children}</div></div>
       </div>
     </div>
