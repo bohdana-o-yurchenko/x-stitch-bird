@@ -69,14 +69,3 @@
     width: 108px;
   }
 }
-
-/* in a narrow card (a window under 1360) the needle alone */
-@container (max-width: 383px) {
-  .open {
-    width: var(--control-md);
-    padding: 0;
-  }
-  .open .words {
-    display: none;
-  }
-}

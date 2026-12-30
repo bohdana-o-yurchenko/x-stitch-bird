@@ -110,7 +110,7 @@ const SHOTS: Record<string, { path: string; mode?: string; run: (page: Page) => 
     await how.waitFor();
     return [[page.getByRole("dialog")]];
   } },
-  queue: { path: "/projects", run: async (page) => [[page.getByTestId("status-rail"), page.getByTestId("queue")], { maxHeight: 520, pad: 14 }] },
+  queue: { path: "/projects", run: async (page) => [[page.getByTestId("status-nav"), page.getByTestId("queue")], { maxHeight: 520, pad: 14 }] },
   readiness: { path: "/projects/bird0001", run: async (page) => [[page.getByTestId("readiness"), page.locator('[data-testid^="ready-"]')]] },
   "log-crosses": { path: "/projects/storks01", run: async (page) => [[page.getByTestId("progress-card")]] },
   "stash-where": { path: "/threads", run: async (page) => {

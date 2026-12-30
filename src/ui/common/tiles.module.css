@@ -1,4 +1,4 @@
-/* The pictures-first tiles and the cards on top of My designs and Projects (Tiles.tsx). No box: the picture is the object. */
+/* The pictures-first tiles and the cards of what is gone on with (Tiles.tsx). No box: the picture is the object. */
 .tiles {
   display: grid;
   /* five in a row; a wide window has more of them, not bigger ones */
@@ -138,34 +138,18 @@
   }
 }
 
-/* the cards on top */
-.topCards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 56px;
-  margin-bottom: 8px;
-}
+/* one in focus, on touch */
 .top {
   position: relative;
   min-width: 0;
   container-type: inline-size;
-}
-/* a short line between two */
-.topCards > * + *::after {
-  content: "";
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  left: -29px;
-  width: 1px;
-  background: var(--mid);
 }
 .card {
   position: relative;
   isolation: isolate;
   display: flex;
   box-sizing: border-box;
-  /* as high as the highest of the three: their bars and buttons stand in one line */
+  /* as high as the highest in its row: their bars and buttons stand in one line */
   height: 100%;
   gap: 20px;
 }
@@ -237,7 +221,7 @@
   position: relative;
   z-index: 1;
   flex: none;
-  margin: -6px -8px -6px 0;
+  margin: -13px -12px -13px 0;
 }
 .words > p {
   margin: 0;
@@ -246,12 +230,6 @@
   color: var(--muted);
   font: var(--type-note);
   line-height: 20px;
-}
-.fact::first-letter {
-  text-transform: uppercase;
-}
-.head + .fact {
-  margin-top: 4px;
 }
 .progress {
   margin-top: auto;
@@ -309,43 +287,7 @@
 .tall .progress + .foot {
   margin-top: 8px;
 }
-.touch .corner {
-  margin: -13px -12px -13px 0;
-}
-:global(html:not([data-form="laptop"])) .topCards {
-  gap: 40px;
-}
-:global(html:not([data-form="laptop"])) .topCards > * + *::after {
-  left: -21px;
-}
-@media (max-width: 1180px) {
-  :global(html[data-form="laptop"]) .topCards > * + *::after {
-    left: -18px;
-  }
-  :global(html[data-form="laptop"]) .topCards {
-    gap: 36px;
-  }
-  .topCards .card {
-    gap: 16px;
-  }
-  .topCards > :not(.tall) .cardPicture {
-    width: clamp(84px, 37cqw, 128px);
-  }
-  .topCards .foot {
-    gap: 4px;
-  }
-}
-@media (max-width: 860px) {
-  .topCards > :not(.tall) .card {
-    flex-direction: column;
-    gap: 12px;
-  }
-  .topCards > :not(.tall) .cardPicture {
-    width: 100%;
-  }
-}
-
-/* in the panel at the right */
+/* on the laptop, in the panel at the right */
 .slim {
   --line-height: 18px;
   display: flex;
@@ -381,9 +323,6 @@
 .slim .fact {
   margin: 0;
   line-height: 18px;
-}
-.slim .fact::first-letter {
-  text-transform: none;
 }
 .slim .progress {
   margin: auto 0 0;

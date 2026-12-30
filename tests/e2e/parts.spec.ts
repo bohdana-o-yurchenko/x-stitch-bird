@@ -1767,14 +1767,15 @@ test.describe("SidePanel", () => {
 });
 
 test.describe("ListHead", () => {
-  test("all of it 34 high and there while the list loads; nothing moves when it comes", async ({ page }) => {
+  test("its controls are 34 high and there while the list loads; nothing moves when it comes", async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 900 });
     const part = await openPart(page, "ListHead"), head = (name: string) => part.locator(`[data-state="${name}"]`);
-    for (const name of ["Laptop", "While the list loads"]) expect((await sized(head(name).locator("[data-list-head]")))[1]).toBe(34);
-    await expect(head("While the list loads").getByRole("searchbox")).toBeDisabled();
+    const high = async (name: string) => (await sized(head(name).locator("[data-list-head]")))[1];
+    expect(await high("Beside something else")).toBe(34);
+    expect(await high("While the list loads")).toBe(await high("The list is the page"));
     const x = (name: string) => head(name).getByRole("button", { name: "Проєкт", exact: true }).evaluate((b) => Math.round(b.getBoundingClientRect().left - b.closest("[data-list-head]")!.getBoundingClientRect().left));
-    expect(await x("While the list loads")).toBe(await x("Laptop"));
-    await expect(head("Laptop").getByRole("heading", { level: 2, name: "Проєкти" })).toBeVisible();
+    expect(await x("While the list loads")).toBe(await x("The list is the page"));
+    await expect(head("Beside something else").getByRole("heading", { level: 2, name: "Проєкти" })).toBeVisible();
     // Floss, beads, fabrics, stitches: the list is the page
     expect(await head("The list is the page").getByRole("heading", { level: 1, name: "DMC" }).evaluate((e) => getComputedStyle(e).fontSize)).toBe("34px");
   });
@@ -1783,6 +1784,7 @@ test.describe("ListHead", () => {
     for (const width of [1500, 760]) {
       await page.setViewportSize({ width, height: 900 });
       const part = await openPart(page, "ListHead"), head = (name: string) => part.locator(`[data-state="${name}"]`).locator("[data-list-head]");
+      await expect(head("Two rows, while the list loads").getByRole("searchbox")).toBeDisabled();
       const two = head("Two rows, on Projects and My designs"), box = async (at: Locator) => (await at.boundingBox())!;
       const name = await box(two.getByRole("heading", { level: 1 })), search = await box(two.getByRole("searchbox")), views = await box(two.getByTestId("live-view-list")), add = await box(two.getByRole("button", { name: "Проєкт", exact: true }));
       expect(search.y).toBeGreaterThan(name.y + name.height);
@@ -1893,29 +1895,6 @@ test.describe("Tile", () => {
 });
 
 test.describe("TopCard", () => {
-  test("the button and the bar stand at one height, however long the name; the first is filled", async ({ page }) => {
-    await page.setViewportSize({ width: 1500, height: 900 });
-    const cards = (await openPart(page, "TopCard")).getByTestId("three"), logs = cards.getByRole("button", { name: "Додати сьогоднішні хрестики" });
-    const y = (at: Locator) => at.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
-    expect(await y(logs.first())).toBe(await y(logs.last()));
-    expect(await y(cards.getByRole("button", { name: "Продовжити" }))).toBe(await y(logs.first()));
-    const ground = (at: Locator) => at.evaluate((e) => getComputedStyle(e).backgroundColor);
-    expect(await ground(logs.first())).not.toBe(await ground(logs.last()));
-    await expect(cards.getByRole("heading", { level: 2 })).toHaveCount(3);
-    await expect(logs.first()).toContainText("Додати хрестики");
-    await page.setViewportSize({ width: 1300, height: 900 });
-    expect(await sized(logs.first())).toEqual([34, 34]);
-    await expect(logs.first()).toHaveAccessibleName("Додати сьогоднішні хрестики");
-    // the needle alone, not an empty square
-    await expect(logs.first().locator("svg")).toBeVisible();
-    for (const width of [920, 720]) {
-      await page.setViewportSize({ width, height: 900 });
-      expect(await y(logs.first()), `${width}`).toBe(await y(logs.last()));
-    }
-  });
-});
-
-test.describe("TopCard in the side panel", () => {
   test("208 wide with a picture of 76, the name in two lines; its button takes the width, ⋯ beside it; read-only: ⋯ alone", async ({ page }) => {
     await page.setViewportSize({ width: 1500, height: 900 });
     const part = await openPart(page, "TopCard"), card = (name: string) => part.locator(`[data-state="${name}"]`).getByRole("article");

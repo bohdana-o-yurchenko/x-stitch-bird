@@ -83,11 +83,11 @@ export function Tiles({ children, className, testId }: { children: ReactNode; cl
 /**
  * The card on top of My designs and Projects, one look for both; the picture is its only object. A project: `line` (what
  * is missing, the days left) and how much is stitched; a design: its `facts` one under another. At the bottom what is
- * done with it (`action`) and ⋯, so a long name never moves them. `tall`: the picture on top (three on a tablet).
- * `slim`: on the laptop, in the panel at the right (208 wide): a small picture beside the words, under them the bar, then the
- * button and ⋯; no ★.
+ * done with it (`action`) and ⋯, so a long name never moves them.
+ * On the laptop it stands in the panel at the right (208 wide): a small picture beside the words, under them the bar, then the
+ * button and ⋯. `size` lg, on touch: a big picture beside them and ★ (`corner`); `tall`: the picture on top (three on a tablet).
  */
-export function TopCard({ href, onOpen, src, photo, title, label, line, facts, share, done, corner, action, menu, tall, slim, size, testId }: {
+export function TopCard({ href, onOpen, src, photo, title, label, line, facts, share, done, corner, action, menu, tall, size, testId }: {
   href: Href;
   /** Clicked on its name or picture: may stop the opening, as a `Tile`'s. */
   onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -100,13 +100,11 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
   /** How much is stitched (0–1; null: not known) and in crosses ("3 900 of 4 100"). */
   share?: number | null;
   done?: ReactNode;
-  /** ★. */
+  /** ★, on touch. */
   corner?: ReactNode;
   action?: ReactNode;
   menu?: ReactNode;
   tall?: boolean;
-  slim?: boolean;
-  /** lg: on touch. */
   size?: "md" | "lg";
   testId?: string;
 }) {
@@ -119,7 +117,7 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
       <span className={s.bar}>{!!share && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} />}</span>
     </div>
   );
-  if (slim)
+  if (size !== "lg")
     return (
       <article className={s.slim} data-testid={testId}>
         <div className={s.slimAbout}>
@@ -135,7 +133,7 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
       </article>
     );
   return (
-    <article className={cx(s.top, tall && s.tall, size === "lg" && s.touch)} data-testid={testId}>
+    <article className={cx(s.top, tall && s.tall)} data-testid={testId}>
       <div className={s.card}>
         <ItemPicture src={src} photo={photo} className={s.cardPicture} />
         <div className={s.words}>
@@ -143,7 +141,6 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
             <h2><Link href={href} className={s.title} aria-label={label} title={title} onClick={onOpen}>{title}</Link></h2>
             {corner && <span className={s.corner}>{corner}</span>}
           </div>
-          {facts?.map((f) => f && <p key={f} className={s.fact}>{f}</p>)}
           {line}
           {stitched}
           {(action || menu) && <div className={s.foot}>{action}{menu}</div>}
@@ -151,9 +148,4 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
       </div>
     </article>
   );
-}
-
-/** Three of them in a row, a short line between two. */
-export function TopCards({ children, testId }: { children: ReactNode; testId?: string }) {
-  return <section className={s.topCards} data-testid={testId}>{children}</section>;
 }

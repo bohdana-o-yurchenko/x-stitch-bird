@@ -453,7 +453,7 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
   - **M8** Print's preview made again: the old page stays, paler at once, the wheel after 0.5 s. `PrintPreview`, `S9-print-web`.
   - **R1** A mark of the app check unfolds in its row, the next one's buttons come under the pointer ⇒ replaces the card above the list. `CheckList`. **R2** Brand and series are one button beside the search. `BrandMenu`, `P-key-kinds`.
   - **T3** The editor's bottom bar is 37 px high instead of 47. **T4** No numbers at the corners. **T5** ≈ days for paused, planned, kitted and wished projects too. **M5** Too many attempts at sign-in has its own words.
-- **30 Dec** (chosen on the canvas, on the pages' boards since): not built yet; steps 4b.5 and 4b.6 of redesign-prompts.md.
+- **30 Dec** (chosen on the canvas, on the pages' boards since): steps 4b.5 (Projects and My designs: built 30 Dec, waits for the person's look) and 4b.6 (the month and the year, a project's colour: not built yet) of redesign-prompts.md.
   - **Projects and My designs as on Floss**: the statuses (the designers) keep the left panel and never move, a project is dropped on them, a press leads to the group; the list with each group's name over its rows;
     the three in focus (the last three designs) in the right panel. Only the list scrolls ⇒ replaces the names beside the rows, the names that come to the window's edge, and the three cards on top. `S1-projects-web`, `P-designs-laptop`.
   - **The month, the year and all time are one page** (laptop, phone, tablet): bars by day or month, the period's projects, finished, colours, fabrics; the panel has the same seven numbers ⇒ replaces the calendar of pictures

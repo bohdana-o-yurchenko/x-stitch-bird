@@ -32,7 +32,7 @@ export function SampleListPage({ rows = 9, few = 3 }: { rows?: number; few?: num
       aside={few ? FOCUS.slice(0, few).map(([name, need, share], i) => (
         <PanelPart key={name} tight>
           {!i && <PanelTitle icon="star">У фокусі</PanelTitle>}
-          <TopCard slim href="/projects" src={i % 2 ? NIGHT : PICTURE} title={name} label={`Відкрити «${name}»`} share={share} done={`${share * 1000} з 1 000`} action={<LogButton main={!i} onClick={go} />} menu={rowActions(name)}
+          <TopCard href="/projects" src={i % 2 ? NIGHT : PICTURE} title={name} label={`Відкрити «${name}»`} share={share} done={`${share * 1000} з 1 000`} action={<LogButton main={!i} onClick={go} />} menu={rowActions(name)}
             line={<><ProjectLine cut need={need} rest={[!need && "усе є"]} /><ProjectLine rest={["≈ 6 днів"]} /></>} />
         </PanelPart>
       )) : <PanelPart tight><PanelTitle icon="star">У фокусі</PanelTitle></PanelPart>}>

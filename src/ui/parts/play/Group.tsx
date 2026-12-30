@@ -17,8 +17,6 @@ export const GroupPlay = definePlay({
     hint: text("першими отримують матеріали"),
     tools: flag(),
     list: flag(),
-    beside: flag(),
-    over: flag(),
     open: flag(true),
     rows: text("Зимова сова"),
     width: width(560),

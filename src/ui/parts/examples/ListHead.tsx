@@ -8,16 +8,14 @@ import { useFormFactor } from "../../hooks/useFormFactor";
 import { SampleBoard } from "../StateBoard";
 
 const go = () => {};
-function Head({ title = "Проєкти", count = 7, start = "", busy, order, page, two }: { title?: string; count?: number; page?: boolean; two?: boolean; start?: string; busy?: boolean; order?: boolean }) {
+function Head({ title = "Усі проєкти", count = 13, start = "", busy, page, two }: { title?: string; count?: number; page?: boolean; two?: boolean; start?: string; busy?: boolean }) {
   const [q, setQ] = useState(start), [view, setView] = useState<"gallery" | "list">("list");
-  const search = <SearchField className={listSearchClass} label={order ? "Пошук дизайнів" : "Пошук проєктів"} value={q} onChange={setQ} disabled={busy} />;
+  const search = <SearchField className={listSearchClass} label="Пошук проєктів" value={q} onChange={setQ} disabled={busy} />;
   const sort = <Select className={listOrderClass} label="Порядок" value="recent" onChange={go} disabled={busy}><option value="recent">Нещодавні</option></Select>;
   return (
     <ListHead title={title} count={busy ? null : count} page={page || two} under={two && <>{search}{sort}</>}>
-      {!two && search}
-      {!two && order && sort}
       <ViewSwitch label="Вигляд" labels={{ gallery: "Галерея", list: "Список" }} value={view} onChange={setView} disabled={busy} testId="live-view" />
-      <Button variant="primary" icon="plus">{order ? "Дизайн" : "Проєкт"}</Button>
+      <Button variant="primary" icon="plus">Проєкт</Button>
     </ListHead>
   );
 }
@@ -29,13 +27,12 @@ export function ListHeadExample() {
   return (
     <SampleBoard items={[
       ...(touch ? [] : [
-        { name: "Laptop", width: 1000, draw: <Head /> },
-        { name: "With an order, on My designs", width: 1000, draw: <Head title="Усі дизайни" count={5} order /> },
         { name: "The list is the page", width: 1000, draw: <Head title="DMC" count={615} page /> },
-        { name: "Two rows, on Projects and My designs", width: 808, draw: <Head title="Усі проєкти" count={13} two /> },
-        { name: "Two rows, while the list loads", width: 808, draw: <Head title="Усі проєкти" busy two /> },
-        { name: "While the list loads", width: 1000, draw: <Head busy /> },
-        { name: "What a search is, still being typed", width: 1000, draw: <Head title="Усі дизайни" count={1} start="мак" /> },
+        { name: "While the list loads", width: 1000, draw: <Head title="DMC" busy page /> },
+        { name: "Beside something else", width: 1000, draw: <Head title="Проєкти" count={7} /> },
+        { name: "Two rows, on Projects and My designs", width: 808, draw: <Head two /> },
+        { name: "Two rows, while the list loads", width: 808, draw: <Head busy two /> },
+        { name: "What a search is, still being typed", width: 808, draw: <Head title="Усі дизайни" count={1} start="мак" two /> },
       ]),
       { name: "Phone, under the page’s name", width: 380, draw: <TouchListHead search={search} filterLabel="Фільтри й вигляд" onFilters={go} testId="live-filters" /> },
       { name: "Phone: what is filtered is said on the button", width: 380, draw: <TouchListHead search={search} filterLabel="Фільтри й вигляд" filter="DMC" onFilters={go} testId="live-filtered" /> },

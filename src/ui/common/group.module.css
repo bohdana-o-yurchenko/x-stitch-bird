@@ -45,21 +45,6 @@
 .button:active {
   opacity: 0.7;
 }
-/* what is dragged would go here: the name and its line, with a little room (`useDragNames` puts them that far apart) */
-.head::before {
-  content: "";
-  position: absolute;
-  inset: -5px -8px -5px -12px;
-  z-index: -1;
-  border-radius: var(--radius-float);
-  background: var(--sel);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-.over::before {
-  opacity: 1;
-}
 .sign {
   flex: none;
   display: inline-flex;
@@ -108,25 +93,4 @@
 }
 .list .name {
   line-height: 1.2;
-}
-
-/* a list of designs or projects: names on the left, rows beside them */
-@media (min-width: 1041px) {
-  .beside {
-    display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
-    column-gap: 24px;
-    align-items: start;
-  }
-  .beside > .head {
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0 12px;
-    min-height: 0;
-    margin-top: 21px;
-  }
-  .beside .hint {
-    flex-basis: 100%;
-    padding-left: 26px;
-  }
 }

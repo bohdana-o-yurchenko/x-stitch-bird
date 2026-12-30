@@ -16,7 +16,6 @@ function Head({ kind, title, count, counted, page, two, help, filter, views, dis
       views={views ? <Tabs label="Вигляд" size="lg" value={tab} onChange={setTab} options={[{ value: "gallery", label: "Галерея" }, { value: "stash", label: "Запаси" }]} /> : undefined} />;
   return (
     <ListHead title={title} count={counted ? count : null} page={page || two} under={two && search} help={help ? "projects#queue" : undefined}>
-      {!two && search}
       <ViewSwitch label="Вигляд" labels={{ gallery: "Галерея", list: "Список" }} value={view} onChange={setView} disabled={disabled} testId="pg-view" />
       <Button variant="primary" icon="plus">Проєкт</Button>
     </ListHead>

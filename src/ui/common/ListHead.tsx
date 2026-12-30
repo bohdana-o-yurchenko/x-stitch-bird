@@ -6,11 +6,10 @@ import { HelpLink } from "./HelpLink";
 import s from "./listHead.module.css";
 
 /**
- * The head of a main page's list (SPEC §15.83), the same on My designs and Projects: the title and how many · search ·
- * the order · Gallery | List · what's beside · + New. Every control is there from the first paint (disabled until the
- * list comes), so nothing in it moves as it does (B65). `page`: the list is the page (a brand on Floss, Special stitches), so its
- * name is the page's: an h1 of the page's size. `under`: a second row, the search and the order (Projects, My designs); the first
- * then has the name, the views and the button at every width.
+ * The head of a main page's list (SPEC §15.83): the title and how many · the views · what's beside · + New. Every control is there from the first paint (disabled until the
+ * list comes), so nothing in it moves as it does (B65). `page`: the list is the page (Projects, a brand on Floss), so its
+ * name is the page's: an h1 of the page's size. `under`: a second row, the search and the order (Projects, My designs: their classes
+ * `listSearchClass`, `listOrderClass`); the first then stays one line at every width.
  */
 export function ListHead({ title, help, count, page, under, className, children }: { title: ReactNode; /** The help about what is listed ("projects#queue"): a "?" by the title. */ help?: string; /** How many are shown; null while loading (its place kept). */ count: number | null; page?: boolean; under?: ReactNode; className?: string; children: ReactNode }) {
   const Name = page ? "h1" : "h2";
@@ -40,7 +39,7 @@ export function ViewSwitch({ value, onChange, label, labels, disabled, testId }:
   );
 }
 
-/** The classes of the search box and of the order in the head: their widths, giving way in a narrow window. */
+/** The classes of the search box and of the order in the second row: their widths. */
 export const listSearchClass = s.search;
 export const listOrderClass = s.order;
 

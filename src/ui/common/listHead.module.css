@@ -1,4 +1,4 @@
-/* the head of a main page's list (SPEC §15.83); ruled off from what's above it only when something is (page.module.css) */
+/* the head of a main page's list (SPEC §15.83) */
 .head {
   display: flex;
   align-items: center;
@@ -53,9 +53,8 @@
   min-width: 96px;
 }
 .order {
-  flex: 0 0.4 180px;
+  flex: none;
   width: 180px;
-  min-width: 140px;
 }
 @media (max-width: 940px) {
   .head {
@@ -70,9 +69,6 @@
     flex: 1 0 100%;
     height: 0;
     margin-top: -10px;
-  }
-  .search {
-    flex: 1 1 120px;
   }
 }
 /* two rows, at every width: the name with the views and the button, the search and the order under them */
@@ -94,12 +90,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.under > .search {
-  flex: 0 1 260px;
-}
-.under > .order {
-  flex: none;
 }
 /* touch, under the page's name */
 .touch {

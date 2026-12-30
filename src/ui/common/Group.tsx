@@ -9,10 +9,9 @@ import s from "./group.module.css";
 /**
  * A heading that folds its rows. Closed, it still says what matters (`shut`, else `info`); what belongs to the whole group
  * (`tools`) shows only while it is open. By itself, or its state is kept elsewhere: `open` + `onToggle`. `list`: a group of a
- * page's list (`ListPage`), its rows right under the name. `over`: something is
- * dragged onto it, its name is tinted.
+ * page's list (`ListPage`), its rows right under the name.
  */
-export function Group({ title, count, status, icon, info, shut, hint, tools, list, beside, over, headClassName, open: given, defaultOpen = true, onToggle, children, className, testId }: {
+export function Group({ title, count, status, icon, info, shut, hint, tools, list, open: given, defaultOpen = true, onToggle, children, className, testId }: {
   title: string;
   count?: number | string;
   /** A project's status: its own sign. */
@@ -26,11 +25,6 @@ export function Group({ title, count, status, icon, info, shut, hint, tools, lis
   hint?: ReactNode;
   tools?: ReactNode;
   list?: boolean;
-  /** In a list of designs or projects: the name on the left, the rows beside it (a wide window). */
-  beside?: boolean;
-  over?: boolean;
-  /** Of the line with the name; layout only. */
-  headClassName?: string;
   open?: boolean;
   defaultOpen?: boolean;
   onToggle?: (open: boolean) => void;
@@ -44,8 +38,8 @@ export function Group({ title, count, status, icon, info, shut, hint, tools, lis
   const fold = useUnfold(open);
   const word = open ? info : (shut ?? info);
   return (
-    <section className={cx(beside && s.beside, list && s.list, className)} data-testid={testId}>
-      <div data-move={`${id} line`} className={cx(s.head, over && s.over, headClassName)}>
+    <section className={cx(list && s.list, className)} data-testid={testId}>
+      <div data-move={`${id} line`} className={s.head}>
         <h2 className={s.name}>
           <button type="button" className={s.button} aria-expanded={open} aria-controls={id} data-testid={testId && `${testId}-toggle`} onClick={() => {
             setOwn(!open);

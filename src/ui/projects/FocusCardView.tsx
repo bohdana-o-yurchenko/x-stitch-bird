@@ -25,7 +25,7 @@ export function FocusCardView({ p, pic, facts, done, total, action, menu }: {
   const locale = useLocale();
   const n = (x: number) => formatNumber(x, locale);
   return (
-    <TopCard slim href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="focus-card"
+    <TopCard href={projectHref(p)} src={pic.src} photo={pic.photo} title={p.name} label={t("openProject", { name: p.name })} testId="focus-card"
       line={<><ProjectLine cut need={facts.need} rest={[facts.enough]} />{facts.days && <ProjectLine rest={[facts.days]} />}</>}
       share={facts.share} done={total ? t("doneOf", { done: n(done), total: n(total) }) : done ? t("doneN", { done: n(done) }) : t("notStarted")}
       action={action} menu={menu} />

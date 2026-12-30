@@ -3033,12 +3033,8 @@ stitching role's (§15.68, §15.79).
 Designs: `docs/archive/backlog/fabrics-stash-projects.md` (D), `docs/archive/backlog/projects-redesign.md`. Code: `core/projects`,
 `editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
 stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
-- **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
-  (*Stitching now*, its picture, facts, *Open the project →*, ⋯); when something is missing, one line — *Your 2 open
-  projects lack 3 colours* — with *Shopping list →*; then *All projects*: a status filter (*All · Planned ·
-  Stitching · Paused · Finished*), *Gallery | List*, **+ Project ▾** (*From my patterns… · Without a pattern
-  here…*). Each project as My patterns' card (its picture, name, status chip, *N missing* / *everything's there*, ⋯)
-  or row (also its facts: size, colours, kit, started). Empty: a title, a line, *+ Project*.
+- **Projects page** (`/projects`): the statuses at the left, every project in the middle, the ones in focus at the right (§15.77,
+  the layout §15.83; since 2026-12-30). Each project as My designs' card or row. Empty: a title, a line, *+ Project*, no panels.
 - **Its picture**: its pattern's preview; a project without a pattern, its own photo (the kit's — fills the box).
 - **⋯** (card, row, its page): *Rename…*, *Kit…*, without a pattern *Add / Change the photo…*, *Make the pattern
   from its photo…* (the editor's From a photo start with it), *Link a design…* (one of my designs, picked as in New project — searched, those in the stash first: its needs from
@@ -3101,9 +3097,7 @@ Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (
 - **Supply** of a colour = in the stash + **on its way** (ordered). **The queue**: those being stitched always first,
   then planned and paused as arranged (`rank`), each taking what it still wants — after what was **ordered for** it
   (pins). Each project's place (*№ 2*) shows on its cards, rows and page (*№ 2 у черзі · Заплановано*).
-- **Projects page ▸ Черга** (the default view; *Галерея*, *Список* keep its order): groups *Вишиваю* (always first),
-  *Далі в черзі* (drag, or ↑ ↓), *Хочу вишити* (*Запланувати*), *Завершено* (folded). Dragging into another group
-  changes the status (into the queue: planned, at that place; out of it: wished-for).
+- **Projects page**: the groups are the statuses, in the queue's order; dragging and ⋯ — §15.77.
 - **A colour's state** (project tables): *✓ є* · *🚚 в дорозі 4 м* · *📌 для цього* · *бракує 3 м* — and, when an
   earlier project has it, *є, але для «Маки» (№1)* (a link). ⋯ *Відкріпити* (a pin off: the queue decides).
 - **Ordering** (every shopping list): *Замовлено…* opens in the row — the amount preset to what's to buy, − / +,
@@ -3178,13 +3172,18 @@ Design: `docs/archive/backlog/projects-v3.md`.
   gathered — and inside one, as arranged; a project that changes status goes to the end of its new one. Each status
   has a hint (neutral voice), shown under the current step of a project's status path and in the New project dialog.
 - **In focus (★)**: only a project being stitched, at most three (a fourth asks which one leaves); pausing or finishing
-  takes the star off. On top of Projects as cards — picture, name, what is missing and the days left, bar and
-  **Додати хрестики** (opens today's crosses, §15.82, in a small panel; added to the day's). None starred: the stitching ones last logged.
-- **Projects list**: groups are the statuses, always (finished folded, until opened — kept in this browser, `closedGroups`), as *Список | Галерея*; a project is dragged or
-  moved within its group from ⋯ (*Вище / Нижче в черзі*). Dragged out of it: nothing on the page moves — the other groups fade with
-  *→ <status>* (0.15 s). Above the groups a bar of every status with its count stays in view while scrolling (a
-  click goes to the group); dragging, its chips are targets too (an empty status is only there); dropped, the project takes that status at the end of its group, with
-  Undo (onto *Завершено*: the Finish dialog). *Групувати: за станом | за виробником* (by manufacturer: nothing moves).
+  takes the star off (★ on its page and in ⋯). At the right of Projects as cards — picture, name, what is missing and the days left, bar and
+  **Додати хрестики** (opens today's crosses, §15.82, in a small panel; added to the day's). None starred: the stitching ones last logged;
+  none being stitched: a line says what will stand there.
+- **Projects list** (since 2026-12-30): *Групувати: за статусом | за готовністю | за виробником*, as *Список | Галерея*; groups fold (finished
+  folded, until opened — kept in this browser, `closedGroups`); a group with nothing in it isn't drawn.
+  - **The statuses at the left**: all seven with their hints and how many of all the projects each has (a search doesn't change that). A press
+    opens the group, brings it to the top of the list and tints the name at once; from another order it first goes back to *За статусом*; a status
+    with nothing in the list: nothing happens. The one being read is tinted as the list scrolls; none in another order, with nothing found, while loading.
+  - **Dragging**: onto a status at the left in every order, or, by status, onto the rows of its group: the project takes that status at the end
+    of its group, with Undo (onto *Завершено*: finished, then the congratulations). Between two rows of its own group, above one or under it: its
+    place in the queue (⋯ *Вище / Нижче в черзі* do the same). Nothing moves meanwhile: the others' groups pale, only the name it would go to is tinted.
+    Held at the list's upper or lower edge, the list scrolls (`useEdgeScroll`; by our own hand, as Safari scrolls only the page).
 - **A project's page**: the name, the manufacturer and (no pattern) the crosses are edited where they are; ⋯ keeps
   the photo, linking a pattern, Delete. *набір | запаси* is in each material card's head. Not started: materials and
   what to buy; started (stitching, paused, finished): its progress first (bar, + сьогодні, Share), then the chart,
@@ -3302,18 +3301,23 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - English: *Зібрано* is **Kitted**.
 
 ### 15.83 My designs and Projects, one layout (2026-12-02)
-- **On top**: one card (`TopCard`) — the picture (a square it fills) on the left, the name (two lines at most), what's said of it, its
-  button and ⋯ at the bottom; no box, a short line between two; all of it opens it. The first card's button is filled. My designs: the three last worked on —
-  the one open in the editor first, then the latest changed (size, colours, when changed; *Продовжити*, ⋯; one until 2026-12-26). Projects:
-  those in focus (★, *Додати хрестики*). On both, the list below holds them too, and a search doesn't touch the cards. A third of the width each.
+- **The page** (`ListPage`, since 2026-12-30), as Floss: the names of the groups at the left (`GroupNav`: statuses, designers), the list under its
+  head, three cards at the right. The list alone scrolls. Under 1240 px the three lie in a row over the list, their place kept while it loads;
+  under 920 the names are a strip that stays at the top (statuses four in a row; designers in one row that scrolls) and the whole page scrolls.
+  Loading: the head, the names and the panels are in their places, the counts come with the list. Empty, or it can't be read: only that is said.
+- **The three** (`TopCard`): a picture of 76, the name (two lines at most, all of it in the hint), what's said of it; under them its
+  button and ⋯; a short line between two; all of it opens it. The first one's button is filled. My designs, *Останні*: the three last worked on —
+  the one open in the editor first, then the latest changed (size, when changed; *Продовжити*, ⋯). Projects, *У фокусі*:
+  §15.77. The list holds them too, and a search doesn't touch them.
+- **The designers** (My designs): with how many designs each has — of what is found when something is searched, all of them when nothing is. A press as on
+  Projects; *Без дизайнера* last. A name too long is cut, whole in its hint. The page opens *За дизайнером*; an order chosen before is kept.
 - **Notices**: one look — a card-like row with its action on the right.
-- **The list's head**, the same order on both: the title and **how many** · **search** (past 8: a design's name and
-  designer; a project's name, manufacturer and pattern's name — status groups with nothing found go) · the order
-  (My designs: recent / by name / **by designer** — a card per designer; Projects: by status / by manufacturer) ·
-  *Галерея | Список* · *+ New* (the storage and Stats moved to the bar, §15.99).
+- **The list's head**, the same on both: the title, **how many** and "?" · *Галерея | Список* · *+ New*; under them **search** (a design's name and
+  designer; a project's name, manufacturer and pattern's name — groups with nothing found go) and the order at the right
+  (My designs: **by designer** / recent / by name; Projects: by status / readiness / manufacturer). "Only in this browser" and "Read only" are a line under it.
 - **List view** is rows on both, on the page itself with a short line between them — the picture, the name, what it is, ⋯;
   all of the row opens it. In a wide list (its own width) the facts stand in columns, in a narrow one in a line. A project
-  (from 700 px): what is missing · percent · bar · days left. A design (from 820): size · colours · crosses · changed.
+  (from 700 px): what is missing with the days under it (from 920 a column of their own) · percent · bar; its place in the queue before the picture. A design (from 820): size · colours · crosses · changed.
 - **Gallery**: square pictures; under them how much is stitched, the name and a line (a design: its size and when it was
   changed). On a phone the last of an odd number takes the whole row.
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
