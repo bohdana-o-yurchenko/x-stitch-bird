@@ -149,7 +149,7 @@ for every page, panel, dialog and theme.
     it is the whole project, pale up to that day, in the accent colour only what the day added. The time and a note have quiet signs; a note has its own
     line in ink. A changed status is bold with its sign, "Створено" is quiet. In the diary the days stand under their month (h2); in "Останні дні" the
     date says its month;
-  - a day of the month (`MonthPictures`): no frame, no ground; the picture alone, the date over it, the crosses under it, from one left edge; today's date
+  - a day of the month (`MonthPictures`, only in the picture to share): no frame, no ground; the picture alone, the date over it, the crosses under it, from one left edge; today's date
     on a filled circle;
   - something to add where there is nothing yet ("+" of a floss row, "+ відріз") is an outline.
 - **Quiet explaining text is 13** in a dialog, a sheet, a card and a panel; text to be read and acted on stays 15.
@@ -244,7 +244,7 @@ Each is on the canvas page Parts, with a note and a board of its states (`Editor
 | A project's status; today's crosses; a day of the diary | `StatusSelect`, `StatusSign`; `LogToday`; `DayRow` |
 | A file or my own pattern in a project | `FileCard` |
 | Names and values; big numbers | `Facts`; `Figures` |
-| A chart; a month in pictures; a picture to share | `Graph`; `MonthPictures`; `ShareCard` |
+| A chart; a month in pictures; a picture to share | `Graph` (`charts/PeriodGraph`); `MonthPictures` (in the picture to share); `ShareCard` |
 | A row that leads somewhere; a device; a plan | `LinkRow`; `DeviceRow`; `PlanCard` |
 | Sync: the sign (opens its panel by itself), everything about it | `SyncBadge`; `SyncPanel` |
 | Every key, by ⌨ in the editor | `Shortcuts` |

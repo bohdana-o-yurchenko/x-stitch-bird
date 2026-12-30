@@ -80,7 +80,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
   texts and data come in as props. Lint enforces it. All exported from `src/ui/kit/index.ts`.
 - `src/ui/common/` — parts that know the app (texts, the library, stores), built from kit parts; imported by file. Where a kit part has a twin here
   (`Modal`, `SearchField`, `DateField`, `Async`), take this one: it has the app's words.
-- Names of the canvas that differ here: Dialog, Sheet → `Modal`; Graph → `Bars`, `ProgressLine`; SyncBadge, SyncPanel → `SyncStatus`; Tooltip → `title`; Icon's `i` → `name`.
+- Names of the canvas that differ here: Dialog, Sheet → `Modal`; Graph → `PeriodGraph`, `Bars`, `ProgressLine`; SyncBadge, SyncPanel → `SyncStatus`; Tooltip → `title`; Icon's `i` → `name`.
 - No path in the table = the kit; `common/X` = `src/ui/common/X.tsx`; other folders are under `src/ui/` too.
 
 **Controls**
@@ -131,12 +131,12 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | A main page's list head | `common/ListHead` (`page` where the list is the page; + `ViewSwitch`; `under` a second row: the search and the order, `listSearchClass`, `listOrderClass`); on touch `TouchListHead` — same file |
 | A group of rows that folds | `common/Group` (`list` in a page's list: the rows right under the name); which are closed: `hooks/useClosedGroups` |
 | A section of a page; a group on it; a group of settings in a dialog or a panel | `Card section` (+ `icon`, `tone="danger"` where it deletes); `Card`; `Card block` (+ `icon`) |
-| A design or a project: row, tile, in focus | `common/ListRow`; `Tile` in `Tiles`, `TopCard` in the panel at the right, `size="lg"` on touch (`common/Tiles`); in focus on a phone `common/FocusRow`; being stitched, in Stats: `NowRow` (`common/ListRow`) |
+| A design or a project: row, tile, in focus | `common/ListRow`; `Tile` in `Tiles`, `TopCard` in the panel at the right, `size="lg"` on touch (`common/Tiles`); in focus on a phone `common/FocusRow`; beside a graph (its colour, pointed at): `Tile` with `mark`, `pointed` |
 | The line under a project's name | `common/ProjectLine` |
 | Brands → series; the help's questions | `Tree` (`menu` in a pop-up, with `note` and `drop` on a row); on the material pages `threads/MaterialsNavView` |
 | A row that leads somewhere; a device | `common/LinkRow` (`PictureRow` there: with a picture and a button); `common/DeviceRow` |
 | Names and values; big numbers | `common/Facts` (`boldNumbers` for a line); `common/Figures` |
-| A graph | `Bars`, `ProgressLine` (`charts/Charts`) |
+| A graph | Crosses by day or month, stacked by project, with tiles that point at it: `charts/PeriodGraph`; small, in a panel or on a phone: `Bars`, `ProgressLine` (`charts/Charts`) |
 | Table | `Table`: only for the admin's pages and the editor's totals; a project's materials are below |
 | A long list; a remembered choice | `hooks/useWindowed`; `hooks/useChoice` |
 | A look several folders share | `common/pageFrame`, `common/materialsStyles`, `common/projectStyles`, `common/sideStyles` — never another feature's `.module.css` |
@@ -172,7 +172,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | A date, a number, money | `common/useFormat`; outside React `formatDate`, `formatAgo`, `formatNumber`, `formatMoney` (kit) — never `Intl` or `toLocaleString` |
 | Sync: the sign with its panel | `common/SyncStatus` |
 
-**Built, in no page yet** — the page's lane brings it in and deletes the old one: `FocusRow`, `NowRow`, `Figures`, `LinkRow`, `TouchListHead`; for touch (5.1, 5.2) `BottomNav`, `SwipeRow`, `SwipePanes`, `PullToRefresh`.
+**Built, in no page yet** — the page's lane brings it in and deletes the old one: `FocusRow`, `LinkRow`, `TouchListHead`; for touch (5.1, 5.2) `BottomNav`, `SwipeRow`, `SwipePanes`, `PullToRefresh`.
 
 **One page's own** (`lane …` in `src/ui/parts.json`): in that feature's folder, e.g. `KeyForm`, `StatsPanel`, `DayRow`. Built → "built" there and an example on `/dev/parts`.
 

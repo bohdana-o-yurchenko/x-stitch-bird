@@ -97,7 +97,7 @@ Done in 3.4: Check, Tabs, TextField, Stepper. Done in 3.5: PickList (a field wit
 | B and F | ShareCard: not React, a picture drawn in `render/share/` |
 | D, account | AccountPanel (`AccountSection`) · PlanCard (`UsageCardsView`) |
 | E, the editor | ToolBar (`header/ToolBarView`) · NowTool (`side/CurrentToolView`) · KeyForm (`dialogs/key-entry/`) · SymbolPick (`SymbolPicker`) · Shortcuts (`header/ShortcutsInfoView`) |
-| F, stats | StatsPanel, PeriodBar (`StatsViewSwitchView`) · MonthPictures (`StatsMonthPageView`) |
+| F, stats | StatsPanel, PeriodBar (`StatsViewSwitchView`) · PeriodGraph (`charts/PeriodGraph`), MonthPictures (only the picture to share) |
 | H, dialogs | NewPattern (`NewPatternView`) · MirrorFrom (`MirrorFromCentreDialog`) |
 
 ## 6. In the code, not on the canvas

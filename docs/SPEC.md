@@ -3140,16 +3140,26 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
   `Needs.stitches`.
 
 ### 15.75 My stats (2026-12-01)
-- **Статистика** (a link on the Projects page; `/projects/stats`, `/projects/stats/2025`, `/projects/stats/all`): a
-  year switch (years that have something; *Увесь час*), kept in the address.
-- Headline figures: crosses, finished, days stitched, the longest run of days, crosses a day on average, crosses an
-  hour (only days with time logged). *Хрестиків за місяць*: bars stacked by project (a project keeps its colour across
-  years; legend). *Вишиваю зараз* (this year and all time): each stitching project's percent. *Завершено*: their
-  cards; the fastest (crosses a day). The colours used most (finished projects' floss: swatches, skeins in all), the
-  fabrics used.
-- **What belongs to a year**: crosses by the day logged; started / finished by their dates; colours, skeins, fabrics
-  by the finish date. **Додати завершений проєкт…** (here, and *Завершений колись…* in *+ Проєкт ▾*): a name,
-  crosses, start and finish dates, a photo — its crosses count on its finish day (not as a day of stitching).
+- **Статистика** (a page of its own in the bar; `/projects/stats`, `/projects/stats/2025`, `/projects/stats/2025-11`,
+  `/projects/stats/all`): **a month, a year and all time are one page** (since 2026-12-30), the period kept in the address.
+- **The panel at the left**: *Місяць | Рік | Увесь час*, the period with ‹ ›, and seven numbers, always in this order: crosses,
+  finished, days stitched, the longest run of days, crosses a day on average, the best day, crosses an hour (only days with
+  time logged). In a window under 920 it stands on top, the numbers three in a row.
+- **The graph**: *Хрестиків за день* in a month, *Хрестиків за місяць* in a year and in all time. A bar is stacked by project,
+  its number over it (where they would touch, only over what is pointed at), ✓ where something was finished; the weekends of a
+  month on a soft band. A month of the year leads to that month, a day to the project stitched most.
+- **Проєкти місяця / року / Проєкти**: every project with crosses in the period, most first — its colour, crosses and days; one
+  being stitched its percent, only in a period with today in it; one being stitched without a cross there stands last, without a
+  colour. *Завершено*: what was finished, with the fastest (crosses a day) from two on. Then the colours used most (finished
+  projects' floss: swatches, skeins in all) and the fabrics, when something was finished.
+- **Pointing**: at a project in either list — its part of every bar stands on the line, with its number, the rest pale; at a bar
+  — what was stitched then, the other projects pale. The same by keyboard: the bars are one stop, ← → between them; Esc gives it back.
+- **A project's colour**: the first of eight that no earlier project stitched in the same year has, so it is one colour in a
+  month, its year and all time; two projects of different years may share one; grey only for a ninth in one year.
+- **What belongs to a period**: crosses by the day logged; started / finished by their dates; colours, skeins, fabrics by the
+  finish date. A project finished long ago is added with *+ Проєкт* and the status *Завершено* — its crosses count on its finish
+  day (not as a day of stitching).
+- Nothing logged: the numbers and a line of words, no graph. Can't be read: only that, with *Спробувати ще раз*.
 
 ### 15.76 Pictures to share (2026-12-01)
 - *Поділитися…* on My stats (**Мій 2026 у вишивці**: the crosses big, finished, days, the run, the pace, the finished
@@ -3279,7 +3289,7 @@ New project has three ways in — **my designs** (the designing role only, §15.
   Neither holds the chart's colours or total — those are the pattern's (a design or a file), or typed. An empty name
   and manufacturer are filled from it; the status becomes *Вишиваю*.
 - **Стан**: any of the six — *Завершено* too: a project finished before the app is just a new project, finished (the
-  separate "finished before" dialog is gone; My stats' button opens New project with it chosen). Started without a
+  separate "finished before" dialog is gone). Started without a
   progress file: *Почато* (and *Завершено* — finished, today by default) dates.
 - Made: started the first day stitched (paused / finished the last), and one logged day per day stitched.
 **On a project** — ⋯ and the *По днях* card: *Прогрес з файлу…* replaces its progress entirely by the file's (as often

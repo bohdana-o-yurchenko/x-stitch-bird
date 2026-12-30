@@ -1235,7 +1235,7 @@ export const HELP_EN: HelpTexts = {
               id: "finished-before",
               q: "Adding a project I finished long ago",
               a: [
-                "**Stats ▸ Add a finished project…**, or **+ Project** with the status **Finished**: its dates, crosses and photo.",
+                "**+ Project** with the status **Finished**: its dates, crosses and photo.",
                 "It counts in that year’s [stats](stats#stats-what).",
               ],
             },
@@ -1597,7 +1597,8 @@ export const HELP_EN: HelpTexts = {
               q: "What’s counted?",
               a: [
                 "Crosses, finished projects, days stitched, the most days in a row, crosses a day on average — and an hour, when you log time.",
-                "**Crosses a month**, by project; **Stitching now**; **Finished**, with the fastest one; the colours and fabrics used most.",
+                "The graph: **Crosses a day** in a month, **Crosses a month** in a year and all time; each project has its colour.",
+                "Under it: the projects of that time, then **Finished**, with the fastest one, and the colours and fabrics used most. Point at a project or a bar to see its part.",
                 "A year has the crosses of its days; finished projects, their colours and fabrics count by the finish date.",
               ],
             },
