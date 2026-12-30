@@ -1,10 +1,7 @@
 .logo {
   flex: none;
   display: block;
-}
-.day {
-  display: var(--stork-day);
-}
-.night {
-  display: var(--stork-night);
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-linejoin: round;
 }

@@ -303,13 +303,10 @@
   --muted-on-sel: color-mix(in srgb, var(--ink) 38%, var(--muted)); /* quiet words on the chosen tint */
   --on-warn: #2b2010;
 
-  /* the stork: white, black, and its red beak and legs. On light its black runs along the wing, on dark a white line goes round it */
+  /* the storks of pages, sewn in crosses: white, black, its red beak and legs, and the edge that holds the white (on dark, the black) */
   --stork-white: #fffdf6;
-  --stork-black: #1a1a18;
   --stork-red: #d02a3b;
-  --stork-day: inline;
-  --stork-night: none;
-  --bird-black: #1a1a18; /* the one sewn in crosses, on whole pages */
+  --bird-black: #1a1a18;
   --bird-edge: #1a1a18;
 
   --shadow-card: 0 0 0 1px var(--soft), 0 10px 20px -12px var(--sh2); /* pictures */
@@ -356,10 +353,7 @@
 [data-theme$="-dark"] {
   color-scheme: dark;
   --panel: var(--float);
-  --stork-black: #07060d;
   --stork-red: #f0525f;
-  --stork-day: none;
-  --stork-night: inline;
   --bird-black: #0f0c18;
   --bird-edge: #fffdf6;
   --edge: color-mix(in srgb, var(--ink) 38%, transparent);

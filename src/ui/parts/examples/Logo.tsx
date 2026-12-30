@@ -6,10 +6,11 @@ import { SampleBoard } from "../StateBoard";
 export function LogoExample() {
   return (
     <SampleBoard items={[
-      { name: "From 40", draw: <Logo size={168} /> },
-      { name: "56", draw: <Logo size={56} /> },
-      { name: "20 to 39: the header", draw: <Logo size={32} /> },
-      { name: "Under 20: a browser tab", draw: <Logo size={16} /> },
+      { name: "From 64", draw: <Logo size={168} /> },
+      { name: "64", draw: <Logo size={64} /> },
+      { name: "24 to 63", draw: <Logo size={48} /> },
+      { name: "The header", draw: <Logo size={32} /> },
+      { name: "Under 24: a browser tab", draw: <Logo size={16} /> },
     ]} />
   );
 }

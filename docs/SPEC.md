@@ -2405,7 +2405,8 @@ chart whose picture can't be loaded is drawn again once, not over and over.
   layout's metadata. One app (`id: "/"`) whichever it was installed from; it opens in that language (`start_url`
   `/uk` or `/en` — `/` would always be Ukrainian). Own window (`standalone`), the default theme's background, icons
   192 / 512 and a maskable 512 (the bird smaller, on the background — the plain one's beak and tail reach the edges),
-  `src/app/apple-icon.png` for Safari; drawn from `src/app/icon.svg` by `scripts/app-icons.mjs`. Shortcuts on the
+  `src/app/apple-icon.png` for Safari. The 192 / 512 are the logo's large drawing on nothing, by `scripts/app-icons.mjs`
+  (2026-12-30); the maskable one and Safari's need a ground and still show the blue tit. Shortcuts on the
   app icon: New pattern (`?new=1`), My patterns.
 - **Title bar follows the theme**: `applyLook` sets `<meta name="theme-color">` to the look's `--bg`.
 - **☰ ▸ Install the app…** (editor and the other pages), only on laptops (fine pointer, hover, ≥ 1024 px wide) and
