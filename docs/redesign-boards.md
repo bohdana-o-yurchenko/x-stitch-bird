@@ -1,6 +1,6 @@
 # Redesign — the boards of the canvas
 
-Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 345 boards (without "Open choices").
+Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 350 boards (without "Open choices").
 
 All of a board is under its name, in the main folder `/Users/bohdanayurchenko/WebstormProjects/bohdana-stitch/` (not in git, so not in a worktree):
 
@@ -445,14 +445,19 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 |---|---|---|---|---|
 | [Brand-logo](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-logo) | The logo: the soaring stork | 2080 × 1230 | 2 |  |
 | [Brand-logo-themes](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-logo-themes) | The logo in the ten looks, nothing behind it | 2080 × 1280 | 2 |  |
-| [Brand-storks](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-storks) | The storks of the empty and error pages | 2080 × 680 | 2 |  |
-| [Idea-stork-stories](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-stories) | To choose · The storks of the empty and error pages: new poses, new stories | 2080 × 4624 | 8 |  |
+| [Brand-stork-suite](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-stork-suite) | The storks of the empty and error pages, large and small | 2080 × 3481 | 6 |  |
 | [Brand-start-pattern](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-start-pattern) | The start pattern: “Лелека”, with every kind of stitch | 1500 × 1200 |  |  |
 
-## Storks, the suite
+## Storks: discarded ideas (history)
 
 [The page on the canvas](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#page-3f2a63797740)
 
 | Board | What it shows | Size | Pieces | Built in |
 |---|---|---|---|---|
-| [Idea-stork-suite](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-suite) | To choose · The suite: ten storks, large and small | 2080 × 3990 | 6 |  |
+| [Brand-storks](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Brand-storks) | Discarded ideas, history · the first page storks (26 Dec), still in the app until the new ones are built | 2080 × 680 | 2 |  |
+| [Idea-stork-stories](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-stories) | Discarded ideas, history · 1, new poses and stories (29 Dec) | 2080 × 4624 | 8 |  |
+| [Idea-stork-suite](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-suite) | Discarded ideas, history · 2, ten storks (29 Dec) | 2080 × 3990 | 6 |  |
+| [Idea-stork-suite-2](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-suite-2) | Discarded ideas, history · 3, five for each place (30 Dec); only A3, B5, C1, D2, E1 were taken | 2080 × 3687 | 6 |  |
+| [Idea-stork-small](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-small) | Discarded ideas, history · 4, small ones (30 Dec); only B5.2, C1.2, D2.2, E1.1 were taken | 2080 × 2349 | 4 |  |
+| [Idea-stork-chosen](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-chosen) | Chosen, not discarded · the finished suite; its copy is on “Logo, storks, start pattern” | 2080 × 3481 | 6 |  |
+| [Idea-stork-pairs](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-pairs) | Discarded ideas, history · 5, the bird and one thing (30 Dec); only F1, G5, H5 were taken | 2080 × 2031 | 4 |  |

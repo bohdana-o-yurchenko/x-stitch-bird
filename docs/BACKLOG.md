@@ -68,6 +68,9 @@ rework the navigation
 and rework the roles (release the stitcher publickly)
 
 
+perform the audit of empty states. make sure every empty state has placeholder with a suiting stock 
+nothing found has only the small variation 
+
 ---
 
 ## 1. Next release — v3.1: the mobile view
