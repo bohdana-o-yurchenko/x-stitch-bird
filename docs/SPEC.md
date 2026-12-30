@@ -3153,7 +3153,7 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
   being stitched its percent, only in a period with today in it; one being stitched without a cross there stands last, without a
   colour. *Завершено*: what was finished, with the fastest (crosses a day) from two on. Then the colours used most (finished
   projects' floss: swatches, skeins in all) and the fabrics, when something was finished.
-- **Pointing**: at a project in either list — its part of every bar stands on the line, with its number, the rest pale; at a bar
+- **Pointing**: at a project of the period (not at one in *Завершено*: the graph is out of sight there) — its part of every bar stands on the line, with its number, the rest pale; at a bar
   — what was stitched then, the other projects pale. The same by keyboard: the bars are one stop, ← → between them; Esc gives it back.
 - **A project's colour**: the first of eight that no earlier project stitched in the same year has, so it is one colour in a
   month, its year and all time; two projects of different years may share one; grey only for a ninth in one year.

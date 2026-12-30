@@ -81,7 +81,7 @@ test("a month, a year and all time are one page: the same numbers in one order, 
 });
 
 const pale = (l: Locator) => expect(l).toHaveAttribute("data-pointed", "pale");
-test("a project pointed at in either list stands alone in the graph; a bar pointed at says what was stitched; Esc gives it back", async ({ page, context }) => {
+test("a project of the period pointed at stands alone in the graph, a finished one changes nothing; a bar pointed at says what was stitched; Esc gives it back", async ({ page, context }) => {
   await open(page, context, "2026-11");
   const graph = page.getByTestId("stats-graph"), said = page.getByTestId("stats-graph-bubble"), finished = page.getByTestId("stats-finished");
   await tile(page, "Robin").hover();
@@ -90,13 +90,20 @@ test("a project pointed at in either list stands alone in the graph; a bar point
   await expect(tile(page, "Robin")).toHaveAttribute("data-pointed", "ring");
   await pale(tile(page, "Fox"));
   await pale(finished.locator("[data-pointed]"));
-  // the finished one points at itself in both lists
-  await finished.getByRole("link", { name: "Winter window" }).hover();
-  await expect(bar(page, "2026-11-07")).toContainText("160");
-  await expect(tile(page, "Winter window")).toHaveAttribute("data-pointed", "ring");
   await page.keyboard.press("Escape");
   await expect(graph).not.toHaveAttribute("data-on");
   await expect(bar(page, "2026-11-07")).toContainText("260");
+  // "Finished" stands lower, where the graph is out of sight: by the mouse and by the keyboard nothing changes there
+  const done = finished.getByRole("link", { name: "Winter window" });
+  await done.hover();
+  await page.waitForTimeout(300);
+  await expect(graph).not.toHaveAttribute("data-on");
+  await tile(page, "Fox").getByRole("link").focus();
+  await expect(graph).toHaveAttribute("data-on", "series");
+  await page.keyboard.press("Tab");
+  await expect(done).toBeFocused();
+  await expect(graph).not.toHaveAttribute("data-on");
+  await expect(page.locator("[data-pointed]")).toHaveCount(0);
 
   await bar(page, "2026-11-16").hover();
   await expect(said).toContainText("16 November, Mon: 100");

@@ -1598,7 +1598,7 @@ export const HELP_EN: HelpTexts = {
               a: [
                 "Crosses, finished projects, days stitched, the most days in a row, crosses a day on average — and an hour, when you log time.",
                 "The graph: **Crosses a day** in a month, **Crosses a month** in a year and all time; each project has its colour.",
-                "Under it: the projects of that time, then **Finished**, with the fastest one, and the colours and fabrics used most. Point at a project or a bar to see its part.",
+                "Under it: the projects of that time; point at a project or a bar to see its part. Then **Finished**, with the fastest one, and the colours and fabrics used most.",
                 "A year has the crosses of its days; finished projects, their colours and fabrics count by the finish date.",
               ],
             },

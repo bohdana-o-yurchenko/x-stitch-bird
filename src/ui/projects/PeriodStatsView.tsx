@@ -18,7 +18,8 @@ export type StatsTile = Pick<ComponentProps<typeof Tile>, "sub" | "mark" | "squa
 
 /**
  * My stats of a month, a year or all time — one page (SPEC §15.75): the graph, the projects of the period (its legend and the way
- * into each), what was finished, colours and fabrics used. A project or a bar pointed at shows in all of them.
+ * into each), what was finished, colours and fabrics used. A project of the period or a bar pointed at shows in all of them;
+ * what was finished stands lower, the graph out of sight, so pointing there changes nothing.
  */
 export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
   st: PeriodStats;
@@ -39,9 +40,7 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
   const beside = (p: Project): StatsTile => ({
     mark: drawn.has(p.id) ? seriesColour(st.colourOf.get(p.id) ?? null) : undefined,
     pointed: !pointed ? undefined : "series" in pointed ? (pointed.series === p.id ? "ring" : "pale") : now?.byProject.has(p.id) ? undefined : "pale",
-    onPoint: (on) => onPoint(on && drawn.has(p.id) ? { series: p.id } : null),
   });
-  const leave = () => onPoint(null);
 
   return (
     <div className={s.parts}>
@@ -53,9 +52,9 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
 
       {st.projects.length > 0 && (
         <Card section icon="needle" title={counted(words.projects, st.projects.length)} className={s.section} testId="stats-projects">
-          <Tiles close onLeave={leave}>
+          <Tiles close onLeave={() => onPoint(null)}>
             {st.projects.map((x) => renderTile(x.project, {
-              ...beside(x.project), square: x.crosses > 0, stitched: x.share, testId: "stats-project",
+              ...beside(x.project), onPoint: (on) => onPoint(on && drawn.has(x.project.id) ? { series: x.project.id } : null), square: x.crosses > 0, stitched: x.share, testId: "stats-project",
               sub: [t("tileCrosses", { n: x.crosses }), x.days ? t("tileDays", { n: x.days }) : null].filter(Boolean).join(", "),
             }))}
           </Tiles>
@@ -65,7 +64,7 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
       <Card section icon="done" title={counted(t("finished"), st.finished.length)} className={s.section} testId="stats-finished"
         meta={st.fastest ? <span className={s.fastest}>{t.rich("fastest", { b, name: st.fastest.project.name, n: Math.round(st.fastest.perDay) })}</span> : null}>
         {st.finished.length ? (
-          <Tiles close onLeave={leave}>
+          <Tiles close>
             {st.finished.map((p) => {
               const total = totalOf(p);
               return renderTile(p, { ...beside(p), sub: [f.date(p.finished!, "dayLong"), total ? f.number(total) : null].filter(Boolean).join(", ") });
