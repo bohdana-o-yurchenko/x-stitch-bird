@@ -24,7 +24,11 @@ describe("the graph of a period: its sizes", () => {
   });
 
   it("numbers over the bars only where they have room", () => {
-    expect([layout(1076, 12, 4254).tight, layout(1076, 31, 1360, true).tight, layout(1076, 31, 12_300, true).tight, layout(900, 12, 100).tight, layout(1076, 60, 1500).tight]).toEqual([false, false, true, true, true]);
+    expect([layout(1076, 12, 4254).tight, layout(1076, 31, 360, true).tight, layout(1076, 31, 3360, true).tight, layout(900, 12, 100).tight, layout(1076, 60, 1500).tight]).toEqual([false, false, true, true, true]);
+    // a wide one beside an empty day, or a short one, still fits
+    const beside = [1360, 0, 1160, 420, 0];
+    const of = [...beside, ...beside, ...beside, ...beside, ...beside, ...beside];
+    expect(barLayout(1076, of.map(String), of, of.map((v) => v.toLocaleString("uk")), true).tight).toBe(false);
   });
 
   it("labels: every day, or 1, 7, 14, 21, 28; every month, then fewer, always with January", () => {

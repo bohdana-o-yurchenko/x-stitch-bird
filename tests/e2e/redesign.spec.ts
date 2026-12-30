@@ -144,7 +144,7 @@ const LAPTOP: Record<string, Take> = {
   prices: async (p) => { await project(p); await press(p, "project-prices"); await see(p, "prices-dialog"); },
   "maker-pick": async (p) => { await project(p); await p.getByTestId("project-maker").click(); },
   "date-picker": async (p) => { await project(p); await p.getByTestId("event-date").first().click(); await see(p, "calendar-prev"); },
-  "stats-month": async (p) => { await go(p, "/projects/stats"); await press(p, "stats-view-month"); await see(p, "stats-month-calendar"); },
+  "stats-month": async (p) => { await go(p, "/projects/stats"); await press(p, "stats-view-month"); await see(p, "stats-finished"); },
   "share-month": async (p) => { await go(p, "/projects/stats"); await press(p, "stats-view-month"); await press(p, "share-month"); await see(p, "share-dialog"); },
   // ——— floss, beads, fabrics ———
   "floss-empty-search": async (p) => { await go(p, "/threads"); await p.getByTestId("thread-search").fill("zzzz"); await see(p, "list-empty"); },

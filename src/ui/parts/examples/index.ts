@@ -61,7 +61,6 @@ import { PlaceholderExample } from "./Placeholder";
 import { PlanCardExample } from "./PlanCard";
 import { DayRowExample } from "./DayRow";
 import { MirrorFromExample } from "./MirrorFrom";
-import { MonthPicturesExample } from "./MonthPictures";
 import { PeriodBarExample } from "./PeriodBar";
 import { PeriodGraphExample } from "./PeriodGraph";
 import { StatsPanelExample } from "./StatsPanel";
@@ -166,7 +165,6 @@ export const EXAMPLES: Record<string, ComponentType> = {
   PlanCard: PlanCardExample,
   DayRow: DayRowExample,
   MirrorFrom: MirrorFromExample,
-  MonthPictures: MonthPicturesExample,
   PeriodBar: PeriodBarExample,
   PeriodGraph: PeriodGraphExample,
   StatsPanel: StatsPanelExample,

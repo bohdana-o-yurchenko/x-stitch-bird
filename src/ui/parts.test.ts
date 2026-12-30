@@ -17,7 +17,7 @@ vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({}), usePathn
 
 const SRC = join(__dirname, "..");
 const PAGE = "app/[locale]/dev/parts/page.dev.tsx";
-/** Used by one page only: built by that page's lane (the map, part 5), with the editor and its chart. */
+/** Used by one page only: built by that page's lane (the map, part 5), with the editor and its chart. ShareCard and MonthPictures are drawn in the picture to share (render/share): no part of their own here. */
 const ONE_PAGE = ["AccountPanel", "Chart", "CheckList", "DayRow", "Editor", "FileCard", "KeyForm", "MirrorFrom", "MonthPictures", "NewPattern", "NowTool", "PeriodBar", "PeriodGraph", "PlanCard", "ProjectHead",
   "ShareCard", "Shortcuts", "StatsPanel", "SymbolPick", "ToolBar"];
 

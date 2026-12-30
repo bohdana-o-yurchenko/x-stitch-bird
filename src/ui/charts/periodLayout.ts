@@ -6,7 +6,7 @@ const HEAD = 26;
 /** At the left: the numbers of the lines; less in a narrow place. */
 const SIDE = { wide: 44, small: 32 };
 /** A digit of a bar's number, 13 px and bold; its space is about a third. */
-const DIGIT = 7.7;
+const DIGIT = 8;
 
 /** Up to three lines over 0, at round numbers. */
 export function lines(max: number): number[] {
@@ -29,7 +29,7 @@ function bands(off: readonly boolean[]): { left: number; width: number }[] {
 
 /**
  * `width` of the graph, the bars' labels, sums and their numbers as written. The bars get thinner and the labels rarer, so nothing
- * ever scrolls sideways; `tight`: the numbers stand only over what is pointed at; `small`: the weekdays go too.
+ * ever scrolls sideways; `tight`: two numbers would touch, so they stand only over what is pointed at; `small`: the weekdays go too.
  */
 export function barLayout(width: number, labels: readonly string[], sums: readonly number[], written: readonly string[], days: boolean) {
   const n = Math.max(1, labels.length), small = width <= 560;
@@ -41,7 +41,7 @@ export function barLayout(width: number, labels: readonly string[], sums: readon
   const step = [1, 2, 3, 6].find((k) => slot * k >= 34) ?? 12 * Math.ceil(40 / (slot * 12));
   return {
     height: HEIGHT, small, y, bar,
-    tight: width <= 900 || Math.max(...wide) > slot,
+    tight: width <= 900 || wide.some((v, i) => v > 0 && (wide[i + 1] ?? 0) > 0 && (v + wide[i + 1]!) / 2 + 3 > slot),
     ticks: lines(max),
     labelled: (i: number) => (days ? slot >= 19 || i === 0 || (i + 1) % 7 === 0 : i % step === 0),
     weekends: bands,

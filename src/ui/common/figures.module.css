@@ -56,6 +56,11 @@
   font: var(--type-number);
   letter-spacing: var(--track-number);
 }
+.list > li.long:first-child b {
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
+  line-height: 44px;
+}
 :is(.grid, .list) > li:first-child > svg {
   margin-top: 12px;
 }

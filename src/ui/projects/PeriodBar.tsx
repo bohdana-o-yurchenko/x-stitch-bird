@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { monthName } from "./StatsMonthView";
+import { monthName } from "./monthWords";
 import s from "./stats.module.css";
 import { cx, Icon, IconButton, iconButtonClass, Select, tabsClass } from "../kit";
 

@@ -49,7 +49,6 @@ import { MaterialTilePlay } from "./MaterialTile";
 import { MenuPlay } from "./Menu";
 import { MeterPlay } from "./Meter";
 import { MirrorFromPlay } from "./MirrorFrom";
-import { MonthPicturesPlay } from "./MonthPictures";
 import { MoreMenuPlay } from "./MoreMenu";
 import { NewPatternPlay } from "./NewPattern";
 import { NoteSignPlay } from "./NoteSign";
@@ -155,7 +154,6 @@ export const PLAYS: Record<string, Play> = {
   Menu: MenuPlay,
   Meter: MeterPlay,
   MirrorFrom: MirrorFromPlay,
-  MonthPictures: MonthPicturesPlay,
   MoreMenu: MoreMenuPlay,
   NewPattern: NewPatternPlay,
   NoteSign: NoteSignPlay,

@@ -110,11 +110,16 @@ export const fastestOf = (finished: readonly Project[]): YearStats["fastest"] =>
 /** A catalogue fabric's colour; one's own are known to the page alone. */
 export const catalogueHex = (ref: string) => lookHex(catalogueFabric(ref)?.look ?? null);
 
+const yearsOf = (projects: readonly Project[], days: readonly CrossDay[]) =>
+  [...new Set([...days.map((d) => Number(d.day.slice(0, 4))), ...projects.flatMap((p) => [p.started, p.finished].filter((x): x is number => !!x).map(yearOf))])].sort((a, b) => b - a);
+/** The years that have anything in them, newest first. */
+export const statsYears = (projects: readonly Project[], byProject: ReadonlyMap<string, readonly ProgressEntry[]>) => yearsOf(projects, crossDays(projects, byProject));
+
 export function yearStats(projects: readonly Project[], byProject: ReadonlyMap<string, readonly ProgressEntry[]>, year: number | null, today: string, fabricHex: (ref: string) => string | null = catalogueHex): YearStats {
   const days = crossDays(projects, byProject);
   const inYear = (day: string) => year === null || day.startsWith(`${year}-`);
   const inYearMs = (ms: number | undefined) => ms !== undefined && (year === null || yearOf(ms) === year);
-  const years = [...new Set([...days.map((d) => Number(d.day.slice(0, 4))), ...projects.flatMap((p) => [p.started, p.finished].filter((x): x is number => !!x).map(yearOf))])].sort((a, b) => b - a);
+  const years = yearsOf(projects, days);
 
   const mine = days.filter((d) => inYear(d.day));
   const crosses = mine.reduce((n, d) => n + d.stitches, 0);

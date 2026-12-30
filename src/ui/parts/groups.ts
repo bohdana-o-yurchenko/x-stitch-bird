@@ -43,7 +43,7 @@ export const LEVELS: readonly PartsLevel[] = [
     line: "Used by one page only, and kept in that feature's folder.",
     groups: [
       group("Account", "AccountPanel PlanCard"),
-      group("Statistics", "DayRow MonthPictures PeriodBar PeriodGraph StatsPanel"),
+      group("Statistics", "DayRow PeriodBar PeriodGraph StatsPanel"),
       group("App check", "CheckList"),
       group("Editor", "KeyForm MirrorFrom NewPattern NowTool Shortcuts SymbolPick ToolBar"),
     ],

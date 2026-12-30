@@ -25,7 +25,7 @@ function ticks(max: number, n = 4): number[] {
   const raw = max / n, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw)!;
   return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
 }
-export const short = (n: number, locale: string) => (n >= 100_000 ? `${formatNumber(Math.round(n / 1000), locale)}k` : formatNumber(Math.round(n), locale));
+const short = (n: number, locale: string) => (n >= 100_000 ? `${formatNumber(Math.round(n / 1000), locale)}k` : formatNumber(Math.round(n), locale));
 
 /** What is pointed at: the nearest one under the mouse, or tapped; tapped again, none. */
 function usePointed(near: (x: number) => number) {

@@ -134,6 +134,25 @@ for (const path of ["/en/patterns", "/en/projects"]) for (const width of [1440, 
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
+// My stats with days logged: the panel and the title are there at once; a month, a year and all time (step 4b.6)
+for (const period of ["2026-11", "2026", "all"]) for (const width of [1440, 800])
+  test(`signed in, My stats ${period} at ${width} with crosses doesn't shift while it loads`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "phones and tablets have screens of their own");
+    await page.setViewportSize({ width, height: 900 });
+    await watchShifts(page);
+    await signedIn(page);
+    const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
+    const pull = pullPage({ project: [...projects, { ...projects[1]!, id: "project:x9", status: "done", stitches: 900, started: day, finished: Date.parse("2026-11-20") }],
+      progress: ["2026-11-07", "2026-11-08", "2026-11-19"].map((d, i) => ({ id: `progress:x1:${d}`, project: "project:x1", day: d, stitches: 100 + i * 40 })) });
+    await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
+    await page.goto(`/en/projects/stats/${period}`);
+    await expect(page.getByTestId("stats-panel")).toBeVisible();
+    await expect(page.getByTestId("stats-graph")).toBeVisible();
+    await settle(page);
+    const r = await shifts(page);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
 // premobile P3: a project's page with a base for it alone and a checklist — the "To get" rows have their places from the first paint
 test("signed in, a project with a base of its own and a checklist doesn't shift while it loads", async ({ page }) => {
   await watchShifts(page);

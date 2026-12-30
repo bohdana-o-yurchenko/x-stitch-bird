@@ -60,7 +60,7 @@ for (const [name, path] of [["projects", "/projects"], ["designs", "/patterns"]]
     });
 
 // 4b.6: a month, a year and all time at every width, light and dark
-for (const [name, path] of [["month", "2026-11"], ["now", "2026-12"], ["none", "2026-03"], ["year", "2026"], ["all", "all"]] as const)
+for (const [name, path] of [["month", "2026-11"], ["now", "2026-12"], ["none", "2025-05"], ["year", "2026"], ["all", "all"]] as const)
   for (const look of LOOKS)
     test(`stats ${name} ${look}`, async ({ page, context }) => {
       await rich(page, context, `/projects/stats/${path}`, { data: stitched() });
@@ -70,6 +70,20 @@ for (const [name, path] of [["month", "2026-11"], ["now", "2026-12"], ["none", "
         await shot(page, `stats-${name}-${width}${look === "550-dark" ? "-dark" : ""}`);
       }
     });
+for (const look of LOOKS)
+  test(`stats pointed at ${look}`, async ({ page, context }) => {
+    await rich(page, context, "/projects/stats/2026-11", { data: stitched() });
+    await theme(page, look);
+    await page.setViewportSize({ width: 1440, height: 1400 });
+    const dark = look === "550-dark" ? "-dark" : "";
+    await page.getByTestId("stats-projects").getByRole("link", { name: "Волове очко" }).hover();
+    await shot(page, `stats-at-project${dark}`);
+    await page.locator('[data-bar="2026-11-16"]').hover();
+    await shot(page, `stats-at-day${dark}`);
+    await page.getByTestId("stats-view-year").click();
+    await page.locator('[data-bar="2026-10"]').hover();
+    await shot(page, `stats-at-month${dark}`);
+  });
 for (const [name, of, path] of [["many-month", "many", "2026-11"], ["many-year", "many", "2026"], ["one-month", "one", "2026-12"], ["one-all", "one", "all"]] as const)
   test(`stats ${name}`, async ({ page, context }) => {
     await rich(page, context, `/projects/stats/${path}`, { data: stitched(of) });

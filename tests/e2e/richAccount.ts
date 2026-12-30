@@ -70,7 +70,7 @@ export function stitched(of: "board" | "many" | "one" = "board") {
   };
   const NOV: Record<number, Record<string, number>> = { 3: { hutw: 120 }, 4: { hutw: 80 }, 7: { hutw: 160, titb: 100 }, 8: { hutw: 140 }, 16: { hutw: 60, titb: 60, foxy: 40 }, 17: { titb: 60 }, 21: { hutw: 60, titb: 40, foxy: 40, owlw: 20 }, 22: { hutw: 60, titb: 40, foxy: 40, owlw: 20, storks: 20 }, 28: { hutw: 60 }, 29: { titb: 40 } };
   const two = (n: number) => String(n).padStart(2, "0"), progress: Rec[] = [];
-  const log = (id: string, day: string, stitches: number) => progress.push({ id: `progress:${id}:${day}`, project: `project:${id}`, day, stitches, minutes: Math.round(stitches / 2) });
+  const log = (id: string, day: string, stitches: number) => progress.push({ id: `progress:${id}:${day}`, project: `project:${id}`, day, stitches, minutes: Math.min(600, Math.round(stitches / 2)) });
   const FLOSS = [["310", "#000000"], ["321", "#C72B3B"], ["742", "#FFBF57"], ["3865", "#FFFBEF"], ["3799", "#565656"], ["3846", "#06E3E6"], ["319", "#205F2E"]] as const;
   const make = (id: string, i: number) => {
     const [name, pic, status, stitches, finished, days] = P[id]!, end = finished ? Date.parse(`${finished}T12:00:00Z`) : 0;

@@ -9,14 +9,12 @@ import type { Figure } from "../common/Figures";
 import { Button } from "../kit";
 
 /** My stats' layout: the period and its numbers at the side, the title with *Поділитися* and the page beside them. */
-export function StatsShellView({ title, period, figures, hold, more, share, onShare, dialog, children }: {
+export function StatsShellView({ title, period, figures, hold, share, onShare, dialog, children }: {
   title: string;
   period: ReactNode;
   figures: Figure[];
   /** The numbers aren't read yet: their places, empty. */
   hold?: boolean;
-  /** Under the numbers (a month's finished projects). */
-  more?: ReactNode;
   share: "share-year" | "share-month";
   /** None until there is something to share. */
   onShare?: () => void;
@@ -26,7 +24,7 @@ export function StatsShellView({ title, period, figures, hold, more, share, onSh
   const t = useTranslations("projectsPage");
   return (
     <div className={s.cols}>
-      <StatsPanel period={period} figures={figures} hold={hold} more={more} />
+      <StatsPanel period={period} figures={figures} hold={hold} />
       <main className={s.main} data-testid="stats-page">
         <header className={s.head}>
           <h1>{title}<HelpLink to="stats#stats-what" /></h1>

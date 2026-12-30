@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "../common/useFormat";
 import { cx, Icon } from "../kit";
-import { Numbers, short } from "./Charts";
+import { Numbers } from "./Charts";
 import { barLayout } from "./periodLayout";
 import { seriesColour } from "./series";
 import { useWidth } from "./useWidth";
@@ -56,6 +56,7 @@ export function PeriodGraph({ label, bars, series, pointed, onPoint, testId }: {
   const project = pointed && "series" in pointed ? pointed.series : null, now = pointed && "bar" in pointed ? pointed.bar : null;
   const sums = bars.map((b) => [...b.values.values()].reduce((n, v) => n + v, 0));
   const g = barLayout(w, bars.map((b) => b.label), sums, sums.map((n) => f.number(n)), bars.some((b) => b.weekend));
+  const thousands = g.ticks.at(-1)! >= 100_000;
   const full = bars.filter((_, i) => sums[i]! > 0);
   const tab = full.some((b) => b.key === stop) ? stop : full[0]?.key;
 
@@ -77,7 +78,7 @@ export function PeriodGraph({ label, bars, series, pointed, onPoint, testId }: {
       style={{ "--gh": `${g.height}px`, "--bw": `${g.bar}px`, "--n": bars.length } as React.CSSProperties}>
       <div ref={box} className={s.plot} role="group" aria-label={label}>
         {g.weekends(bars.map((b) => !!b.weekend)).map((b) => <span key={b.left} className={s.weekend} style={{ left: `calc(${b.left}% + 1px)`, width: `calc(${b.width}% - 2px)` }} />)}
-        {g.ticks.map((v) => <span key={v} className={s.line} style={{ bottom: g.y(v) }}><span>{short(v, f.locale)}</span></span>)}
+        {g.ticks.map((v) => <span key={v} className={s.line} style={{ bottom: g.y(v) }}><span>{thousands && v ? `${f.number(v / 1000)}k` : f.number(v)}</span></span>)}
         <div className={s.bars}>
           {bars.map((b, i) => {
             const sum = sums[i]!, own = project !== null ? b.values.get(project) ?? 0 : 0, top = g.y(sum);

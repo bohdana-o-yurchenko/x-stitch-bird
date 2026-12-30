@@ -25,13 +25,18 @@
   letter-spacing: var(--track-page);
 }
 .main .ground.ground {
-  padding: 14px 20px 18px;
+  padding: 14px 20px 16px;
 }
 .main .section {
   padding: var(--section-before) 20px 0;
 }
-.main .days {
-  padding: var(--space-3) 20px 0;
+.none {
+  margin: 0;
+  padding: var(--space-1) 20px 0;
+  color: var(--muted);
+}
+.parts {
+  container-type: inline-size;
 }
 .period {
   display: flex;
@@ -61,25 +66,26 @@
 .hold {
   visibility: hidden;
 }
-.done {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  font: var(--type-group);
-}
-.done > svg {
-  color: var(--accent);
-}
 .count {
   color: var(--muted);
-  font: var(--type-note);
+  font: var(--type-body);
 }
 .hint {
   color: var(--muted);
   font: var(--type-note);
 }
-.list,
+.fastest,
+.skeins {
+  font: var(--type-body);
+}
+.fastest b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.skeins b {
+  color: var(--accent);
+  font: var(--type-group);
+}
 .colours,
 .fabrics {
   list-style: none;
@@ -87,43 +93,36 @@
   padding: 0;
 }
 .used {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: var(--space-3);
   margin-top: var(--section-before);
 }
-.used > :first-child {
-  flex: 9 1 420px;
+/* one of the two alone */
+.used > :only-child {
+  grid-column: 1 / -1;
 }
-.used > :last-child {
-  flex: 4 1 280px;
-}
-.used > .ground + .ground {
+.used > .ground.ground {
   margin-top: 0;
+  padding-block: var(--space-3) 18px;
 }
 .colours {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-2);
 }
 .colours li {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
-  font: var(--type-note);
-}
-.fabrics {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  line-height: 1.2;
 }
 .fabrics li {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font: var(--type-body);
+  min-height: 52px;
 }
 .fabrics li span:nth-child(2) {
   flex: 1;
@@ -132,142 +131,34 @@
 }
 .fabrics li b {
   color: var(--accent);
+  font-weight: 600;
+}
+@container (max-width: 900px) {
+  .used {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 640px) {
+  .colours {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 @media (max-width: 919px) {
   .cols {
     flex-direction: column;
   }
+  /* on top of the page: three in a row under the first, which has its own; the places of two rows, whatever is in them */
+  .figures.figures {
+    grid-template: auto repeat(2, minmax(44px, auto)) / repeat(3, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+  }
   .main {
     padding: 12px 12px 48px;
   }
   .head,
+  .none,
   .main .section,
-  .main .days,
   .main .ground.ground {
     padding-inline: 12px;
-  }
-}
-/* a month's calendar: each day its number, the picture of what was stitched and its crosses; no frames */
-.month {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
-}
-.monthWeekday {
-  color: var(--muted);
-  font: var(--type-note);
-  text-transform: lowercase;
-}
-.mday {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  min-width: 0;
-  border-radius: var(--radius);
-  color: var(--muted);
-  text-decoration: none;
-}
-.mday[data-on] {
-  color: var(--ink);
-}
-a.mday:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.mdayHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 24px;
-  font: var(--type-note);
-}
-.mday[data-today] .mdayNum {
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-.mdayDone {
-  display: flex;
-  color: var(--accent);
-}
-/* up to four pictures in the day's square, or three and "+N" (dayTiles) */
-.mdayPics {
-  display: grid;
-  grid-template: 1fr / 1fr;
-  gap: 1px;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--fill);
-  box-shadow: var(--shadow-card);
-}
-/* a day without any: bare cloth in the same square, half as strong in the days to come */
-.mdayBare {
-  composes: dots from "../common/cloth.module.css";
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius);
-}
-.mday[data-future] .mdayBare {
-  opacity: 0.5;
-}
-.mdayPics[data-count="2"] {
-  grid-template-columns: 1fr 1fr;
-}
-.mdayPics:is([data-count="3"], [data-count="4"]) {
-  grid-template: 1fr 1fr / 1fr 1fr;
-}
-/* the square's corners are round, not each picture's */
-.mdayPics > :not(.mdayMore) {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: auto;
-  border-radius: 0;
-  box-shadow: none;
-}
-.mdayMore {
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-  font: var(--type-caption);
-  font-weight: 600;
-}
-.mdayInitial {
-  font: var(--type-section);
-  color: var(--muted);
-}
-/* its line is there with no crosses too: every week is as high as the others */
-.mdayCount {
-  max-width: 100%;
-  min-height: 1lh;
-  overflow: hidden;
-  color: var(--accent);
-  font: var(--type-control);
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 640px) {
-  .month {
-    gap: var(--space-2) 3px;
-  }
-  .mdayBare {
-    --dots: 6px;
-    clip-path: inset(4px);
-  }
-  .mdayDone {
-    display: none;
-  }
-  .mdayCount {
-    font: var(--type-caption);
   }
 }

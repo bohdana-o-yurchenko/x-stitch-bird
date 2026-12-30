@@ -6,7 +6,7 @@ import type { ShareTexts } from "@/render/share/types";
 import { formatDate, formatNumber } from "../kit";
 import { percent } from "../common/progressFormat";
 import type { ShareData } from "./Share";
-import { monthName, monthWeeks } from "./StatsMonthView";
+import { monthName, monthWeeks } from "./monthWords";
 
 export function shareTexts(data: ShareData, t: ReturnType<typeof useTranslations<"projectsPage">>, locale: string): ShareTexts {
   const n = (v: number) => formatNumber(v, locale);

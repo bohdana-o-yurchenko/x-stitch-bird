@@ -1623,6 +1623,12 @@ test.describe("Graph", () => {
   });
 });
 
+test("Figures: a number of seven digits stays on its tint in a side panel", async ({ page }) => {
+  const first = (await openPart(page, "Figures")).getByTestId("long-number").getByRole("listitem").first();
+  const [tint, number] = await Promise.all([first.boundingBox(), first.locator("b").evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; })]);
+  expect(number).toBeLessThanOrEqual(tint!.x + tint!.width - 8);
+});
+
 test.describe("PeriodGraph", () => {
   const bar = (live: Locator, key: string) => live.locator(`[data-bar="${key}"]`);
   const opacity = (l: Locator) => l.evaluate((el) => getComputedStyle(el).opacity);
