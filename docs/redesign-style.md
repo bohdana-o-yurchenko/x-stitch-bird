@@ -131,9 +131,9 @@ for every page, panel, dialog and theme.
     colour); percents of projects are in the accent colour, 0 % stays muted;
   - a dialog's or a sheet's title has the sign of the button that opens it, on a round ground (`.sgn`): red when it deletes, amber when something may
     be lost. None on colour sheets and ⋯ menus;
-  - nothing here, an error, nothing found on a page: the drawing alone (`Placeholder`): the stork (`Bird`, 1.5), with
+  - nothing here, an error, nothing found on a page: the drawing alone (`Placeholder`): a large stork (`Bird`, 1.5), with
     no frame. In a
-    list, a dialog or a panel: the sign alone; in the editor's side panel: words only;
+    list, a dialog, a panel or a menu: a small one, the thing alone (since 30 Dec, instead of the sign). A line about one thing ("Nothing logged yet"): words only;
   - no photo yet: the picture sign, pale, on plain ground;
   - no loose crosses as decoration: a cross is only where something is really stitched (chosen 25 Dec); the paper confetti of a finished project stays;
   - **one strong tint on a page** (`--sel`, flat), on what the page is about: the main number (`Figures`, usage), a project's status, the current plan,
@@ -197,8 +197,8 @@ that has a question of its own in the help; "Delete?", "Rename" and the like hav
 
 **Waiting, empty, wrong**
 - Waiting: nothing for 1 second, then a spinner in the place that is kept. No grey bars.
-- Empty: a whole page has the stork. "Нічого не знайдено" is small, without it, with "Скинути фільтри" when a filter is on.
-- An error on a whole page has the stork with a torn thread (since 26 Dec), in a list or a panel the sign. It says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
+- Empty: a whole page has a large stork, a list, a panel or a dialog a small one. "Нічого не знайдено" is small, with the frog, and with "Скинути фільтри" when a filter is on.
+- An error has the stork that missed the needle's eye, what can't be reached the one with the candle (`AsyncView offline`), large on a page, small in a list or a panel (since 30 Dec). It says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
 - Every toast has ✕ at its right end. One that went well also leaves by itself after 6 seconds. A failed action is a red toast that stays until closed; on the phone its button stands under the words. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
 - Something to know while it is so is a `Notice` in its place; a word after an action is a toast.
   Amber is only in its sign. On a page it stands on the theme's soft ground; in a panel or a dialog it is only the sign and the words: on a ground,
@@ -273,23 +273,26 @@ symbols. The file made for the canvas is `fixel.css` there (36 KB, Latin and Ukr
 - its 0 is narrower, so a width in `ch` is about 6 % bigger than with Onest (68 → 72);
 - paragraphs `text-wrap-style: pretty`, the words of an empty page `balance`.
 
-**The stork** (`Bird`; approved 26 Dec, instead of Fixel's five folk birds): white and black, a red beak and legs, sewn in crosses like the landing's:
-a chart of 36 × 30, 168 wide (the flying one 42 × 35, 196 wide: crosses of one size), straight on the page, never on a disc, at most one thing in its beak. The beak is one cross thin (two at the head), what hangs
-from it hangs inside the tip; the raised leg has its knee under the chest and folds back to the middle of the standing one. Colours: `--bird-w` white, `--bird-k` black, `--bird-o` the edge and what it holds (black on light, white on dark), `--al-r` red. No scenery. One stork = one meaning. Only on whole pages, one place per page; never in
-a button, a row, a menu or the editor's main view.
+**The storks** (`Bird`; the finished suite, chosen 30 Dec, instead of the six of 26 Dec): white and black, a red beak and legs, sewn in crosses, straight on the page, never on a disc. Large (`md`, 3.7 px a cross, the two
+coarser ones 4.66), on a whole page: the bird and one thing. Small (`sm`, 4 px a cross), in a panel, a dialog, a list or a menu: that thing alone. Colours: `--stork-white`, `--bird-black`, `--bird-edge` the edge and what it holds (black on light, white on
+dark), `--stork-red`, `--accent`. One stork = one meaning, one place per page; never in a button or a row. The drawings are the board `Brand-stork-suite`, copied cross by cross into `kit/birds.ts`; a size without a drawing can't be asked for.
 
 | `kind` | Drawing | Means | Where |
 |---|---|---|---|
-| `twig` | a twig in the beak | nothing here yet | an empty page of one's own; a shared picture with little to show |
-| `key` | a key on a thread | the door | "Увійдіть…", a page for stitchers only |
-| `look` | looks down at a gap in the ground | it is elsewhere, or gone | page or project not found, "Відкрийте це на ноутбуці", account deleted |
-| `torn` | a torn thread | it can't be read | an error, "Ви офлайн" |
-| `sleep` | asleep | all done | nothing to buy or order |
-| `gift` | flies with a heart | from us to you | "Мобільна версія вже скоро!", support |
+| `empty` | an empty nest | nothing here yet | no projects, no designs, one's own colours, versions, an empty key; a shared picture with little to show |
+| `noMatch` (small only) | a frog on its head | nothing matches | every search and filter |
+| `offline` | the candle | it can't be reached | projects, the stash, one's own colours, the account; "Ви офлайн" |
+| `failed` | a missed needle's eye | it didn't work | something couldn't be read: designs, a pattern, a preview, versions |
+| `gone` | a feather | it isn't there any more | page or project not found, account deleted, the project's design is gone |
+| `done` | a cup of tea | all done | nothing to buy or order |
+| `choose` | ducklings | choose one | the column beside a list, print with nothing ticked |
+| `signIn` | a key on a ribbon | the door | "Увійдіть…", a page for stitchers only |
+| `mail` (large only) | its head in the mailbox | nothing has arrived | Received |
+| `laptop` (large only) | a cage too small | open it on a laptop | "Відкрийте це на ноутбуці" |
+| `gift` (large only) | flies with a heart | from us to you | "Мобільна версія вже скоро!", support |
 
-**The logo** (`Logo`; chosen 26 Dec): a flying stork whose wings and body cross, in the same colours in every theme, without a disc. On light the black of
-the wing tips runs along the wing and under the belly; on dark a white line goes round the black. Three cuts by size: from 40 px, 20 to 39, under 20.
-It stands by the name (32), in the sign-in dialog (96) and as the app's icon.
+**The logo** (`Logo`; chosen 29 Dec, instead of the stork of 26 Dec): a soaring stork, a silhouette in the colour of the words in every theme, nothing behind it. Three drawings by size: from 64 px, 24 to 63, under 24 (`kit/logoPaths.ts`).
+It stands by the name (32), in the sign-in dialog (96), in the browser's tab and as the installed app's icon. The iPhone's icon and Android's cut one still show the blue tit: they need a ground, not chosen yet.
 
 ### 1.6 Size and space (drawn 25 Dec, approved 26 Dec)
 

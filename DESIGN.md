@@ -241,7 +241,7 @@ the page is one soft gradient in the theme's own tint, deepest round the logo an
 
 Size and space lead, not colour. A page has one number of 44, one strong tint and one filled button in a place; everything else is
 quiet. The density is "compact, with air": small text, controls and rows, and the space saved goes round the sections. Warmth comes
-from Fixel's Ukrainian letters and the white and black stork, from soft corners, and from motion that is seen: quick, like a thread pulled tight.
+from Fixel's Ukrainian letters and the storks sewn in crosses, from soft corners, and from motion that is seen: quick, like a thread pulled tight.
 
 Tried and refused, so never a way back: hairlines everywhere, high contrast between areas, relief and shine, white cards under rows,
 frames round lists, coloured status tags, gradients of several colours, a hoop drawing, loose crosses as decoration, small crisp
@@ -464,16 +464,17 @@ Soft shapes that recede, and one that doesn't.
 
 ### Waiting, empty, wrong
 - **Waiting:** nothing for a second, then a spinner in the place that is kept. No skeletons, no grey bars.
-- **Empty:** a whole page has the stork; a list or a panel has a small sign and words. "Нічого не знайдено" offers "Скинути фільтри".
-- **Error:** a whole page has the stork with a torn thread, what happened and "Спробувати ще раз"; a list or a panel has the sign.
+- **Empty:** a whole page has a large stork; a list, a panel, a dialog or a menu has a small one and words. "Нічого не знайдено" has the frog and offers "Скинути фільтри". Never a plain icon.
+- **Error:** the stork that missed the needle's eye, large or small, what happened and "Спробувати ще раз". What can't be reached (projects, the stash, the account, "Ви офлайн") has the candle instead.
 
 ### The logo
-A flying stork whose wings and body cross, always in its own colours: white `#fffdf6`, black, a red beak and legs. On light the black (`#1a1a18`) of the wing tips runs along the wing and under the belly and fades out, red `#d02a3b`.
-On dark a white line goes round the black (`#07060d`), red `#f0525f`. No disc behind it. Three cuts by size: from 40 px, 20 to 39, under 20. In the header 32 px, in the sign-in dialog 96.
+A soaring stork, a silhouette in the colour of the words (`ink`) in every theme. Nothing behind it: no disc, tile or ground. Three drawings by size, the smaller the fewer the feathers: from 64 px, 24 to 63, under 24. In the header 32 px, in the sign-in dialog 96.
+In the browser's tab it is dark on a light browser, light on a dark one. The installed app's icon is the large one on nothing; the iPhone's and Android's cut icon need a ground, not chosen yet.
 
 ### The stork on pages
-The same stork sewn in crosses, a chart of 36 × 30 (the flying one 42 × 35, crosses of one size) drawn after the landing's storks, straight on the page, with at most one thing in its beak; each has one meaning: a twig, nothing here yet; a key, sign in; looking down, elsewhere or gone; a torn thread, an error or offline; asleep, all done; a heart, from us to you.
-White, black and red as in the logo; on dark the edge of the wing and what it holds are white. The beak is one cross thin, what hangs from it hangs inside the tip, the raised leg has its knee under the chest and folds back to the middle of the standing one. Only on whole pages, 168 wide, one place per page.
+Storks sewn in crosses, straight on the page: white, black, a red beak and legs, one thing in the theme's accent; on dark the edge of the wing and what it holds are white. **Large**, on a whole page: the bird and one thing beside it, 3.7 px a cross. **Small**, in a panel, a dialog, a list or a menu: that thing on its own, 4 px a cross. One place per page. Each has one meaning:
+an empty nest, nothing here yet · a frog on the head, nothing matches (small only) · a candle, no connection · a missed needle's eye, it didn't work · a feather, it's gone · a cup of tea, all done · three ducklings, choose one · a key on a ribbon, sign in · the head in a mailbox, nothing has arrived · a cage too small, open it on a laptop · a heart, from us to you (the last three large only).
+A new one is drawn on the board Brand-stork-suite first and copied cross by cross, never redrawn.
 
 ### The editor
 The chart is the page. Tools stand in the top bar when they fit, else in a row of their own; the panel is on the right. The eight sections of the panel are as plain as the key above them: no grounds, group names bold
@@ -531,6 +532,6 @@ With reduced motion each is there at once, with no paper. A project needs no pat
 - **Don't** leave words without a shape as an action.
 - **Don't** animate anything drawn, erased or changed on the chart.
 - **Don't** scatter crosses as decoration; they fly only on the landing, while it is scrolled.
-- **Don't** use the page stork in a button, a row or a menu.
-- **Don't** put a disc behind the logo or a page stork, or outline the stork's feathers.
+- **Don't** use a page stork in a button or a row, a large one in a panel, a dialog or a menu, or a plain icon where there is nothing to show.
+- **Don't** put a disc, a tile or a ground behind the logo or a page stork, colour the logo's parts, or outline its feathers.
 - **Don't** draw skeletons or grey bars while something loads.
