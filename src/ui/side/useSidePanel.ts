@@ -33,7 +33,7 @@ export function useSidePanel() {
   const drag = (e: React.PointerEvent) => {
     e.preventDefault();
     const startY = e.clientY, start = height, box = main.current!.getBoundingClientRect();
-    const max = Math.max(160, box.height - 240);
+    const max = Math.max(160, box.height - 280);
     let last = start;
     const move = (ev: PointerEvent) => {
       last = Math.max(120, Math.min(max, start + (startY - ev.clientY)));

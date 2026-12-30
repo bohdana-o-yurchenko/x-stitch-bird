@@ -1176,6 +1176,11 @@ test("chart checks are opt-in, run on demand, and their findings can be stepped 
   await page.getByTestId("rail-checks").click();
   const panel = page.getByTestId("checks-panel");
   await expect(page.getByTestId("checks-run")).toBeDisabled();
+  // its size stands on its line, what it means under both, from the tick's edge
+  const at = async (l: Locator) => (await l.boundingBox())!;
+  const [tick, size, hint] = [await at(panel.getByRole("checkbox", { name: "Empty cells" })), await at(panel.getByRole("combobox").first()), await at(panel.getByText("Small holes in the stitching"))];
+  expect(Math.abs(size.y + size.height / 2 - tick.y - tick.height / 2)).toBeLessThanOrEqual(1);
+  expect([hint.x, hint.y >= size.y + size.height]).toEqual([tick.x, true]);
   await panel.getByRole("checkbox", { name: "Empty cells" }).check();
   await page.getByTestId("checks-run").click();
   const results = page.getByTestId("checks-results");

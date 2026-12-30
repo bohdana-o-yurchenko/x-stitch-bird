@@ -246,6 +246,24 @@
 }
 
 /* chart checks */
+.what + .what,
+.under + .what {
+  margin-top: var(--space-3);
+}
+.whatLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+.whatLine b {
+  font-weight: 600;
+}
+.whatSize {
+  flex: none;
+  width: 148px;
+}
 .under {
   padding-left: 28px;
 }

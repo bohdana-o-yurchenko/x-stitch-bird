@@ -16,7 +16,7 @@ export function SidePanelView({ all, form, shown, section, height, main, drag, r
   return (
     <div className={s.tools} data-hints="quick">
       <div ref={main} className={s.toolMain}>
-        {/* the form is a step deeper than the key */}
+        {/* the form is a step deeper than the key: it takes the whole panel, the bar of signs too */}
         <Step fill by={form ? `form ${form.seq}` : "key"} way={form ? 1 : -1}>
           {form ? <KeyEntryForm edit={form.edit} duplicate={form.duplicate} /> : (
             <>
@@ -39,19 +39,19 @@ export function SidePanelView({ all, form, shown, section, height, main, drag, r
                   </div>
                 )}
               </Room>
+              <nav className={s.rail} aria-label={t("side.tools")}>
+                {all.map((x, n) => (
+                  <Fragment key={x.id}>
+                    {/* the two groups: used while stitching · about the pattern */}
+                    {n > 0 && all[n - 1]!.group !== x.group && <span className={s.railSep} aria-hidden />}
+                    <IconButton icon={x.icon} size="sm" label={t(x.title)} pressed={shown.includes(x.id)} testId={`rail-${x.id}`} data-guide={`side-${x.id}`} onClick={() => toggle(x.id)} />
+                  </Fragment>
+                ))}
+              </nav>
             </>
           )}
         </Step>
       </div>
-      <nav className={s.rail} aria-label={t("side.tools")}>
-        {all.map((x, n) => (
-          <Fragment key={x.id}>
-            {/* the two groups: used while stitching · about the pattern */}
-            {n > 0 && all[n - 1]!.group !== x.group && <span className={s.railSep} aria-hidden />}
-            <IconButton icon={x.icon} size="sm" label={t(x.title)} pressed={shown.includes(x.id)} disabled={!!form} testId={`rail-${x.id}`} data-guide={`side-${x.id}`} onClick={() => toggle(x.id)} />
-          </Fragment>
-        ))}
-      </nav>
     </div>
   );
 }

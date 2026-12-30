@@ -299,3 +299,16 @@ test("drawing a special stitch: a row turned the other way, taken away by its bu
   await editor.getByRole("button", { name: "Clear" }).click();
   await expect(rows).toHaveCount(0);
 });
+
+test("the key form takes the whole side panel, the bar of signs too; closed, the bar is back", async ({ page }) => {
+  const rail = page.getByTestId("rail-checks"), bar = (await rail.boundingBox())!;
+  const form = await addToKey(page);
+  await expect(rail).toHaveCount(0);
+  await settled(form);
+  const box = (await form.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThanOrEqual(bar.y + bar.height);
+  await form.getByRole("button", { name: "Close" }).click();
+  await expect(rail).toBeVisible();
+  await settled(rail);
+  expect((await rail.boundingBox())!.y).toBe(bar.y);
+});

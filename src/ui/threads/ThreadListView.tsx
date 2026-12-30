@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
 import { MaterialTile, type TileSign } from "../common/MaterialTile";
-import { Tag } from "../kit";
+import { Icon, Tag } from "../kit";
 import type { DotKind } from "@/core/stash/coverage";
 import type { useThreadList } from "./useThreadList";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
@@ -116,7 +116,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
                 {!title && <small className={s.brand}>{e.brand}</small>}
               </span>
             </button>
-            {onDuplicate && <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}>⧉</button>}
+            {onDuplicate && <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}><Icon name="duplicate" size="sm" /></button>}
           </li>
         );
       })}

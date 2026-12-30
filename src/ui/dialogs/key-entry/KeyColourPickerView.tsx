@@ -85,7 +85,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
               tools: (
                 <>
                   {own && <IconButton icon="edit" size="sm" label={t("editCustom", { code: e.code })} onClick={() => editOwn(e.id)} />}
-                  <IconButton icon="copy" size="sm" label={t("copyCustom", { code: e.code })} onClick={() => copy(e)} />
+                  <IconButton icon="duplicate" size="sm" label={t("copyCustom", { code: e.code })} onClick={() => copy(e)} />
                 </>
               ),
             };
