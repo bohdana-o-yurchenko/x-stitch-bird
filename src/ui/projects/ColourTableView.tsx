@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ColourTable, type ColourTableRow } from "../common/ColourTable";
 import { GetRow } from "../common/GetRow";
-import { SourceChip, Stepper } from "../kit";
+import { SourceChip, Stepper, useDevice } from "../kit";
 import type { BuyPlaces } from "./MaterialsView";
 import s from "./materials.module.css";
 import type { ColourTableVM, MaterialRow } from "./useColourTable";
@@ -21,16 +21,15 @@ function TakenBy({ note }: { note: NonNullable<MaterialRow["note"]> }) {
 /** A project's floss or beads: all of them by their state, the ready ones folded; or what is to buy, each with its answers. */
 export function ColourTableView({ kind, vm, buying, canEdit, places }: { kind: "floss" | "beads"; vm: ColourTableVM; /** Only what's to buy. */ buying: boolean; canEdit: boolean; places: BuyPlaces }) {
   const t = useTranslations("projectsPage");
+  const touch = useDevice() !== "laptop";
   if (buying) {
     const get = (r: MaterialRow) => (
       <GetRow key={r.key} moveAs={`needs ${r.key}`} testId={`row-${kind}`} state={r.receive ? "way" : "get"} read={!canEdit}
         thing={{
           hex: r.hex, round: r.round, code: r.label, title: r.name ?? "",
-          note: <>
-            {r.note ? <TakenBy note={r.note} /> : r.orders}
-            {r.stepper && <span className={s.answer}><Stepper size="sm" {...r.stepper} /></span>}
-          </>,
+          note: r.note ? <TakenBy note={r.note} /> : r.orders,
         }}
+        amount={r.stepper && <Stepper size={touch ? "lg" : "sm"} wide {...r.stepper} />}
         need={r.needs.sub ?? r.needs.main} under={r.needs.sub ? r.needs.main : undefined}
         onBought={r.bought} onOrdered={r.order} onReceived={r.receive} />
     );

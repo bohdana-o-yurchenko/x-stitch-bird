@@ -10,7 +10,12 @@
 }
 .buy {
   --te: 12px;
-  grid-template-columns: minmax(0, 1fr) 124px 276px;
+  grid-template-columns: minmax(0, 1fr) 176px 276px;
+}
+/* how much, to be changed, and under it what is needed */
+.count {
+  display: grid;
+  gap: 3px;
 }
 .all {
   grid-template-columns: 40px minmax(0, 1fr) 100px 140px minmax(0, 1.15fr) 40px;
@@ -24,11 +29,6 @@
 }
 .order[data-cloth] {
   grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.6fr) 132px 160px 40px;
-}
-/* just bought: quiet till it leaves the list */
-.got,
-.got * {
-  color: var(--muted);
 }
 .name {
   grid-column: 2 / 5;
@@ -116,7 +116,7 @@
 }
 @container (max-width: 720px) {
   .buy {
-    grid-template-columns: minmax(0, 1fr) 124px;
+    grid-template-columns: minmax(0, 1fr) 176px;
   }
   .buy > .end {
     grid-column: 1 / -1;

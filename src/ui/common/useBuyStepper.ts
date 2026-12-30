@@ -11,9 +11,10 @@ export type BuyStepper = ReturnType<ReturnType<typeof useBuyStepper>>;
 export function useBuyStepper() {
   const t = useTranslations("stash");
   const locale = useLocale();
-  return ({ n, unit, step, label, onChange }: { n: number; unit: WantUnit; step: number; label: string; onChange: (n: number) => void }) => ({
+  return ({ n, unit, step, min = 0, label, onChange }: { n: number; unit: WantUnit; step: number; /** The least; 0 takes it off the order. */ min?: number; label: string; onChange: (n: number) => void }) => ({
     value: n,
     step,
+    min,
     max: 9999,
     unit: t(`unitWord_${WORD[unit]}`, { n }),
     locale,

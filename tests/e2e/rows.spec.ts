@@ -78,6 +78,30 @@ test("Ordered: the row goes to On the way; received there, it goes out and the g
   await expect(rows).toHaveCount(1);
 });
 
+test("How much to get is changed in the row before it is bought or ordered, in the amount's own column", async ({ page, context }) => {
+  await account(context, { projects: [floss()] });
+  await page.goto(URL);
+  await page.getByRole("tab", { name: "Materials" }).click();
+  await page.getByTestId("filter-buy").click();
+  const rows = page.getByTestId("row-floss"), way = page.getByTestId("on-the-way"), black = rows.filter({ hasText: "DMC 310" });
+  const n = black.getByTestId("to-buy-n"), start = Number(await n.inputValue());
+  expect(start).toBeGreaterThan(0);
+  const [name, field] = [(await black.getByText("DMC 310").boundingBox())!, (await n.boundingBox())!];
+  expect(field.x).toBeGreaterThan(name.x + name.width);
+  await expect(black.getByText(/^needs \d+ skeins?, \d+ m$/)).toBeVisible();
+  await n.fill(String(start + 2));
+  await n.press("Enter");
+  await black.getByTestId("order").click();
+  // what was typed is what is ordered; it stands in the same column there
+  await expect(way.getByTestId("to-buy-n")).toHaveValue(String(start + 2));
+  expect((await way.getByTestId("to-buy-n").boundingBox())!.x).toBe(field.x);
+  const red = rows.filter({ hasText: "DMC 321" }), more = red.getByTestId("to-buy-n"), was = Number(await more.inputValue());
+  await more.fill(String(was + 1));
+  await more.press("Enter");
+  await red.getByTestId("bought").click();
+  await expect(page.getByText(new RegExp(`Bought.*${was + 1} skeins.*DMC 321|${was + 1} skeins.*DMC 321`)).first()).toBeVisible();
+});
+
 test("All: a colour taken from the kit goes to the ready ones, folded: to their line", async ({ page, context }) => {
   await watch(page);
   await account(context, { projects: [floss({ sources: { floss: "stash", beads: "kit" }, overrides: { "dmc:321": "kit" } })] });

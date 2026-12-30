@@ -65,6 +65,7 @@ export interface MaterialRow {
   lines: { key: string; dot: DotKind; text: string; title?: string }[];
   note?: Note;
   orders?: string;
+  /** How much is on its way, or how much to get. */
   stepper?: BuyStepper;
   bought?: RowButton;
   order?: RowButton;
@@ -101,6 +102,8 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
   const own = useOwnColours(lib);
   const [subFor, setSubFor] = useState<Need | null>(null);
   const [open, setOpen] = useState(false);
+  /** How much to get of a colour, where it isn't what is lacking: for the next Ordered or Bought, not saved. */
+  const [typed, setTyped] = useState<Record<string, number | undefined>>({});
   const project = pp.project, mode = pageMode(project.status);
   const thread = kind === "floss" ? "thread" : "bead";
   const lines: Line<Need>[] = kind === "floss" ? pp.threads : pp.beads;
@@ -141,9 +144,11 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
     const amount = filter === "buy" && mode !== "done" ? missingOf(l) : need;
     const inShop = shopAmount(unit, amount, e);
     const listed = wants.items?.get(wantId(ref));
-    const count = listed && listed.what !== "fabric" ? listed.n : shopCount(unit, l.short, e);
-    const get = (how: "buy" | "order") => () =>
-      orders.getColour(how, ref, thread, { [unit]: count }, () => t(how === "order" ? "orderedToast" : "boughtToast", { what: shop(unit, count), colour: label }), { id: project.id, short: l.short });
+    const count = typed[ref] ?? (listed && listed.what !== "fabric" ? listed.n : shopCount(unit, l.short, e));
+    const get = (how: "buy" | "order") => async () => {
+      const saved = await orders.getColour(how, ref, thread, { [unit]: count }, () => t(how === "order" ? "orderedToast" : "boughtToast", { what: shop(unit, count), colour: label }), { id: project.id, short: l.short });
+      if (saved) setTyped((all) => ({ ...all, [ref]: undefined }));
+    };
     const [orderedUnit, orderedN] = (Object.entries(stock?.ordered ?? {})[0] ?? []) as [WantUnit?, number?];
 
     const pickSource = (source: Source) => () => {
@@ -192,6 +197,8 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       stepper: acts && coming && orderedUnit && orderedN ? buying({
         n: orderedN, unit: orderedUnit, step: WANT_STEP[orderedUnit], label,
         onChange: (v) => void orders.change(ref, thread, orderedUnit, v, () => (v ? t("orderedToast", { what: shop(orderedUnit, v), colour: label }) : t("cancelledToast", { colour: label })), { id: project.id, want: l.want }),
+      }) : acts && !coming && l.short > 0 ? buying({
+        n: count, unit, step: WANT_STEP[unit], min: 1, label, onChange: (v) => setTyped((all) => ({ ...all, [ref]: v })),
       }) : undefined,
       receive: acts && coming && stock?.orderIds.length ? button(`receive:${n.ref}`, () => orders.receive(stock.orderIds, () => t("receivedToast", { colour: label }))) : undefined,
       bought: acts && !coming && l.short > 0 ? button(`buy:${n.ref}`, get("buy")) : undefined,

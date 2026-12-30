@@ -27,7 +27,7 @@ export interface GetThing {
 }
 
 /**
- * A row of what is to be got. buy — a project's Buy: how much, already ordered or bought; `state` way: it came; got: said, quiet ·
+ * A row of what is to be got. buy — a project's Buy: how much (`amount`, where it can be changed), already ordered or bought; `state` way: it came; got: said, quiet ·
  * all — the project's other things: only what state each is in, and ⋯ · order — the shopping list: how many (`amount`: a
  * `Stepper`, a `CutSelect`), and what is done next. `read`: nothing in it changes. A `<li>` of a list.
  */
@@ -35,7 +35,7 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
   view?: "buy" | "all" | "order";
   thing: GetThing;
   state?: "get" | "way" | "got";
-  /** buy: how much to get ("2 skeins"), and how much is needed ("12 m"). */
+  /** buy: how much to get ("2 skeins"), and how much is needed ("12 m"); under an `amount` both are what is needed. */
   need?: string;
   under?: string;
   /** all, order: what state it is in. */
@@ -76,7 +76,7 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
     </span>
   );
   const got = state === "got" && <StateCell kind="ok">{t("boughtState")}</StateCell>;
-  const look = cx(r.row, s[view], touch && s.touch, view === "buy" && state === "got" && s.got);
+  const look = cx(r.row, s[view], touch && s.touch);
   const own = { className: look, "data-row": true, "data-ref": dataRef, "data-testid": testId, "data-move": moveAs };
 
   if (view === "all") return touch
@@ -91,12 +91,14 @@ export function GetRow({ view = "buy", thing, state = "get", need, under, kind, 
         {sample}
         <span className={s.grow}>{words((need || under) && <span className={s.need}>{need && <b>{need}</b>} {under}</span>)}</span>
         {state === "way" ? answer || next : next}{got}
+        {amount && !read && <div className={s.whole}>{amount}</div>}
         {both && <div className={s.whole}>{answer || both}</div>}
       </li>
     ) : (
       <li {...own}>
         <span className={s.line}>{sample}{words()}</span>
-        <span className={r.amount}>{need && <b>{need}</b>}{under && <small>{under}</small>}</span>
+        {amount && !read ? <span className={cx(r.amount, s.count)}>{amount}{(need || under) && <small>{ts("needsLow", { a: [need, under].filter(Boolean).join(", ") })}</small>}</span>
+          : <span className={r.amount}>{need && <b>{need}</b>}{under && <small>{under}</small>}</span>}
         <span className={s.end}>{answer || <>{both}{next}{got}</>}</span>
       </li>
     );

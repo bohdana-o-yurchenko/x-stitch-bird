@@ -3743,7 +3743,8 @@ list*. A code pressed here, and in a project's *All* and *To buy*, is copied wit
 **A project's materials.** A **readiness strip** ("9 of 23 ready · 6 on its way · 8 short", the bar, chips **All** / **To
 buy**), one table per kind (Colour · Needs · From · State) and the **fabric as a card**. **From** is a chip with a menu:
 Kit · Stash · Replace with another colour… (the fabric's: Kit · Stash / To buy · got separately). **State** holds what to
-do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. *To buy* filters the same tables (column 2
+do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. In *To buy* every floss and bead row has the stepper
+in the amount's column, before it is ordered or bought too (what is lacking to begin with; more can be got to be sure), what is needed under it. *To buy* filters the same tables (column 2
 says what to buy, "Together ≈ N skeins", Copy / CSV). The project that got a short colour shows "also needed by «Fox»
 (№3)". Planning folds the ready colours into "▸ N ready colours"; stitching shows only what's still open under a compact
 strip. Once started, the materials sit under the progress, open while something is still to get (until closed by

@@ -1,6 +1,6 @@
 # Redesign — the boards of the canvas
 
-Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 346 boards (without "Open choices").
+Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 348 boards (without "Open choices").
 
 All of a board is under its name, in the main folder `/Users/bohdanayurchenko/WebstormProjects/bohdana-stitch/` (not in git, so not in a worktree):
 
@@ -224,11 +224,11 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [SourcePick](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SourcePick) | SourcePick | 198 × 40 |  | 3.4b |
 | [SourcePick-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SourcePick-states) | SourcePick, every state | 1240 × 230 |  | 3.4b |
 | [GetRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-GetRow) | GetRow | 760 × 60 |  | 3.7c |
-| [GetRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-GetRow-states) | GetRow, every state | 1648 × 3537 | 6 | 3.7c |
+| [GetRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-GetRow-states) | GetRow, every state | 1648 × 3751 | 6 | 3.7c |
 | [OrderButton](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-OrderButton) | OrderButton | 160 × 40 |  | 3.7c |
 | [OrderButton-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-OrderButton-states) | OrderButton, every state | 1760 × 427 | 2 | 3.7c |
 | [Group](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Group) | Group | 560 × 40 |  | 3.7a |
-| [Group-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Group-states) | Group, every state | 1760 × 1004 | 2 | 3.7a |
+| [Group-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Group-states) | Group, every state | 1760 × 1008 | 2 | 3.7a |
 | [LinkRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-LinkRow) | LinkRow | 340 × 60 |  | 3.7a |
 | [LinkRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-LinkRow-states) | LinkRow, every state | 1640 × 690 | 2 | 3.7a |
 | [PlanCard](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-PlanCard) | PlanCard | 400 × 153 |  | lane D |
@@ -311,7 +311,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [S2-finish-web-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-finish-web-parts) | PL13 · PL14 · PJ17 · web · A finished project: only what changes | 1784 × 1672 | 4 | B3 |
 | [S2-project-web-diary](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-web-diary) | PJ07 · web · Diary | 1440 × 1042 |  | B1 |
 | [S2-project-web-kitted](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-web-kitted) | PJ08 · web · Not started, everything is there: mark it as kitted | 1440 × 1042 |  | B1 |
-| [S2-project-phone-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-phone-parts) | PG02 · PJ01–PJ03 · PJ07–PJ09 · PJ13–PJ15 · phone · A project: only what changes | 2284 × 3537 | 6 | M2 |
+| [S2-project-phone-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-phone-parts) | PG02 · PJ01–PJ03 · PJ07–PJ09 · PJ13–PJ15 · phone · A project: only what changes | 2284 × 3662 | 6 | M2 |
 | [S2-project-web-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-web-parts) | PG02 · PJ01–PJ03 · PJ07–PJ09 · PJ13–PJ15 · web · A project: only what changes | 2544 × 6740 | 10 | B1 |
 | [S2-project-phone-sheets](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S2-project-phone-sheets) | PJ01 · PJ04–PJ05 · PJ07–PJ12 · PJ16 · PJ17 · PL14 · phone · A project: sheets | 2736 × 2060 | 4 | M2 |
 
@@ -457,3 +457,12 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | Board | What it shows | Size | Pieces | Built in |
 |---|---|---|---|---|
 | [Idea-stork-suite](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-stork-suite) | To choose · The suite: ten storks, large and small | 2080 × 3990 | 6 |  |
+
+## To choose: month, projects
+
+[The page on the canvas](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#page-922c5813b576)
+
+| Board | What it shows | Size | Pieces | Built in |
+|---|---|---|---|---|
+| [Idea-month](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-month) | To choose · My stats, a month in one screen | 6462 × 840 | 5 |  |
+| [Idea-pages-side](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Idea-pages-side) | To choose · Projects and My designs, the layout | 6462 × 1520 | 5 |  |
