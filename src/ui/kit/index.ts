@@ -44,7 +44,7 @@ export { Table, numClass, afterRowClass, type Column } from "./Table";
 export { Tree, type TreeNode } from "./Tree";
 export { GroupNav, type GroupName } from "./GroupNav";
 export { Placeholder } from "./Placeholder";
-export { Bird, type BirdKind } from "./Bird";
+export { Bird, type LargeBird, type SmallBird } from "./Bird";
 export { Logo } from "./Logo";
 export { Preview } from "./Preview";
 export { Swatch, unknownSwatchClass, type SwatchSize } from "./Swatch";

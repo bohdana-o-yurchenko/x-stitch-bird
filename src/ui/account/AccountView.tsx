@@ -29,7 +29,7 @@ export function AccountGone() {
   return (
     <div className={frame.page}>
       <main className={frame.main}>
-        <Placeholder heading="h1" art="look" title={t("deleted")} testId="account-deleted">
+        <Placeholder heading="h1" art="gone" title={t("deleted")} testId="account-deleted">
           <Link href="/" className={buttonClass({ variant: "primary" })}>{tg("home")}</Link>
         </Placeholder>
       </main>

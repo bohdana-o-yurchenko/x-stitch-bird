@@ -90,7 +90,7 @@ export function MaterialsView({ pp, canEdit, m, end, fabricLine, renderTable, re
         </div>
       )}
       {buying && p.status === "wish" && <Notice size="sm" testId="wish-note">{t("wishBuyHint")}</Notice>}
-      {m.nothing && <Placeholder art="sleep" className={cx(motion.fadeIn, motion.after)} testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
+      {m.nothing && <Placeholder art="done" className={cx(motion.fadeIn, motion.after)} testId="nothing-to-buy" title={t("allSetAllTitle")} hint={t("allSetHint")} />}
       {pp.fabric && (!buying || has.fabric) && (
         <div className={s.part}>
           <Group title={t("cat_fabric")} icon={SIGN.fabric} testId="project-fabric" tools={buying ? undefined : <SourceSwitch pp={pp} c="fabric" canEdit={canEdit} onSource={onSource} />}>

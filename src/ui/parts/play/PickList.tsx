@@ -16,6 +16,7 @@ export const PickListPlay = definePlay({
     search: flag(true),
     create: flag(),
     none: text("Нічого не знайдено"),
+    noneArt: choice<"noMatch" | "empty">({ noMatch: 1, empty: 1 }, "noMatch"),
     columns: flag(),
     toolsShown: flag(),
     follow: flag(),

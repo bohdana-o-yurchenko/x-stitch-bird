@@ -23,7 +23,7 @@ export function AccessView({ query, setQuery, list, retry, onSaved }: AccessVM) 
         </p>
         <SearchField label={tc("searchFor.people")} title={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="access-search" />
         <Async data={list?.rows ?? null} failed={!!list && !list.rows} onRetry={retry} errorTitle={t("failed")} size="md" waiting={<Waiting height={312} />}
-          isEmpty={(rows) => !rows.length} empty={<Placeholder size="sm" icon="me" title={t("none")} />}>
+          isEmpty={(rows) => !rows.length} empty={<Placeholder size="sm" art="noMatch" title={t("none")} />}>
           {(rows) => (
             <ul className={s.list}>
               {rows.map((a) => <AccountRow key={a.id} account={a} onSaved={() => onSaved(a.id)} />)}

@@ -17,3 +17,6 @@
 .r {
   stroke: var(--stork-red);
 }
+.g {
+  stroke: var(--accent);
+}

@@ -7,12 +7,14 @@ import { Waiting } from "./Spinner";
 
 /**
  * The one way to show something loaded (B65): while it comes, its kept place (`waiting`, as high as it will be —
- * nothing moves when it arrives; none: a list's); if it can't come, an error with Try again; if there's nothing, the empty placeholder; then the content,
+ * nothing moves when it arrives; none: a list's); if it can't come, an error with Try again (`offline`: it can't be reached); if there's nothing, the empty placeholder; then the content,
  * fading in. `data`: undefined / null while loading.
  */
-export function AsyncView<T>({ data, failed, fallback, onRetry, waiting = <Waiting />, errorTitle, errorHint, retryLabel, errorTestId, isEmpty, empty, size = "sm", className, children }: {
+export function AsyncView<T>({ data, failed, offline, fallback, onRetry, waiting = <Waiting />, errorTitle, errorHint, retryLabel, errorTestId, isEmpty, empty, size = "sm", className, children }: {
   data: T | null | undefined;
   failed?: boolean;
+  /** What failed is out of reach (the account's: projects, the stash), not broken: the error has the candle. */
+  offline?: boolean;
   /**
    * What still shows when it couldn't come (the catalogue without one's own colours, this browser's checks without the
    * account's): the error with Try again above, then the content of this.
@@ -35,7 +37,7 @@ export function AsyncView<T>({ data, failed, fallback, onRetry, waiting = <Waiti
   if (data === null || data === undefined) {
     if (!failed) return <div className={className} aria-busy="true">{waiting}</div>;
     const error = (
-      <Placeholder kind="error" size={size} title={errorTitle ?? ""} hint={errorHint} className={motion.fadeIn} testId={errorTestId}>
+      <Placeholder kind="error" size={size} art={offline ? "offline" : "failed"} title={errorTitle ?? ""} hint={errorHint} className={motion.fadeIn} testId={errorTestId}>
         {onRetry && <Button size={size} icon="retry" onClick={onRetry} testId="retry">{retryLabel}</Button>}
       </Placeholder>
     );

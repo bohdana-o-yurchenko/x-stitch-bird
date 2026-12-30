@@ -51,7 +51,7 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
   return (
     <div className={s.split}>
       <div className={s.splitList}>{rows}</div>
-      <div className={s.splitDetail}>{selected ? <ProjectView id={selected} embedded /> : <Placeholder size="sm" icon="list" title={t("pickProject")} />}</div>
+      <div className={s.splitDetail}>{selected ? <ProjectView id={selected} embedded /> : <Placeholder size="sm" art="choose" title={t("pickProject")} />}</div>
     </div>
   );
 }

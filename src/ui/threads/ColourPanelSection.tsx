@@ -14,7 +14,7 @@ export function ColourPanelSection({ kind, list, panel, edits }: { kind: "thread
   const { setEditing, remove } = edits;
   return (
     <>
-      {wide && !pickedItem && <EmptyPanel round={kind === "bead"} />}
+      {wide && !pickedItem && <EmptyPanel />}
       {panelShown && pickedItem && (
         <ColourCard
           item={pickedItem}

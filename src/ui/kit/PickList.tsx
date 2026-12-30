@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
+import { Bird } from "./Bird";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
 import { MatchMeter } from "./MatchMeter";
@@ -39,7 +40,7 @@ export interface PickRow {
  * part by the caller (`useWindowed`): `list` takes its ref and its padding, the rows are of one height
  * then, and it scrolls in itself (`className`: how high).
  */
-export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "plain", size = "md", columns, toolsShown, search, create, none, list, className, testId }: {
+export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "plain", size = "md", columns, toolsShown, search, create, none, noneArt = "noMatch", list, className, testId }: {
   label: string;
   rows: readonly PickRow[];
   chosen?: string | null;
@@ -59,6 +60,8 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
   create?: { label: string; onPick: () => void };
   /** Said when there are no rows. */
   none?: ReactNode;
+  /** "empty": there is nothing in it yet (a brand with no colours), not a search without a result. */
+  noneArt?: "noMatch" | "empty";
   list?: { ref: Ref<HTMLDivElement>; style?: CSSProperties };
   className?: string;
   testId?: string;
@@ -108,7 +111,7 @@ export function PickList({ label, rows, chosen, onPick, onOpen, follow, look = "
           );
         })}
       </div>
-      {!rows.length && !create && none && <div className={s.none}><span className={s.sign}><Icon name="search" /></span><span>{none}</span></div>}
+      {!rows.length && !create && none && <div className={s.none}><Bird size="sm" kind={noneArt} /><div>{none}</div></div>}
       {create && <button type="button" className={cx(s.row, s.create)} onClick={create.onPick}><Icon name="plus" /><span className={s.words}>{create.label}</span></button>}
     </div>
   );

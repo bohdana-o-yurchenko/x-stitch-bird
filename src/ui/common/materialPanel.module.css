@@ -26,19 +26,6 @@
 .low {
   height: 96px;
 }
-.none + .name {
-  margin-top: 16px;
-}
-.none {
-  background: var(--fill);
-  box-shadow: none;
-}
-.round {
-  width: 96px;
-  height: 96px;
-  margin: 0 auto;
-  border-radius: 50%;
-}
 .picture {
   display: grid;
   place-items: center;

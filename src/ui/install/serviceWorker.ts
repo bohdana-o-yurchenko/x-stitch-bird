@@ -4,7 +4,7 @@ import { CACHE_PREFIX, THUMBS_CACHE } from "@/core/storageKey";
 import { INBOX_DB, INBOX_MAX_AGE, INBOX_STORE } from "@/core/inbox/inbox";
 import { routing } from "@/i18n/routing";
 import type { Look } from "@/core/looks";
-import { BIRDS } from "@/ui/kit/birds";
+import { BIRDS, birdPath, birdSize } from "@/ui/kit/birds";
 import { LOOK_BOOT_SCRIPT } from "@/ui/theme/appTheme";
 
 /*
@@ -72,12 +72,11 @@ export const OFFLINE_LOOKS: Record<Look, readonly [bg: string, ink: string, mute
   "900-dark": ["#1f140e", "#f6ede9", "#cbbab0"],
 };
 
-/** The stork with the torn thread, sewn (kit Bird): white, its edge, black, red — a cross of each colour as one path. */
+/** The stork with the candle, sewn as kit Bird does: white, its edge, black, red (it has nothing of the accent) — the crosses of a colour as one path. */
 function offlineStork(): string {
-  const rows = BIRDS.torn, n = rows.length;
-  const crosses = (of: string) => rows.flatMap((row, y) => [...row].map((c, x) => (c === of ? `M${x}.19 ${y}.19l.62 .62m0 -.62l-.62 .62` : ""))).join("");
-  const paths = (["w", "e", "k", "r"] as const).map((c) => `<path class="${c}" d="${crosses(c)}"/>`).join("");
-  return `<svg viewBox="0 0 ${n * 1.2} ${n}" width="168" height="${Math.round((168 * n) / 36)}" aria-hidden="true" data-bird="torn">${paths}</svg>`;
+  const rows = BIRDS.md.offline, { across, down } = birdSize(rows);
+  const paths = (["w", "e", "k", "r"] as const).map((c) => `<path class="${c}" d="${birdPath(rows, c)}"/>`).join("");
+  return `<svg viewBox="0 0 ${across} ${down}" width="${Math.round(across * 3.7)}" height="${Math.round(down * 3.7)}" aria-hidden="true" data-bird="offline">${paths}</svg>`;
 }
 
 /** What is in that page's head: the looks' grounds, and the chosen one set before it's painted (as the app does). */
@@ -87,7 +86,7 @@ function offlineHead(): string {
     + Object.entries(OFFLINE_LOOKS).map(([look, colours]) => `[data-theme="${look}"]{${vars(colours)}}`).join("")
     + `[data-theme$="-dark"]{--e:#fffdf6;--k:#0f0c18;--r:#f0525f}`
     + "body{font:15px/1.36 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;background:var(--bg);color:var(--ink);text-align:center}"
-    + "main{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px}h1{margin:4px 0 0;font-size:19px}p{max-width:47ch;margin:0;color:var(--muted)}"
+    + "main{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px}h1{margin:16px 0 0;font-size:19px}p{max-width:47ch;margin:0;color:var(--muted)}"
     + "svg{fill:none;stroke-width:.34;stroke-linecap:round}.w{stroke:var(--w)}.e{stroke:var(--e)}.k{stroke:var(--k)}.r{stroke:var(--r)}";
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><script>${LOOK_BOOT_SCRIPT}</script>`;
 }

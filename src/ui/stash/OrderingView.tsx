@@ -35,7 +35,7 @@ export function OrderingView({ vm, canEdit, closed }: {
   const tc = useTranslations("common");
   const perColour = new Map<string, number>();
   for (const r of vm.rows) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
-  if (!vm.rows.length) return <Placeholder art="sleep" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
+  if (!vm.rows.length) return <Placeholder art="done" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
   const section = (id: "todo" | "way", count: number) => {
     const rows = vm.rows.filter((r) => r.section === id);
     return (

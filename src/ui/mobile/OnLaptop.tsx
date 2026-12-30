@@ -14,7 +14,7 @@ export function OnLaptop() {
   const t = useTranslations("mobile");
   return (
     <main className={s.page}>
-      <Placeholder heading="h1" art="look" title={t("onLaptopTitle")} hint={t("onLaptopBody")} testId="on-laptop">
+      <Placeholder heading="h1" art="laptop" title={t("onLaptopTitle")} hint={t("onLaptopBody")} testId="on-laptop">
         <Link href={hrefOf("projects")} className={buttonClass({ variant: "primary" })}>{t("toProjects")}</Link>
       </Placeholder>
     </main>

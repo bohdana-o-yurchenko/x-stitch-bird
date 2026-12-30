@@ -23,6 +23,7 @@ export function PickListExample() {
     <SampleBoard items={[
       { name: "Open, one chosen", width: 320, draw: <Live look="menu" rows={COLOURS} start="310" testId="live-pick" /> },
       { name: "Nothing found", width: 320, draw: <Live look="menu" rows={COLOURS} q="9999" /> },
+      { name: "Nothing in it yet", width: 240, draw: <PickList size="sm" label="Кольори" onPick={() => {}} rows={[]} none="У цьому бренді ще немає кольорів" noneArt="empty" /> },
       { name: "A new brand", width: 320, draw: <Live look="menu" rows={[]} q="Gamma" make label="Бренди" /> },
       { name: "Designs", width: 320, draw: <PickList look="menu" label="Дизайни" onPick={() => {}} rows={[{ id: "1", code: "Лелеки над озером", picture: PICTURE, note: "24 кольори" }, { id: "2", code: "Човен", picture: PICTURE, note: "18 кольорів" }]} /> },
       { name: "Touch: the same list in a sheet", width: 380, draw: <Live look="menu" size="lg" rows={COLOURS} start="310" /> },

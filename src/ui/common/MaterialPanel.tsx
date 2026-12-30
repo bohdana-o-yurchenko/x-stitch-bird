@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { cx, Disclosure, IconButton, Modal, MoreMenu, Tag, unknownSwatchClass, useDevice, type MenuItem } from "../kit";
+import { cx, Disclosure, IconButton, Modal, MoreMenu, Placeholder, Tag, unknownSwatchClass, useDevice, type MenuItem } from "../kit";
 import { useChoice } from "../hooks/useChoice";
 import { CopyCode } from "./CopyCode";
 import { PanelPart, PanelParts, SidePanel } from "./SidePanel";
@@ -98,14 +98,12 @@ export function MaterialPanel({ sheet, label, bodyKey, onClose, testId, hex, unk
 }
 
 /** Its column while there's nothing to show: its place stays, so the page keeps its shape. */
-export function EmptyPanel({ round }: { round?: boolean }) {
+export function EmptyPanel() {
   const t = useTranslations("threadsPage");
   return (
     <SidePanel side="right" label={t("panelEmpty")} testId="panel-empty">
       <PanelPart>
-        <div className={cx(s.sample, s.none, round && s.round)} aria-hidden />
-        <p className={s.name}><b>{t("panelEmpty")}</b></p>
-        <p className={s.facts}>{t("panelEmptyHint")}</p>
+        <Placeholder size="sm" art="choose" title={t("panelEmpty")} hint={t("panelEmptyHint")} />
       </PanelPart>
     </SidePanel>
   );

@@ -68,7 +68,7 @@ export function StitchesView({
           <Async data={reading ? null : shown} waiting={<Waiting height={616} label={t("reading")} />}
             isEmpty={(l) => !l.length}
             empty={
-              <Placeholder size="sm" icon={none ? "stitch" : undefined} title={none ?? tt("noMatch")} hint={none ? undefined : tt("noMatchHint")} testId="list-empty">
+              <Placeholder size="sm" art={none ? "empty" : "noMatch"} title={none ?? tt("noMatch")} hint={none ? undefined : tt("noMatchHint")} testId="list-empty">
                 {!none && (onlyMine || onlyUsed) && <Button onClick={() => { setQuery(""); setOnlyMine(false); setOnlyUsed(false); }}>{tt("clearFilters")}</Button>}
               </Placeholder>
             }>

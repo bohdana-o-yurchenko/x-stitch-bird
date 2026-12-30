@@ -1,10 +1,15 @@
 "use client";
 
-import { Bird, type BirdKind } from "../../kit";
+import { Bird, type LargeBird, type SmallBird } from "../../kit";
 import { choice, definePlay, number } from "./play";
 
 export const BirdPlay = definePlay({
   height: 320,
-  knobs: { kind: choice<BirdKind>({ twig: 1, key: 1, look: 1, torn: 1, sleep: 1, gift: 1 }, "twig"), size: number(120, { min: 32, max: 260, step: 4 }) },
-  draw: (v) => <Bird {...v} />,
+  knobs: {
+    size: choice<"sm" | "md">({ sm: 1, md: 1 }, "md"),
+    kind: choice<LargeBird>({ empty: 1, offline: 1, failed: 1, gone: 1, done: 1, choose: 1, signIn: 1, mail: 1, laptop: 1, gift: 1 }, "empty"),
+    small: choice<SmallBird>({ empty: 1, noMatch: 1, offline: 1, failed: 1, gone: 1, done: 1, choose: 1, signIn: 1 }, "empty"),
+    cross: number(0, { min: 0, max: 6, step: 1 }),
+  },
+  draw: ({ size, kind, small, cross }) => size === "sm" ? <Bird size="sm" kind={small} cross={cross || undefined} /> : <Bird kind={kind} cross={cross || undefined} />,
 });

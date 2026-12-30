@@ -23,7 +23,7 @@ function pageLook(): ShareLook {
   return {
     colours: shareColours(root.dataset.theme, read),
     fonts: { sans: getComputedStyle(document.body).fontFamily || "system-ui, sans-serif" },
-    stork: { rows: BIRDS.twig, colours: storkColours(root.dataset.theme, read) },
+    stork: { rows: BIRDS.md.empty, colours: storkColours(root.dataset.theme, read) },
   };
 }
 

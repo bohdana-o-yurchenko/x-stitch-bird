@@ -984,15 +984,17 @@ test.describe("Spinner", () => {
 });
 
 test.describe("Placeholder", () => {
-  test("a page's has a stork, a panel's a sign; an error is said at once; its button is under the words", async ({ page }) => {
+  test("a page's has a large stork, a panel's a small one, never a plain sign; an error is said at once; its button is under the words", async ({ page }) => {
     const part = await openPart(page, "Placeholder");
     const full = sample(part, "Couldn’t load");
-    await expect(full.locator("[data-bird=torn]")).toBeVisible();
+    await expect(full.locator("[data-bird=failed][data-size=md]")).toBeVisible();
     await expect(full.getByRole("alert")).toContainText("Не вдалося завантажити");
     await expect(full.getByRole("heading", { level: 2 })).toHaveText("Не вдалося завантажити");
     const small = sample(part, "Inside a panel");
-    await expect(small.locator("[data-bird]")).toHaveCount(0);
+    await expect(small.locator("[data-bird=choose][data-size=sm]")).toBeVisible();
     await expect(small.locator("svg")).toHaveCount(1);
+    await expect(sample(part, "Can’t be reached").locator("[data-bird=offline][data-size=md]")).toBeVisible();
+    await expect(sample(part, "Inside a panel, can’t be reached").locator("[data-bird=offline][data-size=sm]")).toBeVisible();
     await expect(sample(part, "Trying again").getByRole("button")).toBeDisabled();
   });
 });

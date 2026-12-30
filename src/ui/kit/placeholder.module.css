@@ -19,8 +19,11 @@
   color: var(--muted);
   font: var(--type-body);
 }
+/* a small window: the bird gets smaller with it, never wider than its place */
 .art {
-  margin-bottom: 4px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: var(--space-4);
 }
 .actions {
   display: flex;
@@ -36,14 +39,4 @@
   font: var(--type-body);
   font-weight: 600;
   letter-spacing: 0;
-}
-.sign {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  background: var(--sel);
-  color: var(--accent);
 }

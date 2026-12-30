@@ -4,8 +4,7 @@ import type { ShareLook } from "./types";
 
 /** Draws it sewn in crosses, as `kit/Bird` does: `h` high, in the middle of a width. */
 export function stork(g: CanvasRenderingContext2D, { rows, colours }: ShareLook["stork"], x: number, y: number, width: number, h: number) {
-  // the sewing's own proportions: as wide as 1.2 of its height, the bird a little to the left in it
-  const cell = h / rows.length, left = x + (width - h * 1.2) / 2;
+  const cell = h / rows.length, left = x + (width - cell * Math.max(...rows.map((r) => r.length))) / 2;
   g.save();
   g.translate(left, y);
   g.scale(cell, cell);

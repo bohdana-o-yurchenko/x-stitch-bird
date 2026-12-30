@@ -64,7 +64,7 @@ export function StatsView({ range, setRange, from, setFrom, to, setTo, whos, who
               { value: n(rows.length), label: t("features") },
             ]} />
             {rows.length === 0 ? (
-              <Placeholder size="sm" icon="stats" title={t("empty")} />
+              <Placeholder size="sm" title={t("empty")} />
             ) : (
               <Table className={s.table} stickyHead hover testId="stats-table"
                 columns={[head("feature", t("feature"), false), head("clicks", t("clicks")), head("keys", t("keys")), head("total", t("total")), { className: s.barCol, decorative: true, label: <span className={s.legend}><span><i />{t("clicks")}</span><span><i className={s.keys} />{t("keys")}</span></span> }]}>

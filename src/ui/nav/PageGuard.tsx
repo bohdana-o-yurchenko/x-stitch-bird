@@ -9,7 +9,7 @@ import { NotFound } from "../common/NotFound";
 
 import { frame } from "../common/pageFrame";
 import { useHomePath, useVisitor } from "./useVisitor";
-import { type BirdKind, Button, buttonClass, Icon, Placeholder } from "../kit";
+import { Button, buttonClass, Icon, type LargeBird, Placeholder } from "../kit";
 import s from "./pageGuard.module.css";
 
 const Hold = createContext<() => void>(() => {});
@@ -57,7 +57,7 @@ function Patient({ children }: { children: React.ReactNode }) {
   }, []);
   if (!late) return children;
   return (
-    <Instead testId="account-unreachable" art="torn" title={t("unreachableTitle")} body={t("unreachableBody")}>
+    <Instead testId="account-unreachable" art="offline" title={t("unreachableTitle")} body={t("unreachableBody")}>
       <Button icon="retry" onClick={() => window.location.reload()}>{t("reload")}</Button>
     </Instead>
   );
@@ -67,7 +67,7 @@ function Patient({ children }: { children: React.ReactNode }) {
 export function SignInFirst({ title, body, onSignIn }: { title: string; body: string; onSignIn: () => void }) {
   const t = useTranslations("guard");
   return (
-    <Instead testId="sign-in-first" art="key" title={title} body={body}>
+    <Instead testId="sign-in-first" art="signIn" title={title} body={body}>
       <Button variant="primary" onClick={onSignIn}>{t("signIn")}</Button>
     </Instead>
   );
@@ -78,7 +78,7 @@ export function NotForYou({ role, title, body }: { role: "design" | "stitch"; ti
   const t = useTranslations("guard");
   const mainPage = useHomePath();
   return (
-    <Instead testId="not-for-you" art="key" title={title ?? t(`${role}Title`)} body={body ?? t(`${role}Body`)}>
+    <Instead testId="not-for-you" art="signIn" title={title ?? t(`${role}Title`)} body={body ?? t(`${role}Body`)}>
       <div className={s.ways}>
         <Link href={mainPage} className={buttonClass({ variant: "primary" })}>{t("home")}</Link>
         <Link href="/support" className={buttonClass()}><Icon name="mail" />{t("writeToUs")}</Link>
@@ -87,7 +87,7 @@ export function NotForYou({ role, title, body }: { role: "design" | "stitch"; ti
   );
 }
 
-function Instead({ testId, art, title, body, children }: { testId: string; art: BirdKind; title: string; body: string; children: React.ReactNode }) {
+function Instead({ testId, art, title, body, children }: { testId: string; art: LargeBird; title: string; body: string; children: React.ReactNode }) {
   return (
     <div className={frame.page}>
       <main className={frame.main}>

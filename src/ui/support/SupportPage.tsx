@@ -15,7 +15,7 @@ export function SupportPage({ locale }: { locale: string }) {
               <p>{p.intro}</p>
               <a className={buttonClass({ variant: "primary" })} href={supportMail(locale)} data-testid="support-mail"><Icon name="mail" />{p.write}</a>
             </div>
-            <Bird kind="gift" size={112} className={s.bird} />
+            <Bird kind="gift" cross={3.1} className={s.bird} />
           </div>
           <Card section icon="list" title={p.helps} className={s.helps}>
             <ul className={s.list}>{p.helpList.map((t) => <li key={t}><Icon name="check" />{t}</li>)}</ul>

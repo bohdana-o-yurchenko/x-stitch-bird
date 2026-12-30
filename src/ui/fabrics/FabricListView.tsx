@@ -62,7 +62,7 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
         {() => (
           <>
       {!shopping && (own || failed) && !shown.length && (
-        <Placeholder size="sm" icon={ownOnly && own && !own.length ? "cloth" : undefined} testId="list-empty"
+        <Placeholder size="sm" art={ownOnly && own && !own.length ? "empty" : "noMatch"} testId="list-empty"
           title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
           hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
           <div className={frame.emptyButtons}>

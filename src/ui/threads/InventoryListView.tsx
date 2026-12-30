@@ -45,7 +45,7 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
         {() => (
           <>
       {!shopping && (threads || failed) && !shown.length && !(byPatterns && !uses) && (
-        <Placeholder size="sm" icon={ownOnly && threads && !mine.length ? (kind === "thread" ? "spool" : "bead") : undefined} testId="list-empty"
+        <Placeholder size="sm" art={ownOnly && threads && !mine.length ? "empty" : "noMatch"} testId="list-empty"
           title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
           hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
           <div className={frame.emptyButtons}>

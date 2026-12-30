@@ -44,11 +44,11 @@ export function DesignPickView({ lib, pick, picked, onPick, onOpen, loading, fai
       className={s.pick} waiting={picker([], <Waiting height={240} />, true)}>
       {(shown) => picker(shown, pick.query
         ? (
-          <Placeholder size="sm" icon="search" title={t("noMatch")} hint={t("pickNoMatchHint")}>
+          <Placeholder size="sm" art="noMatch" title={t("noMatch")} hint={t("pickNoMatchHint")}>
             <Button onClick={() => pick.setQuery("")}>{t("clearFilters")}</Button>
           </Placeholder>
         )
-        : <Placeholder size="sm" icon="grid" title={t("noPatterns")} />)}
+        : <Placeholder size="sm" title={t("noPatterns")} />)}
     </Async>
   );
 }

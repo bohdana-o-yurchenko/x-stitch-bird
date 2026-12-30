@@ -68,7 +68,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
       </div>
       {threadForm}
       <div ref={list} className={s.rows}>
-        <PickList size="sm" columns label={label(brand)} chosen={selected} onPick={(id) => pick(id)}
+        <PickList size="sm" columns label={label(brand)} chosen={selected} onPick={(id) => pick(id)} noneArt={!query && !builtIn ? "empty" : "noMatch"}
           none={!query && !builtIn ? (inOrganizer ? t("emptyOrganizer") : t(bead ? "emptyBeadBrand" : "emptyBrand", { brand: label(brand) })) : (
             <>
               {t("nothing")}
