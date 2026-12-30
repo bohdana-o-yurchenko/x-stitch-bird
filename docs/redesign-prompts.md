@@ -274,6 +274,7 @@ Added 2026-12-29. The person clicked through phase 4 and found bugs, missing thi
 All of it is one list, [redesign-findings.md](redesign-findings.md): the person adds to part 1 at any time until 4b.1 starts.
 
 **4b.1 One list**
+DONE 
 ```text
 Make one list of everything to fix, in part 3 of docs/redesign-findings.md. Fix nothing yet.
 - Sources: parts 1 and 2 of that file; docs/redesign-pictures/phase4/questions.md; every comment on the canvas (artifact
@@ -287,6 +288,7 @@ Then stop: the person approves the list and says what is left out or goes to BAC
 ```
 
 **4b.2 On the canvas first**
+DONE 
 ```text
 Draw what the list marks as redesign, and only that. Minor changes: the same system, parts and tokens (DESIGN.md), no new elements without a yes.
 Change the part, then the boards that show it; every state, laptop and touch, 937 light and 550 dark. Where there is a real choice: two variants side by side, with your pick.
@@ -295,6 +297,7 @@ Stop: the person approves the boards. Nothing of this kind is built before that.
 ```
 
 **4b.3 Build it** (the keeper's prompt of phase 4, agents only for the pages)
+DONE with couple minor design issues to be fixed before the phase 5 kicks off 
 ```text
 Build the approved list, in this order:
 1. Global: tokens, ui/kit, ui/common. The keeper, alone, one commit each, with its state on /dev/parts and its test. A part is fixed for laptop and touch at once.

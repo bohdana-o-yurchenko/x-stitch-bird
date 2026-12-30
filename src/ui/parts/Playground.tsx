@@ -37,12 +37,11 @@ function Stage({ name, play }: { name: string; play: Play }) {
   const { width, ...own } = boxed ? values : { width: undefined, ...values };
   return (
     <div className={s.play} data-testid={`play-${name}`}>
-      <p className={s.playTitle}>Try it</p>
+      <h3 className={s.title}>Try it <span className={`${s.quiet} ${s.onlyShows}`}>It only shows something, there is nothing in it to press{knobs.length > 0 && ": its settings change it"}</span></h3>
       <div className={s.stage} style={{ minHeight: play.height ?? 120, contain: play.contain ? "layout" : undefined }}>
         <div style={{ width: width as number | undefined, maxWidth: "100%" }}>{play.draw(boxed ? own : values, set)}</div>
       </div>
       <div className={s.knobs}>
-        {!knobs.length && <span className={s.quiet}>Nothing to set</span>}
         {knobs.map(([n, k]) => (
           <div key={n} data-testid={`knob-${n}`}>
             <KnobInput name={n} knob={k} value={values[n]} set={(v) => set({ [n]: v })} />

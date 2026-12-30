@@ -126,6 +126,7 @@ for (const look of LOOKS) {
     await page.locator("[data-kind='bead']").click();
     await openBrands(page);
     await page.locator("[data-brand='Preciosa']").click();
+    await openBrands(page);
     await shot(page, `R2-finishes${dark}`);
     if (dark) return;
     await page.keyboard.press("Escape");

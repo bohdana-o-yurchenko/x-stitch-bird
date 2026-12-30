@@ -1,65 +1,30 @@
 "use client";
 
-import { Fragment, memo, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import parts from "../parts.json";
+import { Answers } from "./Answers";
 import { EXAMPLES } from "./examples";
-import { LEVELS, ORDER } from "./groups";
 import { Playground } from "./Playground";
 import { usePosedStyles } from "./poses";
 import s from "./parts.module.css";
 
-const state = parts as Record<string, string>;
-/** What isn't shown yet, by what it waits for. */
-const waiting = Object.entries(Object.groupBy(Object.keys(state).filter((n) => !EXAMPLES[n]), (n) => state[n]!)).sort(([a], [b]) => a.localeCompare(b));
-
-function Part({ name, play }: { name: string; play: boolean }) {
-  const Example = EXAMPLES[name]!;
-  return (
-    <div data-part={name}>
-      <section className={s.part} data-testid={`part-${name}`} aria-label={name}>
-        <h2 className={s.title} aria-level={4}>{name} <span className={s.quiet}>{state[name]}</span></h2>
-        <Example />
-      </section>
-      {play && <Playground name={name} />}
-    </div>
-  );
-}
-
-/**
- * The parts themselves: one, or all of them by level and group and the names of those that aren't here yet. Drawn again
- * only when asked for something else: not at every part the contents mark while one scrolls.
- */
-export const PartsBoard = memo(function PartsBoard({ part, bare, play }: { part: string | null; bare: boolean; play: boolean }) {
+/** One part: with `play` its playground first; then all its states (alone: the tests' pictures). */
+export function PartsBoard({ part, play }: { part: string; play: boolean }) {
   const box = useRef<HTMLDivElement>(null);
+  const Example = EXAMPLES[part]!;
   usePosedStyles();
   // the states are held from here on: the tests wait for it
   useEffect(() => box.current!.setAttribute("data-ready", ""), []);
+  const name = <>{part} <span className={s.quiet}>{(parts as Record<string, string>)[part]}</span></>;
+  const states = (
+    <section className={s.part} data-testid={`part-${part}`} aria-label={part}>
+      {play ? <h3 className={s.title}>Every state <span className={s.quiet}>Hover, focus and the like are held still, to look at</span></h3> : <h2 className={s.title} aria-level={4}>{name}</h2>}
+      <Example />
+    </section>
+  );
   return (
     <div ref={box} data-testid="parts">
-      {part
-        ? ORDER.includes(part) && <Part name={part} play={play} />
-        : LEVELS.map((level) => (
-          <Fragment key={level.title}>
-            {!bare && (
-              <header className={s.levelHead}>
-                <h2 className={s.level}>{level.title}</h2>
-                <p className={s.line}>{level.line}</p>
-              </header>
-            )}
-            {level.groups.map((g) => (
-              <Fragment key={g.title}>
-                {!bare && <h3 className={s.group}>{g.title}</h3>}
-                {g.parts.map((name) => <Part key={name} name={name} play={play} />)}
-              </Fragment>
-            ))}
-          </Fragment>
-        ))}
-      {!part && waiting.map(([what, names]) => (
-        <section key={what} className={s.part}>
-          <h2 className={s.title}>{what} <span className={s.quiet}>{names!.length}</span></h2>
-          <p className={s.names}>{names!.join(" · ")}</p>
-        </section>
-      ))}
+      {play ? <Answers key={part}><h2 className={s.partName}>{name}</h2><Playground name={part} />{states}</Answers> : states}
     </div>
   );
-});
+}

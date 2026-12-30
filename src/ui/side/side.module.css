@@ -129,8 +129,8 @@
   padding: 0 var(--space-4) var(--space-2);
 }
 .keySearch {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 100px;
 }
 .keyTools > :has(> [role="combobox"]) {
   flex: none;

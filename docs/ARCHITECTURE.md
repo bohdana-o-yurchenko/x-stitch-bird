@@ -129,7 +129,7 @@ single-file app: don't edit it. Unit tests sit beside the file they test.
 | `ui/guide/`, `ui/tips/`, `ui/help/`, `ui/readerCheck/`, `ui/landing/`, `ui/privacy/`, `ui/support/` | tours, tips, help and the plain pages |
 | `ui/install/`, `ui/theme/`, `ui/i18n/` | service workers and manifest; themes; labels into words |
 | `ui/kit/`, `ui/common/`, `ui/hooks/`, `ui/mobile/` | §14 |
-| `ui/parts/` | `/dev/parts`: the shared parts in all their states and looks, grouped (`groups.ts`), each with a playground (`play/`); only in `next dev` and test builds (`page.dev.tsx`, `next.config.ts`) |
+| `ui/parts/` | `/dev/parts`: the shared parts, one at a time (never all at once: it was too slow), grouped (`groups.ts`): a playground (`play/`), then every state (`examples/`); only in `next dev` and test builds (`page.dev.tsx`, `next.config.ts`) |
 
 ---
 

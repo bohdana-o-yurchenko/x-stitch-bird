@@ -221,8 +221,6 @@ export async function openBrands(page: Page) {
 export async function pickBrand(page: Page, brand: string) {
   const menu = await openBrands(page);
   await menu.locator(`[data-brand="${brand}"]`).click();
-  // a brand with series keeps it open, for one of them
-  if ((await page.getByTestId("brand-button").getAttribute("aria-expanded")) === "true") await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
 }
 

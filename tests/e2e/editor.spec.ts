@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
 import { cellPoint, dragCells, editorState, fileAction, gridPoint, loadFixture, openAppMenu, openEditor, pretendSignedIn, saveFile, settled, fixtureDataUrl, menuAction, addFloss, fulls, count, stitched, openBrands, choose, expectChosen } from "./helpers";
 
@@ -1029,6 +1029,10 @@ test("a long key can be searched, sorted and grouped by type; a short one stays 
   await loadFixture(page, "1.json");
   const tools = page.getByTestId("key-tools");
   await expect(tools).toBeVisible();
+  // the search takes all the room the sorting and the grouping leave
+  const at = async (l: Locator) => (await l.boundingBox())!;
+  const field = await at(tools.getByRole("searchbox").locator("..")), sorting = await at(tools.getByRole("combobox").locator(".."));
+  expect(sorting.x - (field.x + field.width)).toBeLessThanOrEqual(9);
   // grouped by type, in the order of the key form
   await expect(page.locator("[data-key-group]").first()).toHaveAttribute("data-key-group", "thread");
   const total = await page.locator("[data-entry]").count();
@@ -1574,6 +1578,7 @@ test("bead brands: Mill Hill and Preciosa in the brand menu, a finish filter, yo
   let menu = await openBrands(page);
   await expect(menu.locator("[data-brand]")).toHaveText([/^Mill Hill/, /^Preciosa/]);
   await menu.locator('[data-brand="Preciosa"]').click();
+  menu = await openBrands(page);
   await menu.locator('[data-series="Opaque - Matt"]').click();
   await expect(page.locator("[data-id='preciosa:13600/33139001']")).toBeVisible();
   await expect(page.locator("[data-id='preciosa:13600']")).toHaveCount(0);

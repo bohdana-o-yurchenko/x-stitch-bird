@@ -19,7 +19,7 @@ export interface DesignBrand {
 
 /**
  * The brand and the series, one control beside the search: a press opens the design's brands as on Floss and Beads, the open
- * one's series under it. A brand takes all of it and unfolds (pressed again: its series is off), a series closes the list. A
+ * one's series under it. A brand takes all of it (pressed again: its series is off), a series only that; both close the list. A
  * brand the key doesn't use can be taken out, another added from the list or typed new (SPEC §15.31). `only`: the design
  * has one brand, so its series alone.
  */
@@ -52,15 +52,15 @@ export function BrandMenu({ row, brand, series, only, brands, otherBrands, examp
     close();
     onAdd(b);
   };
-  const pick = (b: string, x: string | null, done: boolean) => {
-    if (done) close();
+  const pick = (b: string, x: string | null) => {
+    close();
     onPick(b, x);
   };
   const all = t(brand === "Preciosa" ? "allFinishes" : "allSeries");
   const says = only ? (series ?? all) : series ? `${label(brand)} · ${series}` : label(brand);
-  const branches = (b: DesignBrand): TreeNode[] => b.series.map(([x, count]) => ({ key: x, label: x, count, current: b.brand === brand && series === x, onSelect: () => pick(b.brand, x, true), data: { "data-series": x } }));
+  const branches = (b: DesignBrand): TreeNode[] => b.series.map(([x, count]) => ({ key: x, label: x, count, current: b.brand === brand && series === x, onSelect: () => pick(b.brand, x), data: { "data-series": x } }));
   const nodes: TreeNode[] = only
-    ? brands.filter((b) => b.brand === brand).flatMap((b) => [{ key: "", label: all, count: b.count, current: !series, onSelect: () => pick(brand, null, true) }, ...branches(b)])
+    ? brands.filter((b) => b.brand === brand).flatMap((b) => [{ key: "", label: all, count: b.count, current: !series, onSelect: () => pick(brand, null) }, ...branches(b)])
     : brands.map((b) => ({
         key: b.brand,
         label: label(b.brand),
@@ -68,7 +68,7 @@ export function BrandMenu({ row, brand, series, only, brands, otherBrands, examp
         count: b.count,
         current: b.brand === brand && !series,
         open: b.brand === brand,
-        onSelect: () => pick(b.brand, null, !b.series.length),
+        onSelect: () => pick(b.brand, null),
         branches: branches(b),
         branchesLabel: label(b.brand),
         drop: b.removable ? { label: t("removeBrand", { brand: b.brand }), onClick: () => onRemove(b.brand) } : undefined,

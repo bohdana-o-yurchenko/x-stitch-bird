@@ -14,7 +14,7 @@ const colours = (page: Page) => page.getByTestId("key-form").getByRole("listbox"
 test.describe("the editor's pickers", () => {
   test.beforeEach(async ({ page }) => openEditor(page));
 
-  test("key form: one control for the brand and its series (redesign 4b, R2): a brand takes all of it and unfolds, a series closes, the brand again takes it off", async ({ page }) => {
+  test("key form: one control for the brand and its series (redesign 4b, R2): a brand takes all of it, a series only that, both close the list, the brand again takes the series off", async ({ page }) => {
     const form = await addToKey(page), button = form.getByTestId("brand-button"), first = () => colours(page).first().getAttribute("data-id");
     await expect(button).toHaveText("DMC");
     // always by number, and no second row
@@ -42,33 +42,33 @@ test.describe("the editor's pickers", () => {
     // from its beginning, and the series isn't said again in each row
     await expect(colours(page).first()).toBeInViewport();
     await expect(colours(page).first()).not.toContainText("Étoile");
-    // the brand again: all of it, and the list stays
+    // the brand again: all of it
     menu = await openBrands(page);
     await expect(series("Étoile")).toHaveAttribute("aria-current", "true");
     await brand("DMC").click();
-    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCount(0);
     await expect(button).toHaveText("DMC");
     await expect(colours(page)).toHaveCount(all);
-    // a brand without series: taken, and closed
+    // a brand without series
+    menu = await openBrands(page);
     await brand("Anchor").click();
     await expect(menu).toHaveCount(0);
     await expect(button).toHaveText("Anchor");
     await expect.poll(first).toMatch(/^anchor:/);
   });
 
-  test("key form: a brand pressed under another's long list of series stays under the pointer, its series in view", async ({ page }) => {
+  test("key form: a brand far down another's long list of series: taken, and opened again its series are in view", async ({ page }) => {
     const form = await addToKey(page);
     await form.locator("[data-kind='bead']").click();
-    const menu = await openBrands(page), brand = (b: string) => menu.locator(`[data-brand="${b}"]`);
+    let menu = await openBrands(page);
+    const brand = (b: string) => menu.locator(`[data-brand="${b}"]`);
     // Mill Hill's fifteen are open: Preciosa is far down
     await brand("Preciosa").scrollIntoViewIfNeeded();
-    await settled(menu);
-    const before = (await brand("Preciosa").boundingBox())!.y;
     await brand("Preciosa").click();
+    await expect(menu).toHaveCount(0);
+    menu = await openBrands(page);
     await settled(menu);
-    const list = (await menu.getByTestId("brand-list").boundingBox())!, after = (await brand("Preciosa").boundingBox())!.y;
-    expect(after).toBeGreaterThanOrEqual(list.y);
-    expect(after).toBeLessThanOrEqual(before + 1);
+    await expect(brand("Preciosa")).toBeInViewport();
     const wide = await menu.boundingBox(), row = (await form.getByRole("searchbox").boundingBox())!;
     expect(Math.round(wide!.width)).toBeLessThanOrEqual(360);
     expect(wide!.x).toBeLessThanOrEqual(row.x + 1);

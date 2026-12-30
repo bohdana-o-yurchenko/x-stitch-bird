@@ -63,3 +63,13 @@ next-env.d.ts
 /docs/redesign-pictures/
 # the canvas's own files, as saved for the build (docs/redesign-boards.md)
 /docs/redesign-canvas/
+
+
+/.claude/skills/vercel-composition-patterns
+/.claude/skills/vercel-react-best-practices
+/.claude/skills/feature-sliced-design
+/.claude/skills/vercel-react-native-skills
+/.claude/skills/vercel-react-view-transitions
+/.claude/skills/web-design-guidelines
+/.claude/skills/writing-guidelines
+/.agents/skills/

@@ -29,9 +29,18 @@ test.describe("pictures", () => {
 });
 
 test.describe("the page of parts", () => {
-  test("shows every part there is, in each of the ten looks, and remembers none", async ({ page }) => {
+  test("has every part there is, one at a time, in each of the ten looks, and remembers none", async ({ page }) => {
     await openParts(page);
-    for (const name of PARTS_SHOWN) await expect(page.getByTestId(`part-${name}`)).toBeVisible();
+    await expect(page.getByTestId("parts")).toHaveAttribute("data-ready", "");
+    const links = page.getByTestId("parts-contents").getByRole("link");
+    expect((await links.allTextContents()).sort()).toEqual(PARTS_SHOWN);
+    // each opens at once in its place, and nothing of the others is drawn
+    for (const name of PARTS_SHOWN) {
+      await links.filter({ hasText: new RegExp(`^${name}$`) }).click();
+      await expect(page.getByTestId(`part-${name}`)).toBeVisible();
+      await expect(page.getByTestId(`play-${name}`)).toBeVisible();
+      await expect(page.locator('[data-testid^="part-"]')).toHaveCount(1);
+    }
     const grounds = new Set<string>();
     for (const look of LOOKS) {
       const [colour, shade] = look.split("-") as [string, string];
@@ -47,9 +56,8 @@ test.describe("the page of parts", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", LOOKS.at(-1)!);
   });
 
-  test("touch is a phone's window, in the same look, and one part can be alone", async ({ page }) => {
-    await openParts(page, { look: "550-dark" });
-    await choose(page.getByTestId("parts-one"), "Button");
+  test("touch is a phone's window, in the same look", async ({ page }) => {
+    await openParts(page, { look: "550-dark", part: "Button" });
     await page.getByTestId("parts-device").getByRole("radio", { name: "touch" }).click();
     const phone = page.frameLocator('[data-testid="parts-touch"]');
     await expect(phone.getByTestId("part-Button")).toBeVisible();
@@ -76,37 +84,82 @@ test.describe("the page of parts", () => {
 });
 
 test.describe("contents and playgrounds", () => {
-  const atTop = (el: Locator) => expect.poll(() => el.evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(120);
+  const link = (page: Page, name: string) => page.getByTestId("parts-contents").getByRole("link", { name, exact: true });
 
-  test("a contents link brings its part into view and marks it", async ({ page }) => {
-    await openParts(page);
+  test("a contents link opens its part from its top and marks it; the address keeps it", async ({ page }) => {
+    await openParts(page, { part: "Button" });
     await expect(page.getByTestId("parts")).toHaveAttribute("data-ready", "");
-    const link = page.getByTestId("parts-contents").getByRole("link", { name: "Meter", exact: true });
-    await link.click();
-    await expect(page.getByTestId("part-Meter")).toBeInViewport();
-    await atTop(page.getByTestId("part-Meter"));
-    await expect(link).toHaveAttribute("aria-current", "true");
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await link(page, "Meter").click();
+    await expect(page.getByTestId("play-Meter")).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(link(page, "Meter")).toHaveAttribute("aria-current", "true");
+    await page.reload();
+    await expect(page.getByTestId("part-Meter")).toBeVisible();
   });
 
-  test("from one part alone it goes back to all, and on touch it scrolls the frame", async ({ page }) => {
+  test("the search finds by a part or a group; / goes to it, Enter opens the first, the arrows the next", async ({ page }) => {
+    await openParts(page, { part: "Button" });
+    await expect(page.getByTestId("parts")).toHaveAttribute("data-ready", "");
+    await page.keyboard.press("/");
+    await expect(page.getByTestId("parts-search")).toBeFocused();
+    await page.keyboard.type("sync and");
+    await expect(page.getByTestId("parts-contents").getByRole("link")).toHaveText(["DeviceRow", "SyncBadge", "SyncPanel"]);
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("part-DeviceRow")).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByTestId("part-SyncBadge")).toBeVisible();
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByTestId("part-DeviceRow")).toBeVisible();
+  });
+
+  test("on touch another part and another look come without loading the frame again", async ({ page }) => {
     await openParts(page, { part: "Button", touch: "1" });
-    await page.getByTestId("parts-contents").getByRole("link", { name: "Meter", exact: true }).click();
-    await expectChosen(page.getByTestId("parts-one"), "");
     const phone = page.frameLocator('[data-testid="parts-touch"]');
-    await expect(phone.getByTestId("part-Meter")).toBeInViewport();
-    await atTop(phone.getByTestId("part-Meter"));
-    await expect(phone.getByTestId("play-Meter")).toBeAttached();
+    await expect(phone.getByTestId("play-Button")).toBeVisible();
+    await phone.locator("html").evaluate((el) => { el.dataset.same = "1"; });
+    await link(page, "Meter").click();
+    await expect(phone.getByTestId("play-Meter")).toBeVisible();
+    await page.getByTestId("parts-shade").getByRole("radio", { name: "dark" }).click();
+    await expect(phone.locator("html")).toHaveAttribute("data-theme", "937-dark");
+    await expect(phone.locator("html")).toHaveAttribute("data-same", "1");
+  });
+
+  test("on a narrow window the list of parts stands for the contents", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await openParts(page, { part: "Button" });
+    await choose(page.getByTestId("parts-one"), "Meter");
+    await expect(page.getByTestId("part-Meter")).toBeVisible();
+    await expect(page.getByTestId("parts-contents")).toBeHidden();
   });
 
   test("a knob changes the real part, and the real part its knob", async ({ page }) => {
-    await openParts(page);
+    await openParts(page, { part: "Button" });
     const button = page.getByTestId("play-Button");
     await button.getByTestId("knob-label").getByRole("textbox").fill("Нова назва");
     await button.getByTestId("knob-disabled").getByRole("switch").click();
     await expect(button.getByRole("button", { name: "Нова назва" })).toBeDisabled();
+    await link(page, "Stepper").click();
     const stepper = page.getByTestId("play-Stepper");
     await stepper.getByRole("button", { name: "Більше" }).click();
     await expect(stepper.getByTestId("knob-value").locator("input")).toHaveValue("2.5");
+  });
+
+  test("every press is answered, a link says where it leads and stays; what can't be pressed says so", async ({ page }) => {
+    const answer = page.getByTestId("parts-answer"), onlyShows = page.getByText("It only shows something");
+    await openParts(page, { part: "Button" });
+    const press = page.getByTestId("play-Button").getByRole("button", { name: "Зберегти" });
+    await press.click();
+    await expect(answer).toHaveText("Pressed: Зберегти");
+    await press.click();
+    await expect(answer).toHaveText("Pressed: Зберегти × 2");
+    await expect(onlyShows).toBeHidden();
+    await link(page, "LinkRow").click();
+    await page.getByTestId("play-LinkRow").getByRole("link").first().click();
+    await expect(answer).toContainText("Leads to /");
+    await expect(page).toHaveURL(/part=LinkRow/);
+    await link(page, "Tag").click();
+    await expect(onlyShows).toBeVisible();
   });
 
   test("bare has no contents and no playground; play=1 brings the playground", async ({ page }) => {
