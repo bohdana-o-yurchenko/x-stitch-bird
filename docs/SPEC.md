@@ -3144,7 +3144,8 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
   `/projects/stats/all`): **a month, a year and all time are one page** (since 2026-12-30), the period kept in the address.
 - **The panel at the left**: *Місяць | Рік | Увесь час*, the period with ‹ ›, and seven numbers, always in this order: crosses,
   finished, days stitched, the longest run of days, crosses a day on average, the best day, crosses an hour (only days with
-  time logged). In a window under 920 it stands on top, the numbers three in a row.
+  time logged). All time has no ‹ ›, but the line keeps its place: another period moves nothing. In a window under 920 the
+  panel stands on top, the numbers three in a row.
 - **The graph**: *Хрестиків за день* in a month, *Хрестиків за місяць* in a year and in all time. A bar is stacked by project,
   its number over it (where they would touch, only over what is pointed at), ✓ where something was finished; the weekends of a
   month on a soft band. A month of the year leads to that month, a day to the project stitched most.

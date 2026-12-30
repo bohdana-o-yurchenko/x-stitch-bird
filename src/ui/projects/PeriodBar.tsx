@@ -17,8 +17,8 @@ function Arrow({ href, icon, label, testId }: { href: Href | null; icon: "back" 
 const capital = (x: string, locale: string) => x.charAt(0).toLocaleUpperCase(locale) + x.slice(1);
 
 /**
- * Month | Year | All time, and under them ‹ the year, or the month's name ›; all time has no second line. `years` newest
- * first; `prev` / `next` the months around this one.
+ * Month | Year | All time, and under them ‹ the year, or the month's name ›; all time has nothing to say there, but the line keeps
+ * its place, so nothing under it moves. `years` newest first; `prev` / `next` the months around this one.
  */
 export function PeriodBar({ month, year, now, years, prev = null, next = null }: { month: string | null; year: number | null; now: string; years: number[]; prev?: string | null; next?: string | null }) {
   const t = useTranslations("projectsPage");
@@ -44,7 +44,7 @@ export function PeriodBar({ month, year, now, years, prev = null, next = null }:
           <b>{capital(monthName(month, locale), locale)} {month.slice(0, 4)}</b>
           <Arrow href={next && `/projects/stats/${next}`} icon="right" label={t("nextMonth")} testId="stats-next-month" />
         </nav>
-      ) : year !== null && (
+      ) : year === null ? <div className={s.step} aria-hidden="true" /> : (
         <nav className={s.step} aria-label={t("statsYears")}>
           <Arrow href={older ? `/projects/stats/${older}` : null} icon="back" label={t("prevYear")} />
           <Select label={t("statsYears")} testId="stats-year" value={year} options={options.map((x) => ({ value: x, label: String(x) }))} onChange={(x) => router.push(`/projects/stats/${x}`)} />

@@ -24,6 +24,13 @@
   font: var(--type-page);
   letter-spacing: var(--track-page);
 }
+/* where a month's name and the button have no room in one line, the title is a step smaller in every period: a second line would move the page */
+@media (min-width: 920px) and (max-width: 1079px), (max-width: 759px) {
+  .head h1 {
+    font: var(--type-chosen);
+    letter-spacing: var(--track-chosen);
+  }
+}
 .main .ground.ground {
   padding: 14px 20px 16px;
 }
@@ -54,6 +61,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1);
+  min-height: var(--control-md);
 }
 .step > b {
   font: var(--type-control);
@@ -149,7 +157,7 @@
   }
   /* on top of the page: three in a row under the first, which has its own; the places of two rows, whatever is in them */
   .figures.figures {
-    grid-template: auto repeat(2, minmax(44px, auto)) / repeat(3, minmax(0, 1fr));
+    grid-template: auto repeat(2, minmax(45px, auto)) / repeat(3, minmax(0, 1fr));
     gap: var(--space-4) var(--space-5);
   }
   .main {
@@ -160,5 +168,11 @@
   .main .section,
   .main .ground.ground {
     padding-inline: 12px;
+  }
+}
+/* here the longest words under a number take two lines in some periods: their place is kept in all of them */
+@media (max-width: 719px) {
+  .figures.figures {
+    grid-template-rows: auto repeat(2, minmax(62px, auto));
   }
 }

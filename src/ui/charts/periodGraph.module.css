@@ -170,9 +170,6 @@
   bottom: -28px;
   border-radius: 5px;
 }
-.small:has(.weekend) .foot {
-  height: 28px;
-}
 .bubble {
   position: absolute;
   z-index: 3;

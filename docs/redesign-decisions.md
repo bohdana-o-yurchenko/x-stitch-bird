@@ -460,6 +460,8 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
     the three in focus (the last three designs) in the right panel. Only the list scrolls ⇒ replaces the names beside the rows, the names that come to the window's edge, and the three cards on top. `S1-projects-web`, `P-designs-laptop`.
   - **The month, the year and all time are one page** (laptop, phone, tablet): bars by day or month, the period's projects, finished, colours, fabrics; the panel has the same seven numbers ⇒ replaces the calendar of pictures
     (N1 of redesign-findings.md, part 4), "Вишиваю зараз" and the finished projects in the panel; "Додати завершений проєкт…" goes. The picture to share keeps its calendar. `S4-stats-web-month`, `S4-stats-web`.
+  - C asked, after the build: **another period moves nothing**: all time keeps the empty place of the line with ‹ › ⇒ replaces the numbers right under the tabs on `StatsPanel-states`. In windows of 920–1079 and under 760 the title is 26 instead of 34, so a month's fits in one line. "В середньому на день" stays counted over the
+    calendar days, as on the phone and in the picture to share; the boards' numbers (over the days stitched) are only samples.
   - **A project's colour in the graph**: the first of the eight that no earlier project stitched in the same year has; a month, its year and all time agree. Grey only for a ninth in one year.
   - **In another order** (by readiness, by maker) a project can be dragged too, only onto a status at the left.
 

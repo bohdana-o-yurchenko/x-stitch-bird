@@ -129,6 +129,31 @@ test("a month of the year leads to that month, a day to the project stitched mos
   await expect(page).toHaveURL(/\/projects\/window$/);
 });
 
+for (const width of [1440, 1080, 920, 760, 640])
+  test(`another period moves nothing at ${width}: the title, the numbers and the graph stay in their places`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await open(page, context, "2026-11");
+    // read at once, in the page: between two reads a part may be drawn anew
+    const at = () => page.evaluate(() => {
+      const places = (q: string) => [...document.querySelectorAll(q)].map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; });
+      return { title: places('[data-testid="stats-page"] h1'), numbers: places('[data-testid="stats-panel"] li'), graph: places('[data-testid="stats-graph"]'), projects: places('[data-testid="stats-projects"]') };
+    });
+    const month = await at();
+    expect([month.title.length, month.numbers.length, month.graph.length, month.projects.length]).toEqual([1, 7, 1, 1]);
+    for (const view of ["year", "all"]) {
+      await page.getByTestId(`stats-view-${view}`).click();
+      await expect(page.getByTestId("stats-finished").getByRole("heading")).toHaveText(`Finished ${view === "all" ? 2 : 1}`);
+      await expect(page).toHaveURL(view === "all" ? /stats\/all$/ : /stats\/2026$/);
+      await expect.poll(at, view).toEqual(month);
+    }
+    // a month with nothing logged has fewer numbers, in the same places
+    await page.goto("/en/projects/stats/2026-03");
+    await expect(page.getByTestId("stats-none")).toBeVisible();
+    const none = await at();
+    expect(none.title).toEqual(month.title);
+    expect(none.numbers).toEqual(month.numbers.slice(0, none.numbers.length));
+  });
+
 test("nothing logged: the numbers and one line of words, no graph", async ({ page, context }) => {
   await open(page, context, "2026-03");
   await expect(page.getByTestId("stats-none")).toHaveText("No crosses logged this month.");
