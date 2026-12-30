@@ -13,6 +13,7 @@ describe("the storks sewn in crosses", () => {
 
   it("are as big as on the board", () => {
     expect(birdSize(BIRDS.md.empty)).toEqual({ across: 72, down: 56 });
+    expect(birdSize(BIRDS.md.noMatch)).toEqual({ across: 64, down: 53 });
     expect(birdSize(BIRDS.md.done)).toEqual({ across: 52, down: 63 });
     expect(birdSize(BIRDS.sm.choose)).toEqual({ across: 32, down: 8 });
   });

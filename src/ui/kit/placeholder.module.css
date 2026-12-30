@@ -19,6 +19,9 @@
   color: var(--muted);
   font: var(--type-body);
 }
+.placeholder p a {
+  color: inherit;
+}
 /* a small window: the bird gets smaller with it, never wider than its place */
 .art {
   max-width: 100%;

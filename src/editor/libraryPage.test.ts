@@ -6,6 +6,7 @@ import { addEntry } from "@/core/pattern/keyEntries";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { account } from "@/persistence";
 import type { PatternSummary, Persistence, RefWindowData, Snapshot } from "@/persistence/ports";
+import { forgetCached } from "./sessionCache";
 import { memoryPersistence } from "../../tests/support/memoryPersistence";
 
 const downloaded = vi.hoisted(() => ({ calls: [] as [string, string | Blob][] }));
@@ -294,23 +295,38 @@ describe("which saved patterns use a colour or a special stitch (SPEC §15.57, �
     w.files.set("broken", { id: "broken", name: "Broken" } as unknown as PatternFile);
     const lib = createLibrary(w.p);
     const colours = await lib.colourUses();
-    expect(colours.get("dmc:310")?.map((s) => s.name).sort()).toEqual(["A", "B"]);
-    expect(colours.get("dmc:321")?.map((s) => s.name)).toEqual(["C"]);
+    expect(colours!.get("dmc:310")?.map((s) => s.name).sort()).toEqual(["A", "B"]);
+    expect(colours!.get("dmc:321")?.map((s) => s.name)).toEqual(["C"]);
     const specials = await lib.specialUses();
-    expect([...specials.keys()]).toEqual(["smyrna1"]);
-    expect(specials.get("smyrna1")!.map((s) => s.name)).toEqual(["C"]);
+    expect([...specials!.keys()]).toEqual(["smyrna1"]);
+    expect(specials!.get("smyrna1")!.map((s) => s.name)).toEqual(["C"]);
   });
 
-  it("the list out of reach: nothing used anywhere", async () => {
+  it("the list out of reach: not known, never “used nowhere”", async () => {
+    forgetCached(); // else what was read last in this tab
     const w = world();
     add(w, "A");
     w.p.patterns.list = async () => {
       throw new Error("offline");
     };
     const lib = createLibrary(w.p);
-    expect((await lib.colourUses()).size).toBe(0);
-    expect((await lib.specialUses()).size).toBe(0);
-    expect((await lib.fabricUses()).size).toBe(0);
+    expect(await lib.colourUses()).toBeNull();
+    expect(await lib.specialUses()).toBeNull();
+    expect(await lib.fabricUses()).toBeNull();
+  });
+
+  it("every document out of reach: not known; one that opens: what it says", async () => {
+    const w = world();
+    add(w, "A");
+    const load = w.p.patterns.load;
+    w.p.patterns.load = async () => null;
+    expect(await createLibrary(w.p).specialUses()).toBeNull();
+    w.p.patterns.load = load;
+    expect((await createLibrary(w.p).specialUses())?.size).toBe(0);
+  });
+
+  it("no saved patterns: used nowhere", async () => {
+    expect((await createLibrary(world().p).specialUses())?.size).toBe(0);
   });
 
   it("each real fabric maps to the patterns set to it: the account's by its header, this browser's by the document", async () => {
@@ -326,7 +342,7 @@ describe("which saved patterns use a colour or a special stitch (SPEC §15.57, �
     // in the account only: its document is never read
     w.p.patterns.list = async () => [...(await listed()), { id: "acc", name: "Account", w: 5, h: 5, updatedAt: 1, where: "account", header }];
     const uses = await createLibrary(w.p).fabricUses();
-    expect([...uses.keys()]).toEqual([FAB]);
-    expect(uses.get(FAB)!.map((p) => p.name).sort()).toEqual(["Account", "Here"]);
+    expect([...uses!.keys()]).toEqual([FAB]);
+    expect(uses!.get(FAB)!.map((p) => p.name).sort()).toEqual(["Account", "Here"]);
   });
 });

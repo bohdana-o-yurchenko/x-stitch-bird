@@ -1193,7 +1193,8 @@ test("chart checks are opt-in, run on demand, and their findings can be stepped 
   await page.mouse.click(box.x + 60, box.y + 60);
   await expect(results.getByText("The chart has changed")).toBeVisible();
   await results.getByRole("button", { name: "Ignore for now" }).click();
-  await expect(results.getByText("Nothing found.")).toBeVisible();
+  await expect(results.getByText("The check found nothing.")).toBeVisible();
+  await expect(results.locator("[data-bird=done][data-size=sm]")).toBeVisible();
   // the section stays open and the chosen check stays chosen after a reload
   await page.reload();
   await expect(page.getByTestId("checks-panel").getByRole("checkbox", { name: "Empty cells" })).toBeChecked();

@@ -23,7 +23,7 @@ export function useCoverage(lib: Library): ReadonlyMap<string, Coverage> | null 
   useEffect(() => {
     if (level === "none") return;
     let live = true;
-    void lib.colourUses().then((m) => live && setUses(m));
+    void lib.colourUses().then((m) => live && m && setUses(m));
     return () => {
       live = false;
     };

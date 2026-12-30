@@ -15,13 +15,15 @@ import { FabricMoreView } from "./FabricPanelView";
  * article number (for ordering); the DMC it looks like; this colour in other fabrics — the exact ones (the same DMC) and
  * similar ones, each can be picked. `extra`: what other features add (the stash's amounts).
  */
-export function FabricCard({ fabric, sheet, all, uses, preview, projects, onPick, onClose, onDuplicate, onEdit, onDelete, extra }: {
+export function FabricCard({ fabric, sheet, all, uses, usesFailed, onRetryUses, preview, projects, onPick, onClose, onDuplicate, onEdit, onDelete, extra }: {
   fabric: Fabric;
   sheet: boolean;
   /** Every fabric of the page (catalogue and own), for the related ones. */
   all: readonly Fabric[];
   /** Which designs are set to each fabric (null: not read yet). */
   uses: Map<string, PatternSummary[]> | null;
+  usesFailed: boolean;
+  onRetryUses: () => void;
   preview: (p: PatternSummary) => Promise<string | null>;
   /** The projects it's on (SPEC §15.78), stitching (§15.79): shown instead of the designs. */
   projects?: React.ReactNode;
@@ -60,6 +62,6 @@ export function FabricCard({ fabric, sheet, all, uses, preview, projects, onPick
         )}
         {!f.look && <p className={ui.hint}>{t("lookUnknown")}</p>}
       </>}
-      uses={<UsesList testId="fabric-patterns" title={projects ? tt("inProjects") : tt("inPatterns")} items={uses && patterns} empty={tt("notInPatterns")} preview={preview} instead={projects} />} />
+      uses={<UsesList testId="fabric-patterns" title={projects ? tt("inProjects") : tt("inPatterns")} items={uses && patterns} empty={tt("notInPatterns")} failed={usesFailed} onRetry={onRetryUses} preview={preview} instead={projects} />} />
   );
 }

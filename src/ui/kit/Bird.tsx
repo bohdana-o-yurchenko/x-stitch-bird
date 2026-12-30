@@ -4,7 +4,7 @@ import s from "./bird.module.css";
 
 export type { LargeBird, SmallBird };
 
-/** A kind with the size it is drawn in: `gift` has no small one, `noMatch` no large one. */
+/** A kind with the size it is drawn in: `mail`, `laptop` and `gift` have no small one. */
 export type BirdArt = { size?: "md"; kind: LargeBird } | { size: "sm"; kind: SmallBird };
 
 /** A cross in px: the two with a coarser drawing have larger ones, so that every bird is about as big. */

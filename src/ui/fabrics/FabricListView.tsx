@@ -35,7 +35,7 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
   const tp = useTranslations("projectsPage");
   const ts = useTranslations("stash");
   const locale = useLocale();
-  const { own, failed, shown, shownView, shopping, ownOnly, byStash, stash, stashSets, orderReady, noteFor, stocks, wants, reloadStash, maker, stashWords, stitching, dot, piecesByRef, plan, projectNames } = list;
+  const { own, failed, shown, shownView, shopping, ownOnly, byPatterns, usedIds, usesFailed, retryUses, byStash, stash, stashSets, orderReady, noteFor, stocks, wants, reloadStash, maker, stashWords, stitching, dot, piecesByRef, plan, projectNames } = list;
   /** The Stash view waits for the stash: its rows are the stash's. */
   const stashed = stitching && shownView === "compact";
   /** A row's words: the maker only where the list has more than one; the colour's number and name under it. */
@@ -56,14 +56,16 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
     return <FabricStockRow {...words(f, at)} refId={f.id} label={fabricTitle(f)} note={noteFor(f.id)} pieces={piecesByRef.get(f.id) ?? NONE} stock={stocks.get(f.id) ?? noFabricStock()} booked={plan?.pieces} names={projectNames}
       wanted={[...(wants.items?.values() ?? [])].filter((w) => w.what === "fabric" && w.ref === f.id).map((w) => w.id)} canEdit={stash.level === "use"} />;
   };
+  /** In my designs waits for the designs to be read. */
+  const unknown = byPatterns && !usedIds;
   return (
     <div className={listStyles.scroll}>
-      <AsyncView data={own} failed={failed} offline fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
+      <AsyncView data={unknown ? null : own} failed={unknown ? usesFailed : failed} offline fallback={unknown ? undefined : NONE_OWN} errorTitle={tt(unknown ? "patternsUnread" : "unreachable")} retryLabel={tc("tryAgain")} onRetry={unknown ? retryUses : onRetry}
         size="md" waiting={<Waiting height={616} />}>
         {() => (
           <>
       {!shopping && (own || failed) && !shown.length && (
-        <Placeholder size="sm" art={ownOnly && own && !own.length ? "empty" : byStash && stash.items && !stashSets[byStash].size ? filterArt(byStash) : "noMatch"} testId="list-empty"
+        <Placeholder art={ownOnly && own && !own.length ? "empty" : byStash && stash.items && !stashSets[byStash].size ? filterArt(byStash) : "noMatch"} testId="list-empty"
           title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
           hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
           <div className={frame.emptyButtons}>

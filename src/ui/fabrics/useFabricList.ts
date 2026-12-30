@@ -63,7 +63,7 @@ export function useFabricList() {
     setInPatterns(false);
     setStashFilter(null);
   };
-  return { tc, ...mine, maker, setMaker, article, setArticle, view, ...stock, ...list, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, stashFilter, setStashFilter, all, items, stitching, byStash, ownOnly, shownView, shopping, orderReady, quickOn: ownOnly || byPatterns || !!byStash, makers, articlesOf, inArticle, clearFilters };
+  return { tc, ...mine, maker, setMaker, article, setArticle, view, ...stock, ...list, onlyMine, setOnlyMine, inPatterns, setInPatterns, usedCount, stashFilter, setStashFilter, all, items, stitching, byStash, byPatterns, ownOnly, shownView, shopping, orderReady, quickOn: ownOnly || byPatterns || !!byStash, makers, articlesOf, inArticle, clearFilters };
 }
 
 export type FabricList = ReturnType<typeof useFabricList>;

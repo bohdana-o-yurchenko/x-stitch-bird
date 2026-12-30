@@ -52,7 +52,7 @@ async function open(page: Page, context: BrowserContext, period: string, { days 
   seed(server, "progress", Object.entries(days).filter(([id]) => there.some(([x]) => x === id)).flatMap(([id, l]) => l.map(([day, stitches]) => ({ id: `progress:${id}:${day}`, project: `project:${id}`, day, stitches, minutes: 30 }))));
   await account(context, server);
   await page.goto(`/en/projects/stats/${period}`);
-  await expect(page.getByTestId("stats-finished")).toBeVisible();
+  await expect(page.getByTestId("stats-finished").or(page.getByTestId("stats-none")).first()).toBeVisible();
 }
 const bar = (page: Page, key: string) => page.getByTestId("stats-graph").locator(`[data-bar="${key}"]`);
 const tiles = (page: Page) => page.getByTestId("stats-projects").getByTestId("stats-project");
@@ -161,13 +161,14 @@ for (const width of [1440, 1080, 920, 760, 640])
     expect(none.numbers).toEqual(month.numbers.slice(0, none.numbers.length));
   });
 
-test("nothing logged: the numbers and one line of words, no graph", async ({ page, context }) => {
+test("nothing at all in the period: the numbers, and the large stork with its words", async ({ page, context }) => {
   await open(page, context, "2026-03");
-  await expect(page.getByTestId("stats-none")).toHaveText("No crosses logged this month.");
+  await expect(page.getByTestId("stats-none")).toContainText("No crosses logged this month");
+  await expect(page.locator("[data-bird=empty][data-size=md]")).toBeVisible();
   await expect(page.getByTestId("stats-graph")).toHaveCount(0);
   expect(await labels(page)).toHaveLength(4);
   await expect(page.getByTestId("stats-projects")).toHaveCount(0);
-  await expect(page.getByTestId("stats-finished")).toContainText("Nothing finished in this time.");
+  await expect(page.getByTestId("stats-finished")).toHaveCount(0);
 });
 
 test("one being stitched without a cross stands last, in this month, this year and all time; in a past month it isn't there", async ({ page, context }) => {
@@ -216,5 +217,5 @@ test("projects that can't be read are said, without the panel, and Try again rea
   reachable = true;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByTestId("stats-panel")).toBeVisible();
-  await expect(page.getByTestId("stats-finished")).toBeVisible();
+  await expect(page.getByTestId("stats-none")).toBeVisible();
 });

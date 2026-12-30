@@ -39,7 +39,7 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
       <SearchField size="lg" label={tc("searchFor.projects")} title={t("searchProjects")} value={query} onChange={setQuery} disabled={!list} testId="projects-search" />
       <Async data={ready && shown ? shown : null} failed={projects.failed} offline onRetry={projectsStore.reload} errorTitle={t("unreachable")} size="md"
         isEmpty={() => !list?.length} empty={<Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")} />}>
-        {(shown) => (q(query) && !shown.length ? <Placeholder size="sm" art="noMatch" title={t("noMatch")} /> : <Groups lib={lib} list={shown} patternOf={patternOf} selected={selected} />)}
+        {(shown) => (q(query) && !shown.length ? <Placeholder size={tablet ? "sm" : "md"} art="noMatch" title={t("noMatch")} /> : <Groups lib={lib} list={shown} patternOf={patternOf} selected={selected} />)}
       </Async>
       {adding && patterns && (
         <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])}

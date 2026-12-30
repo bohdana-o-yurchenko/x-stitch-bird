@@ -464,7 +464,7 @@ Soft shapes that recede, and one that doesn't.
 
 ### Waiting, empty, wrong
 - **Waiting:** nothing for a second, then a spinner in the place that is kept. No skeletons, no grey bars.
-- **Empty:** a whole page has a large stork; a list, a panel, a dialog or a menu has a small one and words. "Нічого не знайдено" has the frog and offers "Скинути фільтри". Never a plain icon.
+- **Empty:** a whole page, or its own list that a search or a filter emptied, has a large stork; a panel, a dialog, a list in them or a menu has a small one and words. "Нічого не знайдено" has the frog and offers "Скинути фільтри". Never a plain icon.
 - **Error:** the stork that missed the needle's eye, large or small, what happened and "Спробувати ще раз". What can't be reached (projects, the stash, the account, "Ви офлайн") has the candle instead.
 
 ### The logo
@@ -473,7 +473,7 @@ In the browser's tab it is dark on a light browser, light on a dark one. The ins
 
 ### The stork on pages
 Storks sewn in crosses, straight on the page: white, black, a red beak and legs, one thing in the theme's accent; on dark the edge of the wing and what it holds are white. **Large**, on a whole page: the bird and one thing beside it, 3.7 px a cross. **Small**, in a panel, a dialog, a list or a menu: that thing on its own, 4 px a cross. One place per page. Each has one meaning:
-an empty nest, nothing here yet · a frog on the head, nothing matches (small only) · a candle, no connection · a missed needle's eye, it didn't work · a feather, it's gone · a cup of tea, all done · three ducklings, choose one · a key on a ribbon, sign in · the head in a mailbox, nothing has arrived · a cage too small, open it on a laptop · a heart, from us to you (the last three large only).
+an empty nest, nothing here yet · a frog, only its eyes over the water (small: on the head), nothing matches · a candle, no connection · a missed needle's eye, it didn't work · a feather, it's gone · a cup of tea, all done · three ducklings, choose one · a key on a ribbon, sign in · the head in a mailbox, nothing has arrived · a cage too small, open it on a laptop · a heart, from us to you (the last three large only).
 A new one is drawn on the board Brand-stork-suite first and copied cross by cross, never redrawn.
 
 ### The editor

@@ -197,7 +197,7 @@ that has a question of its own in the help; "Delete?", "Rename" and the like hav
 
 **Waiting, empty, wrong**
 - Waiting: nothing for 1 second, then a spinner in the place that is kept. No grey bars.
-- Empty: a whole page has a large stork, a list, a panel or a dialog a small one. "Нічого не знайдено" is small, with the frog, and with "Скинути фільтри" when a filter is on.
+- Empty: a whole page has a large stork, a list, a panel or a dialog a small one. "Нічого не знайдено" has the frog, large when it empties a page's own list, else small, with "Скинути фільтри" when a filter is on.
 - An error has the stork that missed the needle's eye, what can't be reached the one with the candle (`AsyncView offline`), large on a page, small in a list or a panel (since 30 Dec). It says what happened and offers "Спробувати ще раз"; the text doesn't repeat the button.
 - Every toast has ✕ at its right end. One that went well also leaves by itself after 6 seconds. A failed action is a red toast that stays until closed; on the phone its button stands under the words. "Не вдалося зберегти — перевірте з’єднання і спробуйте ще раз".
 - Something to know while it is so is a `Notice` in its place; a word after an action is a toast.
@@ -280,7 +280,7 @@ dark), `--stork-red`, `--accent`. One stork = one meaning, one place per page; n
 | `kind` | Drawing | Means | Where |
 |---|---|---|---|
 | `empty` | an empty nest | nothing here yet | no projects, no designs, one's own colours, versions, an empty key; a shared picture with little to show |
-| `noMatch` (small only) | a frog on its head | nothing matches | every search and filter |
+| `noMatch` | large: a frog's eyes over the water; small: the frog on its head | nothing matches | every search and filter |
 | `offline` | the candle | it can't be reached | projects, the stash, one's own colours, the account; "Ви офлайн" |
 | `failed` | a missed needle's eye | it didn't work | something couldn't be read: designs, a pattern, a preview, versions |
 | `gone` | a feather | it isn't there any more | page or project not found, account deleted, the project's design is gone |

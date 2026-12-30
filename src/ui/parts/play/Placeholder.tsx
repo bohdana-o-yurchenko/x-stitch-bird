@@ -9,7 +9,7 @@ export const PlaceholderPlay = definePlay({
     kind: choice<"empty" | "error" | "notFound">({ empty: 1, error: 1, notFound: 1 }, "empty"),
     title: text("Тут ще порожньо"),
     hint: text("Почніть з нового проєкту."),
-    art: choice<LargeBird | "none">({ none: 1, empty: 1, offline: 1, failed: 1, gone: 1, done: 1, choose: 1, signIn: 1, mail: 1, laptop: 1, gift: 1 }, "none"),
+    art: choice<LargeBird | "none">({ none: 1, empty: 1, noMatch: 1, offline: 1, failed: 1, gone: 1, done: 1, choose: 1, signIn: 1, mail: 1, laptop: 1, gift: 1 }, "none"),
     small: choice<SmallBird | "none">({ none: 1, empty: 1, noMatch: 1, offline: 1, failed: 1, gone: 1, done: 1, choose: 1, signIn: 1 }, "none"),
     size: choice<"sm" | "md">({ sm: 1, md: 1 }, "md"),
     heading: choice<"h1" | "h2" | "none">({ none: 1, h1: 1, h2: 1 }, "none"),

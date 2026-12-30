@@ -67,7 +67,7 @@ export function HomeView({ open, setOpen, pick, ready, groups, designers, items,
         </PanelPart>
       )) : <PanelPart><PanelTitle icon="edit">{t("lastOnes")}</PanelTitle></PanelPart>}>
       {!ready ? <div aria-busy="true"><Waiting /></div> : !shown.length ? (
-        <Placeholder size="sm" art="noMatch" testId="home-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
+        <Placeholder art="noMatch" testId="home-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
       ) : (
         <div className={s.groups}>
           {/* this browser's ones, to move: with the list, not pushing it down after */}

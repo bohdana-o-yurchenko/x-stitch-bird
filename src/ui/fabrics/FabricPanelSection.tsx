@@ -10,7 +10,7 @@ import type { FabricEdits } from "./useOwnFabricEdits";
 
 /** The fabric looked at, beside the list or as a sheet; wide with nothing to show: the column keeps its place. */
 export function FabricPanelSection({ list, panel, edits }: { list: FabricList; panel: FabricPanelState; edits: FabricEdits }) {
-  const { all, usedIds, lib, stitching, patternOf } = list;
+  const { all, usedIds, usesFailed, retryUses, lib, stitching, patternOf } = list;
   const { wide, pickedItem, panelShown, show, setSheetOpen } = panel;
   const { setEditing, remove } = edits;
   return (
@@ -22,6 +22,8 @@ export function FabricPanelSection({ list, panel, edits }: { list: FabricList; p
           sheet={!wide}
           all={all}
           uses={usedIds}
+          usesFailed={usesFailed}
+          onRetryUses={retryUses}
           preview={lib.previewUrl}
           projects={stitching ? <FabricProjects refId={pickedItem.fabric.id} lib={lib} patternOf={patternOf} /> : undefined}
           onPick={show}

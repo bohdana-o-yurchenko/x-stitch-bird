@@ -4,13 +4,14 @@ import { cx } from "./cx";
 import { motion } from "./motion";
 import { Placeholder } from "./Placeholder";
 import { Waiting } from "./Spinner";
+import s from "./async.module.css";
 
 /**
  * The one way to show something loaded (B65): while it comes, its kept place (`waiting`, as high as it will be —
  * nothing moves when it arrives; none: a list's); if it can't come, an error with Try again (`offline`: it can't be reached); if there's nothing, the empty placeholder; then the content,
  * fading in. `data`: undefined / null while loading.
  */
-export function AsyncView<T>({ data, failed, offline, fallback, onRetry, waiting = <Waiting />, errorTitle, errorHint, retryLabel, errorTestId, isEmpty, empty, size = "sm", className, children }: {
+export function AsyncView<T>({ data, failed, offline, fallback, onRetry, waiting = <Waiting />, errorLine, errorTitle, errorHint, retryLabel, errorTestId, isEmpty, empty, size = "sm", className, children }: {
   data: T | null | undefined;
   failed?: boolean;
   /** What failed is out of reach (the account's: projects, the stash), not broken: the error has the candle. */
@@ -25,6 +26,8 @@ export function AsyncView<T>({ data, failed, offline, fallback, onRetry, waiting
   /** What couldn't be read (needed where it can fail). */
   errorTitle?: string;
   errorHint?: string;
+  /** The error as a line and Try again, without a stork: in a card full of pictures already. */
+  errorLine?: boolean;
   retryLabel?: string;
   errorTestId?: string;
   isEmpty?: (data: T) => boolean;
@@ -36,9 +39,12 @@ export function AsyncView<T>({ data, failed, offline, fallback, onRetry, waiting
 }) {
   if (data === null || data === undefined) {
     if (!failed) return <div className={className} aria-busy="true">{waiting}</div>;
-    const error = (
+    const again = onRetry && <Button size={errorLine ? "sm" : size} icon="retry" onClick={onRetry} testId="retry">{retryLabel}</Button>;
+    const error = errorLine ? (
+      <div role="alert" className={cx(s.line, motion.fadeIn)} data-testid={errorTestId}><p>{errorTitle}</p>{again}</div>
+    ) : (
       <Placeholder kind="error" size={size} art={offline ? "offline" : "failed"} title={errorTitle ?? ""} hint={errorHint} className={motion.fadeIn} testId={errorTestId}>
-        {onRetry && <Button size={size} icon="retry" onClick={onRetry} testId="retry">{retryLabel}</Button>}
+        {again}
       </Placeholder>
     );
     if (fallback === undefined) return error;

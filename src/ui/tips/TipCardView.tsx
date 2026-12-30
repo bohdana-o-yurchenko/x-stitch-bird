@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { helpHref } from "../help/help";
-import { Button, buttonClass, Check, Icon, IconButton } from "../kit";
+import { Button, buttonClass, Check, Icon, IconButton, Placeholder } from "../kit";
 import s from "./tips.module.css";
 import type { TipCardVM } from "./useTipOfTheDay";
 
@@ -24,7 +24,7 @@ export function TipCardView({ tip, i, count, values, spot, daily, showMe, go, on
           <h2 className={s.title}>{t("title")}</h2>
           <IconButton icon="x" label={t("close")} className={s.close} onClick={onClose} />
         </header>
-        {tip ? <p className={s.text}>{text}</p> : <p className={s.text}>{t("none")}</p>}
+        {tip ? <p className={s.text}>{text}</p> : <Placeholder size="sm" art="done" title={t("none")} hint={t("noneHint")} />}
         {tip && (
           <div className={s.actions}>
             {tip.show && <Button variant="primary" size="sm" testId="tip-show" onClick={showMe}>{t("showMe")}</Button>}

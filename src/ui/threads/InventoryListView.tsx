@@ -34,19 +34,21 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
   const t = useTranslations("threadsPage");
   const tc = useTranslations("common");
   const ts = useTranslations("stash");
-  const { threads, failed, shown, shownView, byPatterns, uses, shopping, ownOnly, mine, usedCount, byStash, stash, stashSets, orderReady, noteFor, stocks, wants, stitching, stashWords, dot, manager, stashByRef, stashLines } = list;
+  const { threads, failed, shown, shownView, byPatterns, uses, usesFailed, retryUses, shopping, ownOnly, mine, usedCount, byStash, stash, stashSets, orderReady, noteFor, stocks, wants, stitching, stashWords, dot, manager, stashByRef, stashLines } = list;
   /** The Stash view waits for the stash: its rows are the stash's. */
   const stashed = stitching && shownView === "compact";
+  /** In my designs waits for the designs to be read. */
+  const unknown = byPatterns && !uses;
   return (
       <div className={listStyles.scroll} data-testid="thread-scroll">
       {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
-      <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} offline fallback={NONE_OWN}
-        errorTitle={t("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
+      <AsyncView data={unknown ? null : threads} failed={unknown ? usesFailed : failed} offline fallback={unknown ? undefined : NONE_OWN}
+        errorTitle={t(unknown ? "patternsUnread" : "unreachable")} retryLabel={tc("tryAgain")} onRetry={unknown ? retryUses : onRetry}
         size="md" waiting={<Waiting height={616} label={byPatterns && threads ? t("readingPatterns") : undefined} />}>
         {() => (
           <>
-      {!shopping && (threads || failed) && !shown.length && !(byPatterns && !uses) && (
-        <Placeholder size="sm" art={ownOnly && threads && !mine.length ? "empty" : byPatterns && !usedCount ? "empty" : byStash && stash.items && !stashSets[byStash].size ? filterArt(byStash) : "noMatch"} testId="list-empty"
+      {!shopping && (threads || failed) && !shown.length && !unknown && (
+        <Placeholder art={ownOnly && threads && !mine.length ? "empty" : byPatterns && !usedCount ? "empty" : byStash && stash.items && !stashSets[byStash].size ? filterArt(byStash) : "noMatch"} testId="list-empty"
           title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
           hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
           <div className={frame.emptyButtons}>

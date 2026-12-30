@@ -9,7 +9,7 @@ import { asCustom, type InventoryEdits } from "./useOwnColourEdits";
 
 /** The colour looked at, beside the list or as a sheet; wide with nothing to show: the column keeps its place. */
 export function ColourPanelSection({ kind, list, panel, edits }: { kind: "thread" | "bead"; list: InventoryList; panel: ColourPanelState; edits: InventoryEdits }) {
-  const { uses, lib, stitching } = list;
+  const { uses, usesFailed, retryUses, lib, stitching } = list;
   const { wide, pickedItem, panelShown, pool, show, setSheetOpen, patternOf } = panel;
   const { setEditing, remove } = edits;
   return (
@@ -21,6 +21,8 @@ export function ColourPanelSection({ kind, list, panel, edits }: { kind: "thread
           sheet={!wide}
           pool={pool}
           uses={uses}
+          usesFailed={usesFailed}
+          onRetryUses={retryUses}
           preview={lib.previewUrl}
           onPick={show}
           onClose={() => setSheetOpen(false)}

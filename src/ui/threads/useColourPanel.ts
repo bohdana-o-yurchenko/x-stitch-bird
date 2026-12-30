@@ -13,7 +13,7 @@ import type { InventoryList } from "./useInventoryList";
  * patterns that use colours (read once, the first time the panel shows), the sheet on a narrow screen.
  */
 export function useColourPanel(kind: "thread" | "bead", list: InventoryList) {
-  const { lib, items, shown, threads, inPatterns, setUses, uses } = list;
+  const { items, shown, threads, inPatterns, loadUses, uses } = list;
   /** "Used in your patterns" asked for once per visit (kept for the tab, so shown at once next time). */
   const asked = useRef(false);
   const [picked, setPicked] = useState<string | null>(() => remembered(`${kind}sPicked`));
@@ -32,9 +32,9 @@ export function useColourPanel(kind: "thread" | "bead", list: InventoryList) {
   useEffect(() => {
     if ((panelShown || inPatterns) && threads && !asked.current) {
       asked.current = true;
-      void lib.colourUses().then(setUses);
+      loadUses();
     }
-  }, [panelShown, inPatterns, threads, lib, setUses]);
+  }, [panelShown, inPatterns, threads, loadUses]);
   const show = (e: ColorEntry) => {
     setPicked(e.id);
     setSheetOpen(true);

@@ -40,16 +40,27 @@ export function useShare(props: ShareData & { onClose: () => void }) {
   /** Parts asked for that didn't fit this size. */
   const [dropped, setDropped] = useState<string[]>([]);
   const [pictures, setPictures] = useState<Pic[] | null>(null);
+  /** They couldn't be read: said on the stage, with Try again. */
+  const [failed, setFailed] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [canShare, setCanShare] = useState(false);
   /** The pictures (and the fonts), being read: once. */
   const reading = useRef<Promise<Pic[]> | null>(null);
   const read = () => (reading.current ??= Promise.all([sharePictures(props), document.fonts?.ready]).then(([list]) => list));
+  const live = useRef(false);
+  const load = () => void read().then((list) => live.current && setPictures(list), () => {
+    reading.current = null;
+    if (live.current) setFailed(true);
+  });
+  const retry = () => {
+    setFailed(false);
+    load();
+  };
   useEffect(() => {
-    let live = true;
-    void read().then((list) => live && setPictures(list));
+    live.current = true;
+    load();
     return () => {
-      live = false;
+      live.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -110,5 +121,5 @@ export function useShare(props: ShareData & { onClose: () => void }) {
     return false;
   };
 
-  return { t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share };
+  return { t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, failed, retry, canvas, canShare, save, share };
 }

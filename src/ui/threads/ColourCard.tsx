@@ -16,13 +16,15 @@ import { ColourFactsView, ColourMoreView } from "./ColourPanelView";
  * shades lighter and darker, similar ones of its brand, and the patterns that use it. Every colour named here can be
  * picked — the panel moves to it (a short fade, nothing else moves).
  */
-export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, onDuplicate, onEdit, onDelete, extra, projects }: {
+export function ColourCard({ item, sheet, pool, uses, usesFailed, onRetryUses, preview, onPick, onClose, onDuplicate, onEdit, onDelete, extra, projects }: {
   item: Item;
   sheet: boolean;
   /** The colours of its brand (the catalogue's and your own), for similar ones and shades. */
   pool: readonly ColorEntry[];
   /** Patterns by colour id; null while they're read. */
   uses: Map<string, PatternSummary[]> | null;
+  usesFailed: boolean;
+  onRetryUses: () => void;
   /** A pattern's picture (a link or data: URL), or null. */
   preview: (p: PatternSummary) => Promise<string | null>;
   onPick: (e: ColorEntry) => void;
@@ -62,6 +64,6 @@ export function ColourCard({ item, sheet, pool, uses, preview, onPick, onClose, 
           <ColourMoreView e={e} others={others} ladder={ladder} similar={similar} onPick={onPick} />
         </MaterialMore>
       )}
-      uses={<UsesList testId="colour-patterns" title={projects ? t("inProjects") : t("inPatterns")} items={uses && patterns} empty={t("notInPatterns")} preview={preview} instead={projects} />} />
+      uses={<UsesList testId="colour-patterns" title={projects ? t("inProjects") : t("inPatterns")} items={uses && patterns} empty={t("notInPatterns")} failed={usesFailed} onRetry={onRetryUses} preview={preview} instead={projects} />} />
   );
 }

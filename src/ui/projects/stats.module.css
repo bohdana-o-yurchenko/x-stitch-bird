@@ -37,11 +37,6 @@
 .main .section {
   padding: var(--section-before) 20px 0;
 }
-.none {
-  margin: 0;
-  padding: var(--space-1) 20px 0;
-  color: var(--muted);
-}
 .parts {
   container-type: inline-size;
 }
@@ -164,7 +159,6 @@
     padding: 12px 12px 48px;
   }
   .head,
-  .none,
   .main .section,
   .main .ground.ground {
     padding-inline: 12px;

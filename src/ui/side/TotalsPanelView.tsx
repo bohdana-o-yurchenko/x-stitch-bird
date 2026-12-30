@@ -10,7 +10,7 @@ import { NumberSetting } from "../common/base";
 import { TimeSpent } from "../common/TimeSpent";
 import { useFormat } from "../common/useFormat";
 import { cx } from "../common/widgets";
-import { AsyncView, Disclosure, numClass, Swatch, Table, Waiting } from "../kit";
+import { AsyncView, Disclosure, numClass, Placeholder, Swatch, Table, Waiting } from "../kit";
 import { Group, Section } from "./Section";
 import s from "./side.module.css";
 import type { TotalsPanelVM } from "./useTotalsPanel";
@@ -71,7 +71,7 @@ function BuyTables({ list, stale }: { list: ShoppingList; stale: boolean }) {
   const t = useTranslations("totals");
   const metres = (n: number) => f.number(shownMetres(n));
   const colour = (item: ShoppingList["threads"][number]["item"]) => ({ key: item.id, hex: item.hex, label: brandCode(item), name: item.name, round: item.kind === "bead" });
-  if (!list.threads.length && !list.beads.length) return <p className={s.note}>{t("none")}</p>;
+  if (!list.threads.length && !list.beads.length) return <Placeholder size="sm" title={t("none")} hint={t("noneHint")} testId="to-buy-none" />;
   return (
     <div className={cx(stale && s.buyStale)} data-testid="to-buy" aria-busy={stale}>
       {list.threads.length > 0 && (

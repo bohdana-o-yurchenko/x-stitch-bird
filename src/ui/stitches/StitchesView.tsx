@@ -19,7 +19,7 @@ import type { StitchesVM } from "./useStitchesPage";
 import s from "./stitches.module.css";
 
 export function StitchesView({
-  user, wide, mine, onlyMine, setOnlyMine, onlyUsed, setOnlyUsed, query, setQuery, uses, used, usedCount, shown, current, panelShown, pick,
+  user, wide, mine, onlyMine, setOnlyMine, onlyUsed, setOnlyUsed, query, setQuery, uses, usesFailed, retryUses, used, usedCount, shown, current, panelShown, pick,
   setSheetOpen, name, remove, editing, setEditing, save, preview,
 }: StitchesVM) {
   const t = useTranslations("stitchesPage");
@@ -46,6 +46,8 @@ export function StitchesView({
       name={name(current)}
       sheet={!wide}
       uses={uses}
+      usesFailed={usesFailed}
+      onRetryUses={retryUses}
       preview={preview}
       onClose={() => setSheetOpen(false)}
       onEdit={() => setEditing({ def: current })}
@@ -65,10 +67,10 @@ export function StitchesView({
         </div>
         <div className={listStyles.scroll}>
           {/* In my designs waits for the designs to be read */}
-          <Async data={reading ? null : shown} waiting={<Waiting height={616} label={t("reading")} />}
+          <Async data={reading ? null : shown} failed={usesFailed} offline onRetry={retryUses} errorTitle={tt("patternsUnread")} size="md" waiting={<Waiting height={616} label={t("reading")} />}
             isEmpty={(l) => !l.length}
             empty={
-              <Placeholder size="sm" art={none ? "empty" : "noMatch"} title={none ?? tt("noMatch")} hint={none ? undefined : tt("noMatchHint")} testId="list-empty">
+              <Placeholder art={none ? "empty" : "noMatch"} title={none ?? tt("noMatch")} hint={none ? undefined : tt("noMatchHint")} testId="list-empty">
                 {!none && (onlyMine || onlyUsed) && <Button onClick={() => { setQuery(""); setOnlyMine(false); setOnlyUsed(false); }}>{tt("clearFilters")}</Button>}
               </Placeholder>
             }>

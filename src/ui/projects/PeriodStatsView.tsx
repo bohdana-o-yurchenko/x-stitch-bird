@@ -9,7 +9,7 @@ import { PeriodGraph, type Pointed } from "../charts/PeriodGraph";
 import { seriesColour } from "../charts/series";
 import { Tiles, type Tile } from "../common/Tiles";
 import { useFormat } from "../common/useFormat";
-import { Card, Swatch } from "../kit";
+import { Card, Placeholder, Swatch } from "../kit";
 import { usePeriodGraph, usePeriodWords } from "./statsTexts";
 import s from "./stats.module.css";
 
@@ -34,6 +34,9 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
   const b = (c: ReactNode) => <b>{c}</b>;
   const counted = (title: string, count: number) => <>{title} <small className={s.count}>{count}</small></>;
 
+  /** Nothing at all in the period: the page is the stork's. */
+  const nothing = !st.crosses && !st.projects.length && !st.finished.length;
+
   const drawn = new Set(series.map((q) => q.key));
   const now = pointed && "bar" in pointed ? st.bars.find((x) => x.key === pointed.bar) : null;
   /** How a project's tile stands with the graph: one that isn't in it points at nothing. */
@@ -48,7 +51,7 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
         <Card block icon="stats" title={words.graph} className={s.ground}>
           <PeriodGraph label={words.graph} bars={bars} series={series} pointed={pointed} onPoint={onPoint} testId="stats-graph" />
         </Card>
-      ) : <p className={s.none} data-testid="stats-none">{words.none}</p>}
+      ) : <Placeholder size={nothing ? "md" : "sm"} title={words.none} hint={t("statsEmptyHint")} testId="stats-none" />}
 
       {st.projects.length > 0 && (
         <Card section icon="needle" title={counted(words.projects, st.projects.length)} className={s.section} testId="stats-projects">
@@ -61,7 +64,7 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
         </Card>
       )}
 
-      <Card section icon="done" title={counted(t("finished"), st.finished.length)} className={s.section} testId="stats-finished"
+      {!nothing && <Card section icon="done" title={counted(t("finished"), st.finished.length)} className={s.section} testId="stats-finished"
         meta={st.fastest ? <span className={s.fastest}>{t.rich("fastest", { b, name: st.fastest.project.name, n: Math.round(st.fastest.perDay) })}</span> : null}>
         {st.finished.length ? (
           <Tiles close>
@@ -71,7 +74,7 @@ export function PeriodStatsView({ st, pointed, onPoint, renderTile }: {
             })}
           </Tiles>
         ) : <p className={s.hint}>{t("noneFinished")}</p>}
-      </Card>
+      </Card>}
 
       {(st.colours.length > 0 || st.fabrics.length > 0) && (
         <div className={s.used}>

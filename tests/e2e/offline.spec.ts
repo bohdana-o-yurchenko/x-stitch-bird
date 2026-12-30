@@ -227,6 +227,11 @@ test("going offline is said once — not again on every page after it (quick win
   }
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => (window as Window & { offlineSaid?: number }).offlineSaid)).toBe(1);
+  // a page never opened here says so under the bar, and the ones that were still open
+  await expect(page.getByTestId("crash")).toContainText("This page can’t be reached");
+  if (process.env.EMPTY_PICTURES) await page.screenshot({ path: `${process.env.EMPTY_PICTURES}/offline-page.png` });
+  await page.getByTestId("tab-projects").click();
+  await expect(page.getByTestId("crash")).toHaveCount(0);
   await context.setOffline(false);
 });
 

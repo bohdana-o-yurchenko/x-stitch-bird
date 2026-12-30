@@ -14,7 +14,6 @@ import { ProjectGroupsSection } from "./ProjectGroupsSection";
 import { FocusCardSection } from "./FocusCardSection";
 import { useProjectGroups } from "./useProjectGroups";
 import { useProjectsList } from "./useProjectsList";
-import s from "./list.module.css";
 import { Button, Placeholder, Select, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
 import { Async } from "../common/Async";
@@ -80,9 +79,9 @@ export default function ProjectsApp() {
           {!i && <PanelTitle icon="star">{t("starred")}</PanelTitle>}
           <FocusCardSection lib={lib} p={p} first={!i} pattern={patternOf(p)} patterns={patterns} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />
         </PanelPart>
-      )) : <PanelPart><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <p className={s.noFocus}>{t("focusEmpty")}</p>}</PanelPart>}>
+      )) : <PanelPart><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <Placeholder size="sm" art="choose" title={t("focusEmptyTitle")} hint={t("focusEmpty")} testId="focus-empty" />}</PanelPart>}>
       {!ready || !shown ? <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
-        : q && !shown.length ? <Placeholder size="sm" art="noMatch" testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
+        : q && !shown.length ? <Placeholder art="noMatch" testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
         : <ProjectGroupsSection lib={lib} q={groups} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
     </ListPage>
     {dialog}

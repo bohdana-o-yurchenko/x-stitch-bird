@@ -993,6 +993,8 @@ test.describe("Placeholder", () => {
     const small = sample(part, "Inside a panel");
     await expect(small.locator("[data-bird=choose][data-size=sm]")).toBeVisible();
     await expect(small.locator("svg")).toHaveCount(1);
+    await expect(sample(part, "Nothing found on a page").locator("[data-bird=noMatch][data-size=md]")).toBeVisible();
+    await expect(sample(part, "Inside a list, nothing found").locator("[data-bird=noMatch][data-size=sm]")).toBeVisible();
     await expect(sample(part, "Can’t be reached").locator("[data-bird=offline][data-size=md]")).toBeVisible();
     await expect(sample(part, "Inside a panel, can’t be reached").locator("[data-bird=offline][data-size=sm]")).toBeVisible();
     await expect(sample(part, "Trying again").getByRole("button")).toBeDisabled();

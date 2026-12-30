@@ -12,20 +12,24 @@ import { InUseRow, usesListClass } from "./InUseRow";
 import s from "./usesList.module.css";
 
 /** What a material is used in: the designs (null: not read yet), or `instead` one's projects, as `InUseRow`s in a <ul>. */
-export function UsesList({ title, items, empty, preview, testId, instead }: {
+export function UsesList({ title, items, failed, onRetry, empty, preview, testId, instead }: {
   title: string;
   items: PatternSummary[] | null;
+  /** They couldn't be read: said in a line, with Try again. */
+  failed?: boolean;
+  onRetry?: () => void;
   empty: string;
   /** A pattern's picture (a link or data: URL), or null. */
   preview: (p: PatternSummary) => Promise<string | null>;
   testId: string;
   instead?: ReactNode;
 }) {
+  const t = useTranslations("threadsPage");
   return (
     <section data-testid={testId}>
       <h3 className={s.title}><Icon name={instead ? "hoop" : "grid"} />{title}</h3>
       {instead ? instead : (
-        <Async data={items} waiting={<Waiting size="sm" height={144} />}
+        <Async data={items} failed={failed} onRetry={onRetry} errorLine errorTitle={t("patternsUnread")} waiting={<Waiting size="sm" height={144} />}
           isEmpty={(l) => !l.length} empty={<p className={s.none}>{empty}</p>}>
           {(patterns) => <ul className={usesListClass}>{patterns.map((p) => <DesignUse key={p.id} p={p} preview={preview} />)}</ul>}
         </Async>

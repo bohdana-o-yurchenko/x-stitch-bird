@@ -98,7 +98,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | A coloured word that isn't pressed | `Tag` |
 | What one should know about this place, while it is so | `Notice` (`sm` in a panel, a dialog, a form; `alert` when something was refused) |
 | After an action | a toast — see §4 |
-| Empty / error / not found | `Placeholder`: a page's main place has a stork (by `kind`, or `art`), a panel, a dialog, a list `size="sm"` a sign (`icon`); a page that isn't: `common/NotFound`. `Bird` only through it |
+| Empty / error / not found | `Placeholder`, always with a stork (by `kind`, or `art` — which one: §3): a page's main place a large one, a panel, a dialog, a list `size="sm"` a small one; a page that isn't: `common/NotFound`. `Bird` only through it |
 | Loading | never by hand — see §3 |
 | A date, a number, money | `common/useFormat`; outside React `formatDate`, `formatAgo`, `formatNumber`, `formatMoney` (kit) — never `Intl` or `toLocaleString` |
 | Sync: the sign with its panel | `common/SyncStatus` |
@@ -155,9 +155,14 @@ Anything that comes later (fetch, store load, worker result, image) renders thro
 
 - **Loading** = no skeletons, no grey bars. The content's place is kept at its real size and stays empty for 1 second, then shows a spinner: `Waiting` (`height`; none: a list's) in the
   `waiting` prop. Never a "Loading…" line, never a place that is then replaced by something taller. In a control or a line: `Spinner size="sm"`.
-- **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`). Never a grey hint, never shown as "empty". When something useful still shows
+- **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`). Never a grey hint, never shown as "empty". `offline` when
+  it can't be reached: the candle instead of the needle. When something useful still shows
   without the data (the built-in catalogue, this browser's copies), pass `fallback` — the error with Try again above the content.
-- **Empty** = `Placeholder`, through `isEmpty` + `empty`. "Nothing found" is small, without a stork, with "Clear filters" when a filter is on.
+- **Empty** = `Placeholder`, through `isEmpty` + `empty`. "Nothing found" is `art="noMatch"`: large when it empties a page's own list, small in a panel, a dialog, a picker; with "Clear filters" when a filter is on.
+- **Which stork** (`art`; the meanings: DESIGN.md "The stork on pages"): `empty` nothing here yet · `noMatch` nothing found · `offline` can't be reached · `failed` it didn't work · `gone` it's gone ·
+  `done` all done · `choose` choose one · `signIn` sign in · `mail` nothing has arrived, `laptop` open it on a laptop, `gift` from us to you (these three large only). One per page; never in a row or a button.
+- **An error in a line** (`errorLine` of `Async`): the words and Try again without a stork, in a card full of pictures already (`UsesList`).
+- **One line of text instead** only where a stork would stand in a row, repeat what is beside it or be the second on the page. Every place and its stork: `docs/EMPTY-STATES.md` — a new one is added there.
 - No hand-written `loading ? … : failed ? … : …` branches outside the kit. A loader resets its `failed` flag in the retry handler, not in an effect.
 - A `catch {}` that swallows an error is allowed only for background work (storage, warm-up, previews) — with a comment why. A failure of something the person started is always said (§4).
 

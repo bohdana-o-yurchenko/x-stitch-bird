@@ -1,18 +1,19 @@
 "use client";
 
 import { SIZES, type ShareSize } from "@/render/share/types";
+import { Async } from "../common/Async";
 import { Modal } from "../common/widgets";
-import { AsyncView, Card, Check, cx, Tabs, Waiting } from "../kit";
+import { Card, Check, cx, Tabs, Waiting } from "../kit";
 import s from "./share.module.css";
 import type { ShareVM } from "./useShare";
 
-export function ShareView({ help, onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share }: ShareVM & { /** The question about it: a project's picture, or the stats'. */ help: string; onClose: () => void }) {
+export function ShareView({ help, onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, failed, retry, canvas, canShare, save, share }: ShareVM & { /** The question about it: a project's picture, or the stats'. */ help: string; onClose: () => void }) {
   return (
-    <Modal icon="share" title={t("shareTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share }] : []), { label: t("saveImage"), primary: true, onClick: save }]}>
+    <Modal icon="share" title={t("shareTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share, disabled: failed }] : []), { label: t("saveImage"), primary: true, onClick: save, disabled: failed }]}>
       <div className={s.shareBox} data-testid="share-dialog">
         {/* the picture on a fixed stage: switching the shape doesn't move anything around it */}
         <div className={s.shareStage}>
-          <AsyncView data={pictures} waiting={<Waiting className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</AsyncView>
+          <Async data={pictures} failed={failed} onRetry={retry} errorTitle={t("shareFailed")} errorHint={t("shareFailedHint")} errorTestId="share-failed" waiting={<Waiting className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</Async>
         </div>
         <div className={s.shareSide}>
           <Card block icon="ruler" title={t("shareSize")}>

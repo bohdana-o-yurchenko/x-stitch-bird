@@ -24,6 +24,7 @@ export function UsesListExample() {
       { name: "Designs", width: 300, draw: list("У моїх дизайнах", [DESIGN]) },
       { name: "Loading", width: 300, draw: list("У моїх дизайнах", null) },
       { name: "None", width: 300, draw: list("У моїх дизайнах", []) },
+      { name: "Couldn’t be read", width: 300, draw: <UsesList title="У моїх дизайнах" items={null} failed onRetry={() => {}} empty="" preview={preview} testId="uses" /> },
     ]} />
   );
 }

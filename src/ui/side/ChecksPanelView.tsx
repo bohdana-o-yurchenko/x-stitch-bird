@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Check, Choice, cx, Disclosure, IconButton, Notice, Select } from "../kit";
+import { Button, Check, Choice, cx, Disclosure, IconButton, Notice, Placeholder, Select } from "../kit";
 import { Group, Section } from "./Section";
 import s from "./side.module.css";
 import type { ChecksPanelVM } from "./useChecksPanel";
@@ -21,7 +21,7 @@ function What({ name, hint, on, onChange, children }: { name: string; hint: stri
   );
 }
 
-export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, found, toggle, runChecks, close, prev, next, go, ignore }: ChecksPanelVM) {
+export function ChecksPanelView({ o, change, anyOn, current, results, at, line, groups, found, toggle, runChecks, close, prev, next, go, ignore }: ChecksPanelVM) {
   const t = useTranslations("checks");
   return (
     <Section id="checks" testId="checks-panel">
@@ -56,7 +56,7 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
         </div>
 
         {found && (
-          <div className={s.findings} data-testid="checks-results">
+          <div ref={results} className={s.findings} data-testid="checks-results">
             {found.stale && <Notice size="sm">{t("stale")}</Notice>}
             {found.count ? (
               <div className={s.row}>
@@ -66,7 +66,7 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
                 <IconButton icon="right" label={t("next")} size="sm" onClick={next} />
               </div>
             ) : (
-              <p className={s.name}>{t("none")}</p>
+              <Placeholder size="sm" art="done" title={t("none")} hint={t("noneHint")} />
             )}
             {groups.map(({ g, open, items }) => (
               <section key={g} data-check-group={g}>

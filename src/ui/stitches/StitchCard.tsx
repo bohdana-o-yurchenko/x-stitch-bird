@@ -15,12 +15,14 @@ import s from "./stitches.module.css";
  * from the bottom. Its chart large and numbered, **Play**, its facts, what can be done with it, its steps, and the
  * patterns that use it (each opens in the editor).
  */
-export function StitchCard({ def, name, sheet, uses, preview, onClose, onEdit, onCopy, onDelete }: {
+export function StitchCard({ def, name, sheet, uses, usesFailed, onRetryUses, preview, onClose, onEdit, onCopy, onDelete }: {
   def: SpecialDef;
   name: string;
   sheet: boolean;
   /** Patterns by stitch id; null while they're read. */
   uses: Map<string, PatternSummary[]> | null;
+  usesFailed: boolean;
+  onRetryUses: () => void;
   preview: (p: PatternSummary) => Promise<string | null>;
   onClose: () => void;
   onEdit: () => void;
@@ -51,6 +53,6 @@ export function StitchCard({ def, name, sheet, uses, preview, onClose, onEdit, o
           <Button wide testId="stitch-play" onClick={st.play}>{ts("play")}</Button>
         </section>
       }
-      uses={<UsesList testId="stitch-patterns" title={t("inPatterns")} items={st.patterns} empty={t("notInPatterns")} preview={preview} />} />
+      uses={<UsesList testId="stitch-patterns" title={t("inPatterns")} items={st.patterns} empty={t("notInPatterns")} failed={usesFailed} onRetry={onRetryUses} preview={preview} />} />
   );
 }
