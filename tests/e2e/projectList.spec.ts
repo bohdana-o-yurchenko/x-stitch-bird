@@ -205,3 +205,24 @@ test("dragging: every status' name and the line under it take what is dragged, n
   }
   await page.mouse.up();
 });
+
+/** Enough of them for the list to scroll. */
+const many = (n: number, status: string) => Array.from({ length: n }, (_, i) => project(`${status.slice(0, 4)}${String(i).padStart(4, "0")}`, { name: `${status} ${i}`, status }));
+
+for (const width of [1440, 800])
+  test(`back from a project the list is where it was, at ${width} (B40)`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await account(context, { projects: [...many(4, "active"), ...many(16, "planned")] });
+    await page.goto("/en/projects");
+    const far = row(page, "planned 12");
+    await far.scrollIntoViewIfNeeded();
+    const y = async () => Math.round((await far.boundingBox())!.y);
+    await expect.poll(async () => { const a = await y(); await page.waitForTimeout(120); return a === (await y()); }).toBe(true);
+    const at = await y();
+    await far.click();
+    await expect(page).toHaveURL(/plan0012/);
+    await expect(page.getByTestId("project-view")).toBeVisible();
+    await page.goBack();
+    await expect(far).toBeInViewport();
+    await expect.poll(y).toBe(at);
+  });
