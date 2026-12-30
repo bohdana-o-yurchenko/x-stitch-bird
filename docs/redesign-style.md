@@ -99,8 +99,8 @@ for every page, panel, dialog and theme.
 - **Every group of rows folds by its heading**, and closed it still says what matters.
 - **The pages in the laptop header stand in the middle** of the window.
 - **In a narrow laptop window nothing wraps into a second row or lies on its neighbour** (header, focus cards, a list's head; approved 26 Dec). What gives way, in
-  order: gaps, the focus cards' pictures, the search and the sort; at 1040 px the name by the bird goes and the groups' names stand above their rows; at 940
-  the list's head takes two rows; at 860 the focus cards are the tablet's. The stash's search is never under 160 px: the hues take a second row first.
+  order: gaps, the focus cards' pictures, the search and the sort; at 1040 px the name by the bird goes. A list's
+  head has two rows at every width (30 Dec). The stash's search is never under 160 px: the hues take a second row first.
   Pages with side panels: three columns from 1240 px; under it the right panel opens over the list (✕, Esc); under 920 the left one goes behind the filter
   button (stash, stitches) or on top (a project, stats). All numbers: DESIGN.md, Layout.
 - **⋯ always opens a menu**, never only a hint. In a row that changes its own background a small button has none.
@@ -307,10 +307,10 @@ One role, one size, on every page:
 Names in a row 16, text 15, small controls 14, second lines 13, heads of columns 12. The editor keeps its sizes.
 
 - **Much air before a section, little after its name**: 44 px and 12 px. No line between sections of a page: the space does it.
-- **Lists in groups** (projects, designs) on a laptop: the group's name on the left, 264 px, its rows beside it. Materials keep it on top: its tools
-  need the width.
+- **Lists in groups**: the group's name over its rows. Projects and My designs on a laptop (30 Dec) are laid out as Floss: the statuses or the designers in
+  the left panel, the list, the three in focus (the last three designs) in the right one. Only the list scrolls.
 - **A row's bar** is up to 340 px, 6 px high, and joins the name with the percent. In a narrow list the bar gives way, never the name.
-- **A focus card**: the picture is a square of 168 px, smaller in a narrow window; the name at most two lines; the bar and the button stay at the bottom.
+- **A focus card** on a laptop is 208 px wide, in the panel (30 Dec): a square picture of 76 px, the name at most two lines, the bar and the button under them; no ★, it is in ⋯.
   A design's facts stand one under another.
 - **A project's or a design's picture is a square**: in a row, a tile, a focus card (asked 25 Dec).
 - **Columns of a row** go by the width of the list: a project from 700 px (the days under what is missing), a design from 820; from 920 the days have

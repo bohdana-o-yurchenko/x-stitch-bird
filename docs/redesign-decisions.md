@@ -328,7 +328,7 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
   those in view stay. No new element for it (a menu with the statuses was drawn and rejected). Drawn, approved 26 Dec: the tint (`--sel`) on the name it
   goes to, also over that status' rows; an empty status shows its name only while dragging; what is dragged is its picture and name; in a low window the
   names stand closer, without hints. Motion: 200 ms in, 120 back, ease-out, transform only; they keep to the edge with the scroll without delay;
-  reduced motion: there at once. Gone with the bar: the press that jumped to a group. Live: `S1-projects-web-drag`.
+  reduced motion: there at once. Gone with the bar: the press that jumped to a group. ⇒ replaced on 30 Dec, see its line.
 - C asked, **25 Dec** (elevated canvas; approved 26 Dec): **Look of the lists of projects and designs.** Asked: the lists look empty on the laptop, the
   gallery is ugly on the phone, the palettes don't fit, no pictures that aren't square.
   - On the laptop and the tablet the facts of a row stand in columns ⇒ replaces the line of facts (24 Dec). Numbers bold: plain columns were "bland" then.
@@ -453,6 +453,13 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
   - **M8** Print's preview made again: the old page stays, paler at once, the wheel after 0.5 s. `PrintPreview`, `S9-print-web`.
   - **R1** A mark of the app check unfolds in its row, the next one's buttons come under the pointer ⇒ replaces the card above the list. `CheckList`. **R2** Brand and series are one button beside the search. `BrandMenu`, `P-key-kinds`.
   - **T3** The editor's bottom bar is 37 px high instead of 47. **T4** No numbers at the corners. **T5** ≈ days for paused, planned, kitted and wished projects too. **M5** Too many attempts at sign-in has its own words.
+- **30 Dec** (chosen on the canvas, on the pages' boards since): not built yet; steps 4b.5 and 4b.6 of redesign-prompts.md.
+  - **Projects and My designs as on Floss**: the statuses (the designers) keep the left panel and never move, a project is dropped on them, a press leads to the group; the list with each group's name over its rows;
+    the three in focus (the last three designs) in the right panel. Only the list scrolls ⇒ replaces the names beside the rows, the names that come to the window's edge, and the three cards on top. `S1-projects-web`, `P-designs-laptop`.
+  - **The month, the year and all time are one page** (laptop, phone, tablet): bars by day or month, the period's projects, finished, colours, fabrics; the panel has the same seven numbers ⇒ replaces the calendar of pictures
+    (N1 of redesign-findings.md, part 4), "Вишиваю зараз" and the finished projects in the panel; "Додати завершений проєкт…" goes. The picture to share keeps its calendar. `S4-stats-web-month`, `S4-stats-web`.
+  - **A project's colour in the graph**: the first of the eight that no earlier project stitched in the same year has; a month, its year and all time agree. Grey only for a ninth in one year.
+  - **In another order** (by readiness, by maker) a project can be dragged too, only onto a status at the left.
 
 ## Project rules already in force (S105)
 

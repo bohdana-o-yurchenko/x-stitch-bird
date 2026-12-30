@@ -360,7 +360,7 @@ Marks as in part 3. **Approved by the person on 30 Dec, all three as drawn**; th
 | N2 | The editor's bar on the pages' lines | `P-editor-laptop`, `S8-editor-states` | `1c0b071` |
 | N3 | The editor on the pages' ground | `P-editor-laptop`, `S8-editor-dark`, `S8-editor-themes` | `019d176` |
 
-**N1. The month** · canvas only for the panel (the app has the finished projects there already), code for the weeks
+**N1. The month** · **replaced later on 30 Dec** by the page with bars by day (redesign-decisions.md); built as below until then · canvas only for the panel (the app has the finished projects there already), code for the weeks
 - `StatsMonthView.tsx` `DayCell`: a day without pictures gets the empty square (`aria-hidden`) and the line of the count, so all weeks are equal. Days to come: the same, half as strong.
 - `stats.module.css`: `.mdayBare`, the dots of `share.module.css` without a ground; ≤ 640 px dots 6 px apart, 4 px in from the square's edge. The dots are written out in six files already: one class in `common/`, used here first.
 - The picture to share stays as it is (`src/render/share`): no room there.

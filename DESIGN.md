@@ -358,16 +358,16 @@ thousands and before %.
 - **Side panels** (laptop only): 276 for a list to choose from, 312 to 372 (26 % of the window) for a project and the account, 328 on the right for what is
   chosen, 368 in the editor. Text and grounds stand 20 from the panel's line, a chosen row steps out to 10; 12 on top, 16 at the bottom, 20 between parts. On the window's
   side text stands at 48, grounds at 36.
-- **Lists in groups**: the group's name on the left, 264 wide, its rows beside it. Materials keep it on top.
+- **Lists in groups**: the group's name over its rows. In Projects and My designs the statuses and the designers also stand in the left panel (276): the way to a group, and where a project is dropped.
 - **Rows** (laptop): 92 for a project or a design in a list 920 and wider, 76 narrower; a project's colours and shopping 60, stash 58, key 56, floss to choose from 48, a
   table 42, in a panel 40. On touch: 76, stash 80, nothing under 48.
 - **Columns of a row** go by the width of its list: projects from 700, designs from 820. Narrower, the facts are one line under the name.
-- **Focus cards**: three across, 56 between them, a square picture of 168.
+- **Focus cards**: on the laptop in the right panel (276), one under another, a square picture of 76; under 1240 in a row over the list. On a tablet three across, 40 between them.
 - **Galleries**: at most five tiles in a row, 28 and 24 apart; two on the phone, and the last of an odd number takes the whole row.
 - **Devices**: a phone's shortest side is under 600; a tablet is touch with both sides from 600. On touch a page has a top bar, four places at the bottom and
   sheets instead of panels and menus.
-- **Narrow laptop windows** never wrap into a second row by accident. At 1180 the gaps and the pictures shrink, at 1040 the name by the bird goes and group names stand on
-  top, at 940 the head of a list takes two rows, at 860 the focus cards stand upright. Under 920 the page's margins are the tablet's 24.
+- **Narrow laptop windows** never wrap into a second row by accident. At 1180 the gaps and the pictures shrink, at 1040 the name by the bird goes. The head of a list has two rows at every width.
+  Under 920 the page's margins are the tablet's 24.
 - **Pages with side panels, narrow**: three columns down to 1240. Under 1400 the ten hues take a row of their own, so the search is never under 160; when the head is short,
   "+" loses its word. Under 1240 the panel of what is chosen lies over the list, with ✕ and Esc. Under 920 the stash's filters and brands stand behind the list's filter button, a project's and the
   stats' panel goes on top. The app check puts its files on top under 1100, a help page its topics under the article under 920.

@@ -13,10 +13,10 @@ Do step 3.4a of docs/redesign-prompts.md
 | **3.1–3.6** | **Opus, xhigh** | `claude --model opus --effort xhigh` | everything later stands on it |
 | 3.7, 3.8 | Opus, high | `claude --model opus --effort high` | built from finished parts |
 | **4, 4b.3, 5.2** | **one Opus session, high, that runs up to 4 Sonnet agents, high** | `claude --model opus --effort high` | you talk to one session; it answers the lanes, adds what a part lacks, merges |
-| 4b.1, 4b.2, 5.1, 5.3, 6.2 | Opus, high | `claude --model opus --effort high` | the shell, touch, a strict last look |
+| 4b.1, 4b.2, 4b.4–4b.6, 5.1, 5.3, 6.2 | Opus, high | `claude --model opus --effort high` | the shell, touch, a strict last look |
 | 6.1, 6.3 | Sonnet, high | `claude --model sonnet --effort high` | clean-up |
 
-**You look** after: 3.4b, 3.8, phase 4 as a whole, 4b.1 (the list), 4b.2 (the canvas), 4b.3, 5.1, 5.2 as a whole, 6.2 (decided 2026-12-27: once at the end, not after every lane). The next step waits for your yes.
+**You look** after: 3.4b, 3.8, phase 4 as a whole, 4b.1 (the list), 4b.2 (the canvas), 4b.3, 4b.5, 4b.6, 5.1, 5.2 as a whole, 6.2 (decided 2026-12-27: once at the end, not after every lane). The next step waits for your yes.
 
 ---
 
@@ -336,6 +336,109 @@ Stop and ask if something isn't on the canvas, or if the speed test gets slower.
 At the end: DESIGN.md and redesign-style.md as part 4 says; the report of "Every step", 9, with before / after pictures in docs/redesign-pictures/phase4b/.
 ```
 
+**4b.5 and 4b.6 The new lists and the new statistics** (planned 2026-12-30; two sessions, each Opus, high, no agents; `claude --model opus --effort high`)
+
+What was chosen on 30 Dec: [redesign-decisions.md](redesign-decisions.md), the line "30 Dec". 4b.5 first, then 4b.6; the person looks after each. Phase 5 starts after both: M1 and M4 are built from what they leave.
+No migration, no `SCHEMA`, no named change, no new storage key in either.
+
+**Two questions the boards left open, answered by the person on 30 Dec:**
+
+| | Question | Answer |
+|---|---|---|
+| Q1 | The board: "one colour a project, kept in every period; the first eight get a colour". Counted over a whole life, the ninth project and all after it would be grey for ever; today the app counts anew in each period, so a colour changes from year to year | A project takes the first of the eight colours that no earlier project stitched **in the same year** has. So a month, its year and all time agree; in all time two projects may share a colour only if no year has both. Grey only for a ninth in one year |
+| Q2 | The board's note: in another order (by readiness, by maker) "a drop on a status works as always"; in the app nothing can be dragged there | It can be dragged, but only onto a status at the left: no place in the queue, no drop on the groups |
+
+**4b.5 Projects and My designs**
+```text
+Build the new layout of Projects and My designs on the branch redesign: the statuses (the designers) at the left, the list in the middle, the three at the right, as on Floss. The canvas is the
+source of truth; it is approved. Work alone, no agents.
+
+Before: "Every step" of docs/redesign-prompts.md; Q1 and Q2 above; the notes of the boards. Uncommitted DESIGN.md and docs/redesign-*.md are this plan: commit them first. Anything else
+uncommitted is the person's: stop and say so.
+Boards: S1-projects-web, -web-parts, -web-wide, S1-new-web-dark; P-designs-laptop, S6-designs-web-parts, -web-dark; the parts TopCard-states, ListHead-states; the last block of kit.css ("30 Dec").
+Play the two main boards: drag, press a status, change the order.
+
+One commit each, a failing test first. The old look stays whole until its page is moved: a part gets the new look beside the old one, the last commit deletes the old.
+
+1. Parts (ui/common), each with its state on /dev/parts, its playground, its test:
+   - TopCard on a laptop: 208 wide, a picture of 76, the name in two lines, what is missing, the days; under them the bar, the button, ⋯. No ★. The look for touch (lg, tall) doesn't change: M1 needs it.
+   - ListHead: a second row for the search and the order (a prop, not children); the first has the h1, the count, "?", the views, the button. Floss, Fabrics, Stitches stay as they are.
+   - GroupNav, new: the names in the left panel. A sign, the name with its count, a line under it; 72 high, shrinking to 44 in a low window; current, over (something is dragged onto it), own. ↑ ↓ as in Tree.
+     Under 920 a strip of four in a row, 44 high, without the lines. A designer's name is cut with "…", its full text in title; a long list scrolls by itself.
+   - The page's shape (ListPage): left panel, head, list, right panel; the list alone scrolls. Under 1240 the right one lies in a row over the list, without a ground; under 920 the strip sticks to the top
+     and the whole page scrolls. SidePanel gets what it lacks as a prop; a page's CSS never restyles a part. See threads/MaterialsPage: share with it what is the same, don't copy.
+2. What scrolls. useKeptScroll reads [data-page-scroller]: it must follow what really scrolls (the list, or the page under 920) and still bring one back to the same row. The same key. Test: back from a
+   project at 1440 and at 800. Check too what else asks for the page's scroller (grep data-page-scroller, scrollerOf).
+3. Projects.
+   - useProjectGroups gives the seven statuses with their counts for the panel; the counts are of all projects, a search doesn't change them. A group without projects isn't drawn in the list.
+   - A press on a status: opens its group if folded, scrolls to it, tints it at once; in another order goes back to "За статусом" first. A status with nothing in the list: nothing happens. The one being
+     read is tinted while scrolling (one hook, useReading, for both pages); none in another order, while searching with no result, while loading.
+   - Dragging: onto a name at the left or onto the rows of a group; between rows of its own group it changes the queue. The names never move, the rows only pale. Q2 for the other orders. Onto "Завершено":
+     finished, with "Готово!", as now. The list scrolls when one drags to its edge: check in Safari too.
+   - The right panel: ★ "У фокусі" and the three; with none, "Тут стоятимуть проєкти, які ви вишиваєте зараз, до трьох." (new, uk and en). ★ goes from the card, stays in ⋯. How the three are chosen doesn't change.
+   - States: loading (head, panels and names in their places, counts come with the list), error and nothing yet (no panels), read-only, nothing found (the panels stay), not saved.
+4. My designs, on the same shape: the designers with counts; "Останні" with the last three. It opens on the list by designer; one who has chosen an order keeps it. In another order no groups and none chosen, a
+   designer brings the order back. "Only in this browser" is one line at the top of the list, with its button.
+5. Clean up: useDragNames and its --dy, Group beside and over, TopCards and the laptop's old card, the old head, list.module.css and home.module.css of what nothing uses. Prove by search. Ratchets down.
+
+Tests that may change, with the reason in the message: projectList (names that come to the window's edge; an empty status' name), home (the three, the order at first), layout, motion, the steps of redesign.spec.
+New: a drop on a status with no projects; a drop in another order; a press on a status from another order; the tint follows the scroll; the three don't move while the list scrolls; layout.spec at 1440, 1100, 800.
+Speed: 300 projects; scrolling and dragging no slower than before (measure both, say the numbers).
+
+After each: pnpm check and the specs it touches. At the end: all e2e on the laptop, pnpm test:e2e:mobile (the phone's Projects must not change), and each page beside its board at 1920, 1440, 1240, 1100, 920, 800
+and 720, in 937 light and 550 dark, uk, with the longest names; keyboard only; a tablet's window (the released build shows this page there).
+Pictures of looks and parts that differ: list them, record nothing anew before the person's yes.
+Documents: SPEC §15.71, 15.73, 15.77, 15.83; the help ("Проєкти у фокусі": they stand at the right, not on top); the table of CLAUDE.md "UI rules" (TopCard, ListHead, Group, GroupNav, ListPage); parts.json,
+groups.ts; "not built yet" in redesign-decisions.md.
+Report as in "Every step", 9, with before / after pictures in docs/redesign-pictures/phase4b/. Stop: the person looks. Never push.
+```
+
+**4b.6 My stats: a month, a year and all time are one page** (after the person's yes to 4b.5)
+```text
+Build the new My stats on the branch redesign, for the laptop. The canvas is the source of truth; it is approved. Work alone, no agents.
+
+Before: "Every step" of docs/redesign-prompts.md; Q1 above; the notes of the boards. Boards: S4-stats-web-month (the one source: play it, switch the period, point at a bar and at a project), S4-stats-web,
+-web-dark, -web-parts, StatsPanel-states. For what comes in M4, only to keep the way open: S4-stats-phone-all, -phone-parts, S4-stats-tablet.
+
+One commit each, a failing test first.
+
+1. The numbers (core/projects/stats.ts), no looks. One shape for a month, a year and all time, periodStats:
+   - the bars: every day of the month, every month of the year, every month from the first year's January; also the empty ones and those to come. In each: crosses by project, what was finished.
+   - seven numbers: crosses, finished, days, the longest run, a day on average, the best day, an hour. The last three are null when there is nothing to count from. The year has no best day today, the month
+     no "за годину", colours, fabrics or "найшвидше": add them, by the rules that yearStats and monthStats have now.
+   - the projects of the period: crosses and days of stitching of each, most first. In the period that has today in it (this month, this year, all time) also the ones being stitched without crosses, last. In a past
+     one only what was stitched then. A project from before the app counts on its finish day and has no days.
+   - the colour of each project: Q1, a function of its own with its own tests (a ninth in one year; two in different years; the same in a month, its year and all time; a new day logged doesn't recolour others
+     stitched before it).
+   yearStats and monthStats keep giving the share pictures exactly what they give now: shareDrawing must stay the same, letter for letter.
+2. The graph (ui/charts), its own component beside Bars, which a project's page and the phone still use. HTML or SVG as fits, the looks of the board:
+   - the number over each bar, ✓ over what was finished, the soft band down to "сб", "нд", the years under the first month in all time. The project stitched most stands on the line, the same order in every bar.
+   - narrow (its own width: 900, 560): the numbers only of what is pointed at, fewer labels, as on the boards. All time of many years: the bars get thinner, the labels rarer, nothing scrolls sideways.
+   - a project pointed at: its part of every bar comes down to the line, the whole stays pale behind it, the numbers are its own. A bar pointed at: a bubble beside it, the others pale. By keyboard the same.
+     Esc and leaving give it back. On touch a tap.
+   - a table with the numbers for a screen reader, as Bars has. Colours: the app's --series-*, checked for contrast in light and dark; they differ a little from the board's: say so in the report.
+   - motion: only transform and opacity, by the kit's tokens; less motion: at once. One state above the graph and the tiles (the project or the bar), not one in each.
+3. The page: StatsYearView and StatsMonthPageView become one view, one hook gives it one model. The panel (276) has the period and the seven numbers, nothing else; another period moves nothing. Then the graph;
+   "Проєкти місяця" / "Проєкти року" / "Проєкти" (tiles with the colour's square, crosses and days, the bar with the percent of one still being stitched, in a period with today in it); "Завершено", with
+   "Найшвидше" from two on; colours and fabrics when something is finished. Both lists of tiles point at the graph and lead to the project.
+   Nothing logged: the numbers, one line of words, no empty graph. Loading: panel and title at once. Error: no panel. Under 920 the panel goes on top, as now. Addresses don't change.
+   Texts, uk and en: "Хрестиків за день", "Проєкти місяця", "Проєкти року", "Проєкти", "Цього року хрестиків не записано."
+4. What goes: the calendar on the page; "Вишиваю зараз"; "Додати завершений проєкт…" with /projects?new=done (only that button leads there); NowRow; the old views, texts and CSS. The calendar of the share
+   picture and MonthPictures stay where they serve it; what only the page used goes. Prove by search. Ratchets down.
+   The phone's StatsScreen stays as it is, on the same numbers, until M4 replaces it.
+
+Tests that may change, with the reason in the message: stats (the calendar's weeks; add-finished, awaited after Try again), layout, the step stats-month of redesign.spec. New: the same page in all three periods;
+pointing at a project and at a bar, by mouse and by keyboard; a month without crosses; one being stitched without crosses, in this month and in a past one; a project's colour in two years; layout.spec for a
+month, a year and all time.
+
+After each: pnpm check and the specs it touches, shareDrawing always. At the end: all e2e on the laptop, pnpm test:e2e:mobile; each state beside its board at 1920, 1440, 1240, 920 and 720, in 937 light and 550 dark,
+uk, with 1, 8 and 12 projects, a month of 28 and of 31 days, one starting on a Sunday, a year of seven digits; keyboard only; less motion.
+Pictures of looks and parts that differ: list them, record nothing anew before the person's yes.
+Documents: SPEC §15.75; the help "Додати проєкт, завершений давно" (only + Проєкт with the status Завершено now) and "Що рахується?" (names "Вишиваю зараз", and only bars by month); the table of CLAUDE.md "UI rules"
+(Bars, NowRow, the new graph); parts.json, groups.ts; "not built yet" in redesign-decisions.md; N1 in redesign-findings.md, part 4.
+Report as in "Every step", 9, with before / after pictures in docs/redesign-pictures/phase4b/. Stop: the person looks. After their yes to both steps: record looks and parts. Never push.
+```
+
 ---
 
 ## Phase 5 — Phone and tablet
@@ -351,10 +454,10 @@ Tests first, in mobile.spec: moving by the four places instead of the drawer. la
 
 | Task | Boards | Port |
 |---|---|---|
-| **M1** Projects, New project | S1-projects-phone-parts, -phone-long, S1-projects-tablet, S1-new-phone-parts | 3221 |
+| **M1** Projects, New project | S1-projects-phone-parts, -phone-long, S1-projects-tablet, S1-new-phone-parts. After 4b.5: the same hooks; TopCard's look for touch is kept for the tablet | 3221 |
 | **M2** A project | S2-project-phone-parts, -phone-long, -phone-diary, -phone-dark, -phone-sheets, S2-project-tablet, S2-finish-phone; own part: ProjectHead. Note (4b): on a tablet the toast after finishing covers the buttons of "Готово!" | 3222 |
 | **M3** Stash | S3-floss-phone, -phone-dark, S3-floss-tablet, S3-stash-phone-parts, -phone-sheets | 3223 |
-| **M4** Stats | S4-stats-phone-all, -phone-parts, -phone-dark, S4-stats-tablet | 3224 |
+| **M4** Stats | S4-stats-phone-all, -phone-parts, -phone-dark, S4-stats-tablet. After 4b.6: the same view model, graph and tiles; on the phone the graph has its legend, a tap and a swipe | 3224 |
 | **M5** Я, sync, received files, texts | S5-me-phone-all, -phone-parts, -phone-dark, S5-me-tablet, S5-sync-phone, S7-texts-phone-parts. Note (4b): the account page still shifts a little while it loads (0.017) | 3221, after M1 |
 
 **5.3 Gestures**
