@@ -352,7 +352,7 @@ All were answered on the canvas then. Compared with the code now:
 
 ## 4. After phase 4b (2026-12-30)
 
-Marks as in part 3. **Approved by the person on 30 Dec, all three as drawn**; the boards below are the design now, the options are off the canvas. Built 30 Dec by step 4b.4 of redesign-prompts.md; the saved pictures of looks and parts wait for the person's yes.
+Marks as in part 3. **Approved by the person on 30 Dec, all three as drawn**; the boards below are the design now, the options are off the canvas. Built 30 Dec by step 4b.4 of redesign-prompts.md; the saved pictures of the 23 editor views and of MonthPictures were recorded anew after the person's yes.
 
 | Line | What | Board | Commit |
 |---|---|---|---|
