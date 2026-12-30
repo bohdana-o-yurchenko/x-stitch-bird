@@ -63,6 +63,7 @@ import { DayRowExample } from "./DayRow";
 import { MirrorFromExample } from "./MirrorFrom";
 import { MonthPicturesExample } from "./MonthPictures";
 import { PeriodBarExample } from "./PeriodBar";
+import { PeriodGraphExample } from "./PeriodGraph";
 import { StatsPanelExample } from "./StatsPanel";
 import { PopoverExample } from "./Popover";
 import { PreviewExample } from "./Preview";
@@ -167,6 +168,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   MirrorFrom: MirrorFromExample,
   MonthPictures: MonthPicturesExample,
   PeriodBar: PeriodBarExample,
+  PeriodGraph: PeriodGraphExample,
   StatsPanel: StatsPanelExample,
   Popover: PopoverExample,
   Preview: PreviewExample,

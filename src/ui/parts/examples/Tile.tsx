@@ -34,6 +34,9 @@ export function TileExample() {
       { name: "Can't be chosen", width: 176, draw: <Tile onPick={() => {}} disabled src={NIGHT} title="Зимова сова" label="Зимова сова" sub={S} /> },
       { name: "With ⋯", width: 176, draw: <Tile href="/patterns" src={PICTURE} title="Дуже довга назва вишивки — лелеки над озером" label="Відкрити" sub={S} menu={more} testId="tile-more" /> },
       { name: "One of several is chosen", width: 340, draw: <Choice /> },
+      { name: "Beside a graph: its colour, how much is stitched", width: 204, draw: <Tiles close><Tile href="/projects" src={PICTURE} mark="var(--series-5)" square stitched={0.95} title="Лелеки над озером" label="Відкрити «Лелеки над озером»" sub="3 900 хрестиків, 9 днів" testId="tile-marked" /></Tiles> },
+      { name: "It is pointed at", width: 204, draw: <Tiles close><Tile href="/projects" src={PICTURE} mark="var(--series-5)" square pointed="ring" title="Лелеки над озером" label="Відкрити «Лелеки над озером»" sub="3 900 хрестиків, 9 днів" /></Tiles> },
+      { name: "Another one is", width: 204, draw: <Tiles close><Tile href="/projects" src={NIGHT} mark="var(--series-7)" square pointed="pale" title="Зимова сова" label="Відкрити «Зимова сова»" sub="40 хрестиків, 2 дні" /></Tiles> },
       { name: "Phone, the last of an odd number", width: 380, draw: <Tiles testId="odd"><Tile href="/projects" src={NIGHT} share={0.08} title="Зимова сова" label="Відкрити «Зимова сова»" sub={<ProjectLine need="бракує 2" rest={["≈ 24 дні"]} />} menu={more} /></Tiles> },
     ]} />
   );

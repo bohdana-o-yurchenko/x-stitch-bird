@@ -29,6 +29,57 @@
 .off {
   opacity: 0.45;
 }
+/* beside a graph (My stats): closer, the colour it has there before the name; the one pointed at in a ring of it, the others pale */
+.close {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, (100% - 64px) / 5, 250px), 1fr));
+  gap: 24px 16px;
+}
+.close .tile {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.close .picture {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), outline-color var(--dur-fast) var(--ease-out);
+}
+.close .about {
+  margin-top: 12px;
+}
+.close .sub {
+  margin-top: 3px;
+}
+.close .pale {
+  opacity: 0.42;
+}
+.close .ring .picture {
+  outline-color: var(--mark, transparent);
+}
+.marked .about {
+  position: relative;
+  padding-left: 20px;
+}
+.marked .about::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--mark);
+}
+.stitched {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+  font: var(--type-note);
+}
+.stitched b {
+  color: var(--accent);
+  font-weight: 600;
+}
 .bar {
   display: block;
   height: 4px;

@@ -319,6 +319,17 @@
   --shadow-panel: inset -1px 1px 0 0 var(--soft), 10px 0 26px -18px var(--sh2); /* the side panel on the left */
   --shadow-panel-right: inset 1px 1px 0 0 var(--soft), -10px 0 26px -18px var(--sh2);
 
+  /* the projects in a graph, and their squares beside it: the validated reference palette, light and dark stepped apart */
+  --series-1: light-dark(#2a78d6, #3987e5);
+  --series-2: light-dark(#eb6834, #d95926);
+  --series-3: light-dark(#1baf7a, #199e70);
+  --series-4: light-dark(#eda100, #c98500);
+  --series-5: light-dark(#e87ba4, #d55181);
+  --series-6: light-dark(#008300, #0ca30c);
+  --series-7: light-dark(#6250d6, #9085e9);
+  --series-8: light-dark(#e34948, #e66767);
+  --series-other: light-dark(#a3a19b, #75746f);
+
   /* the page's one gradient, round the logo: every page but the editor */
   --page-ground: radial-gradient(1080px 300px at 0 0, color-mix(in oklab, var(--p-deep) 100%, transparent) 0%, color-mix(in oklab, var(--p-deep) 95%, transparent) 22%, color-mix(in oklab, var(--p-deep) 78%, transparent) 38%, color-mix(in oklab, var(--p-deep) 52%, transparent) 52%, color-mix(in oklab, var(--p-deep) 27%, transparent) 66%, color-mix(in oklab, var(--p-deep) 10%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.5%, transparent) 91%, transparent), radial-gradient(680px 1080px at 0 0, color-mix(in oklab, var(--p-deep) 92%, transparent) 0%, color-mix(in oklab, var(--p-deep) 87.4%, transparent) 22%, color-mix(in oklab, var(--p-deep) 71.8%, transparent) 38%, color-mix(in oklab, var(--p-deep) 47.8%, transparent) 52%, color-mix(in oklab, var(--p-deep) 24.8%, transparent) 66%, color-mix(in oklab, var(--p-deep) 9.2%, transparent) 80%, color-mix(in oklab, var(--p-deep) 2.3%, transparent) 91%, transparent), var(--bg);
 

@@ -1,0 +1,207 @@
+/* The graph of a period (PeriodGraph): bars with their numbers, ✓, weekends; one project brought down to the line */
+.graph {
+  position: relative;
+}
+.plot {
+  position: relative;
+  height: var(--gh);
+  margin-left: 44px;
+}
+.line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--l1);
+}
+.line > span {
+  position: absolute;
+  top: -10px;
+  right: calc(100% + 10px);
+  color: var(--muted);
+  font: var(--type-control);
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.weekend {
+  position: absolute;
+  top: 0;
+  bottom: -48px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 4.5%, transparent);
+}
+.bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.bar {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  touch-action: pan-y;
+}
+.bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.bar i {
+  position: absolute;
+  left: 50%;
+  width: var(--bw);
+  margin-left: calc(var(--bw) / -2);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.bar .cap,
+.bar .whole {
+  border-radius: 4px 4px 0 0;
+}
+.bar .whole {
+  bottom: 0;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  opacity: 0;
+}
+.value {
+  position: absolute;
+  left: 50%;
+  font: var(--type-note);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translate(-50%, var(--down));
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.done {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  margin-left: -9px;
+  color: var(--accent);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  color: var(--muted);
+  font: var(--type-control);
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.label small {
+  display: block;
+  height: 15px;
+  font: var(--type-caption);
+  line-height: 15px;
+}
+.bar[data-full] .label {
+  color: var(--ink);
+}
+.bar:not([data-label]) .label {
+  opacity: 0;
+}
+/* a project is pointed at: its part of every bar stands on the line, the whole is a pale ground behind it */
+.graph[data-on="series"] .bar i:not(.whole, .own) {
+  opacity: 0;
+}
+.graph[data-on="series"] .bar .whole {
+  opacity: 1;
+}
+.graph[data-on="series"] .bar .own {
+  border-radius: 4px 4px 0 0;
+}
+.graph[data-on="series"] .bar:not([data-in]) .value {
+  opacity: 0;
+}
+.graph[data-on="series"] .bar .label {
+  color: var(--muted);
+}
+.graph .bar:is([data-in], [data-now]) .label {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* a bar is pointed at */
+.graph[data-on="bar"] .bar:not([data-now]) :is(i:not(.whole), .value, .done) {
+  opacity: 0.35;
+}
+.graph[data-on="bar"] .bar[data-now] .label {
+  opacity: 1;
+}
+/* where the labels are rarer, the one pointed at stands over its neighbours */
+.graph[data-on="bar"]:has([data-now]:not([data-label])) .bar[data-label] .label {
+  opacity: 0.3;
+}
+.tight .bar:not([data-in], [data-now]) .value {
+  opacity: 0;
+}
+.graph.tight[data-on="bar"] .bar:not([data-now]) .value {
+  opacity: 0;
+}
+/* no number under it */
+.tight .bar:not([data-in], [data-now]) .done:not(.alone) {
+  transform: translateY(16px);
+}
+.foot {
+  height: 48px;
+}
+.small .plot {
+  margin-left: 32px;
+}
+.small .line > span {
+  right: calc(100% + 6px);
+  font: var(--type-note);
+}
+.small .label {
+  font: var(--type-note);
+  line-height: 18px;
+}
+.small:has(.weekend) .label small {
+  display: none;
+}
+.small .weekend {
+  bottom: -28px;
+  border-radius: 5px;
+}
+.small:has(.weekend) .foot {
+  height: 28px;
+}
+.bubble {
+  position: absolute;
+  z-index: 3;
+  max-width: min(340px, calc(50% - var(--bw) / 2 + 12px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  font: var(--type-note);
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bubble b {
+  font-weight: 600;
+}
+.bubble > div {
+  display: flex;
+  align-items: center;
+}
+.bubble i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.bubble span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

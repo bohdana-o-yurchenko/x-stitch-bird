@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useMemo, useState, type PointerEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useFormat } from "../common/useFormat";
+import { seriesColour } from "./series";
+import { useWidth } from "./useWidth";
 import s from "./charts.module.css";
 import { cx, formatDate, formatNumber } from "../kit";
 
@@ -23,20 +25,7 @@ function ticks(max: number, n = 4): number[] {
   const raw = max / n, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw)!;
   return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
 }
-const short = (n: number, locale: string) => (n >= 100_000 ? `${formatNumber(Math.round(n / 1000), locale)}k` : formatNumber(Math.round(n), locale));
-
-/** The chart's width, kept up to date as its box changes. */
-function useWidth() {
-  const [w, setW] = useState(640);
-  const observer = useRef<ResizeObserver | null>(null);
-  const ref = useCallback((el: HTMLDivElement | null) => {
-    observer.current?.disconnect();
-    if (!el) return;
-    observer.current = new ResizeObserver(([e]) => e && setW(Math.max(260, Math.round(e.contentRect.width))));
-    observer.current.observe(el);
-  }, []);
-  return { ref, w };
-}
+export const short = (n: number, locale: string) => (n >= 100_000 ? `${formatNumber(Math.round(n / 1000), locale)}k` : formatNumber(Math.round(n), locale));
 
 /** What is pointed at: the nearest one under the mouse, or tapped; tapped again, none. */
 function usePointed(near: (x: number) => number) {
@@ -57,7 +46,7 @@ function Bubble({ left, top, width, children }: { left: number; top: number; wid
 }
 
 /** The graph's numbers, for a screen reader. */
-function Numbers({ label, heads, rows, after }: { label: string; heads: string[]; rows: { key: string; name: string; cells: string[] }[]; after?: string }) {
+export function Numbers({ label, heads, rows, after }: { label: string; heads: string[]; rows: { key: string; name: string; cells: string[] }[]; after?: string }) {
   return (
     <div className={s.numbers}>
       <div role="table" aria-label={label}>
@@ -191,7 +180,7 @@ export function Bars({ bars, series, label }: { bars: Bar[]; series?: { key: str
   /** By the project, never by its rank; one alone is the accent's. */
   const colour = (key: string) => {
     const i = series?.findIndex((x) => x.key === key) ?? -1;
-    return !series || series.length < 2 ? "var(--accent)" : i >= 0 && i < 8 ? `var(--series-${i + 1})` : "var(--series-other)";
+    return !series || series.length < 2 ? "var(--accent)" : seriesColour(i);
   };
   const every = Math.ceil(bars.length / Math.max(1, Math.floor(inner / 54)));
   const { at, on } = usePointed((x) => Math.max(0, Math.min(bars.length - 1, Math.floor((x - PAD.l) / slot))));
@@ -222,8 +211,8 @@ export function Bars({ bars, series, label }: { bars: Bar[]; series?: { key: str
         rows={bars.map((b) => ({ key: b.key, name: b.label, cells: [...(many ? series.map((x) => formatNumber(b.parts.find((p) => p.series === x.key)?.value ?? 0, locale)) : []), formatNumber(sum(b), locale)] }))} />
       {series && series.length > 1 && (
         <div className={s.legend}>
-          {series.slice(0, 8).map((x, i) => <span key={x.key}><i style={{ background: `var(--series-${i + 1})` }} />{x.name}</span>)}
-          {series.length > 8 && <span><i style={{ background: "var(--series-other)" }} />…</span>}
+          {series.slice(0, 8).map((x, i) => <span key={x.key}><i style={{ background: seriesColour(i) }} />{x.name}</span>)}
+          {series.length > 8 && <span><i style={{ background: seriesColour(null) }} />…</span>}
         </div>
       )}
     </div>

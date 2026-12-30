@@ -1623,6 +1623,97 @@ test.describe("Graph", () => {
   });
 });
 
+test.describe("PeriodGraph", () => {
+  const bar = (live: Locator, key: string) => live.locator(`[data-bar="${key}"]`);
+  const opacity = (l: Locator) => l.evaluate((el) => getComputedStyle(el).opacity);
+
+  test("a project pointed at in its tile stands on the line in every bar, the whole pale behind it; its numbers; back when the mouse leaves", async ({ page }) => {
+    const part = await openPart(page, "PeriodGraph"), live = part.getByTestId("live-period"), day = bar(live, "d7");
+    const part_ = day.locator('[data-series="tit"]'), line = (await day.boundingBox())!, foot = async () => { const b = (await part_.boundingBox())!; return Math.round(line.y + line.height - b.y - b.height) + 0; };
+    await expect(day).toContainText("260");
+    expect(await foot()).toBeGreaterThan(50);
+    await live.getByTestId("tile-tit").hover();
+    await expect(day).toContainText("100");
+    await expect.poll(foot).toBe(0);
+    await expect.poll(() => opacity(day.locator('[data-series="hut"]'))).toBe("0");
+    await expect.poll(() => opacity(day.locator("i").first())).toBe("1");
+    await expect(live.getByTestId("tile-tit")).toHaveAttribute("data-pointed", "ring");
+    await expect(live.getByTestId("tile-fox")).toHaveAttribute("data-pointed", "pale");
+    // from one to another: nothing goes back between them
+    await live.getByTestId("tile-fox").hover();
+    await expect(live.getByTestId("tile-fox")).toHaveAttribute("data-pointed", "ring");
+    await page.mouse.move(2, 2);
+    await expect(day).toContainText("260");
+    await expect.poll(foot).toBeGreaterThan(50);
+    await expect(live.getByTestId("tile-tit")).not.toHaveAttribute("data-pointed");
+  });
+
+  test("a bar pointed at says what was stitched beside it, the others go pale, its projects stay", async ({ page }) => {
+    const part = await openPart(page, "PeriodGraph"), live = part.getByTestId("live-period"), said = live.getByTestId("period-graph-bubble");
+    await bar(live, "d16").hover();
+    await expect(said).toContainText("16 листопада, пн: 160");
+    await expect(said.locator("div")).toHaveText(["Зимова хатинка: 60", "Волове очко: 60", "Лисиця: 40"]);
+    await expect.poll(() => opacity(bar(live, "d7").locator('[data-series="tit"]'))).toBe("0.35");
+    await expect(live.getByTestId("tile-owl")).toHaveAttribute("data-pointed", "pale");
+    await expect(live.getByTestId("tile-fox")).not.toHaveAttribute("data-pointed");
+    // the first half says it at the right of the bar, the second at the left; never over it
+    const at = async (key: string) => { await bar(live, key).hover(); await expect(said).toBeVisible(); return [(await said.boundingBox())!, (await bar(live, key).boundingBox())!] as const; };
+    const [s4, b4] = await at("d4"), [s28, b28] = await at("d28");
+    expect(s4.x).toBeGreaterThan(b4.x + b4.width / 2);
+    expect(s28.x + s28.width).toBeLessThan(b28.x + b28.width / 2);
+    // a day without anything
+    await bar(live, "d12").hover();
+    await expect(said).toHaveCount(0);
+  });
+
+  test("by keyboard: one stop, the arrows go from bar to bar, a tile is the next; the same is said", async ({ page }) => {
+    const part = await openPart(page, "PeriodGraph"), live = part.getByTestId("live-period"), said = live.getByTestId("period-graph-bubble");
+    await bar(live, "d3").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(bar(live, "d4")).toBeFocused();
+    await expect(said).toContainText("4 листопада, ср: 80");
+    await page.keyboard.press("End");
+    await expect(said).toContainText("29 листопада");
+    await page.keyboard.press("Tab");
+    await expect(live.getByTestId("tile-hut").getByRole("link")).toBeFocused();
+    await expect(live.getByTestId("tile-hut")).toHaveAttribute("data-pointed", "ring");
+    await expect(bar(live, "d3")).toHaveAttribute("data-in", "true");
+    await page.keyboard.press("Shift+Tab");
+    await expect(bar(live, "d29")).toBeFocused();
+  });
+
+  test("a table has the same numbers; weekends have a band; the finished one its sign", async ({ page }) => {
+    const part = await openPart(page, "PeriodGraph"), live = part.getByTestId("live-period"), table = live.getByRole("table", { name: "Хрестиків за день" });
+    await expect(table.getByRole("row")).toHaveCount(31);
+    const row = (day: string) => table.getByRole("row").filter({ has: page.getByRole("rowheader", { name: day, exact: true }) }).getByRole("cell");
+    await expect(row("7 листопада, сб")).toHaveText(["160", "100", "0", "0", "0", "260", "—"]);
+    await expect(row("28 листопада, сб")).toHaveText(["60", "0", "0", "0", "0", "60", "Зимова хатинка"]);
+    await expect(bar(live, "d28").locator("svg")).toHaveCount(1);
+    await expect(bar(live, "d6")).not.toContainText("пт");
+    await expect(bar(live, "d7")).toContainText("сб");
+  });
+
+  test("however many years, nothing scrolls sideways; in a narrow place fewer days are named", async ({ page }) => {
+    const part = await openPart(page, "PeriodGraph");
+    for (const name of ["All time, twelve years", "Narrower, fewer days named", "Narrow, the numbers only of what is pointed at"])
+      // the last bar's name may go a little past it, into the card's padding (20)
+      expect(await part.locator(`[data-state="${name}"] > div`).evaluate((el) => el.scrollWidth - el.clientWidth), name).toBeLessThan(20);
+    await expect(part.locator('[data-state="Narrower, fewer days named"] [data-label]')).toHaveText(["1нд", "7сб", "14сб", "21сб", "28сб"].map((x) => new RegExp(x)));
+  });
+
+  test.describe("touch", () => {
+    test.use(TOUCH);
+    test("a tap says what was stitched and doesn't lead away, the same tap puts it away", async ({ page }) => {
+      const part = await openPart(page, "PeriodGraph"), live = part.getByTestId("live-period"), said = live.getByTestId("period-graph-bubble"), url = page.url();
+      await bar(live, "d16").tap();
+      await expect(said).toContainText("160");
+      await bar(live, "d16").tap();
+      await expect(said).toHaveCount(0);
+      expect(page.url()).toBe(url);
+    });
+  });
+});
+
 test.describe("SyncBadge and SyncPanel", () => {
   test("a sign 34 wide while all is well, still pressed while it syncs; a word when something needs a look", async ({ page }) => {
     const part = await openPart(page, "SyncBadge");

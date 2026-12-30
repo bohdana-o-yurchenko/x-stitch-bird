@@ -59,6 +59,7 @@ import { OrderButtonPlay } from "./OrderButton";
 import { OwnStockPlay } from "./OwnStock";
 import { PageBarPlay } from "./PageBar";
 import { PeriodBarPlay } from "./PeriodBar";
+import { PeriodGraphPlay } from "./PeriodGraph";
 import { PickListPlay } from "./PickList";
 import { PlaceholderPlay } from "./Placeholder";
 import { PlanCardPlay } from "./PlanCard";
@@ -164,6 +165,7 @@ export const PLAYS: Record<string, Play> = {
   OwnStock: OwnStockPlay,
   PageBar: PageBarPlay,
   PeriodBar: PeriodBarPlay,
+  PeriodGraph: PeriodGraphPlay,
   PickList: PickListPlay,
   Placeholder: PlaceholderPlay,
   PlanCard: PlanCardPlay,

@@ -18,7 +18,7 @@ vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({}), usePathn
 const SRC = join(__dirname, "..");
 const PAGE = "app/[locale]/dev/parts/page.dev.tsx";
 /** Used by one page only: built by that page's lane (the map, part 5), with the editor and its chart. */
-const ONE_PAGE = ["AccountPanel", "Chart", "CheckList", "DayRow", "Editor", "FileCard", "KeyForm", "MirrorFrom", "MonthPictures", "NewPattern", "NowTool", "PeriodBar", "PlanCard", "ProjectHead",
+const ONE_PAGE = ["AccountPanel", "Chart", "CheckList", "DayRow", "Editor", "FileCard", "KeyForm", "MirrorFrom", "MonthPictures", "NewPattern", "NowTool", "PeriodBar", "PeriodGraph", "PlanCard", "ProjectHead",
   "ShareCard", "Shortcuts", "StatsPanel", "SymbolPick", "ToolBar"];
 
 const state = parts as Record<string, string>;
@@ -29,8 +29,8 @@ const all = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
 });
 
 describe("every part of the canvas has its place", () => {
-  it("the map's 102, Select (G5), CheckList (R1), GroupNav and ListPage (30 Dec), each built, a lane's or not yet", () => {
-    expect(names).toHaveLength(106);
+  it("the map's 102, Select (G5), CheckList (R1), GroupNav, ListPage and PeriodGraph (30 Dec), each built, a lane's or not yet", () => {
+    expect(names).toHaveLength(107);
     expect(names.filter((n) => !/^(built|not yet|lane [A-I])$/.test(state[n]!))).toEqual([]);
   });
 

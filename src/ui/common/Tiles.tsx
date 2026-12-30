@@ -29,8 +29,10 @@ export function usePreview(lib: Library, p: PatternSummary | null | undefined): 
 /**
  * A tile: the picture, how much is stitched, the name, a line under it; ⋯ beside the name. All of it opens it, or with
  * `onPick` chooses it. They stand in `Tiles`: on a phone two in a row, and the last of an odd number takes the row.
+ * Beside a graph (My stats): `mark` its colour there, with `square` before the name too; `onPoint` says it is pointed at, by the mouse or the
+ * keyboard; `pointed` how it looks then; `stitched` a bar with its percent under the words.
  */
-export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share, hint, title, sub, menu, label, testId, noDrag }: {
+export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share, stitched, mark, square, pointed, onPoint, hint, title, sub, menu, label, testId, noDrag }: {
   href?: Href;
   /** Clicked on its link: may stop the opening (`preventDefault`) and open it later, or not at all. */
   onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -41,6 +43,15 @@ export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share
   photo?: boolean;
   /** How far (0–1): a thin bar under the picture, only its place at 0; undefined: none in this list. */
   share?: number | null;
+  /** How far (0–1), under the words with its percent; null, undefined: none. */
+  stitched?: number | null;
+  /** Its colour in the graph (a CSS colour). */
+  mark?: string;
+  square?: boolean;
+  /** With the graph: `ring` this one is pointed at, `pale` another one is. */
+  pointed?: "ring" | "pale";
+  /** True: it is pointed at; false: the keyboard has left it (the mouse leaves all of them: `Tiles`' `onLeave`). */
+  onPoint?: (on: boolean) => void;
   /** Said when the picture is pointed at. */
   hint?: string;
   title: string;
@@ -56,7 +67,8 @@ export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   return (
-    <div className={cx(s.tile, picked && s.picked, disabled && s.off)} data-testid={testId}>
+    <div className={cx(s.tile, picked && s.picked, disabled && s.off, square && s.marked, pointed && s[pointed])} style={mark ? ({ "--mark": mark } as React.CSSProperties) : undefined} data-pointed={pointed} data-testid={testId}
+      onPointerEnter={onPoint && ((e) => { if (e.pointerType === "mouse") onPoint(true); })} onFocus={onPoint && ((e) => { if (e.target.matches(":focus-visible")) onPoint(true); })} onBlur={onPoint && (() => onPoint(false))}>
       <ItemPicture src={src} photo={photo} className={s.picture} />
       {share != null && (<>
         <span className={s.bar}>{share > 0 && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} testId="tile-bar" />}</span>
@@ -68,6 +80,7 @@ export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share
             ? <Link href={href} className={s.name} aria-label={label} title={hint} draggable={noDrag ? false : undefined} onClick={onOpen}>{title}</Link>
             : <button type="button" className={s.name} aria-label={label} aria-pressed={picked} title={hint} disabled={disabled} onClick={onPick}>{title}</button>}
           {sub && <span className={s.sub}>{sub}</span>}
+          {stitched != null && <span className={s.stitched}><Meter size="thin" label={t("progressTitle")} value={Math.round(stitched * 100)} testId="tile-stitched" /><b>{percent(stitched, locale)}</b></span>}
         </div>
         {menu && <span className={s.menu}>{menu}</span>}
       </div>
@@ -75,9 +88,12 @@ export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share
   );
 }
 
-/** Where tiles stand: four or five in a row on the laptop, two on a phone (how wide their place is decides). */
-export function Tiles({ children, className, testId }: { children: ReactNode; className?: string; testId?: string }) {
-  return <div className={s.holder}><div className={cx(s.tiles, className)} data-testid={testId}>{children}</div></div>;
+/**
+ * Where tiles stand: four or five in a row on the laptop, two on a phone (how wide their place is decides). `close`: beside a graph
+ * they stand for (My stats), closer to one another; `onLeave`: the mouse has left all of them.
+ */
+export function Tiles({ children, close, onLeave, className, testId }: { children: ReactNode; close?: boolean; onLeave?: () => void; className?: string; testId?: string }) {
+  return <div className={s.holder}><div className={cx(s.tiles, close && s.close, className)} onPointerLeave={onLeave && ((e) => { if (e.pointerType === "mouse") onLeave(); })} data-testid={testId}>{children}</div></div>;
 }
 
 /**
