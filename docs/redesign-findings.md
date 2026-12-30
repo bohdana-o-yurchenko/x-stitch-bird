@@ -99,6 +99,9 @@ Marks: **canvas** = drawn and approved first (4b.2) · **code** = built at once 
 | R1 | App check: the card in its row | canvas | 9b352aa, with “Hand over”; the guide has no list to go through, so nothing there |
 | R2 | Brands with their series | canvas | 0d31c0a |
 
+**2026-12-30: D is built, every line has its commit; the person looks at `docs/redesign-pictures/phase4b/index.html`.** Laptop e2e 888 passed, what failed are the saved pictures (`parts`, `looks`, `shareDrawing`:
+record them after the person's yes); phone and tablet 100 passed, 2 failed as before (the account page's shift, phase 5).
+
 **Stopped here on 2026-12-29, as the person asked: B is built, tested and committed; C is drawn and approved, on the canvas since version `1798540942-84c8`.** The motion raised and looked at the same day (canvas version `1798543117-00e3`). Next: D, a new session: 4b.3, the lines without a commit.
 - Checked at the end of B: `pnpm check`; laptop e2e with offline 586 passed (without the pictures: `parts`, `looks`, `shareDrawing`); phone and tablet 100 passed, 2 failed: the account page's shift
   (0.017, 0.029), the same on the code from before B (phase 5, M5).
