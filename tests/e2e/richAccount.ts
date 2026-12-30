@@ -53,9 +53,52 @@ export function records() {
   return { projects, stash, progress };
 }
 
-/** Signed in, on `path` (Ukrainian), everything loaded. */
-export async function rich(page: Page, context: BrowserContext, path: string, o: { look?: Look; mode?: "stitch" | "design"; motion?: boolean } = {}) {
-  const d = records();
+/**
+ * Two years of stitching, the numbers of the stats' boards (S4-stats-web-month): crosses by project and month, November 2026 day by day.
+ * `of`: "many" twelve projects in every day of November and seven digits in the year; "one" a single project.
+ */
+export function stitched(of: "board" | "many" | "one" = "board") {
+  const P: Record<string, [name: string, pic: Pic | null, status: string, total: number, finished?: string, days?: number]> = {
+    kalyna: ["Гілка калини", "wreath", "done", 4800, "2026-04-18", 100], sunf: ["Соняшник", "poppy", "done", 4800, "2026-07-09", 92], titb: ["Волове очко", "owl", "active", 5180], hutw: ["Зимова хатинка", "boat", "done", 2600, "2026-11-28", 80],
+    storks: ["Лелеки над озером", "storks", "active", 4100], foxy: ["Лисиця", "fox", "paused", 5000], owlw: ["Зимова сова", "owl", "active", 500], town: ["Старе місто", null, "active", 3000],
+    poppy: ["Маки", "poppy", "done", 3000, "2025-04-26", 110], wreath: ["Різдвяний вінок", "wreath", "done", 7700, "2025-12-20", 240],
+  };
+  const YEAR: Record<string, Record<string, number>> = {
+    "2025-01": { poppy: 700 }, "2025-02": { poppy: 1100 }, "2025-03": { poppy: 900 }, "2025-04": { poppy: 300, wreath: 400 }, "2025-06": { wreath: 800 }, "2025-07": { wreath: 1200 }, "2025-08": { wreath: 600 }, "2025-09": { wreath: 1300 },
+    "2025-10": { wreath: 1500 }, "2025-11": { wreath: 1200 }, "2025-12": { wreath: 700, kalyna: 500 }, "2026-01": { kalyna: 900 }, "2026-02": { kalyna: 1400 }, "2026-03": { kalyna: 1300, sunf: 300 }, "2026-04": { kalyna: 700, sunf: 800 },
+    "2026-05": { sunf: 1600 }, "2026-06": { sunf: 1500 }, "2026-07": { sunf: 600, titb: 400 }, "2026-08": { titb: 900 }, "2026-09": { titb: 700, hutw: 500 }, "2026-10": { titb: 500, hutw: 1360 }, "2026-12": { titb: 374, storks: 3880 },
+  };
+  const NOV: Record<number, Record<string, number>> = { 3: { hutw: 120 }, 4: { hutw: 80 }, 7: { hutw: 160, titb: 100 }, 8: { hutw: 140 }, 16: { hutw: 60, titb: 60, foxy: 40 }, 17: { titb: 60 }, 21: { hutw: 60, titb: 40, foxy: 40, owlw: 20 }, 22: { hutw: 60, titb: 40, foxy: 40, owlw: 20, storks: 20 }, 28: { hutw: 60 }, 29: { titb: 40 } };
+  const two = (n: number) => String(n).padStart(2, "0"), progress: Rec[] = [];
+  const log = (id: string, day: string, stitches: number) => progress.push({ id: `progress:${id}:${day}`, project: `project:${id}`, day, stitches, minutes: Math.round(stitches / 2) });
+  const FLOSS = [["310", "#000000"], ["321", "#C72B3B"], ["742", "#FFBF57"], ["3865", "#FFFBEF"], ["3799", "#565656"], ["3846", "#06E3E6"], ["319", "#205F2E"]] as const;
+  const make = (id: string, i: number) => {
+    const [name, pic, status, stitches, finished, days] = P[id]!, end = finished ? Date.parse(`${finished}T12:00:00Z`) : 0;
+    return project(id, {
+      name, status, stitches, created: i + 1, ...(pic ? { image: picture(pic) } : {}), ...(end ? { finished: end, started: end - days! * DAY } : {}), fabric: { from: "kit" },
+      needs: end ? { threads: FLOSS.map(([c, hex], k) => th(c, "Колір", hex, 40 - k * 4)), beads: [], fabric: i % 2 ? { base: "fabric", count: 32, w: 30, h: 30, name: "Zweigart Belfast 32 ct, 53 Raw Linen" } : { base: "fabric", count: 14, w: 30, h: 30, name: "Zweigart Aida 14 ct, White", ref: "fabric:dmc-aida-14/White" }, manual: true } : null,
+    });
+  };
+  if (of === "one") {
+    for (const d of [2, 5, 6, 7, 12]) log("storks", `2026-12-${two(d)}`, 200 + d * 10);
+    return { projects: [make("storks", 0)], stash: [] as Rec[], progress };
+  }
+  if (of === "many") {
+    P.boat = [LONG, "boat", "active", 9000];
+    P.forest = ["Осінній ліс", null, "paused", 9000];
+    for (let d = 1; d <= 30; d++) Object.keys(P).forEach((id, i) => { if ((d * 7 + i * 5) % 4 < 2) log(id, `2026-11-${two(d)}`, 60 + ((d * 37 + i * 53) % 9) * 200); });
+    for (let m = 1; m <= 10; m++) log("storks", `2026-${two(m)}-10`, 90_000 + m * 9000);
+    return { projects: Object.keys(P).map((id, i) => ({ ...make(id, i), status: P[id]![2] === "done" ? "paused" : P[id]![2], finished: undefined })), stash: [] as Rec[], progress };
+  }
+  // a month's crosses on five days of it, the odd ones on the first
+  for (const [month, by] of Object.entries(YEAR)) for (const [id, n] of Object.entries(by)) [3, 6, 9, 12, 15].forEach((d, i) => log(id, `${month}-${two(d)}`, Math.floor(n / 5) + (i ? 0 : n % 5)));
+  for (const [d, by] of Object.entries(NOV)) for (const [id, n] of Object.entries(by)) log(id, `2026-11-${two(+d)}`, n);
+  return { projects: Object.keys(P).map(make), stash: [] as Rec[], progress };
+}
+
+/** Signed in, on `path` (Ukrainian), everything loaded. `data`: another account's than `records`. */
+export async function rich(page: Page, context: BrowserContext, path: string, o: { look?: Look; mode?: "stitch" | "design"; motion?: boolean; data?: { projects: Rec[]; stash: Rec[]; progress: Rec[] } } = {}) {
+  const d = o.data ?? records();
   await page.clock.setFixedTime(AT);
   if (!o.motion) await page.emulateMedia({ reducedMotion: "reduce" });
   await seen(context);

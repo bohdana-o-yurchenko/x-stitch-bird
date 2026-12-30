@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { test, type BrowserContext, type Page } from "@playwright/test";
 import { signedInAccount } from "./account";
 import { editorState, openBrands, openEditor, pretendSignedIn } from "./helpers";
-import { MAIN, rich, type Look } from "./richAccount";
+import { MAIN, rich, stitched, type Look } from "./richAccount";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken on request");
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "laptop pictures"));
@@ -58,6 +58,26 @@ for (const [name, path] of [["projects", "/projects"], ["designs", "/patterns"]]
         await shot(page, `list-${name}-${width}${look === "550-dark" ? "-dark" : ""}`);
       }
     });
+
+// 4b.6: a month, a year and all time at every width, light and dark
+for (const [name, path] of [["month", "2026-11"], ["now", "2026-12"], ["none", "2026-03"], ["year", "2026"], ["all", "all"]] as const)
+  for (const look of LOOKS)
+    test(`stats ${name} ${look}`, async ({ page, context }) => {
+      await rich(page, context, `/projects/stats/${path}`, { data: stitched() });
+      await theme(page, look);
+      for (const width of [1920, 1440, 1240, 920, 720]) {
+        await page.setViewportSize({ width, height: 1400 });
+        await shot(page, `stats-${name}-${width}${look === "550-dark" ? "-dark" : ""}`);
+      }
+    });
+for (const [name, of, path] of [["many-month", "many", "2026-11"], ["many-year", "many", "2026"], ["one-month", "one", "2026-12"], ["one-all", "one", "all"]] as const)
+  test(`stats ${name}`, async ({ page, context }) => {
+    await rich(page, context, `/projects/stats/${path}`, { data: stitched(of) });
+    for (const width of [1440, 920, 720]) {
+      await page.setViewportSize({ width, height: 1400 });
+      await shot(page, `stats-${name}-${width}`);
+    }
+  });
 
 // ——— the lines ———
 test("a stitch, and a colour's panel for a designer", async ({ page, context }) => {
