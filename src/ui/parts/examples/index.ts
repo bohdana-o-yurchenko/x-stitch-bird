@@ -27,6 +27,7 @@ import { FocusRowExample } from "./FocusRow";
 import { GetRowExample } from "./GetRow";
 import { GraphExample } from "./Graph";
 import { GroupExample } from "./Group";
+import { GroupNavExample } from "./GroupNav";
 import { HelpLinkExample } from "./HelpLink";
 import { HuePickerExample } from "./HuePicker";
 import { IconButtonExample } from "./IconButton";
@@ -38,6 +39,7 @@ import { KeyIconExample } from "./KeyIcon";
 import { KeyRowExample } from "./KeyRow";
 import { LinkRowExample } from "./LinkRow";
 import { ListHeadExample } from "./ListHead";
+import { ListPageExample } from "./ListPage";
 import { ListRowExample } from "./ListRow";
 import { LogoExample } from "./Logo";
 import { LogTodayExample } from "./LogToday";
@@ -129,6 +131,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   GetRow: GetRowExample,
   Graph: GraphExample,
   Group: GroupExample,
+  GroupNav: GroupNavExample,
   HelpLink: HelpLinkExample,
   HuePicker: HuePickerExample,
   Icon: IconExample,
@@ -140,6 +143,7 @@ export const EXAMPLES: Record<string, ComponentType> = {
   KeyRow: KeyRowExample,
   LinkRow: LinkRowExample,
   ListHead: ListHeadExample,
+  ListPage: ListPageExample,
   ListRow: ListRowExample,
   Logo: LogoExample,
   LogToday: LogTodayExample,

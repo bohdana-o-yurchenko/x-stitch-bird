@@ -1,11 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { cx } from "./cx";
 import { useUnfold } from "./ground";
 import { IconButton } from "./IconButton";
 import { MoreMenu } from "./Menu";
 import { motion, unfolding, useGlide } from "./motion";
+import { rowKeys } from "./rowKeys";
 import { scrollerOf } from "./scroller";
 import { Waiting } from "./Spinner";
 import s from "./tree.module.css";
@@ -38,16 +39,7 @@ export interface TreeNode {
 
 const ROWS = "button[data-tree-row]";
 
-/** ↑ ↓ Home End move between the rows that show. */
-function arrows(e: KeyboardEvent<HTMLElement>) {
-  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(ROWS)].filter((el) => !el.closest("[inert]") && !el.matches(":disabled") && el.offsetParent !== null);
-  const i = all.indexOf(document.activeElement as HTMLElement);
-  if (i < 0) return;
-  e.preventDefault();
-  const next = e.key === "Home" ? all[0] : e.key === "End" ? all[all.length - 1] : all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length];
-  next?.focus();
-}
+const arrows = rowKeys(ROWS);
 
 /** The choice pressed stays where it is while the open one folds and its own unfolds: what scrolls goes along (a side panel, a list in a pop-up; never the page). */
 function useStay(tree: RefObject<HTMLElement | null>, open: string) {

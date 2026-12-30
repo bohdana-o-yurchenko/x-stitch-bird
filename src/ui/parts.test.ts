@@ -29,8 +29,8 @@ const all = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
 });
 
 describe("every part of the canvas has its place", () => {
-  it("the map's 102, Select (G5) and CheckList (R1), each built, a lane's or not yet", () => {
-    expect(names).toHaveLength(104);
+  it("the map's 102, Select (G5), CheckList (R1), GroupNav and ListPage (30 Dec), each built, a lane's or not yet", () => {
+    expect(names).toHaveLength(106);
     expect(names.filter((n) => !/^(built|not yet|lane [A-I])$/.test(state[n]!))).toEqual([]);
   });
 

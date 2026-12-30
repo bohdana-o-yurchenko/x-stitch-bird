@@ -27,6 +27,7 @@ import { FocusRowPlay } from "./FocusRow";
 import { GetRowPlay } from "./GetRow";
 import { GraphPlay } from "./Graph";
 import { GroupPlay } from "./Group";
+import { GroupNavPlay } from "./GroupNav";
 import { HelpLinkPlay } from "./HelpLink";
 import { HuePickerPlay } from "./HuePicker";
 import { IconPlay } from "./Icon";
@@ -38,6 +39,7 @@ import { KeyIconPlay } from "./KeyIcon";
 import { KeyRowPlay } from "./KeyRow";
 import { LinkRowPlay } from "./LinkRow";
 import { ListHeadPlay } from "./ListHead";
+import { ListPagePlay } from "./ListPage";
 import { ListRowPlay } from "./ListRow";
 import { LogTodayPlay } from "./LogToday";
 import { LogoPlay } from "./Logo";
@@ -130,6 +132,7 @@ export const PLAYS: Record<string, Play> = {
   GetRow: GetRowPlay,
   Graph: GraphPlay,
   Group: GroupPlay,
+  GroupNav: GroupNavPlay,
   HelpLink: HelpLinkPlay,
   HuePicker: HuePickerPlay,
   Icon: IconPlay,
@@ -141,6 +144,7 @@ export const PLAYS: Record<string, Play> = {
   KeyRow: KeyRowPlay,
   LinkRow: LinkRowPlay,
   ListHead: ListHeadPlay,
+  ListPage: ListPagePlay,
   ListRow: ListRowPlay,
   LogToday: LogTodayPlay,
   Logo: LogoPlay,

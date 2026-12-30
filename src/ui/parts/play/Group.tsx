@@ -16,6 +16,7 @@ export const GroupPlay = definePlay({
     shut: text("6 кольорів, бракує 2"),
     hint: text("першими отримують матеріали"),
     tools: flag(),
+    list: flag(),
     beside: flag(),
     over: flag(),
     open: flag(true),

@@ -1,40 +1,8 @@
 /* the materials' pages (MaterialsPage.tsx): places only */
-.main {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  width: 100%;
-}
-.list {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  box-sizing: border-box;
-  padding: var(--space-4) calc(var(--space-4) + var(--space-5)) 0;
-}
 .filtersButton.filtersButton {
   display: none;
 }
 
-/* the page itself doesn't scroll: the columns do */
-@media (min-width: 720px) {
-  .page.page {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .main {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-}
-@media (max-width: 1399px) {
-  .list {
-    padding-inline: var(--space-5);
-  }
-}
 /* over the list, the panel of what is chosen reaches the window's side (this page has no margin of its own around it) */
 @media (max-width: 1239px) {
   .main > aside:last-child {

@@ -84,8 +84,10 @@ export function Tiles({ children, className, testId }: { children: ReactNode; cl
  * The card on top of My designs and Projects, one look for both; the picture is its only object. A project: `line` (what
  * is missing, the days left) and how much is stitched; a design: its `facts` one under another. At the bottom what is
  * done with it (`action`) and ⋯, so a long name never moves them. `tall`: the picture on top (three on a tablet).
+ * `slim`: on the laptop, in the panel at the right (208 wide): a small picture beside the words, under them the bar, then the
+ * button and ⋯; no ★.
  */
-export function TopCard({ href, onOpen, src, photo, title, label, line, facts, share, done, corner, action, menu, tall, size, testId }: {
+export function TopCard({ href, onOpen, src, photo, title, label, line, facts, share, done, corner, action, menu, tall, slim, size, testId }: {
   href: Href;
   /** Clicked on its name or picture: may stop the opening, as a `Tile`'s. */
   onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -103,6 +105,7 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
   action?: ReactNode;
   menu?: ReactNode;
   tall?: boolean;
+  slim?: boolean;
   /** lg: on touch. */
   size?: "md" | "lg";
   testId?: string;
@@ -110,6 +113,27 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const [number, sign] = share != null ? percent(share, locale).split(" %") : [""];
+  const stitched = (share !== undefined || done) && (
+    <div className={cx(s.progress, !share && s.none)}>
+      <div><span>{done}</span>{share != null && <b><Roll text={number!} /><small>{sign === undefined ? "" : " %"}</small></b>}</div>
+      <span className={s.bar}>{!!share && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} />}</span>
+    </div>
+  );
+  if (slim)
+    return (
+      <article className={s.slim} data-testid={testId}>
+        <div className={s.slimAbout}>
+          <ItemPicture src={src} photo={photo} small className={s.slimPicture} />
+          <div>
+            <h3><Link href={href} className={s.title} aria-label={label} title={title} onClick={onOpen}>{title}</Link></h3>
+            {facts?.map((f) => f && <p key={f} className={s.fact}>{f}</p>)}
+            {line}
+          </div>
+        </div>
+        {stitched}
+        {(action || menu) && <div className={s.slimFoot}>{action}{menu}</div>}
+      </article>
+    );
   return (
     <article className={cx(s.top, tall && s.tall, size === "lg" && s.touch)} data-testid={testId}>
       <div className={s.card}>
@@ -121,12 +145,7 @@ export function TopCard({ href, onOpen, src, photo, title, label, line, facts, s
           </div>
           {facts?.map((f) => f && <p key={f} className={s.fact}>{f}</p>)}
           {line}
-          {(share !== undefined || done) && (
-            <div className={cx(s.progress, !share && s.none)}>
-              <div><span>{done}</span>{share != null && <b><Roll text={number!} /><small>{sign === undefined ? "" : " %"}</small></b>}</div>
-              <span className={s.bar}>{!!share && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} />}</span>
-            </div>
-          )}
+          {stitched}
           {(action || menu) && <div className={s.foot}>{action}{menu}</div>}
         </div>
       </div>

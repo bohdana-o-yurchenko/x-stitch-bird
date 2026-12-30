@@ -101,6 +101,12 @@
   min-height: var(--control-lg);
 }
 
+/* in a page's list the rows stand right under the name */
+.list > .head {
+  min-height: 0;
+  padding-bottom: 6px;
+}
+
 /* a list of designs or projects: names on the left, rows beside them */
 @media (min-width: 1041px) {
   .beside {

@@ -21,7 +21,7 @@ export const LEVELS: readonly PartsLevel[] = [
       group("Input", "TextField Select Field Stepper Check Choice Choices Calendar PickList Tabs SourceChip"),
       group("Signs and values", "Icon Logo Bird Tag Swatch Preview Meter StockMeter MatchMeter Spinner"),
       group("Messages", "Notice Placeholder Toast Tooltip"),
-      group("Containers", "Card Disclosure Popover Dialog Sheet Tree"),
+      group("Containers", "Card Disclosure Popover Dialog Sheet Tree GroupNav"),
       group("Touch", "BottomNav TopBar"),
     ],
   },
@@ -29,7 +29,7 @@ export const LEVELS: readonly PartsLevel[] = [
     title: "App parts",
     line: "Know the app (texts, the library, stores) and are used on several pages.",
     groups: [
-      group("Page frame", "AppBrand AppMenu PageBar ListHead SidePanel HelpLink LinkRow Group Zoom"),
+      group("Page frame", "AppBrand AppMenu PageBar ListPage ListHead SidePanel HelpLink LinkRow Group Zoom"),
       group("Choosing and editing", "BrandField HuePicker InlineName InlineText QuickFilters SourcePick StatusSelect ThemePick"),
       group("Materials", "AmountRow BuyButtons ColourCell ColourTable GetRow MaterialPanel MaterialTile NoteSign OrderButton OwnStock StateCell StockRow UsesList ReadinessStrip"),
       group("Key and stitches", "KeyIcon KeyRow SpecialDiagram"),

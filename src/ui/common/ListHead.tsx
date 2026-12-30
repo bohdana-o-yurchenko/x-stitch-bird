@@ -9,12 +9,13 @@ import s from "./listHead.module.css";
  * The head of a main page's list (SPEC §15.83), the same on My designs and Projects: the title and how many · search ·
  * the order · Gallery | List · what's beside · + New. Every control is there from the first paint (disabled until the
  * list comes), so nothing in it moves as it does (B65). `page`: the list is the page (a brand on Floss, Special stitches), so its
- * name is the page's: an h1 of the page's size.
+ * name is the page's: an h1 of the page's size. `under`: a second row, the search and the order (Projects, My designs); the first
+ * then has the name, the views and the button at every width.
  */
-export function ListHead({ title, help, count, page, className, children }: { title: ReactNode; /** The help about what is listed ("projects#queue"): a "?" by the title. */ help?: string; /** How many are shown; null while loading (its place kept). */ count: number | null; page?: boolean; className?: string; children: ReactNode }) {
+export function ListHead({ title, help, count, page, under, className, children }: { title: ReactNode; /** The help about what is listed ("projects#queue"): a "?" by the title. */ help?: string; /** How many are shown; null while loading (its place kept). */ count: number | null; page?: boolean; under?: ReactNode; className?: string; children: ReactNode }) {
   const Name = page ? "h1" : "h2";
-  return (
-    <div className={cx(s.head, page && s.page, className)} data-list-head>
+  const row = (
+    <div className={cx(s.head, page && s.page, !!under && s.first, !under && className)} data-list-head={under ? undefined : ""}>
       {/* the heading is called by the title alone, without the sign's words */}
       <Name>{title}</Name>
       <span className={s.count}>{count ?? ""}</span>
@@ -23,6 +24,7 @@ export function ListHead({ title, help, count, page, className, children }: { ti
       {children}
     </div>
   );
+  return under ? <div className={cx(s.two, className)} data-list-head>{row}<div className={s.under}>{under}</div></div> : row;
 }
 
 type ListView = "gallery" | "list";

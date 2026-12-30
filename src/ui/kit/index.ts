@@ -42,6 +42,7 @@ export { Card } from "./Card";
 export { Choices, type ChoiceTile } from "./Choices";
 export { Table, numClass, afterRowClass, type Column } from "./Table";
 export { Tree, type TreeNode } from "./Tree";
+export { GroupNav, type GroupName } from "./GroupNav";
 export { Placeholder } from "./Placeholder";
 export { Bird, type BirdKind } from "./Bird";
 export { Logo } from "./Logo";

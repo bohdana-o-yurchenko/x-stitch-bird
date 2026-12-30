@@ -75,6 +75,32 @@
     flex: 1 1 120px;
   }
 }
+/* two rows, at every width: the name with the views and the button, the search and the order under them */
+.two .first {
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.two .count {
+  margin-left: -4px;
+}
+.two .spacer {
+  flex: 1;
+  height: auto;
+  margin-top: 0;
+}
+.under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.under > .search {
+  flex: 0 1 260px;
+}
+.under > .order {
+  flex: none;
+}
 /* touch, under the page's name */
 .touch {
   display: flex;

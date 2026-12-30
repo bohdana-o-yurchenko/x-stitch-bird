@@ -22,6 +22,7 @@ export const TopCardPlay = definePlay({
     main: flag(true),
     menu: flag(true),
     tall: flag(),
+    slim: flag(),
     size: choice<"md" | "lg">({ md: 1, lg: 1 }, "md"),
     width: width(400),
   },

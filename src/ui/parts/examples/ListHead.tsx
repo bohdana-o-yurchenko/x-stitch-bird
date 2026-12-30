@@ -8,12 +8,14 @@ import { useFormFactor } from "../../hooks/useFormFactor";
 import { SampleBoard } from "../StateBoard";
 
 const go = () => {};
-function Head({ title = "Проєкти", count = 7, start = "", busy, order, page }: { title?: string; count?: number; page?: boolean; start?: string; busy?: boolean; order?: boolean }) {
+function Head({ title = "Проєкти", count = 7, start = "", busy, order, page, two }: { title?: string; count?: number; page?: boolean; two?: boolean; start?: string; busy?: boolean; order?: boolean }) {
   const [q, setQ] = useState(start), [view, setView] = useState<"gallery" | "list">("list");
+  const search = <SearchField className={listSearchClass} label={order ? "Пошук дизайнів" : "Пошук проєктів"} value={q} onChange={setQ} disabled={busy} />;
+  const sort = <Select className={listOrderClass} label="Порядок" value="recent" onChange={go} disabled={busy}><option value="recent">Нещодавні</option></Select>;
   return (
-    <ListHead title={title} count={busy ? null : count} page={page}>
-      <SearchField className={listSearchClass} label={order ? "Пошук дизайнів" : "Пошук проєктів"} value={q} onChange={setQ} disabled={busy} />
-      {order && <Select className={listOrderClass} label="Порядок" value="recent" onChange={go}><option value="recent">Нещодавні</option></Select>}
+    <ListHead title={title} count={busy ? null : count} page={page || two} under={two && <>{search}{sort}</>}>
+      {!two && search}
+      {!two && order && sort}
       <ViewSwitch label="Вигляд" labels={{ gallery: "Галерея", list: "Список" }} value={view} onChange={setView} disabled={busy} testId="live-view" />
       <Button variant="primary" icon="plus">{order ? "Дизайн" : "Проєкт"}</Button>
     </ListHead>
@@ -30,6 +32,8 @@ export function ListHeadExample() {
         { name: "Laptop", width: 1000, draw: <Head /> },
         { name: "With an order, on My designs", width: 1000, draw: <Head title="Усі дизайни" count={5} order /> },
         { name: "The list is the page", width: 1000, draw: <Head title="DMC" count={615} page /> },
+        { name: "Two rows, on Projects and My designs", width: 808, draw: <Head title="Усі проєкти" count={13} two /> },
+        { name: "Two rows, while the list loads", width: 808, draw: <Head title="Усі проєкти" busy two /> },
         { name: "While the list loads", width: 1000, draw: <Head busy /> },
         { name: "What a search is, still being typed", width: 1000, draw: <Head title="Усі дизайни" count={1} start="мак" /> },
       ]),

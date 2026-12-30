@@ -14,13 +14,15 @@ export const SidePanelPlay = definePlay({
     size: choice<"wide" | "slim">({ wide: 1, slim: 1 }, "wide"),
     over: flag(),
     stack: flag(),
+    strip: flag(),
+    row: flag(),
     open: flag(true),
     picture: flag(true),
     ground: flag(true),
     body: text("Почато на новій канві."),
     inSheet: flag(),
   },
-  draw: ({ label, side, size, over, stack, open, picture, ground, body, inSheet }) => {
+  draw: ({ label, side, size, over, stack, strip, row, open, picture, ground, body, inSheet }) => {
     const parts = (
       <>
         {picture && <PanelPart ground={ground}><Preview src={PICTURE} ratio="4 / 3" /></PanelPart>}
@@ -29,7 +31,7 @@ export const SidePanelPlay = definePlay({
     );
     return inSheet ? <PanelParts>{parts}</PanelParts> : (
       <div style={{ height: 380, display: "flex", justifyContent: side === "right" ? "flex-end" : "flex-start" }}>
-        <SidePanel label={label} side={side} size={size} over={over} stack={stack} open={open}>{parts}</SidePanel>
+        <SidePanel label={label} side={side} size={size} over={over} stack={stack} strip={strip} row={row} open={open}>{parts}</SidePanel>
       </div>
     );
   },

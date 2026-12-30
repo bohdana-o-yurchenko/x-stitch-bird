@@ -344,3 +344,88 @@
     width: 100%;
   }
 }
+
+/* in the panel at the right */
+.slim {
+  --line-height: 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 320px;
+}
+.slimAbout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.slimPicture {
+  width: 100%;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.slimAbout:hover .slimPicture {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.slimAbout:has(.title:focus-visible) .slimPicture {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.slim h3 {
+  margin: 1px 0 3px;
+  font: var(--type-body);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.slim .fact {
+  margin: 0;
+  line-height: 18px;
+}
+.slim .fact::first-letter {
+  text-transform: none;
+}
+.slim .progress {
+  margin: auto 0 0;
+  padding: 9px 0;
+}
+.slim .progress > div {
+  line-height: 20px;
+}
+.slim .progress b {
+  font: var(--type-group);
+  font-weight: 650;
+  line-height: 1;
+}
+.slim .progress small {
+  margin-left: 2px;
+  font-size: 0.7em;
+}
+.slimFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-right: -8px;
+}
+.slimAbout + .slimFoot {
+  margin-top: auto;
+  padding-top: 12px;
+}
+/* the button takes the width, ⋯ its 32 */
+.slimFoot > :not(:last-child) {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+}
+.slimFoot > :last-child {
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+}
+/* the three in a row over the list, beside the names: less room */
+@media (min-width: 920px) and (max-width: 1239px) {
+  .slimAbout {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+}

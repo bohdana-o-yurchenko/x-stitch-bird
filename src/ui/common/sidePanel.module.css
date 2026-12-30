@@ -66,6 +66,21 @@
 .sheet .part:first-child {
   padding-top: 0;
 }
+.panel .part.tight {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  font: var(--type-body);
+  font-weight: 600;
+}
+.title > svg {
+  color: var(--accent);
+}
 @media (max-width: 1239px) {
   .right.wide {
     width: 328px;
@@ -79,6 +94,32 @@
   }
   .shut {
     display: none;
+  }
+  /* over the list, its parts beside one another: the first has the name, the others stand level with what is under it */
+  .row.row {
+    display: flex;
+    width: auto;
+    padding: 0 24px 0 0;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .row.row .part {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px 0 4px 24px;
+  }
+  .row.row .part + .part {
+    padding-top: 46px;
+  }
+  .row.row .part + .part::before {
+    content: none;
+  }
+  .row .part > :last-child {
+    flex: 1;
   }
 }
 /* on top of the page: the words at the page's margin (24), the grounds 12 past them; no edge of its own */
@@ -94,5 +135,18 @@
   }
   .stack .part {
     --block-out: -12px;
+  }
+}
+/* it stays at the top of the page while the rest scrolls under it */
+@media (max-width: 919px) {
+  .strip.strip {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    width: 100%;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: 0 1px 0 var(--l1);
   }
 }

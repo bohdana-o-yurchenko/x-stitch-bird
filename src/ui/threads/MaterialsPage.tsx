@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { listColumns } from "../common/ListPage";
 import { cx, Modal } from "../common/widgets";
-import { frame } from "../common/pageFrame";
 import { PanelPart, SidePanel } from "../common/SidePanel";
 import { Button } from "../kit";
 import s from "./materialsPage.module.css";
@@ -26,10 +26,10 @@ export function MaterialsPage({ filters, label, panel, children, testId }: {
   testId?: string;
 }) {
   return (
-    <div className={cx(frame.page, s.page)}>
-      <main className={s.main} data-testid={testId}>
+    <div className={listColumns.page}>
+      <main className={cx(listColumns.main, s.main)} data-testid={testId}>
         <SidePanel side="left" size="slim" label={label} className={s.filters}><PanelPart>{filters}</PanelPart></SidePanel>
-        <section className={s.list}>{children}</section>
+        <section className={listColumns.list}>{children}</section>
         {panel}
       </main>
     </div>

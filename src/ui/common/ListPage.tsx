@@ -1,0 +1,42 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { cx } from "../kit";
+import { frame } from "./pageFrame";
+import { SidePanel } from "./SidePanel";
+import s from "./listPage.module.css";
+
+/** The columns of a page with panels at its sides, for the pages of materials too (`threads/MaterialsPage`): each scrolls by itself, the page doesn't. */
+export const listColumns = { page: cx(frame.page, s.page), main: s.main, list: s.list };
+
+/**
+ * The page of a list (redesign S1-projects-web, P-designs-laptop): the names of its groups at the left (`nav`, a `GroupNav`),
+ * the list under its `head`, a few things of it at the right (`aside`, `PanelPart`s). The list alone scrolls. Under 1240 px
+ * what is at the right lies in a row over the list; under 920 px the names are a strip that stays at the top, and the whole
+ * page scrolls. `note`: a line under the head, true for all of the list.
+ */
+export function ListPage({ nav, navLabel, aside, asideLabel, head, note, children, testId }: {
+  nav: ReactNode;
+  /** The panels' names for screen readers. */
+  navLabel: string;
+  aside: ReactNode;
+  asideLabel: string;
+  head: ReactNode;
+  note?: ReactNode;
+  children: ReactNode;
+  testId?: string;
+}) {
+  return (
+    <div className={cx(frame.page, s.own)}>
+      <main className={cx(s.main, s.three)} data-testid={testId}>
+        <SidePanel side="left" size="slim" strip label={navLabel} className={s.names}>{nav}</SidePanel>
+        <section className={cx(s.list, s.middle)}>
+          {head}
+          {note}
+          <div className={s.scroller} data-list-scroller><div className={s.inner}>{children}</div></div>
+        </section>
+        <SidePanel side="right" size="slim" row label={asideLabel} className={s.aside}>{aside}</SidePanel>
+      </main>
+    </div>
+  );
+}

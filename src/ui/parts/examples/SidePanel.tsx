@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Facts } from "../../common/Facts";
 import { Figures } from "../../common/Figures";
-import { PanelPart, PanelParts, SidePanel } from "../../common/SidePanel";
+import { PanelPart, PanelParts, PanelTitle, SidePanel } from "../../common/SidePanel";
 import { StatusSelect } from "../../common/StatusSelect";
 import { IconButton, Placeholder, Preview, Tree } from "../../kit";
 import { PICTURE } from "../samples";
@@ -28,6 +28,7 @@ export function SidePanelExample() {
       { name: "A list to choose from: 276", width: 310, draw: at(300, "flex-start", <SidePanel label="Муліне" size="slim" testId="live-slim"><PanelPart><Figures look="list" rows={[{ icon: "stitch", value: "18 814", label: "хрестиків" }, { icon: "done", value: "3", label: "завершено" }]} /></PanelPart><PanelPart><Tree label="Бренди" nodes={BRANDS.map((b) => ({ key: b.label, label: b.label, count: b.count, active: b.id === "DMC", onSelect: () => {} }))} /></PanelPart></SidePanel>) },
       { name: "On the right: what is chosen", width: 344, draw: at(420, "flex-end", <SidePanel label="DMC 310" side="right" testId="live-right"><PanelPart>{facts}</PanelPart><PanelPart><p style={{ margin: 0 }}>Наступна частина починається після короткої лінії.</p></PanelPart></SidePanel>) },
       { name: "On the right: nothing chosen", width: 344, draw: at(300, "flex-end", <SidePanel label="Нічого не вибрано" side="right"><PanelPart><Placeholder size="sm" title="Нічого не вибрано" hint="Виберіть щось у списку — тут будуть подробиці." /></PanelPart></SidePanel>) },
+      { name: "On the right: a few of the list, each a tight part", width: 292, draw: at(220, "flex-end", <SidePanel label="У фокусі" side="right" size="slim" row><PanelPart tight><PanelTitle icon="star">У фокусі</PanelTitle><p style={{ margin: 0 }}>Лелеки над озером</p></PanelPart><PanelPart tight><p style={{ margin: 0 }}>Волове очко</p></PanelPart></SidePanel>) },
       { name: "The same parts in a sheet", width: 340, draw: <PanelParts>{project}</PanelParts> },
     ]} />
   );

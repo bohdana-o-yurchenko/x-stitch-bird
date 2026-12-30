@@ -1779,6 +1779,21 @@ test.describe("ListHead", () => {
     expect(await head("The list is the page").getByRole("heading", { level: 1, name: "DMC" }).evaluate((e) => getComputedStyle(e).fontSize)).toBe("34px");
   });
 
+  test("two rows: the page's name, the views and the button, under them the search and the order; no wider window or narrower one folds them", async ({ page }) => {
+    for (const width of [1500, 760]) {
+      await page.setViewportSize({ width, height: 900 });
+      const part = await openPart(page, "ListHead"), head = (name: string) => part.locator(`[data-state="${name}"]`).locator("[data-list-head]");
+      const two = head("Two rows, on Projects and My designs"), box = async (at: Locator) => (await at.boundingBox())!;
+      const name = await box(two.getByRole("heading", { level: 1 })), search = await box(two.getByRole("searchbox")), views = await box(two.getByTestId("live-view-list")), add = await box(two.getByRole("button", { name: "Проєкт", exact: true }));
+      expect(search.y).toBeGreaterThan(name.y + name.height);
+      expect(views.y + views.height).toBeLessThan(search.y);
+      expect(add.y + add.height).toBeLessThan(search.y);
+      const order = await box(two.getByRole("combobox"));
+      expect(Math.round(order.x + order.width)).toBe(Math.round(add.x + add.width));
+      expect((await sized(two))[1]).toBe((await sized(head("Two rows, while the list loads")))[1]);
+    }
+  });
+
   test("on touch the filters are one button of 48, which says what is chosen", async ({ page }) => {
     const part = await openPart(page, "ListHead");
     expect(await sized(part.getByTestId("live-filters"))).toEqual([48, 48]);
@@ -1890,6 +1905,121 @@ test.describe("TopCard", () => {
       await page.setViewportSize({ width, height: 900 });
       expect(await y(logs.first()), `${width}`).toBe(await y(logs.last()));
     }
+  });
+});
+
+test.describe("TopCard in the side panel", () => {
+  test("208 wide with a picture of 76, the name in two lines; its button takes the width, ⋯ beside it; read-only: ⋯ alone", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "TopCard"), card = (name: string) => part.locator(`[data-state="${name}"]`).getByRole("article");
+    const first = card("Laptop, in the panel"), second = card("The second and the third");
+    expect((await sized(first))[0]).toBe(208);
+    expect(await sized(first.locator("img").first())).toEqual([76, 76]);
+    const log = first.getByRole("button", { name: "Додати сьогоднішні хрестики" });
+    await expect(log).toContainText("Додати хрестики");
+    expect(await sized(log)).toEqual([182, 34]);
+    // a name as long as it likes: two lines, the whole of it in the hint
+    const name = second.getByRole("heading", { level: 3 });
+    expect((await sized(name))[1]).toBeLessThanOrEqual(38);
+    await expect(second.getByRole("link")).toHaveAttribute("title", /човен і очерет/);
+    // no ★ on it
+    await expect(first.getByRole("button", { name: "У фокусі" })).toHaveCount(0);
+    const still = card("Read-only");
+    await expect(still.getByRole("button")).toHaveCount(1);
+    const ground = (at: Locator) => at.evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(await ground(log)).not.toBe(await ground(second.getByRole("button", { name: "Додати сьогоднішні хрестики" })));
+    await expect(card("My designs, in the panel")).toContainText("змінено вчора");
+  });
+});
+
+test.describe("GroupNav", () => {
+  test("a name is 72 high and 44 in a low window; the chosen one is said; ↑ ↓ Home End go between them", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "GroupNav"), nav = part.getByTestId("live-statuses"), names = nav.getByRole("button");
+    await expect(names).toHaveCount(7);
+    expect(await sized(names.first())).toEqual([230, 72]);
+    expect((await sized(part.getByTestId("live-low").getByRole("button").first()))[1]).toBe(44);
+    await expect(nav.locator("[aria-current]")).toHaveText(/Вишиваю/);
+    await names.nth(1).click();
+    await expect(nav.locator("[aria-current]")).toHaveText(/На паузі/);
+    await page.keyboard.press("ArrowDown");
+    await expect(names.nth(2)).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(names.last()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(names.first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(names.last()).toBeFocused();
+  });
+
+  test("something is dragged: only the name it would go to is tinted; no name moves", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "GroupNav"), at = (name: string) => part.locator(`[data-state="${name}"]`).getByRole("button");
+    const tint = (b: Locator) => b.evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, "::after").opacity]);
+    const boxes = (all: Locator) => all.evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(), t = e.parentElement!.getBoundingClientRect(); return [b.left - t.left, b.top - t.top, b.width, b.height]; }));
+    expect(await boxes(at("A project is dragged onto one"))).toEqual(await boxes(at("Statuses")));
+    const [ground] = await tint(at("A project is dragged onto one").nth(5)), [none, chosen] = await tint(at("A project is dragged onto one").nth(0));
+    expect(ground).not.toBe(none);
+    expect(chosen).toBe("0");
+  });
+
+  test("a long list of designers scrolls by itself and keeps the chosen one in view; a long name is cut, whole in its hint", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "GroupNav"), many = part.getByTestId("live-designers"), names = many.getByRole("button");
+    expect((await sized(names.first()))[1]).toBe(40);
+    const long = names.filter({ hasText: "Heaven and Earth" });
+    await expect(long).toHaveAttribute("title", /Heaven and Earth Designs/);
+    expect(await long.locator("span").first().evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await part.getByTestId("live-last").click();
+    await expect(many.locator("[aria-current]")).toHaveText(/Чарівна Мить/);
+    expect(await names.last().evaluate((e) => { const b = e.getBoundingClientRect(), p = e.closest("aside")!.getBoundingClientRect(); return b.bottom <= p.bottom && b.top >= p.top; })).toBe(true);
+  });
+
+  test("under 920 a strip: the statuses four in a row, 44 high, without their lines; the designers in one row that scrolls", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 900 });
+    const part = await openPart(page, "GroupNav"), names = part.getByTestId("live-statuses").getByRole("button");
+    const boxes = await names.evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; }));
+    expect(new Set(boxes.map((b) => b[1]))).toEqual(new Set([44]));
+    expect(boxes.filter((b) => b[0] === boxes[0]![0])).toHaveLength(4);
+    await expect(names.first().getByText("першими отримують матеріали")).toBeHidden();
+    const row = await part.getByTestId("live-designers").evaluate((e) => [new Set([...e.querySelectorAll("button")].map((b) => b.getBoundingClientRect().top)).size, e.scrollWidth > e.clientWidth]);
+    expect(row).toEqual([1, true]);
+  });
+});
+
+test.describe("ListPage", () => {
+  const boxOf = (at: Locator) => at.evaluate((e) => { const b = e.getBoundingClientRect(), f = e.closest("[data-live-page]")!.getBoundingClientRect(); return { x: Math.round(b.left - f.left), y: Math.round(b.top - f.top), w: Math.round(b.width), h: Math.round(b.height) }; });
+  test("the panels stand, the list alone scrolls under its head, as wide as it", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "ListPage"), roll = part.locator("[data-list-scroller]"), head = part.locator("[data-list-head]");
+    const before = [await boxOf(head), await boxOf(part.getByRole("complementary").first()), await boxOf(part.getByRole("complementary").last())];
+    expect(before[1]!.w).toBe(276);
+    expect(before[2]!.w).toBe(276);
+    expect(before[2]!.y).toBe(before[1]!.y);
+    await roll.evaluate((e) => (e.scrollTop = 200));
+    expect(await roll.evaluate((e) => e.scrollTop)).toBe(200);
+    expect([await boxOf(head), await boxOf(part.getByRole("complementary").first()), await boxOf(part.getByRole("complementary").last())]).toEqual(before);
+    const inner = await boxOf(part.getByTestId("live-rows"));
+    expect([inner.x, inner.w]).toEqual([before[0]!.x, before[0]!.w]);
+  });
+
+  test("under 1240 the right one lies in a row over the list, without a ground; under 920 the names stay at the top and all of it scrolls", async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
+    const part = await openPart(page, "ListPage"), left = part.getByRole("complementary").first(), right = part.getByRole("complementary").last(), head = part.locator("[data-list-head]");
+    const [l, r, h] = [await boxOf(left), await boxOf(right), await boxOf(head)];
+    expect(r.x).toBe(l.w);
+    expect(h.y).toBeGreaterThanOrEqual(r.y + r.h);
+    expect(await right.evaluate((e) => [getComputedStyle(e).boxShadow, getComputedStyle(e).backgroundColor])).toEqual(["none", "rgba(0, 0, 0, 0)"]);
+    // the three buttons in one line, however long a name
+    const y = await right.getByRole("button", { name: "Додати сьогоднішні хрестики" }).evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+    expect(new Set(y).size).toBe(1);
+    await page.setViewportSize({ width: 880, height: 900 });
+    const page_ = part.locator("[data-page-scroller]");
+    expect(await part.locator("[data-list-scroller]").evaluate((e) => getComputedStyle(e).overflowY)).toBe("visible");
+    await page_.evaluate((e) => (e.scrollTop = 400));
+    expect(await page_.evaluate((e) => e.scrollTop)).toBe(400);
+    expect(await left.evaluate((e) => Math.round(e.getBoundingClientRect().top - e.closest("[data-page-scroller]")!.getBoundingClientRect().top))).toBe(0);
   });
 });
 

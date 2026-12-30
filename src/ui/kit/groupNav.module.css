@@ -1,0 +1,143 @@
+/* The names of a list's groups at its left (GroupNav.tsx) */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 12px 10px 12px 8px;
+}
+.signs {
+  height: 100%;
+  container-type: size;
+}
+.name {
+  flex: 0 0 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  column-gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 4px 0 12px;
+  border: 0;
+  border-radius: var(--radius-float);
+  background: none;
+  color: var(--ink);
+  font: var(--type-note);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.signs .name {
+  flex: 0 1 72px;
+  min-height: 44px;
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+.name::after {
+  background: var(--sel);
+}
+.name:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.name:active {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.name[aria-current]:is(:hover, :active) {
+  background: none;
+}
+.name:focus-visible {
+  outline-offset: -2px;
+}
+.name > b {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
+  white-space: nowrap;
+}
+.name > b > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.name small {
+  flex: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.sign {
+  display: inline-flex;
+  align-self: center;
+  color: var(--accent);
+}
+.hint {
+  grid-column: 2;
+  color: var(--muted);
+}
+.name[aria-current] :is(small, .hint) {
+  color: var(--ink);
+}
+/* no room for a name's two lines under it: one, cut */
+@container (max-height: 445px) {
+  .hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* something is dragged: only the name it would go to is tinted */
+.dragging .name {
+  background: none;
+}
+.nav.dragging .name[aria-current]::after {
+  opacity: 0;
+}
+.dragging .name[aria-current]:not(.over) :is(small, .hint),
+.dragging .own > b {
+  color: var(--muted);
+}
+.dragging .over {
+  background: var(--sel);
+}
+.dragging .over :is(small, .hint) {
+  color: var(--ink);
+}
+
+/* a strip over the page */
+@media (max-width: 919px) {
+  .nav {
+    padding: 8px 12px;
+  }
+  .signs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: auto;
+    container-type: normal;
+  }
+  .signs .name {
+    height: 44px;
+  }
+  .name > b {
+    font: var(--type-body);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .hint {
+    display: none;
+  }
+  .plain {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .plain .name {
+    flex: none;
+    width: auto;
+    max-width: 260px;
+    height: 44px;
+    padding: 0 12px;
+  }
+}
