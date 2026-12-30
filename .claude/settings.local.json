@@ -38,5 +38,25 @@
         ]
       }
     ]
+  },
+  "skillOverrides": {
+    "design-brainstorm": "user-invocable-only",
+    "feature-sliced-design": "user-invocable-only",
+    "find-skills": "user-invocable-only",
+    "frontend-design": "user-invocable-only",
+    "impeccable": "user-invocable-only",
+    "release": "user-invocable-only",
+    "senior-security": "user-invocable-only",
+    "vercel-composition-patterns": "user-invocable-only",
+    "vercel-react-best-practices": "user-invocable-only",
+    "vercel-react-native-skills": "user-invocable-only",
+    "vercel-react-view-transitions": "user-invocable-only",
+    "web-design-guidelines": "user-invocable-only",
+    "writing-guidelines": "user-invocable-only"
+  },
+  "enabledPlugins": {
+    "vercel@claude-plugins-official": false,
+    "neon-postgres@neon": false,
+    "logo-design@logo-design-skill": false
   }
 }

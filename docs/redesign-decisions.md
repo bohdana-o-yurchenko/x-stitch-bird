@@ -14,7 +14,7 @@ The boards `Idea-*`, `Stash-*`, `S8-onebar-web` and `S8-key-dup-ideas` named bel
 - P: redesign on branch `redesign`; `dev` stays releasable.
 - P: six themes stay, single colours may shift; **fonts change**, with Ukrainian letters ⇒ replaces D "DM Sans / Fraunces".
 - **23 Dec:** the terracotta theme (3830) goes; **937 is the default**, 550 its dark pair; the directions are drawn in both ⇒ replaces P "six themes stay". Not built.
-- **24 Dec: direction A (today, refined) is chosen; B (the thread organiser) is dropped** ⇒ replaces 23 Dec "A and B go on". C (the paper chart) stopped on 23 Dec. Rounds 2 and 3 are kept in `redesign-directions/`, not on the canvas.
+- **24 Dec: direction A (today, refined) is chosen; B (the thread organiser) is dropped** ⇒ replaces 23 Dec "A and B go on". C (the paper chart) stopped on 23 Dec. Rounds 2 and 3 are only in git history (`docs/redesign-directions/`, deleted 2026-12-30).
 - **24 Dec: the look is elevated: flat, one tone, soft separation, more compact, a new font, quiet motion.** The directions are in [redesign-style.md](redesign-style.md); the canvas page "Main design, elevated" is the inspiration, not a specification. Its colours are not decided; themes differ only in colours. Small crisp corners were tried and rejected. Applied to every screen on a copy: [redesign, elevated](https://claude.ai/artifact/SnQaf8Ku5vDJ8y572ebYPm); the canvas before it stays as it was. Approved 26 Dec.
 - **24 Dec: a tint is a choice** (a view, a filter, a row, a tool); **an underline is where you are** (the top bar, a project's tabs).
 - C, **24 Dec: words without a shape can't be pressed**, on every screen; it lives in the shared parts (Foundations, board "What can be pressed"). A button

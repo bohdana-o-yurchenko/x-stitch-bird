@@ -1,7 +1,7 @@
 # пташечка (xbird) — the map of the code
 
 > Where things are and what may import what, as the code is now (checked 2026-12-23). What the app does: [`SPEC.md`](./SPEC.md).
-> What isn't built: [`BACKLOG.md`](./BACKLOG.md). How to write UI: [`CLAUDE.md`](../CLAUDE.md).
+> What isn't built: [`BACKLOG.md`](./BACKLOG.md). How to write UI: [`UI.md`](./UI.md).
 > Where this file and the code disagree, the code wins — then fix this file.
 >
 > Paths start at `src/`, or at the repo root (`docs/`, `tests/`, `db/`…). A bare file name is in the folder named before it.
@@ -388,7 +388,7 @@ same hooks and lay them out for a thumb.
 ### 14.2 Shared parts
 `ui/kit/` — plain parts, all exported from `ui/kit/index.ts`. `ui/common/` — parts that know the app: lists (`ListHead`, `ListRow`, `Tiles`),
 materials (`MaterialPanel`, `UsesList`, `useMaterialList`), pickers (`FabricPicker`, `ColourPickList`, `PatternPicker`), buying (`BuyButtons`,
-`useBuyStepper`), the key (`KeyRow`), the sync status. Which to use for what: `CLAUDE.md` §1.
+`useBuyStepper`), the key (`KeyRow`), the sync status. Which to use for what: `UI.md` §1.
 
 A look used by several folders is a file in `ui/common/` that hands out the classes: `pageFrame.ts`, `materialsStyles.ts`, `sideStyles.ts`.
 Another feature's `.module.css` is never imported.

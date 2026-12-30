@@ -59,8 +59,8 @@ All four are the core (confirmed 25 Dec 2026):
 - Plans: **Free** does everything (20 designs, 150 MB); **Pro** gives room (500 designs, 2 GB). There are no payments yet.
 - Floss and bead colours are the content: the interface must not tint or compete with them. The chart's symbols and the PDFs
   keep their own fonts.
-- Existing stack: Next.js, React, next-intl, zustand; Neon behind it. Layers and UI rules: `CLAUDE.md`,
-  `docs/ARCHITECTURE.md`.
+- Existing stack: Next.js, React, next-intl, zustand; Neon behind it. Layers: `CLAUDE.md`,
+  `docs/ARCHITECTURE.md`; UI rules: `docs/UI.md`.
 - **Words**: a design (дизайн; never схема, never "pattern") is the chart; a project (проєкт) is stitching it; the key; the stash (запаси); in focus
   (у фокусі); to buy, ordered, received. "Обліковий запис", never "акаунт". Through one / two threads: "через одну" / "через дві".
 

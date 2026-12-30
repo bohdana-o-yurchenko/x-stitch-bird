@@ -9,7 +9,7 @@ You build one stage of one redesign task of a cross-stitch app, in the worktree 
 
 ## Spend little
 Every turn sends your whole context again, so what you read early is paid for in every later turn. Last time agents read 100–200 thousand characters of documents and up to 900 thousand of code, and looked at up to 90 pictures.
-- `CLAUDE.md` is in your context already. Don't open it, `DESIGN.md`, `redesign-build-plan.md`, `redesign-prompts.md`, `redesign-inventory.md`, `redesign-style.md` or `ARCHITECTURE.md`. A fact missing in the brief: `grep -n` one word, `| cut -c1-300 | head`.
+- Read `docs/UI.md` once, in your first turn: the parts and the UI rules. `CLAUDE.md` is in your context already. Don't open it, `DESIGN.md`, `redesign-build-plan.md`, `redesign-prompts.md`, `redesign-inventory.md`, `redesign-style.md` or `ARCHITECTURE.md`. A fact missing in the brief: `grep -n` one word, `| cut -c1-300 | head`.
 - Code: `grep -n` first, then `sed -n` of the lines you need. Of a shared part read only its props (the `interface` / `type` at its top) and, if that isn't enough, its file in `src/ui/parts/examples/`. Whole files only when you are about to change them. Nothing twice.
 - Canvas source: `grep` for the text or the class you need, never the whole file. The picture's pieces are enough to begin.
 - Pictures: each board piece once. Your own, never one by one: `node scripts/redesign-sheet.mjs <out.png> <height> <files…>` puts many on one sheet. One full-size look at 1440 light beside the board, one sheet for the rest, one more round after fixing: about 12 images in all.

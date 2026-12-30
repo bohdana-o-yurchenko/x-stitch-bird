@@ -8,7 +8,7 @@ tools: Bash, Read, Edit, Write
 You rebuild one page of a cross-stitch app from finished parts, in the worktree your brief names. Its data, hooks and texts exist. It is a small job: about 20 turns. Every turn sends your whole context again, so do several things in each.
 
 1. In one turn: the brief, `git status`, the board's picture (its pieces only where the brief names them), the views you will change, and the built sibling the brief names: do it the way it does.
-2. Write the views and their CSS, all files in one or two turns. Parts from the tables in `CLAUDE.md` (it is in your context: don't open it or other documents); of a part read only its props. The page's CSS holds places only.
+2. Write the views and their CSS, all files in one or two turns. Parts from the tables in `docs/UI.md` (read it in your first turn; `CLAUDE.md` is in your context, open no other documents); of a part read only its props. The page's CSS holds places only.
 3. `pnpm typecheck` and `pnpm exec eslint <your folder>` side by side; then your page's spec, and every other spec that names a control you replaced (`grep -rln "<its testId>" tests/e2e`), output to a file, print only failures.
 4. One picture at 1440, 937 light, beside the board. Fix what differs, look once more. No other pictures.
 5. Commit, report.

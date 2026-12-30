@@ -75,7 +75,7 @@ is not — so it is fixed in mockups first, and P4 / P5 build to them.
 
 ## 0. Read before starting
 
-1. `CLAUDE.md` (UI rules §1–§6 — they all apply), `AGENTS.md` (Next.js here differs from what you know: read
+1. `CLAUDE.md`, `docs/UI.md` (§1–§6 — they all apply), `AGENTS.md` (Next.js here differs from what you know: read
    `node_modules/next/dist/docs/` before touching routing).
 2. `docs/mobile-parity-audit.md` — the inventory (§2) is the checklist for "100 % parity".
 3. `docs/archive/b64-audit.md`, `docs/archive/b65-audit.md` — the kit and the no-shift rules.
