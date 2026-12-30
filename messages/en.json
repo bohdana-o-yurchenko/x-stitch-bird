@@ -1377,7 +1377,8 @@
     "sizeShort": "{w} × {h}",
     "noMatchHint": "Try another search or clear the filters.",
     "clearFilters": "Clear filters",
-    "editedCard": "Edited {when}",
+    "designers": "Designers",
+    "lastOnes": "Last ones",
     "photoSize": "{mb} MB"
   },
   "threadForm": {

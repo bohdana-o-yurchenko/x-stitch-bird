@@ -35,15 +35,15 @@ function useWay({ p, lib, isCurrent }: DesignMenuProps) {
   return isCurrent ? { href: EDITOR } : { href: openHref(p), onOpen: open(p) };
 }
 
-/** On top of the page, to go on with: the same card as Projects' in focus (SPEC §15.83). `picture`: of the open one, as it is now; the `first` one's button is the filled one. */
+/** At the right of the list, to go on with: the same card as Projects' in focus (SPEC §15.83). `picture`: of the open one, as it is now; the `first` one's button is the filled one. */
 export function DesignOnTop({ picture, first, ...props }: DesignMenuProps & { picture?: string | null; first?: boolean }) {
   const { p, lib, isCurrent } = props;
   const t = useTranslations("home");
   const saved = usePreview(lib, isCurrent ? null : p);
-  const way = useWay(props), f = useDesignFacts(lib, p), ago = useAgo(p.updatedAt);
+  const way = useWay(props), ago = useAgo(p.updatedAt);
   return (
-    <TopCard {...way} src={isCurrent ? (picture ?? null) : saved} title={p.name} label={t("continueTo", { name: p.name })} testId="home-continue"
-      facts={[f.size, f.colours ?? "\u00a0", t("editedCard", { when: ago })]}
+    <TopCard slim {...way} src={isCurrent ? (picture ?? null) : saved} title={p.name} label={t("continueTo", { name: p.name })} testId="home-continue"
+      facts={[t("sizeShort", { w: p.w, h: p.h }), t("factEdited", { when: ago })]}
       action={<Link href={way.href} onClick={way.onOpen} className={buttonClass({ variant: first ? "primary" : "soft" })}>{t("continueButton")}</Link>}
       menu={<DesignMenu {...props} />} />
   );

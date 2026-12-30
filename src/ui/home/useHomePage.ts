@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { sharedLibrary, type Library } from "@/editor/library";
 import { takeHandedBack } from "@/editor/startRequest";
 import type { PatternSummary } from "@/editor/types";
-import { DESIGN_SORTS, searchDesigns, sortDesigns, workedOnLast, type DesignSort } from "@/core/pattern/designList";
+import { byDesigner, DESIGN_SORTS, searchDesigns, sortDesigns, workedOnLast, type DesignSort } from "@/core/pattern/designList";
 import { showToast } from "../common/PageToast";
 import { readUsage } from "../common/usage";
 import { useSignedInOnly } from "../account/useSignedInOnly";
@@ -17,7 +17,7 @@ type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
 
 const VIEWS = ["gallery", "list"] as const;
 
-/** My designs: the account's and this browser's patterns, the three to go on with, and how they are shown. */
+/** My designs: the account's and this browser's patterns, the three last worked on, and how they are shown. */
 export function useHomePage() {
   const t = useTranslations("home");
   const lib = sharedLibrary();
@@ -26,7 +26,7 @@ export function useHomePage() {
   // the session's person, or until it answers the one here last time: the list doesn't wait for it (B69 M9)
   const signedIn = allowed;
   const [items, setItems] = useState<PatternSummary[] | null>(null);
-  /** The one open in the editor last; undefined until known (the page waits for it: the cards would push the list down). */
+  /** The one open in the editor last; undefined until known (the list and the cards wait for it: it is among them). */
   const [current, setCurrent] = useState<Current | null | undefined>(undefined);
   const [moving, setMoving] = useState<{ done: number; count: number } | null>(null);
   /** The account filled up while moving: how many it holds at most. */
@@ -40,7 +40,7 @@ export function useHomePage() {
   }, []);
   const [view, setView] = useChoice("patternsView", VIEWS, "list");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useChoice<DesignSort>("patternsSort", DESIGN_SORTS, "recent");
+  const [sort, setSort] = useChoice<DesignSort>("patternsSort", DESIGN_SORTS, "designer");
   const closed = useClosedGroups("patterns");
   // folded while searching: for this search only, what is remembered stays (as on Projects)
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
@@ -49,7 +49,7 @@ export function useHomePage() {
   const [openedAt] = useState(Date.now);
 
   const [failed, setFailed] = useState(false);
-  /** The list came once, or couldn't: which cards stand on top is known, and the page shows. */
+  /** The list came once, or couldn't. */
   const [answered, setAnswered] = useState(false);
   const refresh = () => {
     // couldn't be listed: said, with Try again — not shown as "no designs"
@@ -83,7 +83,11 @@ export function useHomePage() {
   }, [items, current, openedAt]);
   const onTop = workedOnLast(all, current?.id ?? null);
   const shown = sortDesigns(searchDesigns(all, query), sort);
+  const ready = answered && current !== undefined;
   const nothing = !!items && !all.length;
+  // by designer; their names at the left are of what is found (nothing: of all)
+  const groups = sort === "designer" ? byDesigner(shown, t("noDesigner")) : null;
+  const designers = byDesigner(shown.length ? shown : all, t("noDesigner"));
   const actions: DesignActions = { lib, signedIn, onChanged: refresh, onNotice: (text: string) => showToast(text) };
   const retry = () => {
     setFailed(false);
@@ -99,7 +103,15 @@ export function useHomePage() {
     setFolded(next);
   };
 
-  return { open, setOpen, lib, allowed, answered, items, current, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, actions };
+  /** A designer's group is ready to be gone to; false: nothing of theirs in the list. */
+  const pick = (key: string) => {
+    if (!shown.length) return false;
+    if (sort !== "designer") setSort("designer");
+    if (!open(key)) setOpen(key, true);
+    return true;
+  };
+
+  return { open, setOpen, pick, lib, allowed, ready, groups, designers, items, current, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, actions };
 }
 
 export type HomePageVM = ReturnType<typeof useHomePage>;

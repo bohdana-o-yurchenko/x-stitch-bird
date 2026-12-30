@@ -2,11 +2,14 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { byDesigner, type DesignSort } from "@/core/pattern/designList";
+import type { DesignSort } from "@/core/pattern/designList";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
 import { ListHead, listOrderClass, listSearchClass, ViewSwitch } from "../common/ListHead";
-import { TopCards, Tiles } from "../common/Tiles";
+import { ListNav } from "../common/ListNav";
+import { ListPage } from "../common/ListPage";
+import { PanelPart, PanelTitle } from "../common/SidePanel";
+import { Tiles } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
 import { Group } from "../common/Group";
 import { Button, Notice, Placeholder, Select, Waiting } from "../kit";
@@ -24,59 +27,62 @@ type Props = HomePageVM & {
   row: (p: PatternSummary) => ReactNode;
 };
 
-export function HomeView({ open, setOpen, answered, items, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, topCard, emptyActions, newMenu, card, row }: Props) {
+export function HomeView({ open, setOpen, pick, ready, groups, designers, items, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, topCard, emptyActions, newMenu, card, row }: Props) {
   const t = useTranslations("home");
   const tAll = useTranslations();
-  const q = query.trim();
-  // the cards on top come from the list: until it answers, only its place
-  if (!answered) return <div className={frame.page}><main className={s.main} aria-busy="true"><Waiting /></main></div>;
+  if (ready && (nothing || !items))
+    return (
+      <div className={frame.page}>
+        <main className={frame.main}>
+          <Async data={items} failed={failed} onRetry={retry} errorTitle={t("listFailed")} size="md">
+            {() => <Placeholder testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>{emptyActions}</Placeholder>}
+          </Async>
+        </main>
+      </div>
+    );
+
+  const some = (list: PatternSummary[]) => (view === "list" ? <div>{list.map(row)}</div> : <div className={s.tiles}><Tiles>{list.map(card)}</Tiles></div>);
   return (
-    <div className={frame.page}>
-
-      <main className={s.main}>
-        {/* as on Projects: the last worked on, whatever is searched below, where they are listed too */}
-        {onTop.length > 0 && <TopCards>{onTop.map(topCard)}</TopCards>}
-
-        {nothing ? (
-          <Placeholder testId="home-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
-            {emptyActions}
-          </Placeholder>
-        ) : (
-          <section className={s.all}>
-            {/* as Projects' head (SPEC §15.83): the title and how many, search, the order, the view, what's beside, + New */}
-            <ListHead title={t("all")} help="patterns#my-patterns" count={items ? shown.length : null}>
-              <SearchField label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!items} testId="home-search" />
-              <Select className={listOrderClass} label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!items} testId="home-sort">
-                <option value="recent">{t("sortRecent")}</option>
-                <option value="name">{t("sortName")}</option>
-                <option value="designer">{t("sortDesigner")}</option>
-              </Select>
-              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} disabled={!items} testId="home-view" />
-              {newMenu}
-            </ListHead>
-            <Async data={items} failed={failed} onRetry={retry} errorTitle={t("listFailed")} size="md">
-              {() => (q && !shown.length ? (
-                <Placeholder size="sm" testId="home-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
-              ) : <>
-              {/* this browser's ones, to move: with the list, not pushing it down after */}
-              {onlyHere.length > 0 && (
-                <Notice className={s.listNote} testId="home-move" action={<Button variant="primary" busy={!!moving} onClick={() => void move()}>{moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}</Button>}>
-                  {full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}
-                </Notice>
-              )}
-              <div className={s.groups}>
-                {(sort === "designer" ? byDesigner(shown, t("noDesigner")) : [{ key: "", title: null, items: shown }]).map((g) => {
-                  const list = view === "list"
-                    ? <div>{g.items.map(row)}</div>
-                    : <Tiles>{g.items.map(card)}</Tiles>;
-                  return g.title ? <Group key={g.key} beside title={g.title} count={g.items.length} open={open(g.key)} onToggle={(to) => setOpen(g.key, to)} testId="designer-group">{list}</Group> : <div key={g.key}>{list}</div>;
-                })}
-              </div>
-            </>)}
-            </Async>
-          </section>
-        )}
-      </main>
-    </div>
+    <ListPage navLabel={t("designers")} asideLabel={t("lastOnes")} asideHeight={176}
+      nav={<ListNav label={t("designers")} testId="designer-nav" list={ready && groups?.length ? groups.map((g) => g.key).join("\n") : null} onPick={pick}
+        names={ready ? designers.map((g) => ({ key: g.key, title: g.title, count: g.items.length })) : []} />}
+      head={
+        // as Projects' head (SPEC §15.83)
+        <ListHead page title={t("all")} help="patterns#my-patterns" count={ready ? shown.length : null} under={<>
+          <SearchField label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!ready} testId="home-search" />
+          <Select className={listOrderClass} label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!ready} testId="home-sort">
+            <option value="designer">{t("sortDesigner")}</option>
+            <option value="recent">{t("sortRecent")}</option>
+            <option value="name">{t("sortName")}</option>
+          </Select>
+        </>}>
+          <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("viewGallery"), list: t("viewList") }} disabled={!ready} testId="home-view" />
+          {newMenu}
+        </ListHead>
+      }
+      aside={ready && onTop.length ? onTop.map((p, i) => (
+        <PanelPart key={p.id} tight>
+          {!i && <PanelTitle icon="edit">{t("lastOnes")}</PanelTitle>}
+          {topCard(p, i)}
+        </PanelPart>
+      )) : <PanelPart tight><PanelTitle icon="edit">{t("lastOnes")}</PanelTitle></PanelPart>}>
+      {!ready ? <div aria-busy="true"><Waiting /></div> : !shown.length ? (
+        <Placeholder size="sm" testId="home-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
+      ) : (
+        <div className={s.groups}>
+          {/* this browser's ones, to move: with the list, not pushing it down after */}
+          {onlyHere.length > 0 && (
+            <Notice size="sm" testId="home-move" action={<Button size="sm" busy={!!moving} onClick={() => void move()}>{moving ? t("moving", { done: moving.done, count: moving.count }) : t("move")}</Button>}>
+              {full ? t("accountFull", { max: full }) : t("onlyHere", { count: onlyHere.length })}
+            </Notice>
+          )}
+          {groups ? groups.map((g) => (
+            <div key={g.key} data-group={g.key}>
+              <Group list testId="designer-group" title={g.title} count={g.items.length} open={open(g.key)} onToggle={(to) => setOpen(g.key, to)}>{some(g.items)}</Group>
+            </div>
+          )) : some(shown)}
+        </div>
+      )}
+    </ListPage>
   );
 }

@@ -5,7 +5,7 @@ import { serializePattern } from "../../src/core/formats/json/serialize";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, patternRoutes, signedInAccount } from "./account";
-import { editorState, openEditor, choose } from "./helpers";
+import { choose, editorState, expectChosen, openEditor } from "./helpers";
 
 const file = (id: string, name: string, designer?: string) => {
   const doc = { ...serializePattern(createPattern(10, 10, name)), id, name };
@@ -220,4 +220,40 @@ test("New ▸ Blank design: the form opens on the page, a preset is saved, Creat
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/editor/);
   await expect.poll(() => editorState<string>(page, "(ed) => ed.doc.name").catch(() => "")).toBe("Wren");
+});
+
+test("it opens by designer, their names at the left with how many each has; a chosen order is kept, and a designer pressed brings theirs back", async ({ context }) => {
+  const many = (designer: string, n: number) => Array.from({ length: n }, (_, i) => file(`${designer}${i}`, `${designer} bird ${i}`, designer));
+  const { page } = await designs(context, ...many("Ann", 9), ...many("Zoe", 9), file("owl", "Owl"));
+  const nav = page.getByTestId("designer-nav"), names = nav.getByRole("button"), chosen = nav.locator("[aria-current]");
+  await expect(names).toHaveText([/^Ann\s*9$/, /^Zoe\s*9$/, /^No designer\s*1$/]);
+  await expect(chosen).toContainText("Ann");
+  // the list alone scrolls, the three at the right stay; the one being read is tinted
+  const card = page.getByTestId("home-continue").first(), at = await card.boundingBox();
+  await page.locator("[data-list-scroller]").hover();
+  for (let i = 0; i < 40 && !(await chosen.innerText()).includes("Zoe"); i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(60); }
+  await expect(chosen).toContainText("Zoe");
+  expect(await card.boundingBox()).toEqual(at);
+  await choose(page.getByTestId("home-sort"), "name");
+  await expect(page.getByTestId("designer-group")).toHaveCount(0);
+  await expect(chosen).toHaveCount(0);
+  await page.reload();
+  await expectChosen(page.getByTestId("home-sort"), "name");
+  await expect(names).toHaveCount(3);
+  await names.nth(1).click();
+  await expectChosen(page.getByTestId("home-sort"), "designer");
+  await expect(chosen).toContainText("Zoe");
+  await expect.poll(() => page.getByTestId("designer-group").nth(1).evaluate((e) => Math.abs(e.getBoundingClientRect().top - document.querySelector("[data-list-scroller]")!.getBoundingClientRect().top - 16))).toBeLessThanOrEqual(1);
+});
+
+test("the designers are those of what is found; nothing found: all of them stay, none is chosen, and the three too", async ({ context }) => {
+  const { page } = await designs(context, file("bird", "Bird", "Ann"), file("owl", "Owl", "Zoe"), file("wren", "Wren", "Zoe"));
+  const names = page.getByTestId("designer-nav").getByRole("button");
+  await page.getByTestId("home-search").fill("owl");
+  await expect(names).toHaveText([/^Zoe\s*1$/]);
+  await page.getByTestId("home-search").fill("heron");
+  await expect(page.getByTestId("home-none")).toBeVisible();
+  await expect(names).toHaveText([/^Ann\s*1$/, /^Zoe\s*2$/]);
+  await expect(page.getByTestId("designer-nav").locator("[aria-current]")).toHaveCount(0);
+  await expect(page.getByTestId("home-continue")).toHaveCount(3);
 });

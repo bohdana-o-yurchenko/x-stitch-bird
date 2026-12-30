@@ -37,12 +37,19 @@ export function GroupNav({ names, current, dragging, label, onPick, testId }: { 
   useGlide(nav);
   // the chosen one stays in view, as little as it takes; the page itself is never scrolled for it
   useLayoutEffect(() => {
-    const el = nav.current?.querySelector<HTMLElement>("[aria-current]"), box = el && scrollerOf(el);
-    if (!el || !box || (box !== nav.current && box !== nav.current!.parentElement)) return;
-    const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
-    const by = (from: number, to: number, start: number, end: number) => (from < start ? from - start - ROOM : to > end ? to - end + ROOM : 0);
-    box.scrollTop += by(a.top, a.bottom, b.top, b.bottom);
-    box.scrollLeft += by(a.left, a.right, b.left, b.right);
+    const root = nav.current!, show = () => {
+      const el = root.querySelector<HTMLElement>("[aria-current]"), box = el && scrollerOf(el);
+      if (!el || !box || (box !== root && box !== root.parentElement)) return;
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      const by = (from: number, to: number, start: number, end: number) => (from < start ? from - start - ROOM : to > end ? to - end + ROOM : 0);
+      box.scrollTop += by(a.top, a.bottom, b.top, b.bottom);
+      box.scrollLeft += by(a.left, a.right, b.left, b.right);
+    };
+    show();
+    // the panel has become a strip, or a strip the panel
+    const sizes = new ResizeObserver(show);
+    sizes.observe(root);
+    return () => sizes.disconnect();
   }, [current]);
   const signs = names.some((n) => n.sign);
   return (

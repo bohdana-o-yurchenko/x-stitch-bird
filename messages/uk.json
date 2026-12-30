@@ -1377,7 +1377,8 @@
     "sizeShort": "{w} × {h}",
     "noMatchHint": "Спробуйте інший запит або скиньте фільтри.",
     "clearFilters": "Скинути фільтри",
-    "editedCard": "Змінено {when}",
+    "designers": "Дизайнери",
+    "lastOnes": "Останні",
     "photoSize": "{mb} МБ"
   },
   "threadForm": {

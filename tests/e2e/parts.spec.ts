@@ -1981,6 +1981,10 @@ test.describe("GroupNav", () => {
     await part.getByTestId("live-last").click();
     await expect(many.locator("[aria-current]")).toHaveText(/Чарівна Мить/);
     expect(await names.last().evaluate((e) => { const b = e.getBoundingClientRect(), p = e.closest("aside")!.getBoundingClientRect(); return b.bottom <= p.bottom && b.top >= p.top; })).toBe(true);
+    // in a narrower window, a strip: still in view
+    await page.setViewportSize({ width: 800, height: 900 });
+    await expect(page.getByTestId("live-designers").locator("[aria-current]")).toContainText("Чарівна Мить");
+    await expect.poll(() => page.getByTestId("live-designers").evaluate((nav) => { const a = nav.querySelector("[aria-current]")!.getBoundingClientRect(), b = nav.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right; })).toBe(true);
   });
 
   test("under 920 a strip: the statuses four in a row, 44 high, without their lines; the designers in one row that scrolls", async ({ page }) => {
