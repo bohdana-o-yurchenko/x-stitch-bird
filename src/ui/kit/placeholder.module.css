@@ -5,7 +5,8 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  padding: 32px 24px;
+  /* the room over it grows with the window, so it stands in its place and not at its edge; a box that centres it, or a small card, sets --placeholder-top */
+  padding: var(--placeholder-top, clamp(48px, 14vh, 160px)) 24px 32px;
   text-align: center;
 }
 .placeholder :is(h1, h2) {
@@ -36,7 +37,7 @@
   margin-top: 12px;
 }
 .sm {
-  padding: 24px 16px;
+  padding: var(--placeholder-top, 56px) 16px 32px;
 }
 .sm :is(h1, h2) {
   font: var(--type-body);

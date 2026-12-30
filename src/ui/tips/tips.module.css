@@ -1,6 +1,7 @@
 /* Tip of the day (SPEC §15.60): a small card in the chart's bottom-left corner — never in the way of the zoom box. */
 .card {
   composes: riseIn from "../kit/motion.module.css";
+  --placeholder-top: 24px;
   position: fixed;
   left: 16px;
   bottom: 46px;

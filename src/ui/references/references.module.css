@@ -107,6 +107,7 @@
 }
 /* while the photo comes, or when it can't be read */
 .cover {
+  --placeholder-top: 32px;
   position: absolute;
   inset: 0;
   display: grid;

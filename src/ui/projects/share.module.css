@@ -10,6 +10,7 @@
 }
 /* laid on cloth: its dots */
 .shareStage {
+  --placeholder-top: 32px;
   --on-ground: var(--bg); /* a button on the cloth */
   display: flex;
   align-items: center;

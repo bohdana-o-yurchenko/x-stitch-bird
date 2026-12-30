@@ -207,9 +207,14 @@
   min-height: 0;
   overflow-y: auto;
 }
+/* nothing found: the bird, its words and the button in the middle of the list's place */
+.rows:not(:has([role="option"])) {
+  display: grid;
+  align-content: safe center;
+}
 .noneAdd {
   display: flex;
-  margin-top: var(--space-2);
+  margin: var(--space-2) auto 0;
 }
 .back {
   align-self: flex-start;

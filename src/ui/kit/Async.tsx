@@ -43,7 +43,7 @@ export function AsyncView<T>({ data, failed, offline, fallback, onRetry, waiting
     const error = errorLine ? (
       <div role="alert" className={cx(s.line, motion.fadeIn)} data-testid={errorTestId}><p>{errorTitle}</p>{again}</div>
     ) : (
-      <Placeholder kind="error" size={size} art={offline ? "offline" : "failed"} title={errorTitle ?? ""} hint={errorHint} className={motion.fadeIn} testId={errorTestId}>
+      <Placeholder kind="error" size={size} art={offline ? "offline" : "failed"} title={errorTitle ?? ""} hint={errorHint} className={cx(fallback !== undefined && s.above, motion.fadeIn)} testId={errorTestId}>
         {again}
       </Placeholder>
     );

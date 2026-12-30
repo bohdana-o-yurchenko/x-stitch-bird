@@ -25,6 +25,7 @@
   padding: var(--space-5);
 }
 .sheet {
+  --placeholder-top: 32px;
   position: relative;
   margin: 0 auto;
   background: #fff;
