@@ -23,14 +23,15 @@ export const ListRowPlay = definePlay({
     photo: flag(),
     on: flag(),
     moving: flag(),
+    held: flag(),
     width: width(680),
   },
-  draw: ({ name, maker, lacks, share, days, place, picture, size, columns, grip, actions, photo, on, moving }) => {
+  draw: ({ name, maker, lacks, share, days, place, picture, size, columns, grip, actions, photo, on, moving, held }) => {
     const need = lacks ? `бракує ${lacks}` : null, all = lacks ? null : "усе є";
     return <ListRow href="/projects" onOpen={(e) => e.preventDefault()} name={name} label={`Відкрити «${name}»`} src={picture === "none" ? null : picture === "night" ? NIGHT : PICTURE}
       photo={photo} place={place || null} line={<ProjectLine need={need} rest={[maker, all]} />} who={<ProjectLine rest={[maker]} />}
       cells={columns ? [{ of: "need", value: <ProjectLine need={need} rest={[all]} /> }, { of: "size", value: boldNumbers("Ш 120 × В 160") }] : undefined}
       share={share / 100} days={days && <ProjectLine rest={[days]} />} size={size} grip={grip ? "Перетягніть, щоб змінити, хто перший" : undefined}
-      actions={actions && rowActions(name)} on={on} moving={moving} />;
+      actions={actions && rowActions(name)} on={on} moving={moving} held={held} />;
   },
 });

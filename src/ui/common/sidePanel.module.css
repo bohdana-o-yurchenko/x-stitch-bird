@@ -118,7 +118,7 @@
   .row.row .part + .part::before {
     content: none;
   }
-  .row .part > :last-child {
+  .row .part > :last-child:not(h2) {
     flex: 1;
   }
 }

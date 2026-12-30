@@ -73,6 +73,8 @@
   }
   .aside {
     grid-area: 1 / 2;
+    box-sizing: border-box;
+    min-height: var(--aside);
   }
   .middle {
     grid-area: 2 / 2;

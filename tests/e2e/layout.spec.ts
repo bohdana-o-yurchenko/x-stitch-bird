@@ -106,8 +106,11 @@ test("signed in, /en/account in a narrow window (the panel on top) doesn't shift
 const day = Date.parse("2026-11-01");
 const designs = [1, 2, 3].map((i) => ({ id: `p${i}`, name: `Design ${i}`, w: 40, h: 40, updatedAt: day + i, designer: "Studio" }));
 const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
-for (const path of ["/en/patterns", "/en/projects"])
-  test(`signed in, ${path}: nothing in the list's head moves`, async ({ page }, info) => {
+// (three panels; the right one in a row over the list; the left one a strip over it all)
+for (const path of ["/en/patterns", "/en/projects"]) for (const width of [1440, 1100, 800])
+  test(`signed in, ${path} at ${width}: nothing in the list's head moves`, async ({ page }, info) => {
+    test.skip(width !== 1440 && info.project.name !== "desktop", "a touch screen has its own size");
+    if (info.project.name === "desktop") await page.setViewportSize({ width, height: 860 });
     // Patterns is only on a laptop: a phone or tablet says so instead (mobile plan 2.2)
     test.skip(path === "/en/patterns" && info.project.name !== "desktop", "laptop only");
     await watchShifts(page);
@@ -123,7 +126,8 @@ for (const path of ["/en/patterns", "/en/projects"])
     // a phone or tablet has no list head: its Projects screen starts with the search (mobile plan 3.2)
     if (info.project.name === "desktop") {
       await expect(page.locator("[data-list-head]")).toBeVisible();
-      await expect(page.getByTestId("home-usage")).toHaveAccessibleName(/80%/);
+      // in a narrow bar there is no room for it
+      if (width > 919) await expect(page.getByTestId("home-usage")).toHaveAccessibleName(/80%/);
     } else await expect(page.getByTestId("projects-search")).toBeVisible();
     const r = await shifts(page);
     expect(r.head, r.head.join("\n")).toEqual([]);

@@ -22,7 +22,7 @@ export interface RowCell {
  * facts, ⋯. All of it opens it. In a wide list (its own width, not the window's) the facts stand in columns: `who` stays
  * under the name, `cells`, how much is stitched (`share`) and the `days` beside it.
  */
-export function ListRow({ href, onOpen, name, label, src, photo, place, line, who, cells, share, days, grip, actions, size, on, moving, className, testId, ...rest }: {
+export function ListRow({ href, onOpen, name, label, src, photo, place, line, who, cells, share, days, grip, actions, size, on, moving, held, className, testId, ...rest }: {
   href: Href;
   /** Clicked on its link: may stop the opening (`preventDefault`) and open it later, or not at all. */
   onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -51,6 +51,8 @@ export function ListRow({ href, onOpen, name, label, src, photo, place, line, wh
   on?: boolean;
   /** In the hand: it floats. */
   moving?: boolean;
+  /** A picture of it is in the hand: it stays in its place, paler. */
+  held?: boolean;
   className?: string;
   testId?: string;
 } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children">) {
@@ -58,12 +60,12 @@ export function ListRow({ href, onOpen, name, label, src, photo, place, line, wh
   const locale = useLocale();
   const wide = !!cells;
   return (
-    <div className={cx(s.item, className)} data-testid={testId} {...rest}>
+    <div className={cx(s.item, held && s.held, className)} data-testid={testId} {...rest}>
       <div className={cx(s.row, iconsInRowClass, size === "lg" && s.lg, wide && s.wide, share === undefined && s.plain, place !== undefined && s.placed, on && s.on, moving && s.moving)}>
         {place !== undefined && <span className={s.place}>{place}</span>}
         <ItemPicture src={src} photo={photo} small className={s.picture} />
         <span className={s.text}>
-          <Link href={href} className={s.name} draggable={false} aria-label={label} onClick={onOpen}>{name}</Link>
+          <Link href={href} className={s.name} draggable={false} aria-label={label} title={wide ? name : undefined} onClick={onOpen}>{name}</Link>
           <span className={s.line}>{line}</span>
           {wide && who && <span className={s.who}>{who}</span>}
         </span>

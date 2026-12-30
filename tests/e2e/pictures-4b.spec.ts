@@ -47,6 +47,18 @@ for (const [name, path] of Object.entries(PAGES))
     await shot(page, `page-${name}-1440-dark`);
   });
 
+// 4b.5: the two lists at every width, light and dark
+for (const [name, path] of [["projects", "/projects"], ["designs", "/patterns"]] as const)
+  for (const look of LOOKS)
+    test(`list ${name} ${look}`, async ({ page, context }) => {
+      await rich(page, context, path, { mode: name === "designs" ? "design" : "stitch" });
+      await theme(page, look);
+      for (const width of [1920, 1440, 1240, 1100, 920, 800, 720]) {
+        await page.setViewportSize({ width, height: 900 });
+        await shot(page, `list-${name}-${width}${look === "550-dark" ? "-dark" : ""}`);
+      }
+    });
+
 // ——— the lines ———
 test("a stitch, and a colour's panel for a designer", async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

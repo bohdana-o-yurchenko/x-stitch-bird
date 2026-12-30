@@ -11,16 +11,14 @@ import { FocusCardView } from "./FocusCardView";
 import s from "./list.module.css";
 import { LogTodaySection } from "./LogTodaySection";
 import { ProjectMenuSection } from "./ProjectMenuSection";
-import { StarButtonSection } from "./StarButtonSection";
 import { useProgressOf } from "./useProgress";
 import { useProjectFacts } from "./useProjectFacts";
 import { useProjectPicture } from "./useProjectPicture";
 
-/** A project in focus (the top card); the `first` one's button is the filled one. */
+/** A project in focus (the card at the right); the `first` one's button is the filled one. */
 export function FocusCardSection({ lib, p, pattern, patterns, plan, first, canEdit, onNotice }: { lib: Library; p: Project; pattern: PatternSummary | undefined; patterns: PatternSummary[] | null; plan: ProjectPlan | undefined; first: boolean; canEdit: boolean; onNotice: (t: string) => void }) {
   const g = useProgressOf(p);
   return <FocusCardView p={p} pic={useProjectPicture(lib, p, pattern)} facts={useProjectFacts(p, plan)} done={g.done} total={g.total ?? null}
-    star={<StarButtonSection p={p} canEdit={canEdit} onNotice={onNotice} />}
     action={canEdit && <LogFromCard p={p} first={first} />}
     menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} withFocus />} />;
 }

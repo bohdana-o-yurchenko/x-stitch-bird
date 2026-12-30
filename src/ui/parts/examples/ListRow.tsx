@@ -9,10 +9,10 @@ import { Posed, SampleBoard } from "../StateBoard";
 
 const LONG = "Дуже довга назва вишивки — лелеки над озером";
 
-function Project({ n = 1, name = "Лелеки над озером", src = PICTURE, maker = "VDV", lacks = 4, share = 0.95, days, moving, testId }: { n?: number; name?: string; src?: string | null; maker?: string; lacks?: number; share?: number; days?: string; moving?: boolean; testId?: string }) {
+function Project({ n = 1, name = "Лелеки над озером", src = PICTURE, maker = "VDV", lacks = 4, share = 0.95, days, moving, held, testId }: { n?: number; name?: string; src?: string | null; maker?: string; lacks?: number; share?: number; days?: string; moving?: boolean; held?: boolean; testId?: string }) {
   const need = lacks ? `бракує ${lacks}` : null, all = lacks ? null : "усе є";
   return <ListRow href="/projects" name={name} label={`Відкрити «${name}»`} src={src} place={n} line={<ProjectLine need={need} rest={[maker, all]} />} who={<ProjectLine rest={[maker]} />}
-    cells={[{ of: "need", value: <ProjectLine need={need} rest={[all]} /> }]} share={share} days={days && <ProjectLine rest={[days]} />} grip="Перетягніть, щоб змінити, хто перший" moving={moving} actions={rowActions(name)} testId={testId} />;
+    cells={[{ of: "need", value: <ProjectLine need={need} rest={[all]} /> }]} share={share} days={days && <ProjectLine rest={[days]} />} grip="Перетягніть, щоб змінити, хто перший" moving={moving} held={held} actions={rowActions(name)} testId={testId} />;
 }
 
 function Design({ name, src, who, size, colours, crosses, changed }: { name: string; src: string | null; who?: string; size: string; colours: string; crosses: string; changed: string }) {
@@ -31,6 +31,7 @@ export function ListRowExample() {
       { name: "Normal", width: 680, draw: <Project testId="row" /> },
       { name: "Hover: the grip appears", width: 680, draw: <Held as={["hover"]} on=":scope > div > div"><Project n={2} name={LONG} src={NIGHT} maker="Dimensions" lacks={5} share={0} /></Held> },
       { name: "Focus", width: 680, draw: <Held as={["focus"]} on="a"><Project n={3} name="Sampler 2" src={null} maker="Чарівна Мить" lacks={5} share={0} /></Held> },
+      { name: "Dragged: a picture of it is in the hand", width: 680, draw: <Project n={4} name="Sampler 3" src={null} share={0.4} held testId="held" /> },
       { name: "Being moved", width: 680, draw: <Project n={4} name="Sampler 3" src={null} share={0.4} moving /> },
       { name: "Touch", width: 380, draw: <Touch as={[]} /> },
       { name: "Touch, pressed", width: 380, draw: <Touch as={["hover", "press"]} name={LONG} /> },

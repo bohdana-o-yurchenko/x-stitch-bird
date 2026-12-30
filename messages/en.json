@@ -2626,6 +2626,8 @@
     "progressTitle": "Done",
     "star": "Put in focus",
     "starred": "In focus",
+    "statuses": "Statuses",
+    "focusEmpty": "The projects you are stitching now will stand here, up to three.",
     "stitchesLabel": "Crosses in the design",
     "todayWord": "today",
     "tooLittle": "Too little logged yet for a forecast.",

@@ -58,14 +58,20 @@
   background: var(--float);
   box-shadow: var(--shadow-float);
 }
+.held .row {
+  opacity: 0.42;
+}
+.item.held .row.row::before {
+  opacity: 0;
+}
 .placed {
-  --tx: 116px;
+  --tx: 106px;
 }
 .place {
   flex: none;
-  width: 20px;
+  width: 18px;
+  margin-right: -8px;
   color: var(--muted);
-  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .picture {
@@ -84,6 +90,13 @@
   font: var(--type-name);
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+/* in the laptop's lists two lines at most, all of it in the hint */
+.wide .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 /* all of the row opens it; its buttons on top */
 .name::after {
@@ -178,6 +191,18 @@
   white-space: nowrap;
 }
 @container (min-width: 700px) {
+  .wide:not(.plain) {
+    --tx: 96px;
+    min-height: 88px;
+  }
+  .wide.placed {
+    --tx: 122px;
+  }
+  .wide:not(.plain) > .picture {
+    width: 68px;
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+  }
   .wide:not(.plain) .line {
     display: none;
   }
@@ -231,19 +256,6 @@
   }
 }
 @container (min-width: 920px) {
-  .wide {
-    --tx: 96px;
-    min-height: 92px;
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-  .wide.placed {
-    --tx: 132px;
-  }
-  .wide .picture {
-    width: 68px;
-    border-radius: 13px;
-  }
   .wide > .cell {
     --line-type: var(--type-body);
     font: var(--type-body);
@@ -279,9 +291,15 @@
 .plain:not(.placed, .lg)::before {
   left: -12px;
 }
-@container (min-width: 920px) {
+@container (min-width: 640px) {
   .plain.wide:not(.placed, .lg) {
     --tx: 84px;
+    min-height: 88px;
+  }
+  .plain.wide .picture {
+    width: 68px;
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
   }
 }
 

@@ -19,7 +19,7 @@ const FOCUS = [["Лелеки над озером", "бракує 5", 0.95], ["�
 /** The page's shape with a few samples in it. */
 export function SampleListPage({ rows = 9, few = 3 }: { rows?: number; few?: number }) {
   return (
-    <ListPage navLabel="Статуси" asideLabel="У фокусі" nav={<GroupNav label="Статуси" names={STATUS_NAMES} current="active" onPick={go} />}
+    <ListPage navLabel="Статуси" asideLabel="У фокусі" asideHeight={210} nav={<GroupNav label="Статуси" names={STATUS_NAMES} current="active" onPick={go} />}
       head={
         <ListHead page title="Усі проєкти" count={rows} under={<>
           <SearchField className={listSearchClass} label="Пошук проєктів" value="" onChange={go} />

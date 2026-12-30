@@ -1815,6 +1815,13 @@ test.describe("ProjectLine", () => {
 });
 
 test.describe("ListRow", () => {
+  test("dragged, it stays in its place, pale, without its ground", async ({ page }) => {
+    const row = (await openPart(page, "ListRow")).getByTestId("held");
+    await row.hover();
+    await expect(row.locator(":scope > div")).toHaveCSS("opacity", "0.42");
+    await expect.poll(() => row.locator(":scope > div").evaluate((e) => getComputedStyle(e, "::before").opacity)).toBe("0");
+  });
+
   const board = (part: Locator, name: string) => part.locator(`[data-state="${name}"]`);
 
   test("76 high; all of it is the link, ⋯ stays its own button; Tab goes name, ⋯", async ({ page }) => {
@@ -1835,7 +1842,7 @@ test.describe("ListRow", () => {
     await page.setViewportSize({ width: 1500, height: 900 });
     const rows = (await openPart(page, "ListRow")).getByTestId("wide").locator(":scope > div");
     const x = (n: number, text: string) => rows.nth(n).getByText(text, { exact: true }).last().evaluate((e) => Math.round(e.getBoundingClientRect().left));
-    expect((await sized(rows.first()))[1]).toBe(92);
+    expect((await sized(rows.first()))[1]).toBe(88);
     expect(await x(0, "8 %")).toBe(await x(1, "0 %"));
     await expect(rows.first().getByText("≈ 24 дні").last()).toBeVisible();
     await expect(rows.nth(1).getByRole("meter")).toHaveCount(0);

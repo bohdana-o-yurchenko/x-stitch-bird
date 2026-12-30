@@ -1,14 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { makerChoices } from "@/core/projects/projects";
-import { cx, ui } from "../common/widgets";
+import { makerChoices, type Status } from "@/core/projects/projects";
+import { ui } from "../common/widgets";
 import { ListHead, listOrderClass, listSearchClass, ViewSwitch } from "../common/ListHead";
+import { ListNav } from "../common/ListNav";
+import { ListPage } from "../common/ListPage";
 import { frame } from "../common/pageFrame";
-import { TopCards } from "../common/Tiles";
+import { PanelPart, PanelTitle } from "../common/SidePanel";
+import { StatusSign } from "../common/StatusSign";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { ProjectGroupsSection } from "./ProjectGroupsSection";
 import { FocusCardSection } from "./FocusCardSection";
+import { useProjectGroups } from "./useProjectGroups";
 import { useProjectsList } from "./useProjectsList";
 import s from "./list.module.css";
 import { Button, Placeholder, Select, Waiting } from "../kit";
@@ -16,63 +20,71 @@ import { SearchField } from "../common/SearchField";
 import { Async } from "../common/Async";
 
 /**
- * Projects (SPEC §15.71, §15.77): on top the ones in focus (★, up to three being stitched) as big cards, today's
- * crosses added from them; then every project in groups — by status in the queue's order (moved within a group,
- * dragged to another status), by readiness or by manufacturer — as cards or rows. + New project in the list's head.
+ * Projects (SPEC §15.71, §15.77): the statuses at the left — the way to a group, and where a project is dropped; every project in
+ * groups — by status in the queue's order, by readiness or by manufacturer — as cards or rows; at the right the ones in focus
+ * (★, up to three being stitched), today's crosses added from them. + New project in the list's head. Nothing yet, or the
+ * list can't be read: only that is said.
  */
 export default function ProjectsApp() {
   const t = useTranslations("projectsPage");
   const tc = useTranslations("common");
   const { lib, allowed, projects, patterns, canEdit, view, setView, by, setBy, adding, setAdding, query, setQuery, q, ready, list, shown, plans, patternOf, stashList, focus, create, reloadProjects, setNotice, patternsFailed, retryPatterns } = useProjectsList();
+  const groups = useProjectGroups({ all: list ?? [], list: shown ?? [], plans, stash: stashList, by, tiles: view === "gallery", canEdit, searching: !!q });
   if (!allowed) return null;
-  // one way in, whatever it is — finished before the app too (SPEC §15.81)
-  const newMenu = canEdit && <Button variant="primary" icon="plus" onClick={() => setAdding({})}>{t("add")}</Button>;
+  const dialog = adding && <NewProjectDialog lib={lib} patterns={patterns} patternsFailed={patternsFailed} onRetryPatterns={retryPatterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...(patterns ?? []).map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />;
 
-  return (
-    <div className={frame.page}>
-      <main className={s.main} data-testid="projects-page">
-        {!canEdit && <p className={cx(ui.hint, s.readOnly)} data-testid="read-only">{t("readOnly")}</p>}
-
-        {!ready ? (
-          <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
-        ) : (<>
-        {focus.length > 0 && (
-          <TopCards testId="focus">
-            {focus.map((p, i) => <FocusCardSection key={p.id} lib={lib} p={p} first={!i} pattern={patternOf(p)} patterns={patterns} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />)}
-          </TopCards>
-        )}
-
-        {list && !list.length ? (
-          <Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
-            {canEdit && (
-              <div className={frame.emptyButtons}>
-                <Button variant="primary" icon="plus" onClick={() => setAdding({})} testId="project-add">{t("add")}</Button>
-              </div>
+  if (ready && !list?.length)
+    return (
+      <div className={frame.page}>
+        <main className={frame.main} data-testid="projects-page">
+          <Async data={list} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachableTitle")} errorHint={t("unreachableHint")} size="md">
+            {() => (
+              <Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
+                {canEdit && <div className={frame.emptyButtons}><Button variant="primary" icon="plus" onClick={() => setAdding({})} testId="project-add">{t("add")}</Button></div>}
+              </Placeholder>
             )}
-          </Placeholder>
-        ) : (
-          <section className={s.all}>
-            {/* as My designs' head: the title and how many, search, the order, the view, what's beside, + New */}
-            <ListHead title={t("all")} help="projects#queue" count={shown?.length ?? null}>
-              <SearchField label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!list} testId="projects-search" />
-              <Select className={listOrderClass} label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!list} testId="projects-group-by">
-                <option value="status">{t("orderStatus")}</option>
-                <option value="readiness">{t("orderReadiness")}</option>
-                <option value="maker">{t("orderMaker")}</option>
-              </Select>
-              <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} disabled={!list} testId="projects-view" />
-              {newMenu && <span data-testid="project-add">{newMenu}</span>}
-            </ListHead>
-            <Async data={list && shown} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachableTitle")} errorHint={t("unreachableHint")} size="md">
-              {(shown) => (q && !shown.length
-                ? <Placeholder size="sm" className={s.none} testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
-                : <ProjectGroupsSection lib={lib} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} stash={stashList} view={view} by={by} canEdit={canEdit} searching={!!q} onNotice={setNotice} />)}
-            </Async>
-          </section>
-        )}
-        </>)}
-      </main>
-      {adding && <NewProjectDialog lib={lib} patterns={patterns} patternsFailed={patternsFailed} onRetryPatterns={retryPatterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...(patterns ?? []).map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />}
-    </div>
-  );
+          </Async>
+        </main>
+        {dialog}
+      </div>
+    );
+
+  /** The group is ready to be gone to; false: nothing of this status in the list. */
+  const pick = (key: string) => {
+    if (!shown?.some((p) => p.status === (key as Status))) return false;
+    if (by !== "status") setBy("status");
+    if (!groups.open(key)) groups.setOpen(key, true);
+    return true;
+  };
+  return (<>
+    <ListPage testId="projects-page" navLabel={t("statuses")} asideLabel={t("starred")} asideTestId="focus" asideHeight={210}
+      nav={<ListNav label={t("statuses")} testId="status-nav" dragging={!!groups.dragging} list={ready && by === "status" && shown?.length ? groups.groups.map((g) => g.key).join() : null} onPick={pick}
+        names={groups.names.map((n) => ({ ...n, count: ready ? n.count : undefined, sign: <StatusSign status={n.key} /> }))} />}
+      head={
+        <ListHead page title={t("all")} help="projects#queue" count={ready ? (shown?.length ?? null) : null} under={<>
+          <SearchField label={tc("searchFor.projects")} title={t("searchProjects")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!ready} testId="projects-search" />
+          <Select className={listOrderClass} label={t("groupBy")} value={by} onChange={(v) => setBy(v as typeof by)} disabled={!ready} testId="projects-group-by">
+            <option value="status">{t("orderStatus")}</option>
+            <option value="readiness">{t("orderReadiness")}</option>
+            <option value="maker">{t("orderMaker")}</option>
+          </Select>
+        </>}>
+          <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} disabled={!ready} testId="projects-view" />
+          {/* one way in, whatever it is — finished before the app too (SPEC §15.81) */}
+          {canEdit && <span data-testid="project-add"><Button variant="primary" icon="plus" disabled={!ready} onClick={() => setAdding({})}>{t("add")}</Button></span>}
+        </ListHead>
+      }
+      note={!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
+      aside={ready && focus.length ? focus.map((p, i) => (
+        <PanelPart key={p.id} tight>
+          {!i && <PanelTitle icon="star">{t("starred")}</PanelTitle>}
+          <FocusCardSection lib={lib} p={p} first={!i} pattern={patternOf(p)} patterns={patterns} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />
+        </PanelPart>
+      )) : <PanelPart tight><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <p className={s.noFocus}>{t("focusEmpty")}</p>}</PanelPart>}>
+      {!ready || !shown ? <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
+        : q && !shown.length ? <Placeholder size="sm" testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
+        : <ProjectGroupsSection lib={lib} q={groups} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
+    </ListPage>
+    {dialog}
+  </>);
 }

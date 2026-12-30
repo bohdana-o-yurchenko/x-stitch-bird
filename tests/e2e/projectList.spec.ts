@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { serializePattern } from "../../src/core/formats/json/serialize";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { account, project, th } from "./demoAccount";
@@ -141,27 +141,210 @@ test("★ is in ⋯ too: a fourth asks which of the three leaves", async ({ page
   await expect(page.getByTestId("focus")).toContainText("Lark");
 });
 
-test("an empty status shows its name only while dragging; dropped there, a project takes it", async ({ page, context }) => {
-  await account(context, { projects: [project("act00001", { name: "Owl" }), project("plan0001", { name: "Wren", status: "planned" })] });
-  await page.goto("/en/projects");
-  const wish = page.getByTestId("queue").getByRole("heading", { name: /^Want to stitch/ });
-  await expect(row(page, "Wren")).toBeVisible();
-  await expect(wish).toBeHidden();
-  const from = (await row(page, "Wren").boundingBox())!;
+/** Enough of them for the list to scroll. */
+const many = (n: number, status: string) => Array.from({ length: n }, (_, i) => project(`${status.slice(0, 4)}${String(i).padStart(4, "0")}`, { name: `${status} ${i}`, status, created: i + 1 }));
+
+/** The statuses, in the panel at the left. */
+const status = (page: Page, key: string) => page.getByTestId("status-nav").locator(`[data-key="${key}"]`);
+const chosen = (page: Page) => page.getByTestId("status-nav").locator("[aria-current]");
+/** Takes a project in the hand, and holds it. */
+async function take(page: Page, name: string) {
+  const from = (await row(page, name).boundingBox())!;
   await page.mouse.move(from.x + 20, from.y + 8);
   await page.mouse.down();
   await page.mouse.move(from.x + 40, from.y + 30, { steps: 4 });
-  await expect(wish).toBeVisible();
-  // come to their places
-  await expect(page.getByTestId("queue")).toHaveAttribute("data-names", "hold");
-  const to = (await wish.boundingBox())!;
-  await page.mouse.move(to.x + 30, to.y + to.height / 2, { steps: 8 });
-  await page.mouse.move(to.x + 34, to.y + to.height / 2, { steps: 2 });
+}
+async function over(page: Page, at: { x: number; y: number }) {
+  await page.mouse.move(at.x - 4, at.y, { steps: 6 });
+  await page.mouse.move(at.x, at.y, { steps: 2 });
+  // Safari says "over" only once it has entered; a hand never stands so still
+  await page.mouse.move(at.x + 1, at.y);
+}
+const middle = async (l: Locator) => { const b = (await l.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+const tinted = (page: Page) => page.getByTestId("status-nav").getByRole("button").evaluateAll((all) => all.filter((e) => !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)).map((e) => (e as HTMLElement).dataset.key));
+
+test("the statuses stand at the left with how many each has; a drop on one with no projects gives it one", async ({ page, context }) => {
+  await account(context, { projects: [project("act00001", { name: "Owl" }), project("plan0001", { name: "Wren", status: "planned" })] });
+  await page.goto("/en/projects");
+  await expect(row(page, "Wren")).toBeVisible();
+  await expect(page.getByTestId("status-nav").getByRole("button")).toHaveCount(7);
+  await expect(status(page, "active")).toContainText("1");
+  await expect(status(page, "wish")).toContainText("0");
+  // a status with nothing in it isn't in the list
+  await expect(page.getByTestId("group-wish")).toHaveCount(0);
+  await take(page, "Wren");
+  await over(page, await middle(status(page, "wish")));
+  await expect.poll(() => tinted(page)).toEqual(["wish"]);
   await page.mouse.up();
   await expect(page.getByText("“Wren”: Want to stitch")).toBeVisible();
   await expect(page.getByTestId("group-wish").getByRole("link", { name: "Open “Wren”" })).toBeVisible();
-  await expect(page.getByTestId("queue").getByRole("heading", { name: /^Planned/ })).toBeHidden();
+  await expect(page.getByTestId("group-planned")).toHaveCount(0);
+  await expect(status(page, "wish")).toContainText("1");
+  await expect.poll(() => tinted(page)).toEqual([]);
 });
+
+test("dragging: no name moves, each takes what is dragged but its own; the rows of a group take it too", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await account(context, { projects: [...many(2, "active"), ...many(2, "planned"), ...many(2, "wish")] });
+  await page.goto("/en/projects");
+  await expect(row(page, "active 1")).toBeVisible();
+  const places = () => page.getByTestId("status-nav").getByRole("button").evaluateAll((all) => all.map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; }));
+  const before = await places();
+  await take(page, "active 1");
+  for (const key of ["paused", "planned", "gathered", "kitting", "wish", "done", "active"]) {
+    await over(page, await middle(status(page, key)));
+    // its own status isn't a new place
+    await expect.poll(() => tinted(page), { message: key }).toEqual(key === "active" ? [] : [key]);
+  }
+  expect(await places()).toEqual(before);
+  await over(page, await middle(row(page, "planned 1")));
+  await expect.poll(() => tinted(page)).toEqual(["planned"]);
+  await page.mouse.up();
+  await expect(page.getByTestId("group-planned")).toContainText("active 1");
+});
+
+test("dragged between two rows of its group, a project takes that place in the queue; below the last, the last", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await account(context, { projects: many(4, "active") });
+  await page.goto("/en/projects");
+  const order = () => page.getByTestId("group-active").getByRole("link").evaluateAll((all) => all.map((e) => e.textContent));
+  await expect.poll(order).toEqual(["active 0", "active 1", "active 2", "active 3"]);
+  const item = (name: string) => page.getByTestId("queue").getByTestId("project-item").filter({ hasText: name });
+  await take(page, "active 0");
+  const third = (await item("active 2").boundingBox())!;
+  await over(page, { x: third.x + 300, y: third.y + 10 });
+  await page.mouse.up();
+  await expect.poll(order).toEqual(["active 1", "active 0", "active 2", "active 3"]);
+  await page.waitForTimeout(700);
+  await take(page, "active 1");
+  const last = (await item("active 3").boundingBox())!;
+  await over(page, { x: last.x + 300, y: last.y + last.height - 8 });
+  await page.mouse.up();
+  await expect.poll(order).toEqual(["active 0", "active 2", "active 3", "active 1"]);
+});
+
+test("in another order a project is dragged only onto a status at the left", async ({ page, context }) => {
+  await account(context, { projects: [project("act00001", { name: "Owl", maker: "VDV" }), project("act00002", { name: "Tit", maker: "VDV" }), project("plan0001", { name: "Wren", status: "planned", maker: "Lanarte" })] });
+  await page.goto("/en/projects");
+  await choose(page.getByTestId("projects-group-by"), "maker");
+  await expect(chosen(page)).toHaveCount(0);
+  const groups = () => page.getByTestId("queue").locator("[data-group]").allInnerTexts();
+  await expect(row(page, "Wren")).toBeVisible();
+  const before = (await groups()).length;
+  // the groups take nothing
+  await take(page, "Owl");
+  await over(page, await middle(row(page, "Wren")));
+  await expect.poll(() => tinted(page)).toEqual([]);
+  await page.mouse.up();
+  await expect(status(page, "active")).toContainText("2");
+  await take(page, "Owl");
+  await over(page, await middle(status(page, "paused")));
+  await expect.poll(() => tinted(page)).toEqual(["paused"]);
+  await page.mouse.up();
+  await expect(page.getByText("“Owl”: Paused")).toBeVisible();
+  await expect(status(page, "paused")).toContainText("1");
+  await expect(status(page, "active")).toContainText("1");
+  // still in this order
+  await expectChosen(page.getByTestId("projects-group-by"), "maker");
+  expect((await groups()).length).toBe(before);
+});
+
+test("a status is pressed: its group opens and comes to the top, tinted at once; from another order “By status” comes back", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await account(context, { projects: [...many(6, "active"), ...many(9, "planned"), ...many(9, "wish"), project("done0001", { name: "Owl", status: "done", finished: 5 })] });
+  await page.goto("/en/projects");
+  await expect(chosen(page)).toHaveAttribute("data-key", "active");
+  /** How far its place under the top of the list, 16, is: whole pixels, as each browser rounds them. */
+  const off = (key: string) => page.getByTestId(`group-${key}`).evaluate((e) => Math.abs(e.getBoundingClientRect().top - document.querySelector("[data-list-scroller]")!.getBoundingClientRect().top - 16));
+  await status(page, "planned").click();
+  await expect(chosen(page)).toHaveAttribute("data-key", "planned");
+  await expect.poll(() => off("planned")).toBeLessThanOrEqual(1);
+  await expect(chosen(page)).toHaveAttribute("data-key", "planned");
+  // folded: opened
+  await expect(row(page, "Owl")).toBeHidden();
+  await status(page, "done").click();
+  await expect(row(page, "Owl")).toBeInViewport();
+  await expect(chosen(page)).toHaveAttribute("data-key", "done");
+  // nothing there: nothing happens
+  await status(page, "paused").click();
+  await expect(chosen(page)).toHaveAttribute("data-key", "done");
+  await choose(page.getByTestId("projects-group-by"), "readiness");
+  await expect(chosen(page)).toHaveCount(0);
+  await status(page, "wish").click();
+  await expectChosen(page.getByTestId("projects-group-by"), "status");
+  await expect(chosen(page)).toHaveAttribute("data-key", "wish");
+  await expect.poll(() => off("wish")).toBeLessThanOrEqual(1);
+});
+
+for (const width of [1440, 1100, 800])
+  test(`the status being read is tinted as the list scrolls, at ${width}`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await account(context, { projects: [...many(6, "active"), ...many(9, "planned"), ...many(9, "wish")] });
+    await page.goto("/en/projects");
+    await expect(chosen(page)).toHaveAttribute("data-key", "active");
+    await page.mouse.move(width / 2, 600);
+    for (const key of ["planned", "wish"]) {
+      for (let i = 0; i < 40 && (await chosen(page).getAttribute("data-key")) !== key; i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(60); }
+      await expect(chosen(page)).toHaveAttribute("data-key", key);
+      // it is the one at the top
+      await expect(page.getByTestId(`group-${key}`)).toBeInViewport();
+    }
+    for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -400); await page.waitForTimeout(40); }
+    await expect(chosen(page)).toHaveAttribute("data-key", "active");
+  });
+
+test("the statuses count every project, whatever is searched; nothing found: they and the three stay, none is chosen", async ({ page, context }) => {
+  await account(context, { projects: [project("act00001", { name: "Owl", starred: true }), project("plan0001", { name: "Wren", status: "planned" })] });
+  await page.goto("/en/projects");
+  await expect(row(page, "Wren")).toBeVisible();
+  await page.getByTestId("projects-search").fill("wren");
+  await expect(row(page, "Owl")).toHaveCount(0);
+  await expect(status(page, "active")).toContainText("1");
+  await expect(chosen(page)).toHaveAttribute("data-key", "planned");
+  await page.getByTestId("projects-search").fill("heron");
+  await expect(page.getByTestId("projects-none")).toBeVisible();
+  await expect(chosen(page)).toHaveCount(0);
+  await expect(status(page, "planned")).toContainText("1");
+  await expect(page.getByTestId("focus")).toContainText("Owl");
+});
+
+test("the three in focus stand at the right and don't move as the list scrolls; ★ is only in ⋯", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await account(context, { projects: [...many(8, "active"), ...many(9, "planned")] });
+  await page.goto("/en/projects");
+  const cards = page.getByTestId("focus").getByTestId("focus-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first().getByTestId("star")).toHaveCount(0);
+  const y = async () => (await cards.first().boundingBox())!.y, before = await y(), head = page.locator("[data-list-head]"), at = await head.boundingBox();
+  await page.locator("[data-list-scroller]").evaluate((e) => (e.scrollTop = 500));
+  await expect(row(page, "active 0")).not.toBeInViewport();
+  expect(await y()).toBe(before);
+  expect(await head.boundingBox()).toEqual(at);
+});
+
+test("none is being stitched: the place of the three says what will stand there", async ({ page, context }) => {
+  await account(context, { projects: [project("plan0001", { name: "Wren", status: "planned" })] });
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("focus")).toContainText("up to three");
+  await expect(page.getByTestId("focus-card")).toHaveCount(0);
+});
+
+for (const width of [1440, 800])
+  test(`dragged to its edge, the list scrolls, at ${width}`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await account(context, { projects: [...many(4, "active"), ...many(12, "planned"), ...many(6, "wish")] });
+    await page.goto("/en/projects");
+    await expect(row(page, "active 1")).toBeVisible();
+    await take(page, "active 1");
+    const box = (await page.locator("[data-list-scroller]").boundingBox())!;
+    await over(page, { x: box.x + box.width / 2, y: 790 });
+    // held there: a mouse that stands still says nothing in a test
+    for (let i = 0; i < 40 && !(await page.getByTestId("group-wish").evaluate((e) => e.getBoundingClientRect().top < 700)); i++) await page.mouse.move(box.x + box.width / 2 + (i % 2), 790);
+    await expect.poll(() => page.getByTestId("group-wish").evaluate((e) => e.getBoundingClientRect().top < 760)).toBe(true);
+    await over(page, await middle(row(page, "wish 0")));
+    await page.mouse.up();
+    await expect(page.getByTestId("group-wish")).toContainText("active 1");
+  });
 
 test("a row says what is on its way, the day it was finished, and that no manufacturer is known", async ({ page, context }) => {
   const stash = [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 0, metres: 0, ordered: { skeins: 3 } }];
@@ -179,35 +362,6 @@ test("a row says what is on its way, the day it was finished, and that no manufa
   await heading(page, /^Finished/).click();
   await expect(page.getByTestId("group-done")).toContainText(/2 November 2026|November 2, 2026/);
 });
-
-test("dragging: every status' name and the line under it take what is dragged, none lies over another (redesign 4b, B2)", async ({ page, context }) => {
-  // enough of them for the names to come to the window's edges
-  const some = (n: number, status: string) => Array.from({ length: n }, (_, i) => project(`${status.slice(0, 4)}${String(i).padStart(4, "0")}`, { name: `${status} ${i}`, status }));
-  await account(context, { projects: [...some(4, "active"), ...some(9, "planned"), ...some(6, "wish")] });
-  await page.goto("/en/projects");
-  await expect(row(page, "active 1")).toBeVisible();
-  const from = (await row(page, "active 1").boundingBox())!;
-  await page.mouse.move(from.x + 20, from.y + 8);
-  await page.mouse.down();
-  await page.mouse.move(from.x + 40, from.y + 30, { steps: 4 });
-  await expect(page.getByTestId("queue")).toHaveAttribute("data-names", "hold");
-  const heads = await page.getByTestId("queue").locator("[data-group]").evaluateAll((groups) => groups.map((g) => {
-    const head = g.querySelector("h2")!.parentElement!, words = [...head.children].filter((e) => e.textContent).map((e) => e.getBoundingClientRect()), b = head.getBoundingClientRect();
-    return { status: (g as HTMLElement).dataset.testid!, top: b.top, bottom: b.bottom, lines: words.map((w) => ({ x: w.left + Math.min(40, w.width / 2), y: w.top + w.height / 2 })) };
-  }));
-  heads.forEach((h, i) => i && expect(h.top, `${h.status} under ${heads[i - 1]!.status}`).toBeGreaterThanOrEqual(heads[i - 1]!.bottom));
-  const lit = () => page.getByTestId("queue").locator("[data-group]").evaluateAll((groups) => groups.filter((g) => getComputedStyle(g.querySelector("h2")!.parentElement!, "::before").opacity > "0.9").map((g) => (g as HTMLElement).dataset.testid));
-  for (const h of heads) for (const at of h.lines) {
-    await page.mouse.move(at.x - 3, at.y);
-    await page.mouse.move(at.x, at.y);
-    // its own status isn't a new place
-    await expect.poll(lit, { message: `${h.status} at ${Math.round(at.y)}` }).toEqual(h.status === "group-active" ? [] : [h.status]);
-  }
-  await page.mouse.up();
-});
-
-/** Enough of them for the list to scroll. */
-const many = (n: number, status: string) => Array.from({ length: n }, (_, i) => project(`${status.slice(0, 4)}${String(i).padStart(4, "0")}`, { name: `${status} ${i}`, status }));
 
 for (const width of [1440, 800])
   test(`back from a project the list is where it was, at ${width} (B40)`, async ({ page, context }) => {

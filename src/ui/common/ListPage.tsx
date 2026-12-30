@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cx } from "../kit";
 import { frame } from "./pageFrame";
 import { SidePanel } from "./SidePanel";
@@ -15,12 +15,15 @@ export const listColumns = { page: cx(frame.page, s.page), main: s.main, list: s
  * what is at the right lies in a row over the list; under 920 px the names are a strip that stays at the top, and the whole
  * page scrolls. `note`: a line under the head, true for all of the list.
  */
-export function ListPage({ nav, navLabel, aside, asideLabel, head, note, children, testId }: {
+export function ListPage({ nav, navLabel, aside, asideLabel, asideTestId, asideHeight, head, note, children, testId }: {
   nav: ReactNode;
   /** The panels' names for screen readers. */
   navLabel: string;
   aside: ReactNode;
   asideLabel: string;
+  asideTestId?: string;
+  /** How high it is as a row, px: its place is there before what is in it, so the list isn't pushed down. */
+  asideHeight: number;
   head: ReactNode;
   note?: ReactNode;
   children: ReactNode;
@@ -28,14 +31,14 @@ export function ListPage({ nav, navLabel, aside, asideLabel, head, note, childre
 }) {
   return (
     <div className={cx(frame.page, s.own)}>
-      <main className={cx(s.main, s.three)} data-testid={testId}>
+      <main className={cx(s.main, s.three)} style={{ "--aside": `${asideHeight}px` } as CSSProperties} data-testid={testId}>
         <SidePanel side="left" size="slim" strip label={navLabel} className={s.names}>{nav}</SidePanel>
         <section className={cx(s.list, s.middle)}>
           {head}
           {note}
           <div className={s.scroller} data-list-scroller><div className={s.inner}>{children}</div></div>
         </section>
-        <SidePanel side="right" size="slim" row label={asideLabel} className={s.aside}>{aside}</SidePanel>
+        <SidePanel side="right" size="slim" row label={asideLabel} className={s.aside} testId={asideTestId}>{aside}</SidePanel>
       </main>
     </div>
   );

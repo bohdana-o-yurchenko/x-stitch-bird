@@ -1,56 +1,22 @@
 /*
- * The Projects page: the three in focus, the groups, their rows and tiles, and dragging a project (SPEC §15.71–15.73).
+ * The Projects page: the groups, their rows and tiles, and dragging a project (SPEC §15.71–15.73).
  * Places only: what things look like is the parts'.
  */
-
-.main {
-  flex: 1 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 28px var(--page-margin) 48px;
-}
-@media (max-width: 919px) {
-  .main {
-    padding-right: 24px;
-    padding-left: 24px;
-  }
-}
-.readOnly {
-  margin: 0 0 var(--space-4);
-}
-/* much air before the list, under the three */
-.main > section + .all {
-  margin-top: 48px;
-}
-.none {
-  margin-top: var(--space-4);
-}
 
 .queue {
   display: flex;
   flex-direction: column;
+  padding-top: var(--space-4);
 }
-.group {
-  position: relative;
+.group + .group {
+  margin-top: 32px;
 }
-.group:not(.empty) ~ .group:not(.empty) {
-  margin-top: var(--space-4);
-}
-/* an empty status has no room: only its name, while something is dragged */
-.empty {
-  height: 0;
-}
-.empty .name {
-  visibility: hidden;
-  opacity: 0;
-}
-.dragging .empty .name {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity var(--dur-fast) var(--ease-out);
+/* the numbers stand under the group's sign, the pictures under the first letter of its name */
+.rows {
+  margin-left: -12px;
 }
 .tiles {
-  padding: var(--space-2) 0 20px;
+  padding: var(--space-2) 0 var(--space-1);
 }
 .tileWrap {
   position: relative;
@@ -60,53 +26,37 @@
   cursor: grab;
 }
 
-/*
- * Dragging: nothing in the list moves. The others' rows pale; the status' name it would go to is tinted; the names out
- * of view come to the window's edge (`--dy`, set by useDragNames).
- */
-.rows {
+/* dragging: nothing moves, not a name, not a row; what it wouldn't go to pales, and what is in the hand */
+.group {
   transition: opacity var(--dur-fast) var(--ease-out);
 }
-.dragging .group:not(.kept) .rows,
+.pale,
 .inHand {
   opacity: 0.42;
 }
-.queue[data-names] .name {
-  z-index: 2;
-  transform: translateY(var(--dy, 0px));
-}
-/* all of what is tinted takes what is dragged */
-.queue[data-names] .name::before {
-  pointer-events: auto;
-}
-.queue[data-names="in"] .name {
-  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
-}
-.queue[data-names="back"] .name {
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-/* names on top of their rows (Group): over other rows they need the page's ground */
-@media (max-width: 1040px) {
-  .queue[data-names] .group[data-moved] .name {
-    background: var(--bg);
-  }
-}
 /* where it would go among its own */
-.dropBefore {
+.drop {
   position: relative;
 }
-.dropBefore::before {
+.drop::before {
   content: "";
   position: absolute;
   top: -1px;
   right: var(--space-2);
-  left: 116px;
+  left: 106px;
   z-index: 1;
   height: 2px;
   background: var(--accent);
 }
-.dropBeforeTile {
+.drop.after::before {
+  top: auto;
+  bottom: -1px;
+}
+.dropTile {
   box-shadow: -4px 0 0 var(--accent);
+}
+.dropTile.after {
+  box-shadow: 4px 0 0 var(--accent);
 }
 /* what is carried */
 .lift {
@@ -133,4 +83,10 @@
 /* today's crosses, from a card in focus */
 .logPanel {
   width: 360px;
+}
+/* no project is being stitched: what will stand there */
+.noFocus {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
 }

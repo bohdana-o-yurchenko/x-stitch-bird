@@ -23,7 +23,8 @@ export type QueueItem = {
   /** What the list is grouped by: the status is said where it isn't that. */
   by: GroupBy;
   flash: boolean;
-  over: boolean;
+  /** What is dragged would stand here: before this one, or after it. */
+  over?: "before" | "after";
   /** This one is being dragged. */
   inHand: boolean;
   drag: ItemDrag;
@@ -31,7 +32,7 @@ export type QueueItem = {
 };
 
 /** List: a row of its group — the place, the picture, the name, what is missing, how much is stitched, the days left. All of it opens it. */
-export function ProjectLineView({ p, place, pic, facts, by, flash, over, inHand, drag, menu }: QueueItem & { place: number | null | undefined }) {
+export function ProjectLineView({ p, place, pic, facts, by, flash, over, inHand, drag, menu }: QueueItem & { place: number | null }) {
   const t = useTranslations("projectsPage");
   const maker = p.maker || t("noMaker");
   // under the name: the manufacturer (the status with its sign when grouped by manufacturer, in words by readiness); a
@@ -41,7 +42,7 @@ export function ProjectLineView({ p, place, pic, facts, by, flash, over, inHand,
   // where all is there is the group's name, the row doesn't say it again
   const enough = by === "readiness" && !facts.need && p.status !== "wish" ? null : facts.enough;
   return (
-    <ListRow className={cx(flash && shared.flash, over && s.dropBefore, inHand && s.inHand)} {...drag} data-move={p.id} testId="project-item"
+    <ListRow className={cx(flash && shared.flash, over && s.drop, over === "after" && s.after)} held={inHand} {...drag} data-move={p.id} testId="project-item"
       href={projectHref(p)} name={p.name} label={t("openProject", { name: p.name })} src={pic.src} photo={pic.photo} place={place}
       line={<ProjectLine need={facts.need} status={status} rest={[...who, facts.coming, enough, facts.days]} />}
       who={<ProjectLine status={status} rest={who} />}
