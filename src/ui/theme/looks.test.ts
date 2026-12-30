@@ -149,7 +149,7 @@ describe("a look never reaches the chart", () => {
     const root = {};
     Object.assign(globalThis, { document: { documentElement: root }, getComputedStyle: () => ({ getPropertyValue: (n: string) => ` ${n} ` }) });
     try {
-      expect(chromeColours()).toEqual({ stage: "--stage", rulerBackground: "--bg", rulerText: "--muted", rulerLine: "--line", accent: "--accent" });
+      expect(chromeColours()).toEqual({ stage: "--stage", rulerText: "--muted", rulerLine: "--line", accent: "--accent" });
     } finally {
       Reflect.deleteProperty(globalThis, "document");
       Reflect.deleteProperty(globalThis, "getComputedStyle");

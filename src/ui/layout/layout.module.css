@@ -7,7 +7,8 @@
   grid-template-columns: minmax(0, 1fr) var(--side-w, 368px);
   grid-template-rows: auto auto minmax(0, 1fr) 30px;
   grid-template-areas: "header header" "tools side" "stage side" "status side";
-  background: var(--bg);
+  /* the pages' ground under all of the editor; the side panel is flat above it */
+  background: var(--page-ground);
 }
 .app:has([data-tools="across"]) {
   grid-template-areas: "header header" "tools tools" "stage side" "status side";
@@ -45,7 +46,6 @@
   grid-area: stage;
   position: relative;
   overflow: hidden;
-  background: var(--stage);
 }
 .side {
   grid-area: side;

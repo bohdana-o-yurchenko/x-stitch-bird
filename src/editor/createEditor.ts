@@ -56,11 +56,11 @@ let toastId = 0;
 export const SETTLE_MS = 300;
 
 
-/** The canvas theme with the stage, rulers and accent taken from the interface theme. */
+/** The canvas theme with the reference window's ground, rulers and accent taken from the interface theme. */
 function withChrome(theme: CanvasTheme): CanvasTheme {
   const c = chromeColours();
   if (!c) return theme;
-  return { ...theme, stageBackground: c.stage, accent: c.accent, glide: { ms: chartDuration() }, flash: { ...theme.flash, ringMs: chartDuration() * 2 }, rulers: { ...theme.rulers, background: c.rulerBackground, text: c.rulerText, line: c.rulerLine } };
+  return { ...theme, stageBackground: c.stage, accent: c.accent, glide: { ms: chartDuration() }, flash: { ...theme.flash, ringMs: chartDuration() * 2 }, rulers: { ...theme.rulers, text: c.rulerText, line: c.rulerLine } };
 }
 
 /**

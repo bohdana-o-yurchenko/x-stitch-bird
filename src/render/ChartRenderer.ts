@@ -232,8 +232,8 @@ export class ChartRenderer {
     g.rect(x0, y0, x1 - x0, y1 - y0);
     g.clip();
     g.setTransform(d, 0, 0, d, 0, 0);
-    g.fillStyle = this.theme.stageBackground;
-    g.fillRect(x0 / d, y0 / d, (x1 - x0) / d, (y1 - y0) / d);
+    // round the cloth it's see-through: the page's ground shows there
+    g.clearRect(x0 / d, y0 / d, (x1 - x0) / d, (y1 - y0) / d);
     const full = this.frame(s), { z, ox, oy } = full, m = reachCells(z);
     const f: ChartFrame = {
       ...full,
@@ -280,6 +280,8 @@ export class ChartRenderer {
     if (way < 1) s = { ...s, viewport: glideAt(s.glide!.from, s.glide!.to, way) };
     this.updateContent(s);
     g.setTransform(1, 0, 0, 1, 0, 0);
+    // the image is see-through round the cloth: the frame before would show there
+    g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.drawImage(this.layer as CanvasImageSource, 0, 0);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const f = this.frame(s), { z, ox, oy } = f, style = this.style(s);
@@ -673,9 +675,9 @@ export class ChartRenderer {
 
   private drawRulers(s: ChartScene, f: ChartFrame) {
     const g = this.g, t = this.theme, R = t.rulers.size, p = s.pattern, { z, ox, oy } = f;
-    g.fillStyle = t.rulers.background;
-    g.fillRect(0, 0, this.width, R);
-    g.fillRect(0, 0, R, this.height);
+    // wiped, not painted over: they stand on the page's ground, and a colour would show as a flat band
+    g.clearRect(0, 0, this.width, R);
+    g.clearRect(0, 0, R, this.height);
     g.fillStyle = t.rulers.text;
     g.font = font(t, 500, 10.5);
     g.textBaseline = "middle";
@@ -703,8 +705,7 @@ export class ChartRenderer {
     const cx = ox + (p.w * z) / 2, cy = oy + (p.h * z) / 2;
     if (cx > R) { g.beginPath(); g.moveTo(cx - 5, R - 8); g.lineTo(cx + 5, R - 8); g.lineTo(cx, R - 1); g.fill(); }
     if (cy > R) { g.beginPath(); g.moveTo(R - 8, cy - 5); g.lineTo(R - 8, cy + 5); g.lineTo(R - 1, cy); g.fill(); }
-    g.fillStyle = t.rulers.background;
-    g.fillRect(0, 0, R, R);
+    g.clearRect(0, 0, R, R);
     g.strokeStyle = t.rulers.line;
     g.lineWidth = 1;
     g.beginPath();

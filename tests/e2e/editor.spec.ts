@@ -1799,6 +1799,36 @@ test("opened at 1440 px, signed in: the toolbar is in the top row at once", asyn
   expect((await page.getByTestId("toolbar").boundingBox())!.y).toBeLessThan(40);
 });
 
+test("the page's ground shows round the cloth and under the rulers; panning and zooming leave no trail there", async ({ page }) => {
+  expect(await page.locator("[data-editor]").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("radial-gradient");
+  /** Of the pixels round the cloth, the rulers' strips aside, those that aren't see-through; and the ruler's own ground at its far end. */
+  const painted = () => page.evaluate(() => new Promise<number[]>((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const ed = window.__xbird as unknown as { state: { viewport: { zoom: number; offX: number; offY: number } }; doc: { w: number; h: number } };
+    const c = document.querySelector<HTMLCanvasElement>("[data-testid=chart]")!, d = c.width / c.getBoundingClientRect().width, R = 28 * d;
+    const { zoom, offX, offY } = ed.state.viewport, x = (26 + offX) * d, y = (26 + offY) * d, w = ed.doc.w * zoom * d, h = ed.doc.h * zoom * d;
+    const px = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    let round = 0, bare = 0, ruler = 0;
+    for (let j = 0; j < c.height; j += 2) for (let i = 0; i < c.width; i += 2) {
+      const alpha = px[(j * c.width + i) * 4 + 3]!, onCloth = i > x - 6 && i < x + w + 6 && j > y - 6 && j < y + h + 6;
+      if (i > R && j > R && !onCloth) { bare++; if (alpha) round++; }
+      if (i < 20 * d && j < 20 * d && alpha) ruler++;
+    }
+    done([round, ruler, bare > 1000 ? 1 : 0]);
+  }))));
+  const box = (await page.getByTestId("chart").boundingBox())!, at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await expect.poll(painted).toEqual([0, 0, 1]);
+  // dragged with the right button, frame by frame
+  await page.mouse.move(...at);
+  await page.mouse.down({ button: "right" });
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(at[0] + i * 14, at[1] - i * 9);
+    expect(await painted()).toEqual([0, 0, 1]);
+  }
+  await page.mouse.up({ button: "right" });
+  await page.mouse.wheel(0, 240);
+  await expect.poll(painted).toEqual([0, 0, 1]);
+});
+
 for (const [locale, width] of [["uk", 1440], ["en", 1440], ["uk", 1240]] as const)
   test(`the bar stands where the pages' stands: the logo, the sync sign, ☰ and the account, ${locale} at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

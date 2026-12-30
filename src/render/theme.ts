@@ -1,6 +1,7 @@
 /** Every colour, width and ratio drawn on the chart canvas (ARCHITECTURE §8). Used by screen and PNG export. */
 export interface CanvasTheme {
   fontFamily: string;
+  /** Behind the reference window's picture. The chart itself lies on the page's ground. */
   stageBackground: string;
   accent: string;
   grid: { minor: string; minorSymbols: string; major: string; border: string; minMinorZoom: number };
@@ -8,7 +9,7 @@ export interface CanvasTheme {
   halfStitch: { colorWidth: number; symbolWidth: number; symbolColor: string };
   bead: { outline: string; highlight: string; shade: number; comboScale: number; hole: string; holeSymbols: string };
   backstitch: { width: number; minWidth: number; strandFirst: number; strandStep: number; patternUnit: number; lightThreshold: number; darken: number; symbolsColor: string };
-  rulers: { size: number; background: string; text: string; line: string };
+  rulers: { size: number; text: string; line: string };
   preview: { alpha: number };
   highlight: { dimAlpha: number };
   underlayFrame: { handle: number; rotate: number };
@@ -35,7 +36,7 @@ export const defaultCanvasTheme: CanvasTheme = {
   halfStitch: { colorWidth: 0.34, symbolWidth: 0.07, symbolColor: "rgba(0,0,0,.38)" },
   bead: { outline: "rgba(0,0,0,.55)", highlight: "rgba(255,255,255,.85)", shade: -0.35, comboScale: 0.8, hole: "rgba(0,0,0,.22)", holeSymbols: "rgba(0,0,0,.08)" },
   backstitch: { width: 0.105, minWidth: 1.5, strandFirst: 1, strandStep: 0.5, patternUnit: 0.085, lightThreshold: 215, darken: -0.45, symbolsColor: "#1d1a16" },
-  rulers: { size: 26, background: "#F4EFE6", text: "#7A7064", line: "#E2D9CA" },
+  rulers: { size: 26, text: "#7A7064", line: "#E2D9CA" },
   preview: { alpha: 0.55 },
   highlight: { dimAlpha: 0.15 },
   underlayFrame: { handle: 11, rotate: 11 },

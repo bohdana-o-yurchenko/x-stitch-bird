@@ -203,3 +203,41 @@ test("N2 the bar in English, and the pages' beside it", async ({ page, context }
   await page.locator("header").first().getByTestId("account").waitFor();
   await shot(page, "N2-pages-1440-en", { clip: "header" });
 });
+const TEN: string[] = ["937", "797", "550", "3350", "900"].flatMap((c) => [`${c}-light`, `${c}-dark`]);
+test("N3 the editor's ground, the ten looks", async ({ page }) => {
+  await editor(page);
+  await page.addStyleTag({ content: '[data-testid="tip-card"] { display: none }' });
+  for (const look of TEN) {
+    await theme(page, look as Look);
+    await shot(page, `N3-${look}`);
+  }
+});
+test("N3 the editor's ground: widths, the zoom, a pan", async ({ page }) => {
+  await editor(page);
+  await page.addStyleTag({ content: '[data-testid="tip-card"] { display: none }' });
+  for (const look of LOOKS) {
+    await theme(page, look);
+    const dark = look === "550-dark" ? "-dark" : "";
+    for (const width of [1240, 920, 720]) {
+      await page.setViewportSize({ width, height: 900 });
+      await shot(page, `N3-${width}${dark}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await editorState(page, "(ed) => (ed.viewport.fit(), 0)");
+    const box = (await page.getByTestId("chart").boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, 700);
+    await shot(page, `N3-far${dark}`);
+    await editorState(page, "(ed) => (ed.viewport.fit(), 0)");
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -700);
+    await shot(page, `N3-near${dark}`);
+    await editorState(page, "(ed) => (ed.viewport.fit(), 0)");
+    // in the middle of a drag, the button still down
+    await page.mouse.move(x, y);
+    await page.mouse.down({ button: "right" });
+    for (let i = 1; i <= 20; i++) await page.mouse.move(x + i * 9, y + i * 6);
+    await shot(page, `N3-pan${dark}`);
+    await page.mouse.up({ button: "right" });
+  }
+});

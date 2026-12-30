@@ -26,7 +26,7 @@ for every page, panel, dialog and theme.
    a shadow; in the dark it is a step lighter. **No pure white in any theme**: the words on a filled button and the knob of a switch that is on
    take the theme's lightest colour. White stays only for paper (print, PDF), fabric and floss.
 2. **Flat, on one soft gradient.** The page itself has the gradient (chosen 25 Dec): the theme's own tint, `--p-deep`, deepest round the logo, gone
-   by the middle of the screen; on touch only the top. The side panels stand above it (`--panel`). Not in the editor; on the landing only at the top of the first screen. What lies on
+   by the middle of the screen; on touch only the top. The side panels stand above it (`--panel`). In the editor too (30 Dec), round the cloth and under the rulers; on the landing only at the top of the first screen. What lies on
    it is flat: no inner shadows or shine, no second colour, no gradient on a ground; `--ground` stays only for "Готово!".
    **Themes differ only in colours**: the same shapes, sizes, lines, shadows and motion in each; no style rule names a theme.
 3. **Soft separation.** Space first, then a short thin line, then a thin edge with a soft shadow (pictures, floating things,
@@ -54,7 +54,7 @@ for every page, panel, dialog and theme.
     where you are or a link to a page, never an action.
 15. **Specific, not generic.** A button that does something of its own has an icon before its word (a cart for "Уже замовлено"), and one action
     has the same icon everywhere (`F-icons`). Copying a text and "Дублювати" are two actions, two icons; a code copies itself when pressed, the copy sign after it: in a title always, in a row when it is pointed at (on a phone always, where things are bought or ordered). One such sign in a panel. Every status has a sign of its own; never a coloured tag or dot.
-16. **One margin on every page**: 48 px on the laptop, 24 on the tablet, 16 on the phone. Only the editor has none.
+16. **One margin on every page**: 48 px on the laptop, 24 on the tablet, 16 on the phone. In the editor only its bar has it, on the pages' lines (30 Dec); the chart and the panel go to the edges.
 17. **Nothing pushes or overlaps.** A dropdown floats over what is under it; editing in place doesn't move or cover its neighbours; a
     button that appears doesn't shift the row.
 

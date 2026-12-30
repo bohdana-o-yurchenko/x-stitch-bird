@@ -352,7 +352,7 @@ thousands and before %.
 
 ## Layout
 
-- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (`--frame`). Only the editor has no margins.
+- **Margins**: 48 on the laptop, 24 on the tablet, 16 on the phone. One frame for the bar and every page: to the window's edges, at most 2560 wide, then all of it in the middle, panels too (`--frame`). In the editor only the bar has them (56 high as the pages', so the logo, the sync sign, ☰ and the account don't move from one to the other; the panel's button stands in the right margin); its chart and panel go to the window's edges.
 - **Rhythm**: 4 a label and its field, 8 buttons side by side, 12 an icon and its words, 16 small gaps, 24 inside dialogs. Much air
   before a section and little after its name: 44 and 12.
 - **Side panels** (laptop only): 276 for a list to choose from, 312 to 372 (26 % of the window) for a project and the account, 328 on the right for what is
@@ -381,8 +381,8 @@ thousands and before %.
 ## Elevation & Depth
 
 The page is flat: rows, bars and sections have no shadow. Depth belongs to what floats and to pictures, and in the dark what floats is also a step lighter.
-The gradient is the page's own: two soft corners of `p-deep` at the top left, 1080 × 300 and 680 × 1080 (on touch one, 420 × 230). It isn't in the editor; on
-the landing only at the top of the first screen. A gradient of its own (`ground`) is only behind "Готово!".
+The gradient is the page's own: two soft corners of `p-deep` at the top left, 1080 × 300 and 680 × 1080 (on touch one, 420 × 230). It lies under all of the editor too: the
+chart's canvas is see-through round the cloth and under the rulers, the side panel is flat above it. On the landing only at the top of the first screen. A gradient of its own (`ground`) is only behind "Готово!".
 
 ### Shadow Vocabulary
 - **Card** (`0 0 0 1px soft, 0 10px 20px -12px sh2`): pictures.
