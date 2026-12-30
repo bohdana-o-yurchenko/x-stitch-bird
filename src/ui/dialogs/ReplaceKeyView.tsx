@@ -6,7 +6,7 @@ import { KeyIcon } from "../common/KeyIcon";
 import { KeyRow } from "../common/KeyRow";
 import { useFormat } from "../common/useFormat";
 import { Modal, cx, ui } from "../common/widgets";
-import { Icon } from "../kit";
+import { Icon, Placeholder } from "../kit";
 import { SearchField } from "../common/SearchField";
 import s from "./replaceKey.module.css";
 import type { EntryListProps, EntryListVM, ReplaceKeyVM } from "./useReplaceKey";
@@ -17,7 +17,7 @@ export function ReplaceKeyView({ present, from, to, replace, fromEntry, toEntry,
     <Modal icon="replace" title={t("replaceKeyTitle")} help="draw#replace-in-selection" wide={!!present.length} onClose={onClose}
       buttons={present.length ? [{ label: t("cancel") }, { label: t("replace"), primary: true, disabled: !from || !to, onClick: replace }] : [{ label: t("close") }]}>
       {!present.length ? (
-        <p className={ui.hint}>{t("replaceNothing")}</p>
+        <Placeholder size="sm" title={t("replaceNothing")} />
       ) : (
         <div data-no-shortcuts>
           <div className={s.columns}>
@@ -54,8 +54,8 @@ export function EntryListView({ heading, entries, value, onConfirm, testId, empt
       <div className={s.heading}>{heading}</div>
       {long && <SearchField label={`${heading}: ${tc("searchFor.colours")}`} placeholder={tc("searchFor.colours")} title={t("search")} ref={search} value={query} onChange={(v) => setQuery(v)} onKeyDown={searchKeys} />}
       <div ref={list} className={s.list} role="listbox" tabIndex={0} aria-label={heading} aria-activedescendant={value ? id(value) : undefined} onKeyDown={move}>
-        {!entries.length && empty && <p className={cx(ui.hint, s.empty)}>{empty}</p>}
-        {entries.length > 0 && !matches && <p className={cx(ui.hint, s.empty)}>{t("noMatch")}</p>}
+        {!entries.length && empty && <Placeholder size="sm" title={empty} />}
+        {entries.length > 0 && !matches && <Placeholder size="sm" art="noMatch" title={t("noMatch")} />}
         {groups.map((g) =>
           g.kind === null ? g.rows.map(row) : (
             <section key={g.kind}>

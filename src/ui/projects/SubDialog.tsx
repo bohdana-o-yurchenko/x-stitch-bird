@@ -10,7 +10,7 @@ import { ColourPickList } from "../common/ColourPickList";
 import { Modal, ui } from "../common/widgets";
 import { MATCH_LEVEL } from "../common/matchLevel";
 import sw from "./swap.module.css";
-import { Button, ModalClose, ModalFoot, PickList, Swatch, Tabs } from "../kit";
+import { Button, ModalClose, ModalFoot, PickList, Placeholder, Swatch, Tabs } from "../kit";
 import { useColourPick, type ColourPick, type PickKind } from "./useColourPick";
 
 /**
@@ -115,9 +115,7 @@ export function ColourPickDialog({ title, help, kind: first, switchable, target:
         items={c.shown} brands={c.brands} brand={c.brand} onBrand={c.setBrand} series={c.series} onSeries={c.setSeries} seriesOf={c.seriesOfBrand}
         query={c.query} onQuery={c.setQuery} inStash={c.inStash} onInStash={c.setInStash} stashCount={c.stashCount}
         picked={picked?.id ?? null} onPick={(i) => c.setPicked(i.entry)} onOpen={(i) => pick(i.entry)} rowNote={(i) => c.freeText(i.entry.id)}
-        empty={of
-          ? <p className={sw.empty}>{tt("noMatch")} <Button size="sm" onClick={c.clear} testId="sub-clear">{t("subClear")}</Button></p>
-          : <p className={ui.hint}>{tt("noMatch")}</p>} />
+        empty={<Placeholder size="sm" art="noMatch" title={tt("noMatch")}>{of && <Button size="sm" onClick={c.clear} testId="sub-clear">{t("subClear")}</Button>}</Placeholder>} />
       {!of && !picked && <p className={ui.hint}>{t("subChoose")}</p>}
     </Modal>
   );

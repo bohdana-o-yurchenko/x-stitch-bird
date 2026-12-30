@@ -27,6 +27,11 @@
   border-radius: var(--radius-ground);
   background: var(--sel);
 }
+/* the bird keeps its place: a long address breaks instead */
+.words > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .words p {
   margin: 0 0 var(--space-4);
   font: var(--type-dialog);

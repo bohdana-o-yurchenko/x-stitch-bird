@@ -18,7 +18,7 @@ export function AccountSection({ account }: { account: ReturnType<typeof useAcco
   if (!user) return null;
   return (
     <>
-      <Async data={usage} failed={usageFailed} onRetry={retryUsage} errorTitle={t("usageFailed")}
+      <Async data={usage} failed={usageFailed} offline onRetry={retryUsage} errorTitle={t("usageFailed")}
         waiting={<><Waiting className={s.waitRoom} /><Waiting className={s.waitPlan} /></>}>
         {(usage) => <><UsageCard usage={usage} /><PlanSection plan={usage.plan} /></>}
       </Async>

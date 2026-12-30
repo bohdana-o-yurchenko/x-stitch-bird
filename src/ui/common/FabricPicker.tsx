@@ -38,12 +38,13 @@ type ListProps = Pick<FabricPickerProps, "items" | "picked" | "current" | "onPic
 /** The rows: only those in view are drawn (every row is one height), so the list has no limit. */
 function FabricList({ items, picked, current, onPicked }: ListProps) {
   const t = useTranslations("fabricsPage");
+  const tt = useTranslations("threadsPage");
   const locale = useLocale();
   const list = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => items.map((f) => f.id), [items]);
   const { from, to, padding } = useWindowed(list, ids, "fabrics");
   return (
-    <PickList className={s.list} label={t("pickTitle")} testId="fabric-pick-list" list={{ ref: list, style: padding }} chosen={picked?.id ?? current} onPick={(id) => onPicked(items.find((f) => f.id === id)!)}
+    <PickList className={s.list} label={t("pickTitle")} testId="fabric-pick-list" list={{ ref: list, style: padding }} chosen={picked?.id ?? current} onPick={(id) => onPicked(items.find((f) => f.id === id)!)} none={tt("noMatch")}
       rows={items.slice(from, to).map((f) => ({
         id: f.id, code: fabricName(f, locale), sub: [t(`type_${f.type}`), f.own ? t("yours") : null].filter(Boolean).join(" · "),
         sample: <Swatch size="row" cloth hex={fabricEntry(f).hex} unknown={!f.look} />,
@@ -70,7 +71,7 @@ export function FabricPicker({ items, failed, retry, makers, maker, onMaker, typ
           {FABRIC_TYPES.map((x) => <option key={x} value={x}>{t(`type_${x}`)}</option>)}
         </Select>
       </div>
-      <Async data={failed ? undefined : items} failed={failed} fallback={items} errorTitle={tt("unreachable")} onRetry={retry} waiting={<Waiting height={270} />}>
+      <Async data={failed ? undefined : items} failed={failed} offline fallback={items} errorTitle={tt("unreachable")} onRetry={retry} waiting={<Waiting height={270} />}>
         {(shown) => <FabricList items={shown} picked={picked} current={current} onPicked={onPicked} />}
       </Async>
       {picked && !aida && (

@@ -46,7 +46,7 @@ export function AccountScreen() {
           <Button size="lg" onClick={out.ask} testId="sign-out">{tm("signOut")}</Button>
         </Card>
       )}
-      <Async data={a.usage} failed={a.usageFailed} onRetry={a.retryUsage} errorTitle={t("usageFailed")} waiting={<><Waiting className={s.waitUsage} /><Waiting className={s.waitPlan} /></>}>
+      <Async data={a.usage} failed={a.usageFailed} offline onRetry={a.retryUsage} errorTitle={t("usageFailed")} waiting={<><Waiting className={s.waitUsage} /><Waiting className={s.waitPlan} /></>}>
         {(usage) => <><UsageCard usage={usage} /><PlanSection plan={usage.plan} /></>}
       </Async>
       <div id="device" data-testid="device-card"><Card><DeviceSection /></Card></div>

@@ -66,7 +66,7 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>
       <Async data={threads || failed ? shown : null} failed={false}
-        isEmpty={(l) => !l.length} empty={<Placeholder size="sm" testId="list-empty" title={t("noMatch")} hint={t("noMatchHint")}><Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button></Placeholder>}>
+        isEmpty={(l) => !l.length} empty={<Placeholder size="sm" art="noMatch" testId="list-empty" title={t("noMatch")} hint={t("noMatchHint")}><Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button></Placeholder>}>
         {(items) => (
           <>
             <ul className={s.stashRows} data-testid="thread-list">

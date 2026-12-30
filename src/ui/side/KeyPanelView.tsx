@@ -46,7 +46,7 @@ export function KeyPanelView({ listRef, entries, shownAs, count, long, query, se
       )}
       <div ref={listRef} className={s.keyList} data-shrink data-testid="key-list">
         {!count && <Placeholder size="sm" title={t("empty")} hint={t("emptyHint")}><Button variant="primary" onClick={add}>{t("add")}</Button></Placeholder>}
-        {count > 0 && !groups.length && <Placeholder size="sm" title={t("noMatch")} />}
+        {count > 0 && !groups.length && <Placeholder size="sm" art="noMatch" title={t("noMatch")} />}
         <Moving by={entries} view={shownAs}>
         {groups.map((g) =>
           g.kind === null ? g.entries.map(row) : (

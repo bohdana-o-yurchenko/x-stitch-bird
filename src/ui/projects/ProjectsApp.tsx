@@ -37,7 +37,7 @@ export default function ProjectsApp() {
     return (
       <div className={frame.page}>
         <main className={frame.main} data-testid="projects-page">
-          <Async data={list} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachableTitle")} errorHint={t("unreachableHint")} size="md">
+          <Async data={list} failed={projects.failed} offline onRetry={reloadProjects} errorTitle={t("unreachableTitle")} errorHint={t("unreachableHint")} size="md">
             {() => (
               <Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")}>
                 {canEdit && <div className={frame.emptyButtons}><Button variant="primary" icon="plus" onClick={() => setAdding({})} testId="project-add">{t("add")}</Button></div>}
@@ -82,7 +82,7 @@ export default function ProjectsApp() {
         </PanelPart>
       )) : <PanelPart><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <p className={s.noFocus}>{t("focusEmpty")}</p>}</PanelPart>}>
       {!ready || !shown ? <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
-        : q && !shown.length ? <Placeholder size="sm" testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
+        : q && !shown.length ? <Placeholder size="sm" art="noMatch" testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
         : <ProjectGroupsSection lib={lib} q={groups} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}
     </ListPage>
     {dialog}

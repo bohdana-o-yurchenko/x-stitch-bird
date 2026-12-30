@@ -37,9 +37,9 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
     <section className={s.screen} data-testid="projects-page">
       {canEdit && <BarAction><IconButton icon="plus" variant="filled" label={t("newTitle")} size="lg" onClick={() => setAdding({})} testId="project-add" /></BarAction>}
       <SearchField size="lg" label={tc("searchFor.projects")} title={t("searchProjects")} value={query} onChange={setQuery} disabled={!list} testId="projects-search" />
-      <Async data={ready && shown ? shown : null} failed={projects.failed} onRetry={projectsStore.reload} errorTitle={t("unreachable")} size="md"
+      <Async data={ready && shown ? shown : null} failed={projects.failed} offline onRetry={projectsStore.reload} errorTitle={t("unreachable")} size="md"
         isEmpty={() => !list?.length} empty={<Placeholder testId="projects-empty" title={t("emptyTitle")} hint={t("emptyHint")} />}>
-        {(shown) => (q(query) && !shown.length ? <Placeholder size="sm" title={t("noMatch")} /> : <Groups lib={lib} list={shown} patternOf={patternOf} selected={selected} />)}
+        {(shown) => (q(query) && !shown.length ? <Placeholder size="sm" art="noMatch" title={t("noMatch")} /> : <Groups lib={lib} list={shown} patternOf={patternOf} selected={selected} />)}
       </Async>
       {adding && patterns && (
         <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])}

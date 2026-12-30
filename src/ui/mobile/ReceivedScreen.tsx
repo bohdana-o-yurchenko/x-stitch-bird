@@ -36,7 +36,7 @@ export function ReceivedScreen() {
   return (
     <section className={s.screen} data-testid="received-page">
       <Async data={got} failed={false} isEmpty={(l) => !l.length}
-        empty={<Placeholder testId="received-empty" title={t("receivedNone")} hint={t("receivedNoneHint")}><Link href="/projects" className={s.backLink}>{t("toProjects")}</Link></Placeholder>}>
+        empty={<Placeholder art="mail" testId="received-empty" title={t("receivedNone")} hint={t("receivedNoneHint")}><Link href="/projects" className={s.backLink}>{t("toProjects")}</Link></Placeholder>}>
         {(files) => <>{files.map((r, i) => <FileCard key={`${r.file.name}${i}`} r={r} list={list} />)}</>}
       </Async>
     </section>

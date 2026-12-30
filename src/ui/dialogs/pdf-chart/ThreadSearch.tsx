@@ -15,11 +15,12 @@ const label = (e: ColorEntry) => `${e.brand} ${e.code}`;
 
 /** The catalogue's rows, only those in view drawn: a brand has hundreds. */
 function Results({ name, items, onPick }: { name: string; items: readonly ColorEntry[]; onPick: (e: ColorEntry) => void }) {
+  const t = useTranslations("threadsPage");
   const list = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => items.map((e) => e.id), [items]);
   const { from, to, padding } = useWindowed(list, ids, "threads");
   return (
-    <PickList className={s.results} label={name} list={{ ref: list, style: padding }} onPick={(id) => onPick(items.find((e) => e.id === id)!)}
+    <PickList className={s.results} label={name} list={{ ref: list, style: padding }} onPick={(id) => onPick(items.find((e) => e.id === id)!)} none={t("noMatch")}
       rows={items.slice(from, to).map((e) => ({ id: e.id, code: label(e), title: e.name, sample: <Swatch hex={e.hex} round={e.kind === "bead"} /> }))} />
   );
 }

@@ -7,7 +7,6 @@
 }
 .replaced small,
 .figures,
-.empty,
 .summary {
   color: var(--muted);
   font: var(--type-note);
@@ -29,10 +28,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.empty {
-  text-align: center;
-  padding: var(--space-5);
 }
 .summary {
   margin-right: auto;

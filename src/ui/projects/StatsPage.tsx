@@ -27,7 +27,7 @@ export default function StatsPage({ year: param }: { year: string | null }) {
     return (
       <div className={frame.page}>
         <main className={frame.main} data-testid="stats-page">
-          <Async data={null} failed onRetry={reading.reload} errorTitle={t("unreachableTitle")} errorHint={t("unreachableHint")}>{() => null}</Async>
+          <Async data={null} failed offline onRetry={reading.reload} errorTitle={t("unreachableTitle")} errorHint={t("unreachableHint")}>{() => null}</Async>
         </main>
       </div>
     );

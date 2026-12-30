@@ -37,7 +37,7 @@ export function ProjectView({ id, embedded }: { id: string; embedded?: boolean }
     return (
       <section className={s.screen}>
         {back}
-        <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md">
+        <Async data={projects.items} failed={projects.failed} offline onRetry={reloadProjects} errorTitle={t("unreachable")} size="md">
           {() => <Placeholder kind="notFound" title={t("projectGone")} />}
         </Async>
       </section>

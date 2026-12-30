@@ -141,7 +141,7 @@ export function PrintView({ w, o, ids, sets, set, setChart, instructions, lined,
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {(src) => <img src={src} alt={t("pageOf", { n: page, total })} className={cx(stale && s.stale)} data-testid="print-preview" />}
               </Async>
-            ) : <Placeholder size="sm" title={t("nothing")} />}
+            ) : <Placeholder size="sm" art="choose" title={t("nothing")} />}
             {/* longer than a moment: the wheel over the old page */}
             {ok && stale && !building && <span className={cx(s.again, motion.fadeIn, motion.late)} data-testid="print-again"><Spinner label={t("making")} /></span>}
             {building && (

@@ -7,6 +7,7 @@ import type { StashItem } from "@/core/stash/stash";
 import { noStock } from "@/core/stash/views";
 import { wantId } from "@/core/stash/wants";
 import { frame } from "../common/pageFrame";
+import { filterArt } from "../stash/filterArt";
 import { ColourOrdering, ORDERING_PLACE } from "../stash/Ordering";
 import { StockRow } from "../stash/StockRow";
 import { ColourStockRow } from "../stash/StockRows";
@@ -39,13 +40,13 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
   return (
       <div className={listStyles.scroll} data-testid="thread-scroll">
       {/* one's own colours, then the list: the list's place while they come (and while the patterns are read) */}
-      <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} fallback={NONE_OWN}
+      <AsyncView data={byPatterns && !uses ? null : threads} failed={failed && !(byPatterns && !uses)} offline fallback={NONE_OWN}
         errorTitle={t("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
         size="md" waiting={<Waiting height={616} label={byPatterns && threads ? t("readingPatterns") : undefined} />}>
         {() => (
           <>
       {!shopping && (threads || failed) && !shown.length && !(byPatterns && !uses) && (
-        <Placeholder size="sm" art={ownOnly && threads && !mine.length ? "empty" : "noMatch"} testId="list-empty"
+        <Placeholder size="sm" art={ownOnly && threads && !mine.length ? "empty" : byPatterns && !usedCount ? "empty" : byStash && stash.items && !stashSets[byStash].size ? filterArt(byStash) : "noMatch"} testId="list-empty"
           title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
           hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
           <div className={frame.emptyButtons}>
@@ -57,7 +58,7 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
       {shopping && (threads || failed) && (orderReady
         ? <ColourOrdering kind={kind} items={shown.map((i) => ({ id: i.entry.id, note: noteFor(i.entry.id), code: i.entry.code, name: i.entry.name, hex: i.entry.hex, round: i.entry.kind === "bead", label: `${i.entry.brand} ${i.entry.code}` }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
         : <Waiting height={ORDERING_PLACE} />)}
-      {!shopping && (threads || failed) && shown.length > 0 && <AsyncView data={stashed ? stash.items : true} failed={stash.failed} onRetry={list.reloadStash}
+      {!shopping && (threads || failed) && shown.length > 0 && <AsyncView data={stashed ? stash.items : true} failed={stash.failed} offline onRetry={list.reloadStash}
         size="md" errorTitle={ts("unreachableTitle")} errorHint={ts("unreachableHint")} errorTestId="stash-failed" retryLabel={tc("tryAgain")} waiting={<Waiting height={784} />}>
         {() => (
           <>

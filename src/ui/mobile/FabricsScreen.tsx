@@ -79,7 +79,7 @@ export function FabricsScreen() {
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>
       <Async data={f.own || f.failed ? f.shown : null} failed={false}
-        isEmpty={(l) => !l.length} empty={<Placeholder size="sm" testId="list-empty" title={tt("noMatch")} hint={tt("noMatchHint")}><Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button></Placeholder>}>
+        isEmpty={(l) => !l.length} empty={<Placeholder size="sm" art="noMatch" testId="list-empty" title={tt("noMatch")} hint={tt("noMatchHint")}><Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button></Placeholder>}>
         {(items) => (
           <>
             <ul className={s.stashRows} data-testid="thread-list">{items.slice(0, limit).map((i) => <Row key={i.entry.id} item={i} f={f} />)}</ul>

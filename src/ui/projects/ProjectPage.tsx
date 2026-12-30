@@ -39,7 +39,7 @@ export default function ProjectPage({ id }: { id: string }) {
       <div className={frame.page}>
         <main className={frame.main}>
           <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>
-          <Async data={projects.items} failed={projects.failed} onRetry={reloadProjects} errorTitle={t("unreachable")} size="md" waiting={<Waiting height={520} />}>
+          <Async data={projects.items} failed={projects.failed} offline onRetry={reloadProjects} errorTitle={t("unreachable")} size="md" waiting={<Waiting height={520} />}>
             {() => <Placeholder kind="notFound" title={t("projectGone")} />}
           </Async>
         </main>
@@ -74,9 +74,9 @@ export default function ProjectPage({ id }: { id: string }) {
         </div>
         {tab === "progress" && <ProgressSection p={p} picture={pic} canEdit={canEdit} end={end} onPick={(day) => { setLit(day); setPicked("diary"); }} onDiary={() => choose("diary")} />}
         {tab === "materials" && (
-          <Async data={unread ? ("unread" as const) : p.needs ? ctx : null} failed={projects.failed || readFailed}
+          <Async data={unread ? ("unread" as const) : p.needs ? ctx : null} failed={projects.failed || readFailed} offline={!readFailed}
             onRetry={readFailed ? retryNeeds : reloadProjects} errorTitle={t(readFailed ? "patternUnread" : "unreachable")}
-            isEmpty={(d) => d === "unread"} empty={<Placeholder kind="empty" size="sm" title={t(gone ? "patternGone" : "materialsUnknown")} />}
+            isEmpty={(d) => d === "unread"} empty={<Placeholder size="sm" art={gone ? "gone" : "failed"} title={t(gone ? "patternGone" : "materialsUnknown")} />}
             waiting={<Waiting height={536} label={t("readingPattern")} />}>
             {(d) => d !== "unread" && (
                 <MaterialsSection ctx={d} end={end}

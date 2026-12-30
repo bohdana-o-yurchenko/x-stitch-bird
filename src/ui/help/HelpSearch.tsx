@@ -43,7 +43,7 @@ export function HelpSearch({ items, placeholder, mail, write }: { items: Item[];
           ))}
         </ul>
       ) : (
-        <Placeholder size="sm" title={t("nothing")} hint={t("nothingHint")}>
+        <Placeholder size="sm" art="noMatch" title={t("nothing")} hint={t("nothingHint")}>
           <a className={buttonClass({ variant: "primary" })} href={mail}><Icon name="mail" />{write}</a>
         </Placeholder>
       ))}

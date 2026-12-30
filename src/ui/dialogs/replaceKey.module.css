@@ -32,10 +32,6 @@
   color: var(--muted);
   font: var(--type-note);
 }
-.empty {
-  padding: 14px 12px;
-  margin: 0;
-}
 .summary {
   display: flex;
   align-items: center;

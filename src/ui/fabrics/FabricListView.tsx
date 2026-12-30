@@ -5,6 +5,7 @@ import { colourNameIn, fabricEntry, fabricTitle, type Fabric } from "@/core/fabr
 import type { FabricStash } from "@/core/stash/stash";
 import { noFabricStock } from "@/core/stash/views";
 import { frame } from "../common/pageFrame";
+import { filterArt } from "../stash/filterArt";
 import { FabricOrdering, ORDERING_PLACE } from "../stash/Ordering";
 import { FabricStockRow as PlainRow } from "../stash/StockRow";
 import { FabricStockRow } from "../stash/StockRows";
@@ -57,12 +58,12 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
   };
   return (
     <div className={listStyles.scroll}>
-      <AsyncView data={own} failed={failed} fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
+      <AsyncView data={own} failed={failed} offline fallback={NONE_OWN} errorTitle={tt("unreachable")} retryLabel={tc("tryAgain")} onRetry={onRetry}
         size="md" waiting={<Waiting height={616} />}>
         {() => (
           <>
       {!shopping && (own || failed) && !shown.length && (
-        <Placeholder size="sm" art={ownOnly && own && !own.length ? "empty" : "noMatch"} testId="list-empty"
+        <Placeholder size="sm" art={ownOnly && own && !own.length ? "empty" : byStash && stash.items && !stashSets[byStash].size ? filterArt(byStash) : "noMatch"} testId="list-empty"
           title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
           hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
           <div className={frame.emptyButtons}>
@@ -73,7 +74,7 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
       {shopping && (own || failed) && (orderReady
         ? <FabricOrdering items={shown.map((i) => ({ id: i.fabric.id, note: noteFor(i.fabric.id), code: fabricTitle(i.fabric), name: i.entry.name, hex: i.fabric.look ? i.entry.hex : null, label: fabricTitle(i.fabric) }))} stocks={stocks} wants={wants.items} canEdit={stash.level === "use"} />
         : <Waiting height={ORDERING_PLACE} />)}
-      {!shopping && (own || failed) && shown.length > 0 && <AsyncView data={stashed ? stash.items : true} failed={stash.failed} onRetry={reloadStash}
+      {!shopping && (own || failed) && shown.length > 0 && <AsyncView data={stashed ? stash.items : true} failed={stash.failed} offline onRetry={reloadStash}
         size="md" errorTitle={ts("unreachableTitle")} errorHint={ts("unreachableHint")} errorTestId="stash-failed" retryLabel={tc("tryAgain")} waiting={<Waiting height={784} />}>
         {() => (
           <>
