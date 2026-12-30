@@ -482,7 +482,7 @@ and 20 apart, small controls of 30, the main button last. Green is only the sect
 
 ### The landing
 The one page that may be striking: the crosses of one stork build every picture as the page scrolls, and a red thread runs beside the texts. Flat on the page, colour only from floss. Headline 88 / 700, parts 52, the last words 112;
-under 1000 px one column. A sign on paper is still to do, half a cross is ordered, a cross is done. It is always light, in every theme.
+under 1000 px one column. A sign on paper is still to do, half a cross is ordered, a cross is done. It is always light, in the colour of the chosen theme.
 
 ### Motion
 Things say where they came from, leave faster than they arrive, and never make the hand wait.

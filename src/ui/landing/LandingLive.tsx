@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { formatNumber } from "../kit";
+import { showLandingLook } from "./look";
 import type { Elements } from "./scene/layout";
 import { LandingPage } from "./scene/page";
 
@@ -20,7 +21,10 @@ function elements(root: HTMLElement): Elements {
 export function LandingLive({ locale }: { locale: string }) {
   const here = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    const page = new LandingPage(elements(here.current!.parentElement!), (n) => formatNumber(n, locale));
+    const root = here.current!.parentElement!;
+    // after a change of language no script of the markup runs; before the pictures, which take the page's colours
+    showLandingLook(root.parentElement!);
+    const page = new LandingPage(elements(root), (n) => formatNumber(n, locale));
     page.start();
     return () => page.stop();
   }, [locale]);

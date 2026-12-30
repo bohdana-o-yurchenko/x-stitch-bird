@@ -752,6 +752,20 @@ test("opens in Ukrainian by default", async ({ page }) => {
   await expect(page.getByTestId("landing")).toBeVisible();
 });
 
+test("the landing is light, in the colour of the stored theme", async ({ page }) => {
+  const landing = page.getByTestId("landing"), html = page.locator("html");
+  await page.goto("/en");
+  await expect(landing).toHaveAttribute("data-theme", "937-light");
+  await page.evaluate(() => localStorage.setItem("xbird.look", "550-dark"));
+  await page.reload();
+  await expect(landing).toHaveAttribute("data-theme", "550-light");
+  await landing.getByRole("link", { name: "Українська" }).click();
+  await expect(page).toHaveURL(/\/uk$/);
+  await expect(landing).toHaveAttribute("data-theme", "550-light");
+  // the theme itself stays, for the other pages
+  await expect(html).toHaveAttribute("data-theme", "550-dark");
+});
+
 test("puts a reference image behind the chart and keeps it after a reload", async ({ page }) => {
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("rail-references").click();

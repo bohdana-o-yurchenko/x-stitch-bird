@@ -18,6 +18,8 @@ export const LOOKS: readonly Look[] = SHADES.flatMap((s) => COLOURS.map((c): Loo
 
 export const lookColour = (look: Look) => look.split("-")[0] as LookColour;
 export const lookShade = (look: Look) => look.split("-")[1] as Shade;
+/** The same colour, light. */
+export const lightOf = (look: Look): Look => `${lookColour(look)}-light`;
 
 /**
  * The look from what this browser stores: `chosen` (the key `look`), else the theme of a version before the ten looks

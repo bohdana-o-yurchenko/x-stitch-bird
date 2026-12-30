@@ -447,7 +447,7 @@ the rules (one tone, flat, the accent tint only on what is chosen, 4.5:1) with e
 
 - **Themes**: five colours (937, 797, 550, 3350, 900), each light and dark. The editor and a project are drawn in all ten (`…-themes`); the rest in 937 light, or 550 dark where the state differs. They need only their colours.
   In the light ones the page is about L .975 with a breath of its colour, in the dark ones L .205; fields, buttons and chosen rows step away from it the same way in all. No red theme: red means "delete" and "a problem".
-- **The landing** is always light, in every theme (26 Dec).
+- **The landing** is always light (26 Dec), in the colour of the chosen theme (31 Dec).
 - The sizes in section 2 are for laptop; the phone's and tablet's are in [redesign-restyle-plan.md](redesign-restyle-plan.md) §3.
 
 The other pages, phone and tablet, dialogs, menus and states are on the canvas, all approved 26 Dec.

@@ -2492,7 +2492,7 @@ to name. Its colours belong to one project only.
 ### 15.53 Landing page (2026-11-23)
 `/uk` and `/en` are a **landing page** for newcomers; the **editor moved to `/uk/editor`, `/en/editor`**.
 - *Redesigned 2026-12-29* (the canvas's `S7-landing-web`): it speaks to **designers and stitchers**. The headline is *From
-  paper to fabric*; always in the light default look, whatever theme is chosen.
+  paper to fabric*; always light, in the colour of the theme this browser has stored (550 dark shows 550 light), else the default.
 - **Two ways in**, at the top and at the end: **Open the editor** (no sign-up) and **Start a project**
   (`/start?sign-in=1&for=project`: the sign-in in the words of a project, then Projects, or home for who lacks that role). A
   phone, and a tablet once its screens are released, has only *Start a project*, with "The editor is on the laptop", and other
@@ -2513,7 +2513,7 @@ to name. Its colours belong to one project only.
 - **Code** (`src/ui/landing/`): the words are the server's (`Landing.tsx`, `beside.tsx`); `firstScreen.ts` sizes the first screen
   before the first paint; `scene/` draws (`flock` the crosses, `scenes` where they stand, `flight` between two, `painter`,
   `thread`, `layout`, `page`); the editor's window is made of the editor's own parts, loaded apart (`EditorParts.tsx`).
-- **Static**: the page uses no account and no storage. Texts are in `landing` in the messages.
+- **Static**: the page uses no account, and of the storage only the theme's colour (`look.ts`). Texts are in `landing` in the messages.
 - **Who skips it** (`src/proxy.ts`): a request with the sign-in session cookie (only its presence is checked), and the
   editor's old links `/uk?open=…`, `/uk?new=1`, `/uk?new=pdf` go on to the editor, keeping the query. The installed app
   starts at `/<locale>/editor` (manifest `start_url` and the *New pattern* shortcut); one installed earlier, still

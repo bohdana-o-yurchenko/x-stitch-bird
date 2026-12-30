@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { EDITOR, Link } from "@/i18n/navigation";
+import { DEFAULT_LOOK } from "@/core/looks";
 import { START_PROJECT } from "@/core/nav/pages";
 import { SOURCE_URL } from "../common/source";
 import { buttonClass, cx, Logo } from "../kit";
@@ -9,6 +10,7 @@ import { EditorPicture } from "./EditorPicture";
 import { FIRST_SCREEN_SCRIPT } from "./firstScreen";
 import { Languages } from "./Languages";
 import { LandingLive } from "./LandingLive";
+import { LANDING_LOOK_SCRIPT } from "./look";
 import s from "./landing.module.css";
 
 /** The seven parts, in order; `right`: its text stands at the right; `narrow`: beside the editor's window. */
@@ -19,8 +21,8 @@ const PARTS = [
 /**
  * The landing page (SPEC §15.53): what пташечка does for designers and for stitchers, told by the crosses of one stork
  * that build every picture as the page scrolls, and a red thread that runs beside the texts. All its words are here,
- * drawn by the server; the pictures and the thread are drawn by scene/ (LandingLive). Always light. No account, no
- * storage; a signed-in visitor never sees it (src/proxy.ts).
+ * drawn by the server; the pictures and the thread are drawn by scene/ (LandingLive). Always light, in the
+ * colour this browser chose (look.ts). No account; a signed-in visitor never sees it (src/proxy.ts).
  */
 export function Landing({ locale }: { locale: string }) {
   const t = useTranslations("landing");
@@ -53,8 +55,9 @@ export function Landing({ locale }: { locale: string }) {
   );
   const place = <i className={s.thread} data-l="host" aria-hidden="true" />;
   return (
-    <div key={locale} className={s.page} data-theme="937-light" data-testid="landing">
+    <div key={locale} className={s.page} data-theme={DEFAULT_LOOK} data-testid="landing" suppressHydrationWarning>
       <div className={s.landing} suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: LANDING_LOOK_SCRIPT }} />
         {/* the first screen has its size before the first paint */}
         <script dangerouslySetInnerHTML={{ __html: FIRST_SCREEN_SCRIPT }} />
         {/* the installed app opens at /start; installed from this page, the tab becomes its window without a reload */}

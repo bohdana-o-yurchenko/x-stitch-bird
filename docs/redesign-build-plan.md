@@ -21,7 +21,7 @@ Which board belongs to which screen: [redesign-inventory.md](redesign-inventory.
 | B3 | Someone has the old theme terracotta or black: what do they get? | terracotta → 900 orange, light; black → 937 green, dark. The rest: olive → 937 light, royal → 797 light, rose → 3350 light, dark → 550 dark | **terracotta → 900 light; black → 797 blue, dark**; the rest as recommended (2026-12-26) |
 | B4 | A sync conflict names the device and the time, and can be undone (L9) | **Yes.** The server already stores both; its answers get optional fields. No migration expected | **Yes** (2026-12-26) |
 | B5 | "Почати проєкт" on the landing needs the stitcher role to be given by itself (L20) | Build the landing with the button; **decide who gets the role before the release**. Until then it can't go live | **Everyone gets the stitcher role by default once they sign in** (2026-12-29). Built in 4b |
-| B6 | The landing in dark themes; the app's icon and favicon | Landing: **always light**, as drawn. Icon: the new logo | **As drawn** (2026-12-26) |
+| B6 | The landing in dark themes; the app's icon and favicon | Landing: **always light**, as drawn; since 2026-12-31 in the colour of the chosen theme. Icon: the new logo | **As drawn** (2026-12-26) |
 | B7 | How many pages at the same time? | **One pilot page first, then up to 4 lanes at once** (this computer: 12 cores, 24 GB; each lane builds the app and runs Chrome) | **Yes** (2026-12-26). **Changed 2026-12-27: no pilot**, up to 4 lanes at once from the start, all run by one session |
 
 ---
