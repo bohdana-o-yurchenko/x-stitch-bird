@@ -311,6 +311,33 @@ What they name joins the list and 4b.3 runs again. After their yes: record looks
 
 ---
 
+**4b.4 The month, the editor's edges and ground** (one Opus session, high, no agents)
+```text
+Build N1, N2 and N3 of docs/redesign-findings.md, part 4, one after another, on the branch redesign. All three are approved; the canvas is the source of truth. Work alone, no agents.
+
+Before: read "Every step" in docs/redesign-prompts.md, then part 4 of the findings. docs/redesign-findings.md, docs/redesign-prompts.md and docs/redesign-boards.md may be uncommitted: that is this
+plan, commit them first. Anything else uncommitted is the person's: stop and say so. Pictures of the boards: docs/redesign-pictures/canvas/<Board>.png, sources: docs/redesign-canvas/<Board>.dc.html,
+the last blocks of kit.css. Only in the main folder.
+
+For each line, in this order, finish one before the next begins:
+  a failing test first → the code → the check named in its lines → look at the page beside its board → one commit → its hash in the table of part 4.
+
+N1, the month (S4-stats-web-month, MonthPictures-states). Every week has the same height, also the first and the last; an empty day is a square of bare dotted cloth, half as strong in the days to come.
+  The finished projects in the side panel are built already: leave them. The picture to share doesn't change.
+N2, the bar (P-editor-laptop, S8-editor-states). 56 high, the logo at 48; the order is keyboard, sync, menu, account, and the last three stand exactly where the pages have them. The panel's button is in the
+  right margin, 7 px from the edge; under 920 px in the row. The tools stay in ONE row at 1440, signed in, in uk and in en: the name's data-min and min-width go to 124. No animation.
+N3, the ground (P-editor-laptop, S8-editor-dark, S8-editor-themes). --page-ground under all of the editor, the side panel flat above it. The canvas is see-through round the cloth: clear instead of fill in paint,
+  draw and drawRulers of ChartRenderer.ts, or the rulers show as flat bands. Nothing drawn on the chart changes its colour; PNG, PDF and the reference window stay as they are. pnpm test:perf before and after.
+
+After each: pnpm check, the specs it touches (stats, layout; editor, layout; looks). Look at 1440, 1240, 920 and 720, in 937 light and 550 dark; N3 also in all ten looks, zoomed in, zoomed out and while panning.
+Pictures of `looks` and `parts` that differ only because of these three: list them, don't record them anew before the person's yes.
+Stop and ask if something isn't on the canvas, or if the speed test gets slower. Never push.
+
+At the end: DESIGN.md and redesign-style.md as part 4 says; the report of "Every step", 9, with before / after pictures in docs/redesign-pictures/phase4b/.
+```
+
+---
+
 ## Phase 5 — Phone and tablet
 
 **5.1 The shell**

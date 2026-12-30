@@ -349,3 +349,36 @@ All were answered on the canvas then. Compared with the code now:
 ### Notes for phase 5 (seen only on the phone's or the tablet's pages)
 
 - M2: on a tablet the toast after finishing covers the buttons of "Готово!". M5: the account page still shifts a little while it loads (0.017). Both from questions.md; written beside those tasks in redesign-prompts.md, phase 5.
+
+## 4. After phase 4b (2026-12-30)
+
+Marks as in part 3. **Approved by the person on 30 Dec, all three as drawn**; the boards below are the design now, the options are off the canvas. Built by step 4b.4 of redesign-prompts.md.
+
+| Line | What | Board | Commit |
+|---|---|---|---|
+| N1 | A month: every week has one height, an empty day is bare cloth | `S4-stats-web-month`, `S4-stats-web-parts`, `MonthPictures-states` | — |
+| N2 | The editor's bar on the pages' lines | `P-editor-laptop`, `S8-editor-states` | — |
+| N3 | The editor on the pages' ground | `P-editor-laptop`, `S8-editor-dark`, `S8-editor-themes` | — |
+
+**N1. The month** · canvas only for the panel (the app has the finished projects there already), code for the weeks
+- `StatsMonthView.tsx` `DayCell`: a day without pictures gets the empty square (`aria-hidden`) and the line of the count, so all weeks are equal. Days to come: the same, half as strong.
+- `stats.module.css`: `.mdayBare`, the dots of `share.module.css` without a ground; ≤ 640 px dots 6 px apart, 4 px in from the square's edge. The dots are written out in six files already: one class in `common/`, used here first.
+- The picture to share stays as it is (`src/render/share`): no room there.
+- Tests: `stats.spec.ts`, a month with an empty week: all rows equal; `layout.spec.ts`; the example `MonthPictures` on `/dev/parts`, then its saved picture.
+
+**N2. The bar** · code
+- `layout.module.css` `.topBar`: 56 high, `padding: 0 var(--page-margin)`. `EditorFrame` uses the same class, so the waiting frame follows.
+- `HeaderView.tsx`: the order is keyboard, sync, ☰, account (as `PagesBar`). The panel's button stands in the right margin, 7 px from the edge; under 920 px (margin 24) in the row, as now.
+- `useStacked.ts`: the button in the margin is out of the row's sum. Measured in the app, 1440, uk, signed in: 12–15 px to spare, 14 more are needed. So `data-min` of the name 140 → 124, `min-width` in `header.module.css` too.
+- Rejected: 48 on both sides with the button inside (56 px, the tools fall to a second row at 1440); the pages to 24 (every page changes for one); an animation (it would show the jump, not remove it).
+- Tests: `editor.spec.ts`: logo, sync, ☰ and account at the same x and y on `/patterns` and `/editor`, 1440 and 1240; "toolbar is in the top row at once" stays green, also in uk.
+
+**N3. The ground** · code, after N2
+- `layout.module.css`: `.app` `background: var(--page-ground)`, `.stage` transparent. The side panel stays `--panel`, flat.
+- `ChartRenderer.ts`: the canvas becomes see-through round the cloth. `paint` clears its area instead of filling it; `draw` clears before the cached image; `drawRulers` clears its two strips and the corner (painted over, they show as flat bands: seen on the canvas).
+- `themeColours.ts`: `rulerBackground` goes; `stage` stays for the reference window (`referenceRenderer.ts`), which keeps its flat ground. `looks.test.ts` follows.
+- Export, print and previews draw on their own: no change.
+- Tests: `ChartRenderer.layers.test.ts` (no fill round the cloth; panning leaves no trail), `pnpm test:perf` (pan and zoom not slower), `looks.spec.ts` pictures again after the person's yes.
+- Documents: `DESIGN.md` (355 "Only the editor has no margins", 384 "It isn't in the editor"), `redesign-style.md` §1. The canvas's own notes are changed already.
+
+**Order**: N1, N2, N3, one commit each. No stored data, no migration, no compat change.

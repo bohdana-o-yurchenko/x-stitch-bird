@@ -239,8 +239,8 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [Facts-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Facts-states) | Facts, every state | 1560 × 645 |  | 3.7a |
 | [Figures](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Figures) | Figures | 380 × 220 |  | 3.7a |
 | [Figures-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Figures-states) | Figures, every state | 1648 × 919 | 2 | 3.7a |
-| [MonthPictures](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MonthPictures) | MonthPictures | 700 × 726 |  | lane F |
-| [MonthPictures-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MonthPictures-states) | MonthPictures, every state | 2992 × 1508 | 3 | lane F |
+| [MonthPictures](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MonthPictures) | MonthPictures | 700 × 807 |  | lane F |
+| [MonthPictures-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MonthPictures-states) | MonthPictures, every state | 2992 × 1550 | 3 | lane F |
 | [Graph](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Graph) | Graph | 348 × 240 |  | 3.7a |
 | [Graph-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Graph-states) | Graph, every state | 2000 × 1411 | 2 | 3.7a |
 | [ShareCard](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ShareCard) | ShareCard | 300 × 533 |  | lane B |
@@ -344,13 +344,13 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 |---|---|---|---|---|
 | [S4-stats-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-web) | PG03 · PJ18 · web · My year | 1440 × 1528 |  | F1 |
 | [S4-stats-web-dark](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-web-dark) | PG03 · web · Dark (550) | 1440 × 1528 |  | F1 |
-| [S4-stats-web-month](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-web-month) | PG04 · web · My month | 1440 × 1235 |  | F1 |
+| [S4-stats-web-month](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-web-month) | PG04 · web · My month | 1440 × 1529 |  | F1 |
 | [S4-share-web-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-share-web-parts) | PG03 · PG04 · web · A picture to share: only what changes | 2604 × 1578 | 2 | F2 |
 | [S4-stats-phone-all](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-phone-all) | PG03 · PJ18 · phone · My year, scrolled out | 412 × 2293 | 2 | M4 |
 | [S4-stats-phone-dark](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-phone-dark) | PG04 · phone · Dark (550) | 412 × 915 |  | M4 |
 | [S4-stats-tablet](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-tablet) | PG04 · tablet · My month | 834 × 1112 |  | M4 |
-| [S4-stats-web-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-web-parts) | PG03 · PG04 · web · My year, my month: only what changes | 2328 × 3673 | 6 | F1 |
-| [S4-stats-phone-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-phone-parts) | PG03–PG04 · phone · Stats and sharing: only what changes | 2232 × 2482 | 4 | M4 |
+| [S4-stats-web-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-web-parts) | PG03 · PG04 · web · My year, my month: only what changes | 2328 × 3702 | 6 | F1 |
+| [S4-stats-phone-parts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S4-stats-phone-parts) | PG03–PG04 · phone · Stats and sharing: only what changes | 2232 × 2632 | 4 | M4 |
 
 ## 5 Account and sync
 
@@ -412,14 +412,14 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [S8-side-key](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-key) | ED12 · ED13 · ED14 · web · What I draw with, the key | 1656 × 1038 | 2 | E2 |
 | [S8-side-refs](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-refs) | ED15 · ED16 · web · References, checks | 1656 × 1938 | 4 | E2 |
 | [P-key-kinds](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-P-key-kinds) | ED23 · ED24 · ED28 · web · The key form, every kind | 1592 × 4502 | 4 | E3 |
-| [S8-editor-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-states) | PG16 · ED01 · ED07 · ED08 · ED13 · web · States | 2644 × 1155 | 2 | E1 |
+| [S8-editor-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-states) | PG16 · ED01 · ED07 · ED08 · ED13 · web · States | 2644 × 1166 | 2 | E1 |
 | [S8-side-material](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-material) | ED17 · ED18 · ED19 · web · Totals, fabric, grid | 1656 × 1817 | 4 | E2 |
 | [S8-side-info](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-info) | ED20 · ED21 · ED22 · web · What it uses, information, versions | 1656 × 2385 | 4 | E2 |
 | [S8-hints-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-hints-web) | ED01 · ED07 · ED12 · web · Hints, and the editor’s own keys | 1504 × 957 |  | E1 |
 | [S8-status-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-status-web) | ED08 · web · The bar under the chart | 1504 × 1593 |  | E1 |
 | [S8-tips-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-tips-web) | AP15 · AP16 · web · Tip of the day, the guide | 2024 × 562 | 2 | E4 |
 | [S8-editor-menus](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-menus) | ED01–ED06 · ED09 · web · Menus of the editor | 2576 × 1238 | 2 | E1 |
-| [S8-side-short](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-short) | ED12 · ED13 · web · The whole side panel, a short key | 1656 × 944 | 2 | E2 |
+| [S8-side-short](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-short) | ED12 · ED13 · web · The whole side panel, a short key | 1656 × 940 | 2 | E2 |
 | [S8-key-more](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-key-more) | ED23–ED28 · web · The key form: symbols, brands, blends | 2544 × 1918 | 4 | E3 |
 | [S8-key-draw](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-key-draw) | ED27 · web · Draw your own symbol | 1384 × 1133 |  | E3 |
 
