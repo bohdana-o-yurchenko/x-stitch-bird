@@ -1799,6 +1799,34 @@ test("opened at 1440 px, signed in: the toolbar is in the top row at once", asyn
   expect((await page.getByTestId("toolbar").boundingBox())!.y).toBeLessThan(40);
 });
 
+for (const [locale, width] of [["uk", 1440], ["en", 1440], ["uk", 1240]] as const)
+  test(`the bar stands where the pages' stands: the logo, the sync sign, ☰ and the account, ${locale} at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signedInAccount(page.context());
+    /** Left, top, right and bottom of the logo and of the last three things (sync, ☰, account); the editor's panel button aside. */
+    const places = async (path: string) => {
+      await page.goto(path);
+      const bar = page.locator("header").first();
+      await expect(bar.getByTestId("account")).toBeVisible();
+      await expect(bar.getByTestId("sync-status")).toBeVisible();
+      return bar.evaluate((el) => {
+        const all = [...el.querySelectorAll("a, button")].filter((b) => b.getBoundingClientRect().width && b.getAttribute("data-testid") !== "panel-toggle");
+        return [el.querySelector("a svg")!, ...all.slice(-3)].map((b) => { const r = b.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 2) / 2); });
+      });
+    };
+    const pages = await places(`/${locale}/patterns`);
+    await expect.poll(() => places(`/${locale}/editor`)).toEqual(pages);
+    if (width === 1440) await expect(page.locator("header").first()).toHaveAttribute("data-place", "one");
+    // the panel's button: in the right margin, 7 px from the window's edge
+    const toggle = (await page.getByTestId("panel-toggle").boundingBox())!;
+    expect(width - toggle.x - toggle.width).toBe(7);
+    // under 920 the margin is too narrow for it: in the row, after the account
+    await page.setViewportSize({ width: 900, height: 900 });
+    const [button, account] = [(await page.getByTestId("panel-toggle").boundingBox())!, (await page.locator("header").first().getByTestId("account").boundingBox())!];
+    expect(button.x).toBeGreaterThanOrEqual(account.x + account.width);
+    expect(900 - button.x - button.width).toBe(24);
+  });
+
 test("unsure marks: their count opens what clears them all", async ({ page }) => {
   const c = await cellPoint(page, 3, 3);
   await page.mouse.move(c.x, c.y);

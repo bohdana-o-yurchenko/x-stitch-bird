@@ -3,8 +3,9 @@
 //   REDESIGN_PICTURES=1 SHOT=after pnpm exec playwright test tests/e2e/pictures-4b.spec.ts --project=desktop
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { test, type Page } from "@playwright/test";
-import { editorState, openBrands, openEditor } from "./helpers";
+import { test, type BrowserContext, type Page } from "@playwright/test";
+import { signedInAccount } from "./account";
+import { editorState, openBrands, openEditor, pretendSignedIn } from "./helpers";
 import { MAIN, rich, type Look } from "./richAccount";
 
 test.skip(!process.env.REDESIGN_PICTURES, "pictures are taken on request");
@@ -175,4 +176,30 @@ test("N1 a month", async ({ page, context }) => {
       await shot(page, `N1-month-${width}${look === "550-dark" ? "-dark" : ""}`);
     }
   }
+});
+/** The editor signed in, with its sample. */
+async function signedEditor(page: Page, context: BrowserContext, locale: "uk" | "en" = "uk") {
+  await context.route("**/api/**", (r) => r.fulfill({ json: [] }));
+  await openEditor(page, locale);
+  await pretendSignedIn(page);
+  await page.locator("header").first().getByTestId("account").waitFor();
+}
+test("N2 the editor's bar", async ({ page, context }) => {
+  await signedEditor(page, context);
+  for (const look of LOOKS) {
+    await theme(page, look);
+    for (const width of look === "550-dark" ? [1440] : WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await shot(page, `N2-bar-${width}${look === "550-dark" ? "-dark" : ""}`);
+    }
+  }
+});
+test("N2 the bar in English, and the pages' beside it", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signedEditor(page, context, "en");
+  await shot(page, "N2-bar-1440-en", { clip: "header" });
+  await signedInAccount(context);
+  await page.goto("/en/patterns");
+  await page.locator("header").first().getByTestId("account").waitFor();
+  await shot(page, "N2-pages-1440-en", { clip: "header" });
 });

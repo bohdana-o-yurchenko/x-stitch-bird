@@ -14,7 +14,7 @@ const natural = (group: HTMLElement, tight = false): number =>
   ([...group.children] as HTMLElement[]).reduce((w, c) => w + (c.getAttribute("role") === "toolbar" ? natural(c, tight) : tight && c.dataset.tight ? Number(c.dataset.tight) : outer(c)), 0);
 
 /**
- * The toolbar shares the header's row while everything fits (the name may be as narrow as its `data-min`); else it has a
+ * The toolbar shares the header's row while everything fits (the name may be as narrow as its `data-min`; what stands in the margin isn't in it); else it has a
  * row over the chart's column, and across the window when that column is narrower than the tools. While the panel at the side comes or
  * goes (`data-room`, useSidePane) it stays as it is beside the open panel.
  */
@@ -27,7 +27,7 @@ export function useStacked(bar: RefObject<HTMLElement | null>) {
     const measure = () => {
       const tools = root.querySelector<HTMLElement>("[data-toolgroup]")!;
       const wide = natural(tools);
-      const items = ([...el.children] as HTMLElement[]).filter((c) => c.dataset.slot !== "tools");
+      const items = ([...el.children] as HTMLElement[]).filter((c) => c.dataset.slot !== "tools" && getComputedStyle(c).position !== "absolute");
       const style = getComputedStyle(el);
       const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const used = items.reduce((w, c) => w + (c.dataset.slot === "spacer" ? 0 : c.dataset.min ? Number(c.dataset.min) : c.offsetWidth), 0);

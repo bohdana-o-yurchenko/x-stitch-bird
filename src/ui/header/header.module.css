@@ -2,7 +2,7 @@
 .name {
   flex: none;
   width: 220px;
-  min-width: 140px;
+  min-width: 124px;
   height: var(--control-md);
   padding: 0 var(--space-2);
   border: 0;
@@ -27,6 +27,14 @@
 }
 .spacer {
   flex: 1;
+}
+/* the panel's button: in the page's right margin, so the row ends where the pages' does; a narrow window's margin has no
+   room for it (useStacked.ts counts it only then) */
+@media (min-width: 920px) {
+  .panelToggle.panelToggle {
+    position: absolute;
+    right: 7px;
+  }
 }
 /* the toolbar's own row, when the bar has no room for it */
 .toolRow {

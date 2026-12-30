@@ -40,8 +40,9 @@ export function HeaderView({ bar, place, signedIn, transform, saveNow, panelTogg
             <div className={s.spacer} data-slot="spacer" />
           </>
         )}
-        <SyncStatus />
         <ShortcutsPanel />
+        {/* these three stand exactly where the pages' bar has them (PagesBar) */}
+        <SyncStatus />
         <AppMenu />
         <AccountButton />
         {panelToggle}
