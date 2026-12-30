@@ -35,7 +35,8 @@ export function monthWeeks(month: string, locale: string): { weekdays: string[];
 
 /**
  * A month of stitching as a calendar (the month view): each day the pictures of what was stitched that day (up to
- * four, more as "+N"), its crosses under it, ✓ when one was finished. A day leads to the project stitched most.
+ * four, more as "+N"), its crosses under it, ✓ when one was finished; a day without any is bare cloth, so every week
+ * is as high as the others. A day leads to the project stitched most.
  */
 export function MonthCalendar({ stats, today, patterns, picture }: { stats: MonthStats; today: string; patterns: PatternSummary[] | null; picture: DayPictureOf }) {
   const locale = useLocale();
@@ -69,8 +70,8 @@ function DayCell({ day, data, today, future, patternOf, picture, locale }: { day
           {shown.map((p) => <Fragment key={p.id}>{picture(p, patternOf(p))}</Fragment>)}
           {more > 0 && <span className={s.mdayMore} aria-label={t("statsMoreProjects", { n: more })}>+{more}</span>}
         </span>
-      ) : null}
-      {!!data?.crosses && <b className={s.mdayCount}>{n(data.crosses)}</b>}
+      ) : <span className={s.mdayBare} data-bare="" aria-hidden />}
+      <b className={s.mdayCount}>{data?.crosses ? n(data.crosses) : null}</b>
     </>
   );
   const attrs = { className: s.mday, title: tip, "data-day": day, "data-on": !!data?.crosses || undefined, "data-today": today || undefined, "data-future": future || undefined };

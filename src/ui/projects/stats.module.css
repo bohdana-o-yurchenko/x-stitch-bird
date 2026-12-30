@@ -208,6 +208,16 @@ a.mday:focus-visible {
   background: var(--fill);
   box-shadow: var(--shadow-card);
 }
+/* a day without any: bare cloth in the same square, half as strong in the days to come */
+.mdayBare {
+  composes: dots from "../common/cloth.module.css";
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+}
+.mday[data-future] .mdayBare {
+  opacity: 0.5;
+}
 .mdayPics[data-count="2"] {
   grid-template-columns: 1fr 1fr;
 }
@@ -235,8 +245,10 @@ a.mday:focus-visible {
   font: var(--type-section);
   color: var(--muted);
 }
+/* its line is there with no crosses too: every week is as high as the others */
 .mdayCount {
   max-width: 100%;
+  min-height: 1lh;
   overflow: hidden;
   color: var(--accent);
   font: var(--type-control);
@@ -247,6 +259,10 @@ a.mday:focus-visible {
 @media (max-width: 640px) {
   .month {
     gap: var(--space-2) 3px;
+  }
+  .mdayBare {
+    --dots: 6px;
+    clip-path: inset(4px);
   }
   .mdayDone {
     display: none;

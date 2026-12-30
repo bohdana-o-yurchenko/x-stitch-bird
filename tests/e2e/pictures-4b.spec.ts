@@ -163,3 +163,16 @@ for (const look of LOOKS) {
     await shot(page, `G5-open${dark}`);
   });
 }
+
+// ——— step 4b.4 (docs/redesign-findings.md, part 4) ———
+const WIDTHS = [1440, 1240, 920, 720] as const;
+test("N1 a month", async ({ page, context }) => {
+  await rich(page, context, "/projects/stats/2026-12");
+  for (const look of LOOKS) {
+    await theme(page, look);
+    for (const width of look === "550-dark" ? [1440, 720] : [...WIDTHS, 600]) {
+      await page.setViewportSize({ width, height: width === 1440 ? 1320 : 1000 });
+      await shot(page, `N1-month-${width}${look === "550-dark" ? "-dark" : ""}`);
+    }
+  }
+});
