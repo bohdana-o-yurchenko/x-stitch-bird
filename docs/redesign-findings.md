@@ -352,13 +352,13 @@ All were answered on the canvas then. Compared with the code now:
 
 ## 4. After phase 4b (2026-12-30)
 
-Marks as in part 3. **Approved by the person on 30 Dec, all three as drawn**; the boards below are the design now, the options are off the canvas. Built by step 4b.4 of redesign-prompts.md.
+Marks as in part 3. **Approved by the person on 30 Dec, all three as drawn**; the boards below are the design now, the options are off the canvas. Built 30 Dec by step 4b.4 of redesign-prompts.md; the saved pictures of looks and parts wait for the person's yes.
 
 | Line | What | Board | Commit |
 |---|---|---|---|
-| N1 | A month: every week has one height, an empty day is bare cloth | `S4-stats-web-month`, `S4-stats-web-parts`, `MonthPictures-states` | — |
-| N2 | The editor's bar on the pages' lines | `P-editor-laptop`, `S8-editor-states` | — |
-| N3 | The editor on the pages' ground | `P-editor-laptop`, `S8-editor-dark`, `S8-editor-themes` | — |
+| N1 | A month: every week has one height, an empty day is bare cloth | `S4-stats-web-month`, `S4-stats-web-parts`, `MonthPictures-states` | `5994bb1` |
+| N2 | The editor's bar on the pages' lines | `P-editor-laptop`, `S8-editor-states` | `1c0b071` |
+| N3 | The editor on the pages' ground | `P-editor-laptop`, `S8-editor-dark`, `S8-editor-themes` | `019d176` |
 
 **N1. The month** · canvas only for the panel (the app has the finished projects there already), code for the weeks
 - `StatsMonthView.tsx` `DayCell`: a day without pictures gets the empty square (`aria-hidden`) and the line of the count, so all weeks are equal. Days to come: the same, half as strong.
