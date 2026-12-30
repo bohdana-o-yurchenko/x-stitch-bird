@@ -25,8 +25,6 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
   // one brand (or the organizer, always alone): the search is alone and names it, unless the brand has several series
   const alone = inOrganizer || (single && !brands.some((b) => b.brand === brand && b.series.length));
   const what = inOrganizer ? t("searchNumber") : !bead ? t("searchIn", { brand: label(brand) }) : single ? t("searchBeadIn", { brand: label(brand) }) : t("searchBead");
-  // one's own from here: not with one brand (a copy is how one is made there); a number only comes from here
-  const canAdd = !single || inOrganizer;
   const ownName = inOrganizer ? t("addNumber") : t(bead ? "ownBead" : "ownThread");
   const threadForm = form.mode !== "closed" && (
     <div className={s.own} data-guide="own-colour">
@@ -60,11 +58,9 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
             if (e.key === "Enter" && pickTop()) e.preventDefault();
           }} />
         {!alone && <BrandMenu row={row} only={single} series={series} example={t2(bead ? "brandBeadExample" : "brandExample")} brand={brand} brands={brands} otherBrands={otherBrands} onPick={showBrand} onAdd={addBrand} onRemove={removeBrand} />}
-        {canAdd && (
-          <Button size="sm" title={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} aria-label={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} onClick={addOwn}>
-            {t(inOrganizer ? "numberShort" : bead ? "ownBeadShort" : "ownShort")}
-          </Button>
-        )}
+        <Button size="sm" title={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} aria-label={inOrganizer ? t("addNumber") : t(bead ? "customBead" : "customThread")} onClick={addOwn}>
+          {t(inOrganizer ? "numberShort" : bead ? "ownBeadShort" : "ownShort")}
+        </Button>
       </div>
       {threadForm}
       <div ref={list} className={s.rows}>
@@ -72,7 +68,7 @@ export function KeyColourPickerView({ kind, selected, single, brand, brands, inO
           none={!query && !builtIn ? (inOrganizer ? t("emptyOrganizer") : t(bead ? "emptyBeadBrand" : "emptyBrand", { brand: label(brand) })) : (
             <>
               {t("nothing")}
-              {canAdd && <Button size="sm" icon="plus" className={s.noneAdd} onClick={addOwn}>{ownName}</Button>}
+              <Button size="sm" icon="plus" className={s.noneAdd} onClick={addOwn}>{ownName}</Button>
             </>
           )}
           rows={items.map((e) => {

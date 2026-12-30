@@ -33,7 +33,7 @@ export function useKeyColourPicker({ kind, selected, onPick }: KeyColourPick) {
   const doc = useEditorState((st) => st.doc);
   const inventory = useEditorState((st) => st.inventory);
   // threads: the pattern's brands; beads: the built-in bead brands, then your own
-  // the pattern's brands for this kind (SPEC §15.31); just one brand: nothing to choose it from, no + of one's own
+  // the pattern's brands for this kind (SPEC §15.31); just one brand: nothing to choose it from, one's own go into it
   const m = materials(doc), { brands, single } = kind === "thread" ? m.threads : m.beads;
   // the brand shown: that of what's picked, else the first
   const [tab, setTab] = useState<string>(() => resolveColor(doc, selected)?.brand ?? brands[0] ?? "");

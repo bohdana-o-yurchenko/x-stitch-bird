@@ -334,8 +334,8 @@ test("a new pattern starts Simple: DMC only — no brand tabs —, no beads, no 
   await expect(form.getByTestId("entry-type").getByRole("radio")).toHaveCount(2);
   await expect(form.getByTestId("entry-type").getByRole("radio", { name: "Backstitch" })).toBeVisible();
   await expect(form.locator("[data-kind='knot'], [data-kind='combo'], [data-kind='bead'], [data-kind='special']")).toHaveCount(0);
-  // one brand: no own thread from scratch, only a copy of a colour, which goes into that brand
-  await expect(page.getByRole("button", { name: "+ Custom thread" })).toHaveCount(0);
+  // one brand: one's own thread, from scratch or a copy of a colour, goes into that brand
+  await expect(page.getByRole("button", { name: "+ Custom thread" })).toBeVisible();
   await form.locator("[data-id='dmc:310']").hover();
   await form.getByRole("button", { name: "Duplicate 310" }).click();
   await expect(page.getByTestId("fixed-brand")).toHaveText("DMC");

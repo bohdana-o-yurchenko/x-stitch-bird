@@ -144,7 +144,7 @@ test.describe("the editor's pickers", () => {
     await expect(search).toHaveAttribute("placeholder", "Search");
   });
 
-  test("key form: with one brand the search is alone, or with its series; no own thread beside it, but Duplicate stays", async ({ page }) => {
+  test("key form: with one brand the search is alone, or with its series; one's own thread or bead goes into that brand", async ({ page }) => {
     // a blank design: the demo's key has a Kreinik thread
     await fileAction(page, "New", "Blank design…");
     await page.getByRole("dialog").getByRole("button", { name: "Create" }).click();
@@ -165,21 +165,28 @@ test.describe("the editor's pickers", () => {
     await menu.getByRole("button", { name: /^All series/ }).click();
     await expect(menu).toHaveCount(0);
     await expect(button).toHaveText("All series");
-    await expect(own).toHaveCount(0);
+    // one's own from scratch: the brand is fixed
+    const tf = page.getByTestId("thread-form");
+    await own.click();
+    await expect(tf.getByTestId("fixed-brand")).toHaveText("DMC");
+    await tf.getByLabel("Code").fill("777x");
+    await tf.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByTestId("key-preview")).toContainText("DMC 777x");
     await search.fill("zzzz");
     await expect(form).toContainText("Nothing matches.");
-    await expect(own).toHaveCount(0);
+    await expect(form.getByRole("button", { name: "Custom thread", exact: true })).toBeVisible();
     await search.fill("666");
     await form.locator("[data-id='dmc:666']").hover();
     await form.getByRole("button", { name: "Duplicate 666" }).click();
-    const tf = page.getByTestId("thread-form");
     await expect(tf.getByTestId("fixed-brand")).toHaveText("DMC");
     await tf.getByLabel("Code").fill("666x");
     await tf.getByRole("button", { name: "Add" }).click();
     await expect(page.getByTestId("key-preview")).toContainText("DMC 666x");
     await form.locator("[data-kind='bead']").click();
     await expect(search).toHaveAttribute("title", "Search Mill Hill beads");
-    await expect(own).toHaveCount(0);
+    await own.click();
+    await expect(tf.getByTestId("fixed-brand")).toHaveText("Mill Hill");
+    await form.getByTestId("own-back").click();
     // one brand without series: only the search, which names it
     await form.getByRole("button", { name: "Close" }).click();
     await editorState(page, `(ed) => (ed.commands.run("pattern.setMaterials", { brands: ["Anchor"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }), 0)`);

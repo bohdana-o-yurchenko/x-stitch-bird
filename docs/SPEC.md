@@ -1976,8 +1976,8 @@ the pattern: `brands`, `onlyBrand`, `beadBrands`, `onlyBeadBrand`, `noBeads` (al
 brand**, **Several brands**, **Numbered organizer** (§15.52), for beads also **No beads** — then the brands as chips.
 (The first form, 2026-11-17 — *Start from*, a summary line with *Change ▾*, checkboxes in `MaterialsForm.tsx` — is
 gone.)
-- **Threads**: one brand (`onlyBrand`) → the key form shows no brand tabs, and your own threads go into that brand (the
-  form shows the brand, not a choice). Several → tabs, + Brand, × (removing only while unused), your own threads in
+- **Threads**: one brand (`onlyBrand`) → the key form shows no brand tabs, and your own threads (**+ Custom** or a copy)
+  go into that brand (the form shows the brand, not a choice). Several → tabs, + Brand, × (removing only while unused), your own threads in
   any brand, new brands.
 - **Beads**: **No beads** → the key form has no Bead and no Floss + bead tab (until 2026-11-30 Bead stayed there,
   greyed). Beads can't be turned off while the key has some.
