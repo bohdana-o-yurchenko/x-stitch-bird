@@ -76,11 +76,11 @@ export default function ProjectsApp() {
       }
       note={!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
       aside={ready && focus.length ? focus.map((p, i) => (
-        <PanelPart key={p.id} tight>
+        <PanelPart key={p.id}>
           {!i && <PanelTitle icon="star">{t("starred")}</PanelTitle>}
           <FocusCardSection lib={lib} p={p} first={!i} pattern={patternOf(p)} patterns={patterns} plan={plans.get(p.id)} canEdit={canEdit} onNotice={setNotice} />
         </PanelPart>
-      )) : <PanelPart tight><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <p className={s.noFocus}>{t("focusEmpty")}</p>}</PanelPart>}>
+      )) : <PanelPart><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <p className={s.noFocus}>{t("focusEmpty")}</p>}</PanelPart>}>
       {!ready || !shown ? <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
         : q && !shown.length ? <Placeholder size="sm" testId="projects-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
         : <ProjectGroupsSection lib={lib} q={groups} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} view={view} by={by} canEdit={canEdit} onNotice={setNotice} />}

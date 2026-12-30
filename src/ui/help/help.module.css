@@ -41,8 +41,8 @@
 }
 .navItem {
   display: block;
-  margin: 0 -12px;
-  padding: 6px 12px;
+  margin: 0 calc(-1 * var(--row-end, 12px)) 0 calc(-1 * var(--row-start, 12px));
+  padding: 6px var(--row-end, 12px) 6px var(--row-start, 12px);
   border-radius: var(--radius-btn-sm);
   color: var(--ink);
   font: var(--type-body);

@@ -1764,6 +1764,18 @@ test.describe("SidePanel", () => {
     const stacked = part.getByTestId("live-left");
     expect(await stacked.evaluate((e) => [e.clientWidth === e.parentElement!.clientWidth, getComputedStyle(e).boxShadow])).toEqual([true, "none"]);
   });
+
+  test("one grid in every panel: 12 on top, 20 between parts, 16 at the bottom; a chosen row ends 10 from the line", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    const part = await openPart(page, "SidePanel");
+    const room = (panel: string) => part.getByTestId(panel).locator(":scope > div").evaluateAll((all) => all.map((e) => [getComputedStyle(e).paddingTop, getComputedStyle(e).paddingBottom]));
+    expect(await room("live-few")).toEqual([["12px", "20px"], ["20px", "16px"]]);
+    expect(await room("live-right")).toEqual([["12px", "20px"], ["20px", "16px"]]);
+    const fromLine = (at: Locator) => at.evaluate((e) => Math.round(e.closest("aside")!.getBoundingClientRect().right - e.getBoundingClientRect().right));
+    expect(await fromLine(part.getByTestId("live-slim").locator("[aria-current=true]"))).toBe(10);
+    const names = (await openPart(page, "GroupNav")).getByTestId("live-statuses");
+    expect(await names.evaluate((e) => [getComputedStyle(e).paddingTop, getComputedStyle(e).paddingBottom])).toEqual(["12px", "16px"]);
+  });
 });
 
 test.describe("ListHead", () => {

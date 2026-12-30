@@ -35,11 +35,11 @@ export function SidePanel({ label, side = "left", size, over, stack, strip, row,
 
 /**
  * A part of the panel. A short line stands between two of them; `ground`: it has a ground of its own (the status, the sums,
- * a filter), which needs no line — it goes 12 px out of the words' edge. `tight`: one card of several, closer to the next.
- * In a phone's sheet the same parts, by `PanelParts`.
+ * a filter), which needs no line — it goes 12 px out of the words' edge. In a phone's sheet
+ * the same parts, by `PanelParts`.
  */
-export const PanelPart = ({ ground, tight, children, className, testId }: { ground?: boolean; tight?: boolean; children: ReactNode; className?: string; testId?: string }) => (
-  <div className={cx(s.part, ground && s.ground, tight && s.tight, className)} data-testid={testId}>{children}</div>
+export const PanelPart = ({ ground, children, className, testId }: { ground?: boolean; children: ReactNode; className?: string; testId?: string }) => (
+  <div className={cx(s.part, ground && s.ground, className)} data-testid={testId}>{children}</div>
 );
 
 /** The panel's parts in a sheet: without the panel's edge. */

@@ -61,11 +61,11 @@ export function HomeView({ open, setOpen, pick, ready, groups, designers, items,
         </ListHead>
       }
       aside={ready && onTop.length ? onTop.map((p, i) => (
-        <PanelPart key={p.id} tight>
+        <PanelPart key={p.id}>
           {!i && <PanelTitle icon="edit">{t("lastOnes")}</PanelTitle>}
           {topCard(p, i)}
         </PanelPart>
-      )) : <PanelPart tight><PanelTitle icon="edit">{t("lastOnes")}</PanelTitle></PanelPart>}>
+      )) : <PanelPart><PanelTitle icon="edit">{t("lastOnes")}</PanelTitle></PanelPart>}>
       {!ready ? <div aria-busy="true"><Waiting /></div> : !shown.length ? (
         <Placeholder size="sm" testId="home-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
       ) : (

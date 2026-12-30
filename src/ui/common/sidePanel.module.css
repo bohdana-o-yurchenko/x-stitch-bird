@@ -1,4 +1,5 @@
-/* The panel at a side of the window (SidePanel.tsx). --block-pad and --block-out: how a ground in it is padded and how far it goes out of the words' edge */
+/* The panel at a side of the window (SidePanel.tsx). --block-pad and --block-out: how a ground in it is padded and how far it goes out of the words' edge;
+   --row-start and --row-end: how far a row of a list to choose from does (Tree, the help's): 12 on the window's side, 10 on the line's */
 .panel {
   flex: none;
   position: relative;
@@ -26,15 +27,20 @@
 .part {
   --block-pad: 12px;
   --block-out: 0 -12px;
+  --row-start: 12px;
+  --row-end: 12px;
   position: relative;
   padding: var(--panel-pad);
 }
 /* a ground in it: 12 px past the words on the window's side only, the other edge is the panel's */
 .panel .part {
   --block-out: -12px 0;
+  --row-end: 10px;
 }
 .panel.right .part {
   --block-out: 0 -12px;
+  --row-start: 10px;
+  --row-end: 12px;
 }
 .sheet .part {
   --block-out: -12px;
@@ -65,10 +71,6 @@
 }
 .sheet .part:first-child {
   padding-top: 0;
-}
-.panel .part.tight {
-  padding-top: 14px;
-  padding-bottom: 14px;
 }
 .title {
   display: flex;
@@ -135,6 +137,8 @@
   }
   .stack .part {
     --block-out: -12px;
+    --row-start: 12px;
+    --row-end: 12px;
   }
 }
 /* it stays at the top of the page while the rest scrolls under it */

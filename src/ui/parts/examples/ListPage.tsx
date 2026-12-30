@@ -30,12 +30,12 @@ export function SampleListPage({ rows = 9, few = 3 }: { rows?: number; few?: num
         </ListHead>
       }
       aside={few ? FOCUS.slice(0, few).map(([name, need, share], i) => (
-        <PanelPart key={name} tight>
+        <PanelPart key={name}>
           {!i && <PanelTitle icon="star">У фокусі</PanelTitle>}
           <TopCard href="/projects" src={i % 2 ? NIGHT : PICTURE} title={name} label={`Відкрити «${name}»`} share={share} done={`${share * 1000} з 1 000`} action={<LogButton main={!i} onClick={go} />} menu={rowActions(name)}
             line={<><ProjectLine cut need={need} rest={[!need && "усе є"]} /><ProjectLine rest={["≈ 6 днів"]} /></>} />
         </PanelPart>
-      )) : <PanelPart tight><PanelTitle icon="star">У фокусі</PanelTitle></PanelPart>}>
+      )) : <PanelPart><PanelTitle icon="star">У фокусі</PanelTitle></PanelPart>}>
       <div data-testid="live-rows">
         <Group list title="Вишиваю" status="active" count={rows}>{Array.from({ length: rows }, (_, i) => <p key={i} style={{ margin: 0, padding: "32px 0" }}>Проєкт {i + 1}</p>)}</Group>
       </div>

@@ -1,4 +1,4 @@
-/* A column of choices with branches (Tree.tsx): brands and their series. */
+/* A column of choices with branches (Tree.tsx): brands and their series. How far a row goes past the words: 12, in a side panel what the panel says (--row-start, --row-end). */
 .tree {
   display: flex;
   flex-direction: column;
@@ -10,10 +10,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  width: calc(100% + 24px);
+  width: calc(100% + var(--row-start, 12px) + var(--row-end, 12px));
   min-height: 32px;
-  margin: 0 -12px;
-  padding: 5px 12px;
+  margin: 0 calc(-1 * var(--row-end, 12px)) 0 calc(-1 * var(--row-start, 12px));
+  padding: 5px var(--row-end, 12px) 5px var(--row-start, 12px);
   border: 0;
   border-radius: 8px;
   background: none;
@@ -45,7 +45,7 @@
 }
 .branch {
   min-height: var(--control-sm);
-  padding-left: 28px;
+  padding-left: calc(16px + var(--row-start, 12px));
   color: var(--muted);
 }
 .lg .item {
@@ -83,7 +83,7 @@
   color: var(--ink);
 }
 .withMore .item {
-  padding-right: 36px;
+  padding-right: calc(24px + var(--row-end, 12px));
 }
 .more {
   position: absolute;
