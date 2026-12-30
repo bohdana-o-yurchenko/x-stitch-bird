@@ -81,17 +81,3 @@ export function ListRow({ href, onOpen, name, label, src, photo, place, line, wh
     </div>
   );
 }
-
-/** A project being stitched, in the statistics: its picture, name, a wide bar, the percent. In a <li>. */
-export function NowRow({ href, name, label, src, photo, share, testId }: { href: Href; name: string; label: string; src: PictureSrc; photo?: boolean; share: number | null; testId?: string }) {
-  const t = useTranslations("projectsPage");
-  const locale = useLocale();
-  return (
-    <div className={s.now} data-testid={testId}>
-      <ItemPicture src={src} photo={photo} small className={s.picture} />
-      <Link href={href} className={s.nowName} aria-label={label}>{name}</Link>
-      <span className={s.nowBar}><Meter label={t("progressTitle")} value={Math.round((share ?? 0) * 100)} /></span>
-      <span className={cx(s.nowPercent, !share && s.none)}>{share !== null ? percent(share, locale) : "—"}</span>
-    </div>
-  );
-}

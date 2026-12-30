@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { projectOrder } from "@/core/projects/plan";
-import { inFocus, MAX_FOCUS, type Needs, type Project, type Status } from "@/core/projects/projects";
+import { inFocus, MAX_FOCUS, type Needs, type Project } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
 import { showToast } from "../common/PageToast";
 import { replaceProgress } from "@/editor/progress";
@@ -24,15 +24,15 @@ export function useProjectsList() {
   const { byProject } = useProgress();
   const [view, setView] = useChoice("projectsView", ["list", "gallery"] as const, "list");
   const [by, setBy] = useChoice("projectsBy", ["status", "readiness", "maker"] as const, "status");
-  const [adding, setAdding] = useState<{ pattern?: PatternSummary; status?: Status } | null>(null);
+  const [adding, setAdding] = useState<{ pattern?: PatternSummary } | null>(null);
   const [query, setQuery] = useState("");
-  // started from a pattern (My patterns, the editor): /projects?new=<pattern id>; a finished one (My stats): ?new=done
+  // started from a pattern (My patterns, the editor): /projects?new=<pattern id>
   useEffect(() => {
     if (!patterns || !canEdit) return;
     const id = new URLSearchParams(window.location.search).get("new");
     if (!id) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAdding(id === "done" ? { status: "done" } : { pattern: patterns.find((p) => p.id === id) });
+    setAdding({ pattern: patterns.find((p) => p.id === id) });
     window.history.replaceState(null, "", window.location.pathname);
   }, [patterns, canEdit]);
 

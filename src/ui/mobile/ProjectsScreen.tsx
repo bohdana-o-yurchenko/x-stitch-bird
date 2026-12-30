@@ -43,7 +43,7 @@ export function ProjectsScreen({ selected }: { selected?: string }) {
       </Async>
       {adding && patterns && (
         <NewProjectDialog lib={lib} patterns={patterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...patterns.map((p) => p.designer)])}
-          pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />
+          pattern={adding.pattern} onClose={() => setAdding(null)} onCreate={create} />
       )}
     </section>
   );

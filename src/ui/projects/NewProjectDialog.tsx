@@ -19,7 +19,7 @@ import s from "./newProject.module.css";
  * without a pattern), its status (any, finished too — §15.75's "finished before"), started: its dates; on the right its
  * name, manufacturer (crosses, without a pattern), the Fabric, Floss and Beads lines, each *kit | stash*, and another
  * app's progress (optional, its days logged at once). Without a pattern, a line from the stash takes what's needed: the fabric's count and cut, the colours (ColourRows).
- * `pattern`: started from a pattern; `status`: the one to begin with.
+ * `pattern`: started from a pattern.
  */
 export function NewProjectDialog(props: NewProjectProps) {
   const vm = useNewProject(props);

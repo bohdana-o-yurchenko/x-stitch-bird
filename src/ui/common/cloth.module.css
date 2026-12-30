@@ -1,4 +1,0 @@
-/* Bare cloth: its dots, with no ground of their own; the first row stands at the edge. `--dots`: how far apart, 7px */
-.dots {
-  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 0.9px, transparent 1.2px) -2px -2px / var(--dots, 7px) var(--dots, 7px);
-}

@@ -34,7 +34,6 @@ export interface NewProjectProps {
   /** The manufacturer field's choices (`makerChoices`). */
   makers: readonly string[];
   pattern?: PatternSummary;
-  status?: Status;
   /** A pattern file already in hand (shared to the app, mobile plan 3.5): read and attached as if picked. */
   file?: File;
   /** Another app's progress already read (shared to the app): its days logged with the project. */
@@ -44,7 +43,7 @@ export interface NewProjectProps {
 }
 
 /** The new project's answers, step by step, and the making of it. */
-export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
+export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, pattern: given, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
   const t = useTranslations("projectsPage");
   const [step, setStep] = useState<NewProjectStep>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
@@ -92,7 +91,7 @@ export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, 
   // where each comes from, as the project page's cards: the kit or my stash
   const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
   const own = useOwnColours(lib);
-  const [status, setStatus] = useState<Status>(givenStatus ?? (givenProgress ? "active" : "wish"));
+  const [status, setStatus] = useState<Status>(givenProgress ? "active" : "wish");
   // started without a progress file: when (finished: the day it was, today by default)
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(today());

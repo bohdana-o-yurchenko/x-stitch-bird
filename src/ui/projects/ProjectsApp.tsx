@@ -31,7 +31,7 @@ export default function ProjectsApp() {
   const { lib, allowed, projects, patterns, canEdit, view, setView, by, setBy, adding, setAdding, query, setQuery, q, ready, list, shown, plans, patternOf, stashList, focus, create, reloadProjects, setNotice, patternsFailed, retryPatterns } = useProjectsList();
   const groups = useProjectGroups({ all: list ?? [], list: shown ?? [], plans, stash: stashList, by, tiles: view === "gallery", canEdit, searching: !!q });
   if (!allowed) return null;
-  const dialog = adding && <NewProjectDialog lib={lib} patterns={patterns} patternsFailed={patternsFailed} onRetryPatterns={retryPatterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...(patterns ?? []).map((p) => p.designer)])} pattern={adding.pattern} status={adding.status} onClose={() => setAdding(null)} onCreate={create} />;
+  const dialog = adding && <NewProjectDialog lib={lib} patterns={patterns} patternsFailed={patternsFailed} onRetryPatterns={retryPatterns} makers={makerChoices([...(list ?? []).map((p) => p.maker), ...(patterns ?? []).map((p) => p.designer)])} pattern={adding.pattern} onClose={() => setAdding(null)} onCreate={create} />;
 
   if (ready && !list?.length)
     return (

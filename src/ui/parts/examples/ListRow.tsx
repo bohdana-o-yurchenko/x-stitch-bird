@@ -1,7 +1,7 @@
 "use client";
 
 import { boldNumbers } from "../../common/Facts";
-import { ListRow, NowRow } from "../../common/ListRow";
+import { ListRow } from "../../common/ListRow";
 import { ProjectLine } from "../../common/ProjectLine";
 import type { Pose } from "../poses";
 import { NIGHT, PICTURE, rowActions } from "../samples";
@@ -44,10 +44,6 @@ export function ListRowExample() {
         <Design name="Лелеки над озером" src={PICTURE} who="VDV" size="Ш 120 × В 160 стібків" colours="24 кольори" crosses="4 100 стібків" changed="змінено 2 дні тому" />
         <Design name="Зимова сова" src={NIGHT} size="Ш 80 × В 100 стібків" colours="14 кольорів" crosses="5 120 стібків" changed="змінено тиждень тому" />
       </div> },
-      { name: "Being stitched now, in the statistics", width: 680, draw: <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-        <li><NowRow href="/projects" name="Лелеки над озером" label="Відкрити «Лелеки над озером»" src={PICTURE} share={0.95} /></li>
-        <li><NowRow href="/projects" name="Sampler 2" label="Відкрити «Sampler 2»" src={null} share={0} /></li>
-      </ul> },
     ]} />
   );
 }
