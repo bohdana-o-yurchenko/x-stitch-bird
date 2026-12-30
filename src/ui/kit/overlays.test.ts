@@ -15,6 +15,9 @@ function fakeBrowser() {
       entries.push(state);
       at++;
     },
+    replaceState(state: unknown) {
+      entries[at] = state;
+    },
     back() {
       if (at > 0) {
         at--;
@@ -62,6 +65,21 @@ describe("Android back closes what is open on top (mobile 2.4)", () => {
     await tick();
     expect(b.depth()).toBe(2);
     expect(closed).toEqual([]);
+  });
+
+  it("one closes and another opens at the same moment: the new one takes the entry over, back closes it and stays on the page", async () => {
+    const b = fakeBrowser();
+    const closed: string[] = [];
+    b.history.pushState({ __NA: true });
+    const release = pushOverlay(() => closed.push("a"));
+    release();
+    pushOverlay(() => closed.push("b"));
+    await tick();
+    await tick();
+    expect([b.depth(), closed]).toEqual([2, []]);
+    b.back();
+    await tick();
+    expect([b.depth(), closed]).toEqual([1, ["b"]]);
   });
 
   it("after a navigation the overlay's entry is not the current one: nothing is gone back", async () => {

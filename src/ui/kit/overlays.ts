@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
  * Android's back button closes what is open on top — a sheet, a drawer, a dialog — before it goes back a page
  * (mobile plan 2.4). An open overlay adds one `history` entry (Next copies its own state into it, so its router takes
  * no notice); back then pops the entry and closes the top overlay. Closing it from the screen takes the entry off
- * again — only while it is still the current one: after a navigation it isn't, and nothing is undone.
+ * again — only while it is still the current one: after a navigation it isn't, and nothing is undone. When another opens
+ * at the same moment, it takes that entry over: a late `history.back()` would take the new one's away.
  */
 
 interface Entry {
@@ -19,19 +20,32 @@ interface Entry {
 
 const stack: Entry[] = [];
 let ignore = 0;
+/** Closed from the screen: its entry goes at the end of this task, unless the next overlay takes it. */
+let leaving: Entry | null = null;
+/** What waits for that (`whenBack`). */
+let waiting: (() => void)[] = [];
 let mark = 0;
 let listening = false;
+
+const overlayNow = () => (window.history.state as { overlay?: number } | null)?.overlay;
 
 function onPop() {
   // our own `history.back()` after an overlay closed from the screen
   if (ignore > 0) {
     ignore--;
+    goOn();
     return;
   }
   const top = stack.pop();
   if (!top) return;
   top.popped = true;
   top.close();
+}
+
+function goOn() {
+  const now = waiting;
+  waiting = [];
+  now.forEach((then) => then());
 }
 
 /** An overlay opened: back closes it. Returns what to call when it closes from the screen. */
@@ -43,16 +57,26 @@ export function pushOverlay(close: () => void): () => void {
   }
   const entry: Entry = { close, popped: false, mark: ++mark };
   stack.push(entry);
-  window.history.pushState({ overlay: entry.mark }, "");
+  const left = leaving;
+  leaving = null;
+  if (left && overlayNow() === left.mark) window.history.replaceState({ overlay: entry.mark }, "");
+  else window.history.pushState({ overlay: entry.mark }, "");
+  if (left) goOn();
   return () => {
     const at = stack.indexOf(entry);
     if (entry.popped || at < 0) return;
     stack.splice(at, 1);
     // its entry goes — if it is the one we're on (never after a navigation, never under another overlay's)
-    if ((window.history.state as { overlay?: number } | null)?.overlay === entry.mark) {
+    if (overlayNow() !== entry.mark) return;
+    leaving = entry;
+    queueMicrotask(() => {
+      if (leaving !== entry) return;
+      leaving = null;
+      // gone to another page meanwhile
+      if (overlayNow() !== entry.mark) return goOn();
       ignore++;
       window.history.back();
-    }
+    });
   };
 }
 
@@ -73,12 +97,15 @@ export function useBackClose(open: boolean, onClose: () => void) {
  * its entry off — after that. For what goes to another page from a sheet: its new entry must not be the one taken off.
  */
 export function whenBack(then: () => void) {
-  if (!ignore) return then();
-  window.addEventListener("popstate", () => then(), { once: true });
+  if (!ignore && !leaving) return then();
+  waiting.push(then);
 }
 
 /** Tests: forget every overlay. */
 export function resetOverlays() {
   stack.length = 0;
   ignore = 0;
+  leaving = null;
+  waiting = [];
+  listening = false;
 }

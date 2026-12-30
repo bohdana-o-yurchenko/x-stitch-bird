@@ -16,7 +16,8 @@ const pictures = (device: "laptop" | "touch") => {
       test(`${name}, ${device}, ${look}`, async ({ page }) => {
         await page.clock.setFixedTime("2026-12-26T12:00:00"); // the calendar rings today
         const part = await openPart(page, name, look);
-        await expect(part).toHaveScreenshot(`${name}-${device}-${look}.png`, { animations: "disabled", maxDiffPixels: 0, threshold: 0 });
+        // Chrome draws an edge a shade of 255 lighter or darker from run to run (1 to 4 pixels seen); a real change is far more
+        await expect(part).toHaveScreenshot(`${name}-${device}-${look}.png`, { animations: "disabled", maxDiffPixels: 8, threshold: 0 });
       });
 };
 
@@ -284,7 +285,8 @@ test.describe("Swatch", () => {
   };
   test("has three sizes and a row's tile; it is said only when it has a name", async ({ page }) => {
     expect(await sizes(page)).toEqual([[18, 18], [30, 30], [44, 44], [40, 32], [32, 32]]);
-    await expect(page.getByRole("img")).toHaveCount(2);
+    // the part's own: `next dev` has a sign of its own on the page
+    await expect(page.getByTestId("part-Swatch").getByRole("img")).toHaveCount(2);
     await expect(page.getByRole("img", { name: "Колір невідомий" })).toBeVisible();
   });
   test.describe("touch", () => {
@@ -625,7 +627,8 @@ test.describe("Icon", () => {
   };
   test("has three sizes, and says nothing to a screen reader", async ({ page }) => {
     expect(await sizes(page)).toEqual([16, 18, 22]);
-    await expect(page.locator("svg:not([aria-hidden=true])")).toHaveCount(0);
+    // the part's own: `next dev` has a sign of its own on the page
+    await expect(page.getByTestId("part-Icon").locator("svg:not([aria-hidden=true])")).toHaveCount(0);
   });
   test.describe("touch", () => {
     test.use(TOUCH);
@@ -2013,6 +2016,11 @@ test.describe("what a material is, and what is to be got", () => {
     const part = await openPart(page, "GetRow");
     await expect(part.getByTestId("live-get").getByRole("button", { name: /замовлено|куплено/ })).toHaveCount(2);
     await expect(part.getByTestId("live-way").getByRole("button", { name: /отримано/ })).toHaveCount(1);
+    // just bought: said where the buttons were; the row keeps its colours and its amount
+    const bought = part.getByTestId("live-bought"), ink = (t: string) => bought.getByText(t, { exact: true }).evaluate((e) => getComputedStyle(e).color);
+    await expect(bought.getByRole("status")).toHaveText("Куплено");
+    await expect(bought.getByTestId("to-buy-n")).toHaveValue("2");
+    expect(await ink("DMC 321")).toBe(await part.getByTestId("live-get").getByText("DMC 321", { exact: true }).evaluate((e) => getComputedStyle(e).color));
     await expect(part.getByTestId("live-read").getByRole("button", { name: /замовлено|куплено|Ще для/ })).toHaveCount(0);
     await expect(part.getByTestId("live-all")).toContainText("бракує");
     const order = part.getByTestId("live-order-row");
