@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { editorState, localRecords, openEditor, addToKey } from "./helpers";
+import { editorState, localRecords, openEditor, addToKey, settled } from "./helpers";
 import { pullPage, signedInAccount } from "./account";
 
 // Floss, Fabrics and Stitches: the catalogues with one's own among them, and drawing a special stitch of one's own.
@@ -273,6 +273,8 @@ test("a stitch of one's own: drawn and saved from the key form, then changed on 
   await expect(editor.getByTestId("special-save")).toBeDisabled();
   const area = async () => (await editor.getByTestId("special-area").boundingBox())!;
   const click = async (x: number, y: number) => {
+    // the dialog may still be opening
+    await settled(editor);
     const r = await area();
     await page.mouse.click(r.x + 16 + (x * (r.width - 32)) / 2, r.y + 16 + (y * (r.height - 32)) / 2);
   };

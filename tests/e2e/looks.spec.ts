@@ -23,9 +23,7 @@ const dialog = async (page: Page, what: string) => {
 const railSection = async (page: Page, id: string) => {
   const rail = page.getByTestId(`rail-${id}`);
   if ((await rail.getAttribute("aria-pressed")) !== "true") await rail.click();
-  const head = page.getByTestId(`section-${id}`);
-  if ((await head.getAttribute("aria-expanded")) !== "true") await head.click();
-  await expect(head).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId(`section-${id}`)).toBeVisible();
 };
 
 // Chrome repaints only what changed, and the edge of a rounded corner then comes out a shade off from a whole paint:
@@ -201,6 +199,7 @@ const PICTURES: Record<string, (page: Page) => Promise<unknown>> = {
   },
   "replace-colour": async (page) => {
     await visit(page, "/projects/look0001");
+    await page.getByRole("tab", { name: "Materials" }).click();
     await page.getByTestId("project-floss").locator("li[data-row]").first().getByTestId("from").click();
     await page.getByRole("menuitem", { name: "Replace with another colour…" }).click();
     await expect(page.getByTestId("sub-pick").first()).toBeVisible();

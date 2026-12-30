@@ -130,7 +130,7 @@ for (const look of LOOKS) {
     if (dark) return;
     await page.keyboard.press("Escape");
     await editorState(page, `(ed) => (ed.commands.run("pattern.setMaterials", { brands: ["DMC"], onlyBrand: true, beadBrands: ["Mill Hill"], onlyBeadBrand: true, noBeads: false }), 0)`);
-    await page.locator("[data-kind='thread']").click();
+    // the sample's key has floss of two brands, its beads are of one
     await openBrands(page);
     await shot(page, "R2-one-brand");
   });
