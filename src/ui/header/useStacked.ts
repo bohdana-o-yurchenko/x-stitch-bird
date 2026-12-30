@@ -31,7 +31,7 @@ export function useStacked(bar: RefObject<HTMLElement | null>) {
       const style = getComputedStyle(el);
       const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const used = items.reduce((w, c) => w + (c.dataset.slot === "spacer" ? 0 : c.dataset.min ? Number(c.dataset.min) : c.offsetWidth), 0);
-      // in one row there are two spacers with the tools between them; a gap between each two items
+      // in one row the tools and a spacer stand between the items; a gap between each two, and one kept free (the name has it)
       const gaps = parseFloat(style.columnGap) * (items.filter((c) => c.dataset.slot !== "spacer").length + 2);
       setPlace(used + gaps + natural(tools, true) <= room ? "one" : (Number(root.dataset.room) || main.clientWidth) >= wide + 24 ? "two" : "across");
     };

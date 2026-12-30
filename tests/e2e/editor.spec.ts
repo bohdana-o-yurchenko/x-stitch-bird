@@ -1799,6 +1799,35 @@ test("opened at 1440 px, signed in: the toolbar is in the top row at once", asyn
   expect((await page.getByTestId("toolbar").boundingBox())!.y).toBeLessThan(40);
 });
 
+test("the design's name is as wide as it needs: up to the tools in one row, over the bar when they have their own; they don't move", async ({ page }) => {
+  const LONG = "Калина на рушнику: весняний орнамент із птахами", TIGHT = 132;
+  const name = page.getByLabel("Design name"), header = page.locator("header").first(), toolbar = page.getByTestId("toolbar");
+  const width = async () => (await name.boundingBox())!.width, tools = async () => (await toolbar.boundingBox())!.x;
+  const whole = () => name.evaluate((el: HTMLInputElement) => el.scrollWidth <= el.clientWidth);
+  await signedInAccount(page.context());
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.reload();
+  await expect(header).toHaveAttribute("data-place", "one");
+  await name.fill("Bird");
+  expect(await width()).toBeCloseTo(172, 0);
+  const before = await tools();
+  await name.fill(LONG);
+  expect(await width()).toBeGreaterThan(300);
+  expect(await whole()).toBe(true);
+  expect(await tools()).toBeCloseTo(before, 0);
+  // a full row: it gives way, but not past its least width
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(header).toHaveAttribute("data-place", "one");
+  expect(await width()).toBeGreaterThanOrEqual(TIGHT);
+  // the tools in a row of their own: the rest of the bar is the name's
+  await page.setViewportSize({ width: 1240, height: 900 });
+  await expect(header).not.toHaveAttribute("data-place", "one");
+  expect(await width()).toBeGreaterThan(300);
+  expect(await whole()).toBe(true);
+  await name.fill("Bird");
+  expect(await width()).toBeCloseTo(220, 0);
+});
+
 test("the page's ground shows round the cloth and under the rulers; panning and zooming leave no trail there", async ({ page }) => {
   expect(await page.locator("[data-editor]").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("radial-gradient");
   /** Of the pixels round the cloth, the rulers' strips aside, those that aren't see-through; and the ruler's own ground at its far end. */
@@ -1852,6 +1881,7 @@ for (const [locale, width] of [["uk", 1440], ["en", 1440], ["uk", 1240]] as cons
     expect(width - toggle.x - toggle.width).toBe(7);
     // under 920 the margin is too narrow for it: in the row, after the account
     await page.setViewportSize({ width: 900, height: 900 });
+    await expect(page.locator("header").first()).not.toHaveAttribute("data-place", "one");
     const [button, account] = [(await page.getByTestId("panel-toggle").boundingBox())!, (await page.locator("header").first().getByTestId("account").boundingBox())!];
     expect(button.x).toBeGreaterThanOrEqual(account.x + account.width);
     expect(900 - button.x - button.width).toBe(24);

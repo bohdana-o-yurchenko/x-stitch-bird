@@ -412,7 +412,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [S8-side-key](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-key) | ED12 · ED13 · ED14 · web · What I draw with, the key | 1656 × 1038 | 2 | E2 |
 | [S8-side-refs](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-refs) | ED15 · ED16 · web · References, checks | 1656 × 1938 | 4 | E2 |
 | [P-key-kinds](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-P-key-kinds) | ED23 · ED24 · ED28 · web · The key form, every kind | 1592 × 4502 | 4 | E3 |
-| [S8-editor-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-states) | PG16 · ED01 · ED07 · ED08 · ED13 · web · States | 2644 × 1166 | 2 | E1 |
+| [S8-editor-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-states) | PG16 · ED01 · ED07 · ED08 · ED13 · web · States | 2644 × 1295 | 2 | E1 |
 | [S8-side-material](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-material) | ED17 · ED18 · ED19 · web · Totals, fabric, grid | 1656 × 1817 | 4 | E2 |
 | [S8-side-info](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-info) | ED20 · ED21 · ED22 · web · What it uses, information, versions | 1656 × 2385 | 4 | E2 |
 | [S8-hints-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-hints-web) | ED01 · ED07 · ED12 · web · Hints, and the editor’s own keys | 1504 × 957 |  | E1 |

@@ -32,8 +32,8 @@ export function HeaderView({ bar, place, signedIn, transform, saveNow, panelTogg
             open pattern is saved first */}
         <AppBrand sign link={signedIn} title={t("app.toMain")} testId="to-home" onClick={saveNow} />
         <PatternMenu />
+        {/* takes the free space on its side, as the spacer does on the other */}
         <PatternName />
-        <div className={s.spacer} data-slot="spacer" />
         {place === "one" && (
           <>
             <div data-slot="tools">{tools}</div>
