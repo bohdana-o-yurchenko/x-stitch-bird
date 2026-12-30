@@ -15,13 +15,15 @@ export const StepperPlay = definePlay({
     typed: flag(true),
     big: flag(),
     wide: flag(),
+    centred: flag(),
+    onEmpty: flag(),
     disabled: flag(),
     error: flag(),
     width: number(220, { min: 160, max: 600, step: 20 }),
   },
-  draw: ({ value, typed, unit, ...v }, set) => (
+  draw: ({ value, typed, unit, onEmpty, ...v }, set) => (
     <div style={v.big || v.wide ? undefined : { display: "inline-grid" }}>
-      <Stepper {...v} value={value} unit={unit || undefined} onStep={(d) => set({ value: value + d })} onValue={typed ? (n) => set({ value: n }) : undefined}
+      <Stepper {...v} value={value} unit={unit || undefined} onStep={(d) => set({ value: value + d })} onValue={typed ? (n) => set({ value: n }) : undefined} onEmpty={onEmpty ? () => set({ value: 2 }) : undefined}
         labels={{ dec: "Менше", inc: "Більше" }} locale="uk" />
     </div>
   ),

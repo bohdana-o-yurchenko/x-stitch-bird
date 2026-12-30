@@ -2891,9 +2891,10 @@ Design and its reasoning: `docs/archive/backlog/totals-calculator.md`. Code: `co
   Plastic · Wood), the count, a colour swatch — so presets keep them (§15.64). Another base keeps the count when it
   offers it among its own (any count on fabric), else 14. The New dialog's left column no longer has the fabric; its
   finished size says "on N ct".
-- **Fabric & size** ▸ *Fabric*: Base, Count, **Thickness** (mm), Colour. ▸ *Size*: the **design** in cm (and inches);
-  on fabric **Margins** (cm each side, `margin`, default 5, 0–30) and **Cut** = design + 2 × margins; on a blank
-  instead "A blank of at least (w + 1) × (h + 1) holes" (no margins). A number field left empty puts back the default.
+- *Fabric*: Base, Count, **Thickness** (mm), Colour. *Grid & size*: the **design** in cm (and inches) first; on fabric a
+  group **Cut** = design + 2 × margins, with **Margins** (cm each side, `margin`, default 5, 0–30); on a blank instead
+  "A blank of at least (w + 1) × (h + 1) holes" (no margins). Thickness, margins, ease and tails are each a stepper:
+  − and + (0.1 mm, 0.5 cm, 5 %) or typed, kept on Enter or leaving; left empty, the default is back.
 - **Floss**, per key entry, one strand (`stitchPaths.ts`): every stitch worked on its own — front + back in cells ×
   one cell (25.4 / count mm) + holes × thickness: full cross 2√2 + 2 cells, 4 holes; half √2 + 1, 2; three-quarter
   1.5 (√2 + 1), 3; quarter and petite (√2 + 1) / 2, 2; a line (backstitch, each line of a special stitch) 2 × its

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LIMITS } from "@/core/calculator/fabric";
 import { BaseSwitch, CountSelect, NumberSetting, useCountLabel } from "../common/base";
+import { cx } from "../common/widgets";
 import { Button, Check, Choice, Tabs } from "../kit";
 import { Group, Section } from "./Section";
 import s from "./side.module.css";
@@ -30,13 +31,13 @@ export function FabricPanelView({ set, real, mode, choose, count, colour, clear,
             </div>
           </>
         ) : (
-          <>
-            <Choice label={t("base")} group><BaseSwitch value={set.base} onChange={setBase} /></Choice>
-            <Choice label={t("count")}><CountSelect value={count} onChange={setCount} /></Choice>
-            <NumberSetting label={t("thickness")} unit={t("mm")} value={set.thickness} step={0.1} limits={LIMITS.thickness} testId="thickness"
+          <div className={s.settings}>
+            <Choice label={t("base")} group className={s.setting}><BaseSwitch value={set.base} onChange={setBase} /></Choice>
+            <Choice label={t("count")} className={cx(s.setting, s.field)}><CountSelect value={count} onChange={setCount} /></Choice>
+            <NumberSetting className={cx(s.setting, s.field)} label={t("thickness")} unit={t("mm")} value={set.thickness} step={0.1} limits={LIMITS.thickness} testId="thickness"
               onChange={setThickness} />
-            <Choice label={t("colour")} group><div className={s.clothColour}><Check checked={clear} onChange={setClear} testId="fabric-clear">{t("clear")}</Check><input type="color" disabled={clear} aria-label={t("colour")} className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} /></div></Choice>
-          </>
+            <Choice label={t("colour")} group className={s.setting}><div className={s.clothColour}><Check checked={clear} onChange={setClear} testId="fabric-clear">{t("clear")}</Check><input type="color" disabled={clear} aria-label={t("colour")} className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} /></div></Choice>
+          </div>
         )}
       </Group>
       {picker}

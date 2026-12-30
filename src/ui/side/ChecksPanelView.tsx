@@ -22,13 +22,13 @@ export function ChecksPanelView({ o, change, anyOn, current, at, line, groups, f
         </div>
         <Check hint={t("loneHint")} onChange={(v) => change({ ...o, lone: { ...o.lone, on: v } })} checked={o.lone.on}>{t("lone")}</Check>
         {o.lone.on && (
-          <div className={s.under}>
-            <Choice label={t("loneSize")}>
+          <div className={cx(s.settings, s.under)}>
+            <Choice label={t("loneSize")} className={cx(s.setting, s.field)}>
               <Select value={o.lone.max} testId="lone-size" onChange={(v) => change({ ...o, lone: { ...o.lone, max: Number(v) as 1 | 2 } })}>
                 {[1, 2].map((n) => <option key={n} value={n}>{t("loneCount", { count: n })}</option>)}
               </Select>
             </Choice>
-            <Choice label={t("loneReach")}>
+            <Choice label={t("loneReach")} className={cx(s.setting, s.field)}>
               <Select value={o.lone.reach ?? 1} testId="lone-reach" onChange={(v) => change({ ...o, lone: { ...o.lone, reach: Number(v) as 1 | 2 | 3 } })}>
                 {[1, 2, 3].map((n) => <option key={n} value={n}>{t("loneReachN", { count: n })}</option>)}
               </Select>

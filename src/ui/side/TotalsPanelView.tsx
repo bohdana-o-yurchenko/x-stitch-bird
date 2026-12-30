@@ -35,11 +35,15 @@ export function TotalsPanelView({ totals, list, stale, set, entries, setEase, se
           <TimeSpent compact />
         </Group>
         <Group title={t("totals.toBuyTitle")}>
-          <NumberSetting label={t("totals.ease")} unit="%" value={set.ease} step={5} limits={LIMITS.ease} testId="ease" onChange={setEase} />
-          <Disclosure label={t("totals.more")}>
-            <NumberSetting label={t("totals.tails")} unit="%" value={set.tails} step={5} limits={LIMITS.tails} testId="tails" onChange={setTails} />
-            <p className={s.note}>{t("totals.tailsHint")}</p>
-          </Disclosure>
+          <div className={s.settings}>
+            <NumberSetting className={cx(s.setting, s.field)} label={t("totals.ease")} unit="%" value={set.ease} step={5} limits={LIMITS.ease} testId="ease" onChange={setEase} />
+            <Disclosure label={t("totals.more")}>
+              <div className={s.folded}>
+                <NumberSetting className={cx(s.setting, s.field)} label={t("totals.tails")} unit="%" value={set.tails} step={5} limits={LIMITS.tails} testId="tails" onChange={setTails} />
+                <p className={s.note}>{t("totals.tailsHint")}</p>
+              </div>
+            </Disclosure>
+          </div>
           <AsyncView data={list} waiting={<Waiting size="sm" height={(entries + 2) * 27} />}>{(list) => <BuyTables list={list} stale={stale} />}</AsyncView>
           <p className={s.note}>{t("totals.note")}</p>
         </Group>

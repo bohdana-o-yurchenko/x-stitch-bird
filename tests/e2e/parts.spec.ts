@@ -421,6 +421,17 @@ test.describe("Stepper", () => {
     await expect(n(part)).toHaveValue("0");
   });
 
+  test("a setting: 148 wide with its unit; an emptied one has its default back", async ({ page }) => {
+    const part = await openPart(page, "Stepper");
+    expect((await sized(one(part, "A setting")))[0]).toBe(148);
+    await n(part, "A setting").fill("8");
+    await n(part, "A setting").press("Enter");
+    await expect(n(part, "A setting")).toHaveValue("8");
+    await n(part, "A setting").fill("");
+    await n(part, "A setting").press("Enter");
+    await expect(n(part, "A setting")).toHaveValue("5");
+  });
+
   test.describe("touch", () => {
     test.use(TOUCH);
     test("is 48 high, 52 in a sheet, and − + as high", async ({ page }) => {

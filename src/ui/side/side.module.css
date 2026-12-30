@@ -163,12 +163,11 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: calc(var(--space-4) + var(--space-1));
   padding: var(--space-1) var(--space-4) var(--space-4);
 }
 .group,
 .stack,
-.under,
 .findings {
   display: flex;
   flex-direction: column;
@@ -176,10 +175,57 @@
   min-width: 0;
 }
 .stack {
-  gap: var(--space-5);
+  gap: calc(var(--space-4) + var(--space-1));
+}
+/* a group's name: a line as high as a control, 4 before what is under it */
+.groupTitle {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: calc(-1 * var(--space-1));
 }
 .group p {
   margin: 0;
+}
+/* a group's settings, a line each: the space between them is in the lines (44, a fold's 32), so they stand evenly; every
+   control in them is 32 high */
+.settings,
+.sizeButtons {
+  --control-sm: 32px;
+  --control-md: 32px;
+}
+.settings {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.groupTitle:has(+ .settings > .setting:first-child) {
+  margin-bottom: calc(-1 * var(--space-2));
+}
+.setting.setting {
+  min-height: 44px;
+}
+/* under a fold: right after its line */
+.folded {
+  margin-top: calc(-1 * var(--space-1));
+}
+.sizeButtons {
+  margin-top: var(--space-1);
+}
+/* the field, as wide as the others' */
+.field.field > :last-child {
+  flex: none;
+  width: 148px;
+}
+/* the design's size, over all */
+.lead {
+  font: var(--type-body);
+}
+.lead b {
+  font: var(--type-group);
+}
+.muted {
+  color: var(--muted);
 }
 .buttons {
   display: flex;

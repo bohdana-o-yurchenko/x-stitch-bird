@@ -1623,6 +1623,7 @@ test("Totals: each thread's stitches, metres and skeins, worked out off the main
   const metres = async () => Number((await row.locator("td").nth(2).textContent())!.replace(",", "."));
   const before = await metres();
   await page.getByTestId("ease").fill("50");
+  await page.getByTestId("ease").press("Enter");
   await expect.poll(metres).toBeCloseTo(before * 1.5 / 1.1, 0);
   await page.getByTestId("rail-fabric").click();
   await page.getByTestId("base").locator("[data-base='wood']").click();
@@ -1714,6 +1715,61 @@ test("Fabric: either a generic base or a real fabric from the catalogue — neve
   await page.getByTestId("rail-grid").click();
   await expect(page.getByTestId("fabric-sizes")).toBeVisible();
   await expect(page.locator("[data-section=grid]").getByRole("button", { name: "Resize…" })).toBeVisible();
+});
+
+for (const [locale, name, less, more, cutBy] of [["en", "Margins, cm each side", "Decrease", "Increase", "."], ["uk", "Поля, см з кожного боку", "Зменшити", "Збільшити", ","]] as const)
+  test(`Grid & size: the margins are seen, stepped and typed, and what to cut follows; emptied, the default is back (${locale}, SPEC §15.67)`, async ({ page }) => {
+    await openEditor(page, locale);
+    await page.getByTestId("rail-grid").click();
+    const margin = page.getByTestId("margin"), stepper = page.getByRole("group", { name }), cut = page.getByTestId("fabric-cut").locator("p b").first();
+    const width = async () => Number((await cut.textContent())!.replace(",", "."));
+    const kept = () => editorState<number | null>(page, "(ed) => ed.doc.margin ?? null");
+    await expect(margin).toHaveValue("5");
+    // the number has its room, and nothing leaves the frame
+    expect((await margin.boundingBox())!.width).toBeGreaterThan(30);
+    expect(await stepper.evaluate((el) => [...el.children].every((c) => c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 0.5 && c.scrollWidth <= c.clientWidth + 1))).toBe(true);
+    const design = (await width()) - 10;
+    await stepper.getByRole("button", { name: more }).click();
+    await expect(margin).toHaveValue(`5${cutBy}5`);
+    await expect.poll(width).toBeCloseTo(design + 11, 1);
+    await stepper.getByRole("button", { name: less }).click();
+    await expect(margin).toHaveValue("5");
+    await margin.fill("8");
+    await margin.press("Enter");
+    await expect.poll(width).toBeCloseTo(design + 16, 1);
+    expect(await kept()).toBe(8);
+    await margin.fill("");
+    await margin.press("Enter");
+    await expect(margin).toHaveValue("5");
+    expect(await kept()).toBeNull();
+    await expect.poll(width).toBeCloseTo(design + 10, 1);
+  });
+
+test("the side panel's settings stand evenly, a line 44 high each, the fold's 32; groups are 20 apart", async ({ page }) => {
+  await openEditor(page);
+  /** The lines of a section: where each starts after the one before it, and how high it is. */
+  const lines = (id: string, names: string[]) => page.locator(`[data-section=${id}]`).evaluate((el, names) => {
+    const at = names.map((name) => {
+      const word = [...el.querySelectorAll("label, [role=group], button, div")].filter((x) => x.firstElementChild?.textContent === name && x.getBoundingClientRect().height > 30).pop();
+      return word!.getBoundingClientRect();
+    });
+    return at.map((r, i) => [i ? Math.round(r.top - at[i - 1]!.bottom) : 0, Math.round(r.height)]);
+  }, names);
+  // the section before it leaves as a still picture: only the open one is measured
+  const open = async (id: string) => {
+    await page.getByTestId(`rail-${id}`).click();
+    await expect(page.locator("[data-section]")).toHaveCount(1);
+    await expect(page.locator(`[data-section=${id}]`)).toBeVisible();
+  };
+  await open("fabric");
+  expect(await lines("fabric", ["Base", "Count", "Thickness", "Colour"])).toEqual([[0, 44], [0, 44], [0, 44], [0, 44]]);
+  await open("totals");
+  await page.locator("[data-section=totals]").getByRole("button", { name: "More settings" }).click();
+  await expect.poll(() => lines("totals", ["Ease", "More settings", "Tails"])).toEqual([[0, 44], [0, 32], [0, 44]]);
+  await open("grid");
+  expect(await lines("grid", ["First column", "First row", "Label every"])).toEqual([[0, 44], [0, 44], [0, 44]]);
+  const gaps = await page.locator("[data-section=grid]").evaluate((el) => [...el.children].slice(1).map((c, i) => Math.round(c.getBoundingClientRect().top - el.children[i]!.getBoundingClientRect().bottom)));
+  expect(gaps).toEqual([20, 20, 20]);
 });
 
 test("typing past a text's limit stops at it: a name 50, instructions 2000 (B68 §12)", async ({ page }) => {
