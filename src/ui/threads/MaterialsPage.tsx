@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { listColumns } from "../common/ListPage";
-import { cx, Modal } from "../common/widgets";
+import { cx } from "../common/widgets";
 import { PanelPart, SidePanel } from "../common/SidePanel";
-import { Button } from "../kit";
 import s from "./materialsPage.module.css";
 
 /** The places of a list's tools under its head, for the pages of other folders. */
@@ -33,16 +32,5 @@ export function MaterialsPage({ filters, label, panel, children, testId }: {
         {panel}
       </main>
     </div>
-  );
-}
-
-/** Under 920 px the left panel is behind this button of the list's, which says what is chosen in it (`chosen`). */
-export function FiltersButton({ label, chosen, children }: { label: string; chosen: string | null; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button className={s.filtersButton} icon="filter" aria-label={chosen ? `${label}: ${chosen}` : label} testId="materials-filters" onClick={() => setOpen(true)}>{chosen ?? label}</Button>
-      {open && <Modal sheet narrow icon="filter" title={label} onClose={() => setOpen(false)}>{children}</Modal>}
-    </>
   );
 }

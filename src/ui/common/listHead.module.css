@@ -55,6 +55,7 @@
 .order {
   flex: none;
   width: 180px;
+  margin-left: auto;
 }
 @media (max-width: 940px) {
   .head {
@@ -88,7 +89,6 @@
 .under {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
 }
 /* touch, under the page's name */

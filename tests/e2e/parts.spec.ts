@@ -2062,32 +2062,13 @@ test.describe("GroupNav", () => {
     expect(chosen).toBe("0");
   });
 
-  test("a long list of designers scrolls by itself and keeps the chosen one in view; a long name is cut, whole in its hint", async ({ page }) => {
-    await page.setViewportSize({ width: 1500, height: 900 });
-    const part = await openPart(page, "GroupNav"), many = part.getByTestId("live-designers"), names = many.getByRole("button");
-    expect((await sized(names.first()))[1]).toBe(40);
-    const long = names.filter({ hasText: "Heaven and Earth" });
-    await expect(long).toHaveAttribute("title", /Heaven and Earth Designs/);
-    expect(await long.locator("span").first().evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await part.getByTestId("live-last").click();
-    await expect(many.locator("[aria-current]")).toHaveText(/Чарівна Мить/);
-    expect(await names.last().evaluate((e) => { const b = e.getBoundingClientRect(), p = e.closest("aside")!.getBoundingClientRect(); return b.bottom <= p.bottom && b.top >= p.top; })).toBe(true);
-    // in a narrower window, a strip: still in view
-    await page.setViewportSize({ width: 800, height: 900 });
-    await expect(page.getByTestId("live-designers").locator("[aria-current]")).toContainText("Чарівна Мить");
-    await expect.poll(() => page.getByTestId("live-designers").evaluate((nav) => { const a = nav.querySelector("[aria-current]")!.getBoundingClientRect(), b = nav.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right; })).toBe(true);
-  });
-
-  test("under 920 a strip: the statuses four in a row, 44 high, without their lines; the designers in one row that scrolls", async ({ page }) => {
+  test("under 920 a strip: the statuses four in a row, 44 high, without their lines", async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 900 });
     const part = await openPart(page, "GroupNav"), names = part.getByTestId("live-statuses").getByRole("button");
     const boxes = await names.evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; }));
     expect(new Set(boxes.map((b) => b[1]))).toEqual(new Set([44]));
     expect(boxes.filter((b) => b[0] === boxes[0]![0])).toHaveLength(4);
     await expect(names.first().getByText("першими отримують матеріали")).toBeHidden();
-    const row = await part.getByTestId("live-designers").evaluate((e) => [new Set([...e.querySelectorAll("button")].map((b) => b.getBoundingClientRect().top)).size, e.scrollWidth > e.clientWidth]);
-    expect(row).toEqual([1, true]);
   });
 });
 

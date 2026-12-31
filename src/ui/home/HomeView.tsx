@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 import type { DesignSort } from "@/core/pattern/designList";
 import type { PatternSummary } from "@/editor/types";
 import { Async } from "../common/Async";
+import { FiltersButton } from "../common/FiltersButton";
 import { ListHead, listOrderClass, listSearchClass, ViewSwitch } from "../common/ListHead";
-import { ListNav } from "../common/ListNav";
 import { ListPage } from "../common/ListPage";
 import { PanelPart, PanelTitle } from "../common/SidePanel";
 import { Tiles } from "../common/Tiles";
 import { frame } from "../common/pageFrame";
 import { Group } from "../common/Group";
-import { Button, Notice, Placeholder, Select, Waiting } from "../kit";
+import { Button, Notice, Placeholder, Select, Tree, Waiting } from "../kit";
 import { SearchField } from "../common/SearchField";
 import type { HomePageVM } from "./useHomePage";
 import s from "./home.module.css";
@@ -27,7 +27,7 @@ type Props = HomePageVM & {
   row: (p: PatternSummary) => ReactNode;
 };
 
-export function HomeView({ open, setOpen, pick, ready, groups, designers, items, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, topCard, emptyActions, newMenu, card, row }: Props) {
+export function HomeView({ open, setOpen, clear, ready, groups, designer, designers, items, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, topCard, emptyActions, newMenu, card, row }: Props) {
   const t = useTranslations("home");
   const tAll = useTranslations();
   if (ready && (nothing || !items))
@@ -42,13 +42,14 @@ export function HomeView({ open, setOpen, pick, ready, groups, designers, items,
     );
 
   const some = (list: PatternSummary[]) => (view === "list" ? <div>{list.map(row)}</div> : <div className={s.tiles}><Tiles>{list.map(card)}</Tiles></div>);
+  const tree = <Tree label={t("designers")} nodes={designers} testId="designer-nav" />;
   return (
-    <ListPage navLabel={t("designers")} asideLabel={t("lastOnes")} asideHeight={176}
-      nav={<ListNav label={t("designers")} testId="designer-nav" list={ready && groups?.length ? groups.map((g) => g.key).join("\n") : null} onPick={pick}
-        names={ready ? designers.map((g) => ({ key: g.key, title: g.title, count: g.items.length })) : []} />}
+    <ListPage filters navLabel={t("designers")} asideLabel={t("lastOnes")} asideHeight={176}
+      nav={<PanelPart>{tree}</PanelPart>}
       head={
         // as Projects' head (SPEC §15.83)
-        <ListHead page title={t("all")} help="patterns#my-patterns" count={ready ? shown.length : null} under={<>
+        <ListHead page title={designer ?? t("all")} help="patterns#my-patterns" count={ready ? shown.length : null} under={<>
+          <FiltersButton label={t("designers")} chosen={designer ?? t("allDesigners")}>{tree}</FiltersButton>
           <SearchField label={tAll("common.searchFor.designs")} className={listSearchClass} value={query} onChange={(v) => setQuery(v)} disabled={!ready} testId="home-search" />
           <Select className={listOrderClass} label={t("sort")} value={sort} onChange={(v) => setSort(v as DesignSort)} disabled={!ready} testId="home-sort">
             <option value="designer">{t("sortDesigner")}</option>
@@ -67,7 +68,7 @@ export function HomeView({ open, setOpen, pick, ready, groups, designers, items,
         </PanelPart>
       )) : <PanelPart><PanelTitle icon="edit">{t("lastOnes")}</PanelTitle></PanelPart>}>
       {!ready ? <div aria-busy="true"><Waiting /></div> : !shown.length ? (
-        <Placeholder art="noMatch" testId="home-none" title={t("noMatch")} hint={t("noMatchHint")}><Button onClick={() => setQuery("")}>{t("clearFilters")}</Button></Placeholder>
+        <Placeholder art="noMatch" testId="home-none" title={t("noMatch")} hint={query.trim() ? t("noMatchHint") : undefined}><Button onClick={clear}>{t("clearFilters")}</Button></Placeholder>
       ) : (
         <div className={s.groups}>
           {/* this browser's ones, to move: with the list, not pushing it down after */}

@@ -20,7 +20,7 @@ type Groups = ReturnType<typeof useProjectGroups>;
 type ItemProps = Omit<ReturnType<Groups["itemProps"]>, "drag"> & { drag: ItemDrag };
 
 /** Every project in groups, as cards or rows. */
-export function ProjectGroupsSection({ lib, q, list, plans, patternOf, patterns, view, by, canEdit, onNotice }: {
+export function ProjectGroupsSection({ lib, q, list, plans, patternOf, patterns, view, by, only, canEdit, onNotice }: {
   lib: Library;
   /** The groups, and what is dragged between them (useProjectGroups; the statuses at the left take from it too). */
   q: Groups;
@@ -30,6 +30,7 @@ export function ProjectGroupsSection({ lib, q, list, plans, patternOf, patterns,
   patterns: PatternSummary[] | null;
   view: View;
   by: ItemProps["by"];
+  only: boolean;
   canEdit: boolean;
   onNotice: (t: string) => void;
 }) {
@@ -41,7 +42,7 @@ export function ProjectGroupsSection({ lib, q, list, plans, patternOf, patterns,
     const props = { ...base, drag, lib, p, plan: plans.get(p.id), pattern: patternOf(p), patterns, canEdit, onNotice };
     return view === "list" ? <ProjectLineSection key={p.id} {...props} /> : <ProjectCardSection key={p.id} {...props} />;
   };
-  return <ProjectGroupsView q={q} view={view} by={by} item={item}
+  return <ProjectGroupsView q={q} view={view} by={by} only={only} item={item}
     dialogs={done && <Celebrating lib={lib} p={done} plan={q.celebrating!.plan} pattern={patternOf(done)} onClose={q.closeCelebration} />} />;
 }
 

@@ -3034,7 +3034,7 @@ stitching role's (§15.68, §15.79).
 Designs: `docs/archive/backlog/fabrics-stash-projects.md` (D), `docs/archive/backlog/projects-redesign.md`. Code: `core/projects`,
 `editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
 stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
-- **Projects page** (`/projects`): the statuses at the left, every project in the middle, the ones in focus at the right (§15.77,
+- **Projects page** (`/projects`): the statuses at the left (in another order, what narrows the list), every project in the middle, the ones in focus at the right (§15.77,
   the layout §15.83; since 2026-12-30). Each project as My designs' card or row. Empty: a title, a line, *+ Project*, no panels.
 - **Its picture**: its pattern's preview; a project without a pattern, its own photo (the kit's — fills the box).
 - **⋯** (card, row, its page): *Rename…*, *Kit…*, without a pattern *Add / Change the photo…*, *Make the pattern
@@ -3189,10 +3189,14 @@ Design: `docs/archive/backlog/projects-v3.md`.
   none being stitched: a line says what will stand there.
 - **Projects list** (since 2026-12-30): *Групувати: за статусом | за готовністю | за виробником*, as *Список | Галерея*; groups fold (finished
   folded, until opened — kept in this browser, `closedGroups`); a group with nothing in it isn't drawn.
-  - **The statuses at the left**: all seven with their hints and how many of all the projects each has (a search doesn't change that). A press
-    opens the group, brings it to the top of the list and tints the name at once; from another order it first goes back to *За статусом*; a status
-    with nothing in the list: nothing happens. The one being read is tinted as the list scrolls; none in another order, with nothing found, while loading.
-  - **Dragging**: onto a status at the left in every order, or, by status, onto the rows of its group: the project takes that status at the end
+  - **By status, the statuses at the left**: all seven with their hints and how many of all the projects each has (a search doesn't change that). A press
+    opens the group, brings it to the top of the list and tints the name at once; a status
+    with nothing in the list: nothing happens. The one being read is tinted as the list scrolls; none with nothing found, while loading.
+  - **By manufacturer or readiness, filters at the left** (since 2026-12-31), as on Floss: the statuses as switches, one at a time, under them the tree of that
+    order, *Усі виробники* / *Усі проєкти* first. One pressed: only its projects, without a group's name, which is the page's title. A status and a manufacturer
+    work together, each counted within the other (a search doesn't change that); a 0 stays in its place. Another order keeps the status and drops the other; back to *За статусом*
+    nothing is narrowed and the list goes to that status. A long tree scrolls by itself, the statuses stay. *Скинути фільтри* clears the search and both. Not kept after the page is left.
+  - **Dragging**, only by status: onto a status at the left, or onto the rows of its group: the project takes that status at the end
     of its group, with Undo (onto *Завершено*: finished, then the congratulations). Between two rows of its own group, above one or under it: its
     place in the queue (⋯ *Вище / Нижче в черзі* do the same). Nothing moves meanwhile: the others' groups pale, only the name it would go to is tinted.
     Held at the list's upper or lower edge, the list scrolls (`useEdgeScroll`; by our own hand, as Safari scrolls only the page).
@@ -3313,16 +3317,16 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - English: *Зібрано* is **Kitted**.
 
 ### 15.83 My designs and Projects, one layout (2026-12-02)
-- **The page** (`ListPage`, since 2026-12-30), as Floss: the names of the groups at the left (`GroupNav`: statuses, designers), the list under its
+- **The page** (`ListPage`, since 2026-12-30), as Floss: at the left the statuses (`GroupNav`) or what narrows the list (`Tree`: designers, manufacturers, readiness), the list under its
   head, three cards at the right. The list alone scrolls. Under 1240 px the three lie in a row over the list, their place kept while it loads;
-  under 920 the names are a strip that stays at the top (statuses four in a row; designers in one row that scrolls) and the whole page scrolls.
+  under 920 the statuses are a strip that stays at the top, four in a row, a tree is behind a filter button by the search, and the whole page scrolls.
   Loading: the head, the names and the panels are in their places, the counts come with the list. Empty, or it can't be read: only that is said.
 - **The three** (`TopCard`): a picture of 76, the name (two lines at most, all of it in the hint), what's said of it; under them its
   button and ⋯; a short line between two; all of it opens it. The first one's button is filled. My designs, *Останні*: the three last worked on —
   the one open in the editor first, then the latest changed (size, when changed; *Продовжити*, ⋯). Projects, *У фокусі*:
   §15.77. The list holds them too, and a search doesn't touch them.
-- **The designers** (My designs): with how many designs each has — of what is found when something is searched, all of them when nothing is. A press as on
-  Projects; *Без дизайнера* last. A name too long is cut, whole in its hint. The page opens *За дизайнером*; an order chosen before is kept.
+- **The designers** (My designs; since 2026-12-31 the tree of Floss): *Усі дизайнери* first, *Без дизайнера* last, with how many designs each has. A press shows only
+  theirs, the name is the page's title; the order never changes the panel or what is chosen. A search changes the numbers, not the names. The page opens *За дизайнером*; an order chosen before is kept.
 - **Notices**: one look — a card-like row with its action on the right.
 - **The list's head**, the same on both: the title, **how many** and "?" · *Галерея | Список* · *+ New*; under them **search** (a design's name and
   designer; a project's name, manufacturer and pattern's name — groups with nothing found go) and the order at the right

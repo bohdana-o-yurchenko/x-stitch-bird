@@ -17,8 +17,8 @@ export function useProjectFacts(p: Project, plan: ProjectPlan | undefined) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const g = useProgressOf(p);
-  // nothing logged yet, and how many there are is known: 0 % (not while the days still come, nor of a finished one)
-  const share = g.share ?? (g.loaded && g.total && p.status !== "done" ? 0 : null);
+  // nothing logged yet, and how many there are is known: 0 % (not while the days still come); a finished one has no bar
+  const share = g.share ?? (g.loaded && g.total ? 0 : null);
   const at = useDaysLeft(p)?.at;
   const lacks = lacksOf(plan), wish = p.status === "wish", known = isOpen(p.status) && !!plan && !!p.needs;
   const coming = known && !wish ? readiness(plan).coming : 0;
@@ -28,7 +28,7 @@ export function useProjectFacts(p: Project, plan: ProjectPlan | undefined) {
     enough: known && (wish || !lacks) ? t(lacks ? "wouldLackN" : wish ? "wouldHave" : "allThere", { n: lacks }) : null,
     coming: coming ? t("comingShort", { n: coming }) : null,
     days,
-    share: wish ? null : share,
+    share: wish || p.status === "done" ? null : share,
     finished: p.status === "done" && p.finished ? formatDate(p.finished, "dayLong", locale) : null,
   };
 }

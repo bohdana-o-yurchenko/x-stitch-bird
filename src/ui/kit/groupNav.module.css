@@ -5,15 +5,14 @@
   gap: 2px;
   box-sizing: border-box;
   padding: 12px 10px 16px 8px;
-}
-.signs {
   height: 100%;
   container-type: size;
 }
 .name {
-  flex: 0 0 40px;
+  flex: 0 1 72px;
+  min-height: 44px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-content: center;
   column-gap: 8px;
   box-sizing: border-box;
@@ -27,11 +26,6 @@
   text-align: left;
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
-}
-.signs .name {
-  flex: 0 1 72px;
-  min-height: 44px;
-  grid-template-columns: 20px minmax(0, 1fr);
 }
 .name::after {
   background: var(--sel);
@@ -110,15 +104,13 @@
 /* a strip over the page */
 @media (max-width: 919px) {
   .nav {
-    padding: 8px 12px;
-  }
-  .signs {
     display: grid;
+    padding: 8px 12px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     height: auto;
     container-type: normal;
   }
-  .signs .name {
+  .name {
     height: 44px;
   }
   .name > b {
@@ -128,18 +120,5 @@
   }
   .hint {
     display: none;
-  }
-  .plain {
-    flex-direction: row;
-    /* its place is there before the names */
-    min-height: 60px;
-    overflow-x: auto;
-  }
-  .plain .name {
-    flex: none;
-    width: auto;
-    max-width: 260px;
-    height: 44px;
-    padding: 0 12px;
   }
 }

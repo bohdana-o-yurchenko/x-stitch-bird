@@ -6,7 +6,7 @@ import { BUILT_IN_THREAD_BRANDS } from "@/core/pattern/brands";
 import { MoreMenu, type MenuItem } from "../kit";
 import { StashFileSection } from "../stash/StashFileSection";
 import { InventoryHeadView } from "./InventoryHeadView";
-import { FiltersButton } from "./MaterialsPage";
+import { FiltersButton } from "../common/FiltersButton";
 import type { InventoryList } from "./useInventoryList";
 import type { InventoryEdits } from "./useOwnColourEdits";
 

@@ -15,7 +15,7 @@ export interface GroupName {
   count?: number;
   /** A line under it: what the group means. */
   hint?: string;
-  sign?: ReactNode;
+  sign: ReactNode;
   /** Something is dragged onto it · what is dragged is of this group: not a new place. */
   over?: boolean;
   own?: boolean;
@@ -28,9 +28,8 @@ const ROOM = 12;
 
 /**
  * The names of a list's groups, in the panel at its left (a slim `SidePanel strip`): a press leads to the group, the one
- * being read is tinted (`current`), what is dragged in the list is dropped on a name. They never move. With signs a name has
- * a line under it and is 72 high, down to 44 in a low window; without (designers) it is 40, and a long list scrolls by itself.
- * Under 920 px a strip: four in a row, or, without signs, one row that scrolls.
+ * being read is tinted (`current`), what is dragged in the list is dropped on a name. They never move. A name has a line under
+ * it and is 72 high, down to 44 in a low window. Under 920 px a strip, four in a row. What narrows the list instead: `Tree`.
  */
 export function GroupNav({ names, current, dragging, label, onPick, testId }: { names: readonly GroupName[]; current: string | null; dragging?: boolean; label: string; onPick: (key: string) => void; testId?: string }) {
   const nav = useRef<HTMLElement>(null);
@@ -51,12 +50,11 @@ export function GroupNav({ names, current, dragging, label, onPick, testId }: { 
     sizes.observe(root);
     return () => sizes.disconnect();
   }, [current]);
-  const signs = names.some((n) => n.sign);
   return (
-    <nav ref={nav} className={cx(s.nav, motion.glide, signs ? s.signs : s.plain, dragging && s.dragging)} aria-label={label} data-group-nav data-testid={testId} onKeyDown={keys}>
+    <nav ref={nav} className={cx(s.nav, motion.glide, dragging && s.dragging)} aria-label={label} data-group-nav data-testid={testId} onKeyDown={keys}>
       {names.map((n) => (
-        <button key={n.key} type="button" className={cx(s.name, motion.tint, n.over && s.over, n.own && s.own)} aria-current={n.key === current || undefined} title={signs ? undefined : n.title} data-key={n.key} onClick={() => onPick(n.key)} {...n.drop}>
-          {n.sign && <span className={s.sign}>{n.sign}</span>}
+        <button key={n.key} type="button" className={cx(s.name, motion.tint, n.over && s.over, n.own && s.own)} aria-current={n.key === current || undefined} data-key={n.key} onClick={() => onPick(n.key)} {...n.drop}>
+          <span className={s.sign}>{n.sign}</span>
           <b><span>{n.title}</span>{n.count !== undefined && <small><Roll text={n.count} /></small>}</b>
           {n.hint && <span className={s.hint}>{n.hint}</span>}
         </button>

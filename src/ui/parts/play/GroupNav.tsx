@@ -11,12 +11,12 @@ const statuses = (init: Status | "none") => choice<Status | "none">({ none: 1, .
 export const GroupNavPlay = definePlay({
   height: 620,
   contain: true,
-  knobs: { current: statuses("active"), dragging: flag(), over: statuses("none"), own: statuses("none"), signs: flag(true), hints: flag(true), counts: flag(true), height: number(580, { min: 200, max: 580, step: 20 }) },
-  draw: ({ current, dragging, over, own, signs, hints, counts, height }, set) => (
+  knobs: { current: statuses("active"), dragging: flag(), over: statuses("none"), own: statuses("none"), hints: flag(true), counts: flag(true), height: number(580, { min: 200, max: 580, step: 20 }) },
+  draw: ({ current, dragging, over, own, hints, counts, height }, set) => (
     <div style={{ height, display: "flex" }}>
       <SidePanel label="Статуси" size="slim" strip>
         <GroupNav label="Статуси" current={some(current) ?? null} dragging={dragging} onPick={(key) => set({ current: key as Status })}
-          names={STATUS_NAMES.map((n) => ({ ...n, sign: signs ? n.sign : undefined, hint: hints ? n.hint : undefined, count: counts ? n.count : undefined, over: n.key === over, own: n.key === own }))} />
+          names={STATUS_NAMES.map((n) => ({ ...n, hint: hints ? n.hint : undefined, count: counts ? n.count : undefined, over: n.key === over, own: n.key === own }))} />
       </SidePanel>
     </div>
   ),

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { StashFileSection } from "../stash/StashFileSection";
-import { FiltersButton } from "../threads/MaterialsPage";
+import { FiltersButton } from "../common/FiltersButton";
 import { FabricHeadView } from "./FabricHeadView";
 import type { FabricList } from "./useFabricList";
 import type { FabricEdits } from "./useOwnFabricEdits";

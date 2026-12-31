@@ -8,7 +8,7 @@ import { useHomePage } from "./useHomePage";
 
 /**
  * The main page (SPEC §15.26, §15.37), signed in only (§15.39): the logo leads here from the editor. The designers at the left,
- * the way to theirs; every pattern of the account (and of this browser), as a gallery or a list, with New ▾, search and sorting; at
+ * one of them alone when pressed; every pattern of the account (and of this browser), as a gallery or a list, with New ▾, search and sorting; at
  * the right the three last worked on — Continue, with the same actions as every pattern.
  */
 export default function HomeApp() {

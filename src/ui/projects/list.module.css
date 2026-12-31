@@ -85,3 +85,21 @@
   width: 360px;
 }
 /* no project is being stitched: what will stand there */
+
+/* the left panel by manufacturer or readiness: the statuses stay, the tree under them scrolls; in a very low window both do */
+.filters {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.filters > .statuses.statuses {
+  flex: none;
+  padding-bottom: 14px;
+}
+.filters > .tree {
+  flex: 1 0 0;
+  min-height: 160px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

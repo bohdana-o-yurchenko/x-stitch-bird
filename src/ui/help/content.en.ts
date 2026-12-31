@@ -1056,7 +1056,7 @@ export const HELP_EN: HelpTexts = {
               q: "Where are all my designs?",
               a: [
                 "Click the logo, or **My designs** in the account menu (top right). On top, the three last worked on; under them, all of them.",
-                "Gallery or list; the list shows size, stitches, time and space for each. Search by name or designer; the designers are at the left: press one to go to theirs.",
+                "Gallery or list; the list shows size, stitches, time and space for each. Search by name or designer; the designers are at the left: press one to see only theirs.",
               ],
             },
             {
@@ -1260,7 +1260,7 @@ export const HELP_EN: HelpTexts = {
               q: "Who gets my stash first?",
               a: [
                 "The queue: projects being stitched first, then paused, planned, kitted and kitting — and within each, as you arrange them. **№ 2 in the queue** says where one is.",
-                "Drag a project (or ⋯ ▸ **Higher in the queue**) to move it; drop it on a status at the left, or into another group, to change its status, with Undo.",
+                "Drag a project (or ⋯ ▸ **Higher in the queue**) to move it; drop it on a status at the left, or into another group, to change its status, with Undo. This works while the projects are grouped by status.",
                 "What you order from one project’s list is pinned to it: nobody earlier in the queue takes it. **Unpin — let the queue decide** gives it back.",
                 "What you’ve ordered counts as coming: it’s on its way.",
               ],

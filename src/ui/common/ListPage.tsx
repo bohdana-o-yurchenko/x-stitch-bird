@@ -10,13 +10,15 @@ import s from "./listPage.module.css";
 export const listColumns = { page: cx(frame.page, s.page), main: s.main, list: s.list };
 
 /**
- * The page of a list (redesign S1-projects-web, P-designs-laptop): the names of its groups at the left (`nav`, a `GroupNav`),
+ * The page of a list (redesign S1-projects-web, P-designs-laptop): at the left (`nav`) the names of its groups (a `GroupNav`) or what narrows it,
  * the list under its `head`, a few things of it at the right (`aside`, `PanelPart`s). The list alone scrolls. Under 1240 px
  * what is at the right lies in a row over the list; under 920 px the names are a strip that stays at the top, and the whole
- * page scrolls. `note`: a line under the head, true for all of the list.
+ * page scrolls; `filters`: what is at the left isn't there then, but behind a `FiltersButton` in the head. `note`: a line under the head, true for all of the list.
  */
-export function ListPage({ nav, navLabel, aside, asideLabel, asideTestId, asideHeight, head, note, children, testId }: {
+export function ListPage({ nav, filters, navLabel, aside, asideLabel, asideTestId, asideHeight, head, note, children, testId }: {
   nav: ReactNode;
+  /** `nav` is filters (`PanelPart`s), not the names of the groups. */
+  filters?: boolean;
   /** The panels' names for screen readers. */
   navLabel: string;
   aside: ReactNode;
@@ -32,7 +34,7 @@ export function ListPage({ nav, navLabel, aside, asideLabel, asideTestId, asideH
   return (
     <div className={cx(frame.page, s.own)}>
       <main className={cx(s.main, s.three)} style={{ "--aside": `${asideHeight}px` } as CSSProperties} data-testid={testId}>
-        <SidePanel side="left" size="slim" strip label={navLabel} className={s.names}>{nav}</SidePanel>
+        <SidePanel side="left" size="slim" strip={!filters} label={navLabel} className={cx(s.names, filters && s.filters)}>{nav}</SidePanel>
         <section className={cx(s.list, s.middle)}>
           {head}
           {note}

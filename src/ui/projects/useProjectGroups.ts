@@ -8,7 +8,7 @@ import type { StashItem } from "@/core/stash/stash";
 import { changeStatus, moveProject, nudge } from "@/editor/queue";
 import type { IconName } from "../kit";
 import { useChange, useFlash } from "./changes";
-import { readiness, type GroupBy } from "@/core/projects/queueGroups";
+import { byMaker, readiness, type GroupBy } from "@/core/projects/queueGroups";
 import { useClosedGroups } from "../hooks/useClosedGroups";
 import { useEdgeScroll } from "../hooks/useEdgeScroll";
 import { useFinish } from "./useFinish";
@@ -21,8 +21,8 @@ type ProjectGroup = { key: string; title: string; status?: Status; icon?: IconNa
 
 /**
  * Every project in groups, without its layout (SPEC §15.73, §15.77): by status in the queue's order; by manufacturer; by
- * readiness (B55). `names`: the seven statuses at the left, with how many of `all` each has. A project is dragged onto one of
- * them in any order; by status also onto the rows of its group, or between those of its own (its place in the queue, moved in
+ * readiness (B55). `names`: the seven statuses at the left, with how many of `all` each has. By status a project is dragged onto one of
+ * them, onto the rows of its group, or between those of its own (its place in the queue, moved in
  * its ⋯ too). Said with Undo; onto Finished: it is finished at once, then the congratulations.
  * Every group folds by its heading and is left that way (L5); while `searching`, all are open. `tiles`: they stand in a row, not
  * one under another.
@@ -111,7 +111,7 @@ export function useProjectGroups({ all, list, plans, stash, by, tiles, canEdit, 
 
   const groups: ProjectGroup[] = (byStatus ? QUEUE_ORDER.map((st) => ({ key: st, title: t(`status_${st}`), status: st, items: list.filter((p) => p.status === st) }))
     : by === "readiness" ? readiness(list, plans).map((g) => ({ ...g, title: t(`ready_${g.key}`), icon: READY_ICON[g.key] }))
-    : [...new Set(list.map((p) => p.maker?.trim() ?? ""))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((m) => ({ key: `m:${m}`, title: m || t("noMaker"), items: list.filter((p) => (p.maker?.trim() ?? "") === m) })))
+    : byMaker(list).map((g) => ({ ...g, title: g.maker || t("noMaker") })))
     // a status with no projects has only its name at the left
     .filter((g) => g.items.length);
   const setOpen = (key: string, open: boolean) => {
@@ -131,15 +131,16 @@ export function useProjectGroups({ all, list, plans, stash, by, tiles, canEdit, 
     open: (key: string) => (searching ? !folded.has(key) : !closed.isClosed(key)),
     closeCelebration: () => setCelebrating(null),
     /** Its rows pale while something is dragged, unless it would go there. */
-    pale: (g: ProjectGroup) => !!dragging && !(byStatus && (g.status === dragging.status || g.status === target)),
-    groupDrop: (g: ProjectGroup) => (byStatus ? drop(g.status) : undefined),
+    pale: (g: ProjectGroup) => !!dragging && g.status !== dragging.status && g.status !== target,
+    groupDrop: (g: ProjectGroup) => drop(g.status),
     /** What an item of the list needs: whether it flashes, what's dragged over it, and how it's dragged and nudged. */
     itemProps: (p: Project, i: number, items: Project[]) => ({
       by, flash: flash.has(p.id), over: over?.id === p.id ? (over.after ? "after" as const : "before" as const) : undefined, inHand: dragging?.id === p.id,
       queued: canEdit && byStatus && p.status !== "done",
       first: i === 0, last: i === items.length - 1,
       onNudge: (d: -1 | 1) => void run(() => nudge(p.id, d)),
-      drag: canEdit && p.status !== "done" ? {
+      // in another order there is nowhere to drop it
+      drag: canEdit && byStatus && p.status !== "done" ? {
         draggable: true,
         onDragStart: (e: DragEvent) => {
           e.dataTransfer.effectAllowed = "move";
@@ -148,7 +149,7 @@ export function useProjectGroups({ all, list, plans, stash, by, tiles, canEdit, 
           setTimeout(() => setDragging(p), 0);
         },
         onDragEnd: stop,
-        onDragOver: byStatus ? overItem(i, items) : undefined,
+        onDragOver: overItem(i, items),
       } : {},
     }),
   };

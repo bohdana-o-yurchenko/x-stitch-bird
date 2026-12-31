@@ -1,8 +1,4 @@
 /* the materials' pages (MaterialsPage.tsx): places only */
-.filtersButton.filtersButton {
-  display: none;
-}
-
 /* over the list, the panel of what is chosen reaches the window's side (this page has no margin of its own around it) */
 @media (max-width: 1239px) {
   .main > aside:last-child {
@@ -12,10 +8,6 @@
 @media (max-width: 919px) {
   .main > .filters {
     display: none;
-  }
-  .filtersButton.filtersButton {
-    display: inline-flex;
-    max-width: 45%;
   }
 }
 

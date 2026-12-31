@@ -38,35 +38,12 @@ also need to do a proper navigation after log in. and display the change log on 
 perform the libs check. mention all the libs in the notice 
 audit the security with some free tool 
 
-is canvas bg always of the same color? i think it shall change according to the theme as well (as well as the hover styles, and indicators as wll. all aligned with the theme )
-
-
-
-create a variation of the landing and icons with a blue tit. stock is ok, but tits better 
-perform one more check if the ui looks like an ai slop 
-
-find better floss colors for the themes??? the same colors, but better (darker, richer) shades in dmc palette 
-
-click around and add better animations 
-
-rework the doc parts page to add groupoing of the elesments, and make it more managable 
-
-render the actual component ??? with different options 
-
-
 we support a full blown api right now. i believe it's not needed now as we moved away from the online first model 
 it's now offline first 
 
 
 add some skills and imprve the structure / folders in the app 
 with another skill - reduce the number of docs and plan files. they are not needed 
-
-rework the navigation
-and rework the roles (release the stitcher publickly)
-
-
-perform the audit of empty states. make sure every empty state has placeholder with a suiting stock 
-nothing found has only the small variation 
 
 ---
 

@@ -1380,6 +1380,7 @@
     "noMatchHint": "Try another search or clear the filters.",
     "clearFilters": "Clear filters",
     "designers": "Designers",
+    "allDesigners": "All designers",
     "lastOnes": "Last ones",
     "photoSize": "{mb} MB"
   },
@@ -2632,6 +2633,10 @@
     "star": "Put in focus",
     "starred": "In focus",
     "statuses": "Statuses",
+    "allMakers": "All manufacturers",
+    "makers": "Manufacturers",
+    "readiness": "Readiness",
+    "filters": "Filters",
     "focusEmptyTitle": "Choose what you are stitching",
     "focusEmpty": "The projects you are stitching now will stand here, up to three.",
     "stitchesLabel": "Crosses in the design",

@@ -10,7 +10,9 @@ import { showToast } from "../common/PageToast";
 import { readUsage } from "../common/usage";
 import { useSignedInOnly } from "../account/useSignedInOnly";
 import { useChoice } from "../hooks/useChoice";
+import { listScroller } from "../hooks/listScroll";
 import { useClosedGroups } from "../hooks/useClosedGroups";
+import type { TreeNode } from "../kit";
 import type { DesignActions } from "./useDesignMenu";
 
 type Current = NonNullable<Awaited<ReturnType<Library["current"]>>>;
@@ -40,6 +42,8 @@ export function useHomePage() {
   }, []);
   const [view, setView] = useChoice("patternsView", VIEWS, "list");
   const [query, setQuery] = useState("");
+  /** The one designer chosen at the left (its key). */
+  const [only, setOnly] = useState<string | null>(null);
   const [sort, setSort] = useChoice<DesignSort>("patternsSort", DESIGN_SORTS, "designer");
   const closed = useClosedGroups("patterns");
   // folded while searching: for this search only, what is remembered stays (as on Projects)
@@ -82,12 +86,26 @@ export function useHomePage() {
     return [{ id: current.id, name: current.name, w: current.w, h: current.h, updatedAt: openedAt }, ...saved];
   }, [items, current, openedAt]);
   const onTop = workedOnLast(all, current?.id ?? null);
-  const shown = sortDesigns(searchDesigns(all, query), sort);
+  const found = sortDesigns(searchDesigns(all, query), sort);
   const ready = answered && current !== undefined;
   const nothing = !!items && !all.length;
-  // by designer; their names at the left are of what is found (nothing: of all)
-  const groups = sort === "designer" ? byDesigner(shown, t("noDesigner")) : null;
-  const designers = byDesigner(shown.length ? shown : all, t("noDesigner"));
+  // the designers at the left narrow the list, in every order; a search changes their numbers, not their names
+  const every = byDesigner(all, t("noDesigner")), hits = new Map(byDesigner(found, t("noDesigner")).map((g) => [g.key, g.items]));
+  const designer = every.find((g) => g.key === only) ?? null;
+  const shown = designer ? (hits.get(designer.key) ?? []) : found;
+  const groups = sort === "designer" && !designer ? byDesigner(found, t("noDesigner")) : null;
+  const choose = (key: string | null) => {
+    setOnly(key);
+    listScroller()?.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const designers: TreeNode[] = [
+    { key: "\u0000all", label: t("allDesigners"), count: ready ? found.length : undefined, current: !designer, onSelect: () => choose(null) },
+    ...(ready ? every : []).map((g) => ({ key: g.key, label: g.title, count: hits.get(g.key)?.length ?? 0, current: g === designer, onSelect: () => choose(g.key) })),
+  ];
+  const clear = () => {
+    setQuery("");
+    choose(null);
+  };
   const actions: DesignActions = { lib, signedIn, onChanged: refresh, onNotice: (text: string) => showToast(text) };
   const retry = () => {
     setFailed(false);
@@ -103,15 +121,7 @@ export function useHomePage() {
     setFolded(next);
   };
 
-  /** A designer's group is ready to be gone to; false: nothing of theirs in the list. */
-  const pick = (key: string) => {
-    if (!shown.length) return false;
-    if (sort !== "designer") setSort("designer");
-    if (!open(key)) setOpen(key, true);
-    return true;
-  };
-
-  return { open, setOpen, pick, lib, allowed, ready, groups, designers, items, current, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, actions };
+  return { open, setOpen, clear, designer: designer?.title ?? null, lib, allowed, ready, groups, designers, items, current, onTop, nothing, shown, onlyHere, moving, full, move, view, setView, query, setQuery, sort, setSort, failed, retry, actions };
 }
 
 export type HomePageVM = ReturnType<typeof useHomePage>;

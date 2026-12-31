@@ -223,33 +223,103 @@ test("dragged between two rows of its group, a project takes that place in the q
   await expect.poll(order).toEqual(["active 0", "active 2", "active 3", "active 1"]);
 });
 
-test("in another order a project is dragged only onto a status at the left", async ({ page, context }) => {
-  await account(context, { projects: [project("act00001", { name: "Owl", maker: "VDV" }), project("act00002", { name: "Tit", maker: "VDV" }), project("plan0001", { name: "Wren", status: "planned", maker: "Lanarte" })] });
+/** The switches of the statuses and the tree, by manufacturer or readiness. */
+const filter = (page: Page, key: string) => page.getByTestId(`status-${key}`);
+const tree = (page: Page) => page.getByTestId("project-tree").getByRole("button");
+const owls = () => [project("act00001", { name: "Owl", maker: "VDV" }), project("plan0001", { name: "Tit", maker: "VDV", status: "planned" }), project("act00002", { name: "Wren", maker: "Lanarte" }), project("done0001", { name: "Lark", status: "done", finished: 5 })];
+
+test("by manufacturer the panel narrows: one manufacturer and one status work together, each counted within the other", async ({ page, context }) => {
+  await account(context, { projects: owls() });
   await page.goto("/en/projects");
   await choose(page.getByTestId("projects-group-by"), "maker");
-  await expect(chosen(page)).toHaveCount(0);
-  const groups = () => page.getByTestId("queue").locator("[data-group]").allInnerTexts();
+  await expect(page.getByTestId("status-nav")).toHaveCount(0);
+  await expect(tree(page)).toHaveText([/^All manufacturers\s*4$/, /^Lanarte\s*1$/, /^VDV\s*2$/, /^No manufacturer\s*1$/]);
+  await tree(page).nth(2).click();
+  await expect(page.getByRole("heading", { level: 1, name: "VDV", exact: true })).toBeVisible();
+  await expect(tree(page).nth(2)).toHaveAttribute("aria-current", "true");
+  await expect(row(page, "Wren")).toHaveCount(0);
+  // its name is the page's: no group's name over the rows
+  await expect(page.getByTestId("queue").getByRole("heading")).toHaveCount(0);
+  await expect(filter(page, "active")).toContainText("1");
+  await expect(filter(page, "paused").getByRole("switch")).toBeDisabled();
+  await filter(page, "active").click();
+  await expect(row(page, "Tit")).toHaveCount(0);
+  await expect(row(page, "Owl")).toBeVisible();
+  await expect(tree(page)).toHaveText([/^All manufacturers\s*2$/, /^Lanarte\s*1$/, /^VDV\s*1$/, /^No manufacturer\s*0$/]);
+  // one status at a time
+  await filter(page, "planned").click();
+  await expect(filter(page, "active").getByRole("switch")).not.toBeChecked();
+  await expect(row(page, "Tit")).toBeVisible();
+  await expect(row(page, "Owl")).toHaveCount(0);
+  // nothing has both: both are cleared
+  await tree(page).nth(1).click();
+  await expect(page.getByTestId("projects-none")).toBeVisible();
+  await page.getByTestId("projects-none").getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "All projects" })).toBeVisible();
+  await expect(row(page, "Owl")).toBeVisible();
   await expect(row(page, "Wren")).toBeVisible();
-  const before = (await groups()).length;
-  // the groups take nothing
-  await take(page, "Owl");
-  await over(page, await middle(row(page, "Wren")));
-  await expect.poll(() => tinted(page)).toEqual([]);
-  await page.mouse.up();
-  await expect(status(page, "active")).toContainText("2");
-  await take(page, "Owl");
-  await over(page, await middle(status(page, "paused")));
-  await expect.poll(() => tinted(page)).toEqual(["paused"]);
-  await page.mouse.up();
-  await expect(page.getByText("“Owl”: Paused")).toBeVisible();
-  await expect(status(page, "paused")).toContainText("1");
-  await expect(status(page, "active")).toContainText("1");
-  // still in this order
-  await expectChosen(page.getByTestId("projects-group-by"), "maker");
-  expect((await groups()).length).toBe(before);
 });
 
-test("a status is pressed: its group opens and comes to the top, tinted at once; from another order “By status” comes back", async ({ page, context }) => {
+test("another order keeps the status and drops the manufacturer; by status again: nothing is narrowed, the list goes to that status", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await account(context, { projects: [...many(6, "active"), ...many(9, "planned"), ...many(9, "wish")] });
+  await page.goto("/en/projects");
+  const by = page.getByTestId("projects-group-by");
+  await choose(by, "maker");
+  await tree(page).nth(1).click();
+  await filter(page, "wish").click();
+  await choose(by, "readiness");
+  await expect(filter(page, "wish").getByRole("switch")).toBeChecked();
+  await expect(tree(page).first()).toHaveAttribute("aria-current", "true");
+  await expect(tree(page).first()).toHaveText(/^All projects\s*9$/);
+  await choose(by, "status");
+  await expect(chosen(page)).toHaveAttribute("data-key", "wish");
+  await expect(row(page, "wish 0")).toBeInViewport();
+  await expect(page.getByTestId("group-active")).toHaveCount(1);
+});
+
+test("in another order a project isn't dragged", async ({ page, context }) => {
+  await account(context, { projects: owls() });
+  await page.goto("/en/projects");
+  await expect(page.getByTestId("queue").locator("[draggable=true]")).toHaveCount(3);
+  await choose(page.getByTestId("projects-group-by"), "maker");
+  await expect(row(page, "Owl")).toBeVisible();
+  await expect(page.getByTestId("queue").locator("[draggable=true]")).toHaveCount(0);
+});
+
+test("many manufacturers: their tree scrolls by itself, the statuses stay", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 640 });
+  await account(context, { projects: Array.from({ length: 24 }, (_, i) => project(`act${String(i).padStart(5, "0")}`, { name: `Bird ${i}`, maker: `Maker ${String(i).padStart(2, "0")}` })) });
+  await page.goto("/en/projects");
+  await choose(page.getByTestId("projects-group-by"), "maker");
+  await expect(tree(page)).toHaveCount(25);
+  const at = await filter(page, "active").boundingBox();
+  await tree(page).last().scrollIntoViewIfNeeded();
+  await expect(tree(page).last()).toBeInViewport();
+  await expect(tree(page).first()).not.toBeInViewport();
+  expect(await filter(page, "active").boundingBox()).toEqual(at);
+});
+
+test("under 920 the filters are behind a button, which says what is chosen; by status there is none", async ({ page, context }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await account(context, { projects: owls() });
+  await page.goto("/en/projects");
+  const button = page.getByTestId("materials-filters");
+  await expect(page.getByTestId("status-nav")).toBeVisible();
+  await expect(button).toHaveCount(0);
+  await choose(page.getByTestId("projects-group-by"), "maker");
+  await expect(page.getByTestId("project-tree")).toBeHidden();
+  await expect(button).toHaveText("All manufacturers");
+  await button.click();
+  await page.getByRole("dialog").getByRole("button", { name: /^VDV/ }).click();
+  await page.getByRole("dialog").getByTestId("status-active").click();
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveText("VDV, Stitching");
+  await expect(row(page, "Tit")).toHaveCount(0);
+  await expect(row(page, "Owl")).toBeVisible();
+});
+
+test("a status is pressed: its group opens and comes to the top, tinted at once", async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await account(context, { projects: [...many(6, "active"), ...many(9, "planned"), ...many(9, "wish"), project("done0001", { name: "Owl", status: "done", finished: 5 })] });
   await page.goto("/en/projects");
@@ -268,12 +338,6 @@ test("a status is pressed: its group opens and comes to the top, tinted at once;
   // nothing there: nothing happens
   await status(page, "paused").click();
   await expect(chosen(page)).toHaveAttribute("data-key", "done");
-  await choose(page.getByTestId("projects-group-by"), "readiness");
-  await expect(chosen(page)).toHaveCount(0);
-  await status(page, "wish").click();
-  await expectChosen(page.getByTestId("projects-group-by"), "status");
-  await expect(chosen(page)).toHaveAttribute("data-key", "wish");
-  await expect.poll(() => off("wish")).toBeLessThanOrEqual(1);
 });
 
 for (const width of [1440, 1100, 800])
