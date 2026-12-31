@@ -180,7 +180,12 @@ export function step(item: ThreadStash | BeadStash, s: StashStep, n = 1, e?: Of)
   }
   if (s === "pack") return { ...item, packs: add(item.packs, n) };
   if (s === "piece") return n < 0 ? takeBeads(item, -n, e) : { ...item, loose: add(item.loose, n) };
-  if (s === "scrap") return n < 0 && !item.scraps ? takeBeads(item, -n * SCRAP_BEADS, e) : { ...item, scraps: add(item.scraps, n) };
+  if (s === "scrap") {
+    if (n >= 0) return { ...item, scraps: add(item.scraps, n) };
+    // the leftovers first, then the rest of it from what else there is
+    const left = Math.min(item.scraps, -n), rest = -n - left, without = { ...item, scraps: item.scraps - left };
+    return rest ? takeBeads(without, Math.round(rest * SCRAP_BEADS), e) : without;
+  }
   if (s === "grams5" || s === "grams10") return { ...item, grams: add(item.grams ?? 0, n * (s === "grams5" ? 5 : 10)) };
   return item;
 }

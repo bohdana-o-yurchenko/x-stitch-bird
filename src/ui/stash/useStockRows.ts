@@ -7,6 +7,7 @@ import { shopCount, cutsFor } from "@/core/stash/shop";
 import { missingOf, type FabricStock, type Stock } from "@/core/stash/views";
 import { skeinMetres } from "@/core/calculator/skeins";
 import type { Amount, AmountKind } from "@/core/stash/amount";
+import { amountKind, amountOf, amountSlide, stepAt, typedSteps, type AmountSlide } from "@/core/stash/amountSteps";
 import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
 import { WANT_STEP, wantId, wantUnitOf, type Want } from "@/core/stash/wants";
 import { takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
@@ -15,7 +16,7 @@ import { stashStore } from "@/editor/stash";
 import { record } from "@/editor/stashSitting";
 import type { IconName } from "../kit";
 import { useChange } from "../projects/changes";
-import { useStashStep } from "./useShopActions";
+import { useStashMove, useStashStep } from "./useShopActions";
 import { useColourMeter, useFabricMeter } from "./useStockWords";
 
 /* A row of the Stash view: its meter, its amount (the knob's words and moves), its ⋯. Layout: StockRow. */
@@ -53,24 +54,24 @@ export interface ColourLine {
     onSet: (a: Amount) => void;
     /** A skein (a pack, 5 g); `small`: a metre, a bead, 30 beads. */
     onStep: (by: 1 | -1, small: boolean) => void;
+    /** The laptop's columns; let go on one of their counts, or typed with a sign: so much more, or less. */
+    slide: AmountSlide;
+    onSlide: (column: number, at: number, by: 1 | -1) => Promise<unknown>;
+    onTyped: (by: 1 | -1, a: Amount) => void;
   };
 }
-
-/** Whole skeins (packs, grams) and what is loose beside them (leftovers counted among loose beads). */
-const amountOf = (item: ThreadStash | BeadStash, kind: AmountKind): Amount =>
-  item.what === "thread" ? { whole: item.skeins, part: item.metres } : { whole: kind === "gram" ? (item.grams ?? 0) : item.packs, part: item.loose + item.scraps * SCRAP_BEADS };
 
 export function useColourStockRow({ entry, kind, items, stock, want }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; stock: Stock; want: Want | undefined }) {
   const t = useTranslations("stash");
   const run = useChange();
-  const step = useStashStep();
+  const step = useStashStep(), move = useStashMove();
   const meter = useColourMeter();
   const e = libraryColor(entry.id) ?? entry;
   const weighed = kind === "bead" && beadUnit(e) === "weight";
   const own = items.filter((i): i is ThreadStash | BeadStash => i.what === kind);
   const list = own.length ? own : [kind === "thread" ? emptyThread(entry.id) : emptyBead(entry.id, weighed ? DEFAULT_PRECIOSA_SIZE : undefined)];
   const label = `${entry.brand} ${entry.code}`;
-  const knobKind: AmountKind = kind === "thread" ? "thread" : weighed ? "gram" : "bead";
+  const knobKind = amountKind(kind, e);
   const inWords = (i: ThreadStash | BeadStash) => amountParts(i).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none");
   const lines = list.map((item): ColourLine => {
     const stored = items.find((x) => x.id === item.id);
@@ -101,9 +102,23 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
       record(item.id, stored);
       void step(entry, kind, item, by, k);
     };
+    // relative, so two devices that both add keep both
+    const slide = amountSlide(item, knobKind, e);
+    const onSlide = (column: number, at: number, by: 1 | -1) => {
+      const c = slide.columns[column]!;
+      record(item.id, stored);
+      return move(e, kind, item, [stepAt(c, at, by)], by, t(`amount_${c.unit}`, { n: c.counts[at]! }));
+    };
+    const onTyped = (by: 1 | -1, typed: Amount) => {
+      const { steps, moved } = typedSteps(item, knobKind, by, typed, e);
+      if (!steps.length) return;
+      const parts = [moved.whole && t(`amount_${knobKind === "thread" ? "skein" : weighed ? "grams" : "pack"}`, { n: moved.whole }), moved.part && t(`amount_${knobKind === "thread" ? "metre" : "bead"}`, { n: moved.part })];
+      record(item.id, stored);
+      void move(e, kind, item, steps, by, parts.filter(Boolean).join(by > 0 ? " + " : " − "));
+    };
     return {
-      item, size, take: [...order].reverse().map((k) => option(k, -1)), add: order.map((k) => option(k, 1)),
-      knob: { kind: knobKind, amount, ...(e.pack !== undefined ? { pack: e.pack } : {}), ...(kind === "thread" ? { metres: skeinMetres(e) } : {}), ink: e.ink, onSet, onStep },
+      item, size, take: order.map((k) => option(k, -1)), add: order.map((k) => option(k, 1)),
+      knob: { kind: knobKind, amount, ...(e.pack !== undefined ? { pack: e.pack } : {}), ...(kind === "thread" ? { metres: skeinMetres(e) } : {}), ink: e.ink, onSet, onStep, slide, onSlide, onTyped },
     };
   });
   const listed = !!want;

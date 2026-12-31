@@ -37,20 +37,29 @@ export const STEP_WORDS: Record<StashStep, ["skein" | "metre" | "pack" | "bead" 
 /** − / + of a colour's stash. `d` is 1 or −1; the row's Stepper asks for ±`by`. */
 export function useStashStep() {
   const t = useTranslations("stash");
-  const run = useChange();
+  const move = useStashMove();
   return (entry: ColorEntry, kind: "thread" | "bead", item: StashItem | undefined, d: 1 | -1, k?: StashStep) => {
-    const id = item?.id ?? stashId(entry.id);
     const { step, what: how } = k ? { step: k, what: STEP_WORDS[k] } : (() => {
       const s = stepOf(item, entry, kind);
       return { step: s.step, what: STEP_WORDS[s.step] };
     })();
-    const what = t(`amount_${how[0]}`, { n: how[1] });
+    return move(entry, kind, item, [[step, d]], d, t(`amount_${how[0]}`, { n: how[1] }));
+  };
+}
+
+/** Steps of a colour's stash together, one Undo and one toast for all: `by` 1 "+3 skeins — DMC 310", −1 with a "−"; `what` is how much. */
+export function useStashMove() {
+  const t = useTranslations("stash");
+  const run = useChange();
+  return (entry: ColorEntry, kind: "thread" | "bead", item: StashItem | undefined, steps: readonly [StashStep, number][], by: 1 | -1, what: string) => {
+    const id = item?.id ?? stashId(entry.id), change = "stash.step";
     const size = item?.what === "bead" && item.size ? { size: item.size } : {};
     return run(async () => {
       const undo = snapshot({ stash: [id] });
-      const ok = await stashStore.apply("stash.step", id, [{ what: kind, ref: entry.id, ...size }, step, d, { brand: entry.brand, ...(entry.pack !== undefined ? { pack: entry.pack } : {}) }]);
+      const all = steps.map(([step, n]) => [{ what: kind, ref: entry.id, ...size }, step, n, { brand: entry.brand, ...(entry.pack !== undefined ? { pack: entry.pack } : {}) }]);
+      const ok = await (all.length === 1 ? stashStore.apply(change, id, all[0]!) : stashStore.applyMany(all.map((args) => ({ id, change, args }))));
       return ok ? undo : null;
-    }, () => t(d > 0 ? "addedToast" : "tookToast", { what, colour: `${entry.brand} ${entry.code}` }));
+    }, () => t(by > 0 ? "addedToast" : "tookToast", { what, colour: `${entry.brand} ${entry.code}` }));
   };
 }
 

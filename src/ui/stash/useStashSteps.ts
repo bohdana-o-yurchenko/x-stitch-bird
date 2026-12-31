@@ -14,7 +14,7 @@ export interface StepChoice {
   onClick: () => void;
 }
 
-/** A colour entry's − and +: the biggest amount next to the value, both ways. */
+/** A colour entry's − and +, in the same order: the biggest amount first. */
 export function useStashSteps(code: string, entry: ColorEntry | undefined) {
   const t = useTranslations("stash");
   return (item: ThreadStash | BeadStash) => {
@@ -23,6 +23,6 @@ export function useStashSteps(code: string, entry: ColorEntry | undefined) {
       const what = t(`step_${k}`, { n: SCRAP_BEADS });
       return { id: k, label: what, title: t(d < 0 ? "takeFrom" : "addTo", { what, code }), disabled: d < 0 && !canTake(item, k, entry), onClick: () => void stashStore.apply("stash.step", item.id, [{ what: item.what, ref: item.ref, ...(item.what === "bead" && item.size ? { size: item.size } : {}) }, k, d, entry ? { brand: entry.brand, ...(entry.pack !== undefined ? { pack: entry.pack } : {}) } : undefined]) };
     };
-    return { take: [...steps].reverse().map((k) => option(k, -1)), add: steps.map((k) => option(k, 1)) };
+    return { take: steps.map((k) => option(k, -1)), add: steps.map((k) => option(k, 1)) };
   };
 }

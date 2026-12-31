@@ -75,6 +75,10 @@ describe("my stash (SPEC §15.70)", () => {
     expect(step({ ...grams, scraps: 1 }, "scrap", -1, {})).toMatchObject({ grams: 5, scraps: 0 });
     // how many are in the pack isn't known: it stays whole
     expect(canTake(pack, "scrap", {})).toBe(false);
+    // leftovers first, then what else there is: 90 beads out of 30 left over and 100 loose
+    expect(step({ ...pack, packs: 0, scraps: 1, loose: 100 }, "scrap", -3, { pack: 165 })).toMatchObject({ scraps: 0, loose: 40, packs: 0 });
+    expect(step({ ...pack, packs: 1, scraps: 1, loose: 0 }, "scrap", -2, { pack: 165 })).toMatchObject({ scraps: 0, loose: 135, packs: 0 });
+    expect(step({ ...pack, packs: 0, scraps: 3, loose: 5 }, "scrap", -2, { pack: 165 })).toMatchObject({ scraps: 1, loose: 5 });
   });
 
   it("only well-formed entries are kept", () => {

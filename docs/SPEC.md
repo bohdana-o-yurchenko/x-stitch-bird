@@ -3518,8 +3518,13 @@ One stash; buying is something done to a colour, not a place. Code: `core/stash/
 - **No order dates** (removed 2026-12-16): no *since ‹date›*, no *arrived?* line, no *Received all*; *Received* is per row.
 - **Ctrl+Z** (⌘Z) takes back what the toast says was done, while it shows — not from a field being typed in.
 - **Views** of Floss, Beads and Fabrics, stitching: **Галерея · Запаси · Покупки** (designing: *Галерея · Стисло*).
-- **Запаси** (the Stash view; it was *Стисло*): each row's − and + as before (§15.86); the amount between them is typed
-  into — it reads as the words at rest, clicked it's the field: `2` skeins, `½` / `0,5` half a skein (its metres), `3м`
+- **Запаси** (the Stash view; it was *Стисло*): one amount in a row. A press is one more (a skein, a pack, 5 g). **On the laptop
+  (31 Dec 2026) it is held and slid**: up adds, down takes; sideways is what — a skein, 1 m, 0.5 m (packs and 30 beads; big beads
+  packs and one bead; by weight 5 g and 30 beads) — and farther how many. The button says the new total; down offers only what
+  there is, metres of whole skeins too. Past the first step the column holds. Let go: one change, one toast with Undo. Off to
+  the side, back on the button, Escape, or held without a slide: nothing changes. It is relative (`stash.step` with its count),
+  so two devices that both add keep both. Phone and tablet follow later: a tap opens − and +, a slide gives an exact amount.
+  Typed on it (a digit; on the laptop `+` and `−` too): `+3м` adds, `−1м` takes, never below 0; alone it is exactly that: `2` skeins, `½` / `0,5` half a skein (its metres), `3м`
   metres, `2 + 3м`; beads one number of the brand's unit (packs, beads, grams), leftovers kept. Enter — the next row's
   amount; ↑ ↓; Esc puts it back; not an amount: red, and says how. **Перейти до** [номер] Enter — into its amount; Enter
   there goes back. Saved as typed (a ✓ fades); Ctrl+Z in an untouched amount takes back the sitting's last change;

@@ -1,6 +1,6 @@
 # Redesign — the boards of the canvas
 
-Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 352 boards (without "Open choices").
+Made by `node scripts/redesign-boards.mjs`; don't edit by hand. Canvas: [Пташечка — redesign, impeccable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe), 353 boards (without "Open choices").
 
 All of a board is under its name, in the main folder `/Users/bohdanayurchenko/WebstormProjects/bohdana-stitch/` (not in git, so not in a worktree):
 
@@ -67,15 +67,15 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [IconButton](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-IconButton) | IconButton | 40 × 40 |  | 3.4a |
 | [IconButton-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-IconButton-states) | IconButton, every state | 1296 × 549 |  | 3.4a |
 | [KeyRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-KeyRow) | KeyRow | 320 × 56 |  | 3.7c |
-| [KeyRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-KeyRow-states) | KeyRow, every state | 1520 × 361 |  | 3.7c |
+| [KeyRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-KeyRow-states) | KeyRow, every state | 1520 × 470 |  | 3.7c |
 | [Menu](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Menu) | Menu | 264 × 127 |  | 3.5a |
 | [Menu-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Menu-states) | Menu, every state | 2160 × 284 | 2 | 3.5a |
 | [BottomNav](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BottomNav) | BottomNav | 412 × 64 |  | 3.6 |
 | [BottomNav-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BottomNav-states) | BottomNav, every state | 1800 × 424 | 2 | 3.6 |
 | [Stepper](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Stepper) | Stepper | 159 × 40 |  | 3.4b |
 | [Stepper-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Stepper-states) | Stepper, every state | 1808 × 379 | 2 | 3.4b |
-| [StockRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StockRow) | StockRow | 760 × 58 |  | 3.7c |
-| [StockRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StockRow-states) | StockRow, every state | 1800 × 3014 | 6 | 3.7c |
+| [StockRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StockRow) |  | 760 × 58 |  | 3.7c |
+| [StockRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StockRow-states) | StockRow, every state | 1800 × 3530 | 6 | 3.7c |
 | [MoreMenu](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MoreMenu) | MoreMenu | 272 × 244 |  | 3.5a |
 | [MoreMenu-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MoreMenu-states) | MoreMenu, every state | 2880 × 1228 | 2 | 3.5a |
 | [AppBrand](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AppBrand) | AppBrand | 295 × 40 |  | 3.7a |
@@ -115,43 +115,43 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [Tag-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tag-states) | Tag, every state | 1560 × 118 |  | 3.4a |
 | [BrandField](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BrandField) | BrandField | 240 × 40 |  | 3.5b |
 | [BrandField-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BrandField-states) | BrandField, every state | 1720 × 936 | 2 | 3.5b |
-| [StateCell](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StateCell) | StateCell | 160 × 40 |  | 3.7c |
-| [StateCell-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StateCell-states) | StateCell, every state | 2300 × 115 | 2 | 3.7c |
 | [Choices](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Choices) | Choices | 460 × 278 |  | 3.4b |
 | [Choices-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Choices-states) | Choices, every state | 2000 × 439 | 2 | 3.4b |
 | [DeviceRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-DeviceRow) | DeviceRow | 340 × 56 |  | 3.7a |
 | [DeviceRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-DeviceRow-states) | DeviceRow, every state | 1600 × 273 |  | 3.7a |
-| [SourceChip](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SourceChip) | SourceChip | 108 × 40 |  | 3.5b |
-| [SourceChip-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SourceChip-states) | SourceChip, every state | 1656 × 291 | 2 | 3.5b |
+| [StateCell](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StateCell) | StateCell | 160 × 40 |  | 3.7c |
+| [StateCell-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StateCell-states) | StateCell, every state | 2300 × 115 | 2 | 3.7c |
 | [Shortcuts](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Shortcuts) | Shortcuts | 880 × 709 |  | lane E |
 | [Tooltip](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tooltip) | Tooltip | 216 × 40 |  | 3.5a |
 | [Tooltip-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tooltip-states) | Tooltip, every state | 1240 × 220 |  | 3.5a |
 | [NoteSign](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-NoteSign) | NoteSign | 40 × 52 |  | 3.7c |
 | [NoteSign-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-NoteSign-states) | NoteSign, every state | 1760 × 148 | 2 | 3.7c |
-| [BuyButtons](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BuyButtons) | BuyButtons | 276 × 40 |  | 3.7c |
-| [BuyButtons-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BuyButtons-states) | BuyButtons, every state | 1920 × 336 | 2 | 3.7c |
+| [SourceChip](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SourceChip) | SourceChip | 108 × 40 |  | 3.5b |
+| [SourceChip-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SourceChip-states) | SourceChip, every state | 1656 × 291 | 2 | 3.5b |
 | [SidePanel](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SidePanel) | SidePanel | 372 × 152 |  | 3.7a |
 | [SidePanel-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SidePanel-states) | SidePanel, every state | 2360 × 2619 | 4 | 3.7a |
 | [StockMeter](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StockMeter) | StockMeter | 176 × 40 |  | 3.5b |
 | [StockMeter-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StockMeter-states) | StockMeter, every state | 1900 × 712 | 2 | 3.5b |
 | [HuePicker](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-HuePicker) | HuePicker | 256 × 40 |  | 3.7c |
 | [HuePicker-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-HuePicker-states) | HuePicker, every state | 1700 × 762 | 2 | 3.7c |
+| [BuyButtons](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BuyButtons) | BuyButtons | 276 × 40 |  | 3.7c |
+| [BuyButtons-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-BuyButtons-states) | BuyButtons, every state | 1920 × 336 | 2 | 3.7c |
 | [Popover](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Popover) | Popover | 288 × 97 |  | 3.5a |
 | [Popover-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Popover-states) | Popover, every state | 1440 × 202 |  | 3.5a |
-| [Meter](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Meter) | Meter | 240 × 40 |  | 3.5b |
-| [Meter-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Meter-states) | Meter, every state | 1800 × 568 | 2 | 3.5b |
 | [Dialog](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Dialog) | Dialog | 520 × 162 |  | 3.5a |
 | [Dialog-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Dialog-states) | Dialog, every state | 2880 × 2254 | 4 | 3.5a |
+| [Meter](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Meter) | Meter | 240 × 40 |  | 3.5b |
+| [Meter-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Meter-states) | Meter, every state | 1800 × 568 | 2 | 3.5b |
 | [InlineText](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-InlineText) | InlineText | 280 × 40 |  | 3.5b |
 | [InlineText-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-InlineText-states) | InlineText, every state | 1760 × 494 | 2 | 3.5b |
 | [QuickFilters](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-QuickFilters) | QuickFilters | 208 × 230 |  | 3.7c |
 | [QuickFilters-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-QuickFilters-states) | QuickFilters, every state | 2000 × 863 | 2 | 3.7c |
 | [MatchMeter](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MatchMeter) | MatchMeter | 112 × 40 |  | 3.5b |
 | [MatchMeter-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MatchMeter-states) | MatchMeter, every state | 1240 × 115 |  | 3.5b |
-| [ReadinessStrip](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ReadinessStrip) | ReadinessStrip | 560 × 40 |  | 3.7c |
-| [ReadinessStrip-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ReadinessStrip-states) | ReadinessStrip, every state | 1360 × 516 |  | 3.7c |
 | [Choice](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Choice) | Choice | 410 × 40 |  | 3.4b |
 | [Choice-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Choice-states) | Choice, every state | 1100 × 1046 |  | 3.4b |
+| [ReadinessStrip](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ReadinessStrip) | ReadinessStrip | 560 × 40 |  | 3.7c |
+| [ReadinessStrip-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ReadinessStrip-states) | ReadinessStrip, every state | 1360 × 516 |  | 3.7c |
 | [StatusSign](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StatusSign) | StatusSign | 40 × 40 |  | 3.7a |
 | [StatusSign-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StatusSign-states) | StatusSign, every state | 2160 × 429 | 2 | 3.7a |
 | [SpecialDiagram](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-SpecialDiagram) | SpecialDiagram | 160 × 160 |  | 3.7c |
@@ -166,21 +166,21 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [FileCard-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-FileCard-states) | FileCard, every state | 1880 × 1662 | 4 | lane B |
 | [PeriodBar](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-PeriodBar) | PeriodBar | 380 × 80 |  | lane F |
 | [PeriodBar-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-PeriodBar-states) | PeriodBar, every state | 1456 × 469 |  | lane F |
-| [OwnStock](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-OwnStock) | OwnStock | 260 × 130 |  | 3.7c |
-| [OwnStock-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-OwnStock-states) | OwnStock, every state | 2000 × 1116 | 2 | 3.7c |
 | [Zoom](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Zoom) | Zoom | 146 × 40 |  | 3.7a |
 | [Zoom-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Zoom-states) | Zoom, every state | 2040 × 124 | 2 | 3.7a |
-| [AmountRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AmountRow) | AmountRow | 420 × 54 |  | 3.7c |
-| [AmountRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AmountRow-states) | AmountRow, every state | 1896 × 445 | 2 | 3.7c |
+| [OwnStock](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-OwnStock) | OwnStock | 260 × 130 |  | 3.7c |
+| [OwnStock-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-OwnStock-states) | OwnStock, every state | 2000 × 1116 | 2 | 3.7c |
 | [ColourTable](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ColourTable) | ColourTable | 760 × 192 |  | 3.7c |
 | [ColourTable-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-ColourTable-states) | ColourTable, every state | 2048 × 1423 | 2 | 3.7c |
 | [AccountPanel](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AccountPanel) | AccountPanel | 372 × 518 |  | lane D |
 | [AccountPanel-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AccountPanel-states) | AccountPanel, every state | 1760 × 537 | 2 | lane D |
 | [StatusSelect](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StatusSelect) | StatusSelect | 228 × 40 |  | 3.7a |
 | [StatusSelect-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-StatusSelect-states) | StatusSelect, every state | 2200 × 1159 | 2 | 3.7a |
+| [AmountRow](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AmountRow) | AmountRow | 420 × 54 |  | 3.7c |
+| [AmountRow-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-AmountRow-states) | AmountRow, every state | 1896 × 445 | 2 | 3.7c |
+| [CheckList](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-CheckList) | CheckList | 372 × 1158 |  |  |
 | [MaterialTile](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MaterialTile) | MaterialTile | 130 × 156 |  | 3.7c |
 | [MaterialTile-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-MaterialTile-states) | MaterialTile, every state | 1748 × 764 | 2 | 3.7c |
-| [CheckList](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-CheckList) | CheckList | 372 × 1158 |  |  |
 | [Tree](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tree) | Tree | 208 × 280 |  | 3.5b |
 | [Tree-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Tree-states) | Tree, every state | 1900 × 1511 | 2 | 3.5b |
 | [Select](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-Select) | Select | 180 × 40 |  |  |
@@ -282,7 +282,7 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 
 | Board | What it shows | Size | Pieces | Built in |
 |---|---|---|---|---|
-| [S1-projects-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-web) | PG01 · PL05 · web · Projects, by status: drag a project, press a status | 1440 × 900 |  | A1 |
+| [S1-projects-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-web) | PG01 · PL05 · web · Projects: change the grouping, press a status or a maker, drag a project | 1440 × 900 |  | A1 |
 | [S1-new-web-dark](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-new-web-dark) | PL12 · web · Over the page, dark (550) | 1440 × 1100 |  | A2 |
 | [S1-projects-phone-long](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-phone-long) | PG01 · phone · Everything, scrolled out | 412 × 1769 | 2 | M1 |
 | [S1-projects-tablet](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S1-projects-tablet) | PG01 · tablet · Projects | 834 × 1112 |  | M1 |
@@ -408,10 +408,11 @@ All of a board is under its name, in the main folder `/Users/bohdanayurchenko/We
 | [S8-editor-dark](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-dark) | PG16 · ED09 · ED12 · web · Dark (550): a selection | 1440 × 900 |  | E1 |
 | [S8-editor-themes](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-themes) | PG16 · ED09 · ED12 · web · every theme: a selection | 7600 × 2036 | 12 | E1 |
 | [S8-stage-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-stage-web) | ED09 · ED10 · ED11 · web · On the chart | 2388 × 2878 | 4 | E1 |
-| [S8-side-key](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-key) | ED12 · ED13 · ED14 · web · What I draw with, the key | 1656 × 1038 | 2 | E2 |
+| [S8-side-key](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-key) | ED12 · ED13 · ED14 · web · What I draw with, the key | 1656 × 1689 | 4 | E2 |
 | [S8-side-refs](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-refs) | ED15 · ED16 · web · References, checks | 1656 × 1938 | 4 | E2 |
 | [P-key-kinds](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-P-key-kinds) | ED23 · ED24 · ED28 · web · The key form, every kind | 1592 × 4502 | 4 | E3 |
 | [S8-editor-states](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-editor-states) | PG16 · ED01 · ED07 · ED08 · ED13 · web · States | 2644 × 1295 | 2 | E1 |
+| [S8-special-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-special-web) | ED09 · ED14 · web · Special stitches: the picker and the eraser | 1656 × 438 | 2 |  |
 | [S8-side-material](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-material) | ED17 · ED18 · ED19 · web · Totals, fabric, grid | 1656 × 1817 | 4 | E2 |
 | [S8-side-info](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-side-info) | ED20 · ED21 · ED22 · web · What it uses, information, versions | 1656 × 2385 | 4 | E2 |
 | [S8-hints-web](https://claude.ai/artifact/HNP3ifJXvPpSUHwEbndVRe#artboard-S8-hints-web) | ED01 · ED07 · ED12 · web · Hints, and the editor’s own keys | 1504 × 957 |  | E1 |

@@ -110,7 +110,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 **On purpose by hand**, each once: the admin's usage table, the landing, the app check's chart and steps, the choices in the key, the fold rows of the PDF chart, the bar over the chart while another window draws.
 
 **Gestures on touch**, always beside a button that does the same: `SwipeRow` (takes its actions from the row's ⋯ items, by `id`), `SwipePanes` (a page's tabs), `PullToRefresh`; one of its own:
-`useDrag`, `useHoldRepeat`, `useSlide`, `useScrollAway` — never pointer events by hand.
+`useDrag`, `useHoldRepeat`, `useSlide`, `useScrollAway` — never pointer events by hand. What stands round a button only while it is held: `useHeldGround`, `useReach` (`kit/held.ts`).
 
 Lint (`eslint.config.mjs`) rejects raw `<select>`, `<table>`, `<details>`, `<datalist>`, `<input type="checkbox|radio|search|number|date…">` and `role="switch|menu|tablist|tree|combobox"` outside the kit.
 Don't `eslint-disable` it: extend the kit part. Raw `<button>`s outside the kit are counted (`rawButtons` in `layers.baseline.json`): only fewer.

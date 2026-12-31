@@ -29,7 +29,7 @@ const days = (id: string, per: number[]) =>
 const thread = (code: string, skeins: number, metres = 0, o: Record<string, unknown> = {}): Rec => ({ id: `stash:dmc:${code}`, what: "thread", ref: `dmc:${code}`, skeins, metres, ...o });
 
 async function account(context: BrowserContext, lang: string, mode = "stitch", server = new SyncServer()) {
-  const name = lang === "uk" ? "Синичка" : "Great tit";
+  const name = lang === "uk" ? "Лелека" : "Stork";
   server.savePattern({ ...serializePattern(pattern), id: "bird", name });
   const n = (en: string, uk: string) => (lang === "uk" ? uk : en);
   seed(server, "project", [
@@ -42,7 +42,9 @@ async function account(context: BrowserContext, lang: string, mode = "stitch", s
     project("fox00001", n("Fox in the snow", "Лис у снігу"), "done", { stitches: 9800, maker: "VDV", started: Date.now() - 120 * DAY, finished: Date.now() - 5 * DAY }),
   ]);
   const per = [900, 600, 1200, 0, 400, 800, 1100, 700, 950, 300, 1250, 640, 0, 880, 760, 1020, 500, 930, 610, 1150];
-  seed(server, "progress", [...days("storks01", per.filter(Boolean)), ...days("owls0001", [300, 500, 450, 600, 380, 520])]);
+  seed(server, "progress", [...days("storks01", per.filter(Boolean)), ...days("owls0001", [300, 500, 450, 600, 380, 520]),
+    // finished over the months before, so My stats has more than one bar
+    ...[118, 104, 90, 76, 62, 48, 34, 20].map((n) => ({ id: `progress:fox00001:${day(n)}`, project: "project:fox00001", day: day(n), stitches: 1225 }))]);
   seed(server, "stash", [
     thread("310", 3), thread("333", 1), thread("340", 0, 4), thread("718", 2), thread("721", 1, 2.5), thread("725", 0, 0, { ordered: { skeins: 2 } }),
     thread("726", 1), thread("783", 2), thread("321", 4), thread("3865", 1, 3),
@@ -111,7 +113,7 @@ const SHOTS: Record<string, { path: string; mode?: string; run: (page: Page) => 
     return [[page.getByRole("dialog")]];
   } },
   queue: { path: "/projects", run: async (page) => [[page.getByTestId("status-nav"), page.getByTestId("queue")], { maxHeight: 520, pad: 14 }] },
-  readiness: { path: "/projects/bird0001", run: async (page) => [[page.getByTestId("readiness"), page.locator('[data-testid^="ready-"]')]] },
+  readiness: { path: "/projects/bird0001", run: async (page) => [[page.getByTestId("readiness"), page.getByTestId("card-floss")], { maxHeight: 620 }] },
   "log-crosses": { path: "/projects/storks01", run: async (page) => [[page.getByTestId("progress-card")]] },
   "stash-where": { path: "/threads", run: async (page) => {
     await page.getByTestId("view-compact").click();
@@ -125,7 +127,7 @@ const SHOTS: Record<string, { path: string; mode?: string; run: (page: Page) => 
   } },
   "stats-where": { path: "/projects/stats", run: async (page) => {
     const main = page.locator("main").first();
-    return [[main], { maxHeight: 600 }];
+    return [[main], { maxHeight: 465 }];
   } },
   // offline and sync (help page "offline")
   installed: { path: "/threads", run: async (page) => {
@@ -142,13 +144,13 @@ const SHOTS: Record<string, { path: string; mode?: string; run: (page: Page) => 
     await page.getByTestId("sync-word").waitFor();
     await page.waitForTimeout(800);
     const panel = await syncPanel(page);
-    return [[page.getByTestId("sync-button"), panel.getByTestId("sync-waiting")]];
+    return [[page.getByTestId("sync-button"), panel.getByTestId("sync-waiting")], { pad: 10 }];
   } },
   "fabric-catalogue": { path: "/fabrics", mode: "design", run: async (page) => {
     await page.getByRole("searchbox").first().fill("lugana");
     await page.waitForTimeout(800);
     await page.getByRole("button", { name: /^Zweigart 101$/ }).first().click();
-    return [[page.getByTestId("fabric-panel")]];
+    return [[page.getByTestId("fabric-panel")], { maxHeight: 460 }];
   } },
 };
 
@@ -192,16 +194,16 @@ for (const lang of ["en", "uk"]) {
         const page = await context.newPage();
         await page.goto(`/${lang}/threads`);
         await page.getByTestId("thread-search").fill("310");
-        await page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first().waitFor();
+        await page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").first().waitFor();
         await page.waitForTimeout(2000);
         return { context, page };
       }));
       const [one, two] = devices as [typeof devices[0], typeof devices[0]];
       const type = async (page: Page, v: string) => {
-        const field = page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first();
-        await field.click();
-        await field.fill(v);
-        await field.press("Enter");
+        const field = page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").first();
+        await field.focus();
+        await page.keyboard.type(v);
+        await page.keyboard.press("Enter");
       };
       await two.context.setOffline(true);
       await type(one.page, "4");

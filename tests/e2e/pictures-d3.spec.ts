@@ -214,15 +214,15 @@ for (const [shade, look] of LOOKS) {
       const page = await context.newPage();
       await page.goto("/uk/threads");
       await page.getByTestId("thread-search").fill("310");
-      await expect(page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toBeVisible();
+      await expect(page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").first()).toBeVisible();
       return page;
     })) as [Page, Page];
     await two.context().setOffline(true);
     const type = async (page: Page, v: string) => {
-      const field = page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first();
-      await field.click();
-      await field.fill(v);
-      await field.press("Enter");
+      const field = page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").first();
+      await field.focus();
+      await page.keyboard.type(v);
+      await page.keyboard.press("Enter");
     };
     await type(one, "3");
     await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });

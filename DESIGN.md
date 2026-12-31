@@ -443,7 +443,8 @@ Soft shapes that recede, and one that doesn't.
 - **Row** (`ListRow`): picture, bold name with a quiet second line, then facts in plain columns with bold numbers. Missing comes first, with "!". Hover is a soft tint with corners of 10;
   ⋯ and the grip come with it. On touch ⋯ is always there.
 - **Key row** (`KeyRow`): the sample as it looks on the chart, the code in bold, the name small under it, the number key for the first nine. Copy, edit and delete take the place of the count.
-- **Stock row** (`StockRow`): one amount to press, a pill of 118 × 36. Press for one more, slide up for skeins, down for metres; on touch a tap opens − and + by the thumb.
+- **Stock row** (`StockRow`): one amount to press, a pill of 118 × 36. Press for one more. On the laptop, held and slid: over it `+`, under it `−`, each a line of first steps (skein · 1 m · 0.5 m);
+  farther is how many, the chosen one in the floss's own colour, the new total on the pill all the time. Let go, the columns fold back into it once. Phone and tablet follow later: there a tap opens − and + by the thumb, and a slide gives an exact amount.
 - **A group** folds by its name; closed, it still says what matters.
 
 ### Navigation
