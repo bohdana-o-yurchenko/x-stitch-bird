@@ -253,6 +253,27 @@ test("sign in: the stork over its words, both ways in as big buttons; the email'
   await expect(page.getByTestId("sign-in-submit")).toBeEnabled();
 });
 
+test("a press beside the sign-in dialog doesn't close it, at the email or at the code; ✕ and Esc do", async ({ page }) => {
+  await page.route("**/api/auth/email-otp/send-verification-otp", (r) => r.fulfill({ json: { success: true } }));
+  const dialog = signInDialog(page);
+  await page.getByTestId("sign-in").click();
+  await page.getByTestId("sign-in-email").fill("me@example.com");
+  await settled(dialog);
+  await page.mouse.click(20, 500);
+  await expect(page.getByTestId("sign-in-email")).toHaveValue("me@example.com");
+  await expect(page.getByTestId("sign-in-email")).toBeFocused();
+  await page.getByTestId("sign-in-submit").click();
+  await page.getByTestId("sign-in-code").fill("123");
+  await page.mouse.click(20, 500);
+  await expect(page.getByTestId("sign-in-code")).toHaveValue("123");
+  await page.getByTestId("sign-in-dialog-close").click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByTestId("sign-in").click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
 test("while the code is sent, Google and the email are off and the button keeps its name, busy (redesign D2)", async ({ page }) => {
   const answer = held();
   await page.route("**/api/auth/email-otp/send-verification-otp", async (r) => {

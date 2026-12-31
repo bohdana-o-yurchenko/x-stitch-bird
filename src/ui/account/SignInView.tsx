@@ -12,7 +12,7 @@ export function SignInView({ title, why, sent, email, setEmail, code, typeCode, 
   const t = useTranslations("account");
   const busy = running !== null;
   return (
-    <Modal narrow title={title} hideTitle locked={busy} onClose={onClose} className={s.signIn} testId="sign-in-dialog">
+    <Modal narrow stays title={title} hideTitle locked={busy} onClose={onClose} className={s.signIn} testId="sign-in-dialog">
       <div className={s.head}>
         <Bird kind="gift" cross={3.1} className={s.bird} />
         <h2>{title}</h2>

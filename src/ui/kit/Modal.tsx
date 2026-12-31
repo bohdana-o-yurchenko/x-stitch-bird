@@ -60,6 +60,8 @@ export interface ModalProps {
   sheet?: boolean;
   /** It waits for an answer: no ✕, and Esc and the page behind don't close it. */
   still?: boolean;
+  /** A press on the page behind doesn't close it, nor take the focus out: a misclick would lose what was begun (sign in). ✕ and Esc do close it. */
+  stays?: boolean;
   /** The title only for screen readers: the body has a head of its own (sign in). */
   hideTitle?: boolean;
   /** The title is a code, or starts with one ("DMC 321 Red"): pressed, it copies `code`. */
@@ -88,7 +90,7 @@ export interface ModalProps {
  * The one dialog. Into <body>: opened from inside a card or a list row, it would be in their stacking context — the
  * cards after it and sticky bars drawn over it. What happens in it stays in it (React passes events up through a portal:
  * a click must not reach the row it was opened from, nor a press start dragging that row). ✕, Esc and a press on the
- * page behind close it; Tab stays inside; the focus goes in, and back where it was when it closes.
+ * page behind (not with `stays`) close it; Tab stays inside; the focus goes in, and back where it was when it closes.
  *
  * On a phone and a tablet it is a sheet from the bottom, touch-sized; Android back closes it, and so does pulling it down by
  * its handle or its head (✕ does the same). An answer that only closes
@@ -96,7 +98,7 @@ export interface ModalProps {
  *
  * The foot: `buttons` (a slow one — a Promise — spins, and all in the dialog waits), or a foot of its own (`foot`).
  */
-export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: asSheet, still, children, buttons, note, foot, onClose, titleCopy, titleExtra, hideTitle, onSubmit, locked, className, testId, dialogProps }: ModalProps) {
+export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: asSheet, still, stays, children, buttons, note, foot, onClose, titleCopy, titleExtra, hideTitle, onSubmit, locked, className, testId, dialogProps }: ModalProps) {
   const host = useFloatHost();
   const touch = useDevice() !== "laptop";
   const sheet = asSheet || touch;
@@ -172,7 +174,7 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
   const x = !still && <IconButton icon="x" size={sheet ? "lg" : "md"} label={texts.close} className={cx(s.close, hideTitle && s.corner)} onClick={close} disabled={shut} testId={testId && `${testId}-close`} />;
   const Box = onSubmit ? "form" : "div";
   const dialog = (
-    <div ref={ground} className={cx(s.backdrop, sheet && s.fromBottom)} onPointerDown={(e) => e.target === e.currentTarget && !shut && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
+    <div ref={ground} className={cx(s.backdrop, sheet && s.fromBottom)} onPointerDown={(e) => e.target === e.currentTarget && !shut && !stays && close()} onMouseDown={(e) => stays && e.target === e.currentTarget && e.preventDefault()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
       <Box
         ref={box as React.RefObject<never>}
         tabIndex={-1}

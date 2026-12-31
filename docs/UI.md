@@ -45,7 +45,7 @@ and in the ten looks on `/dev/parts` (`next dev`); its code there: `src/ui/parts
 | ⋯ of a thing | `MoreMenu` — `label` the button's name, `of` the thing's (a phone's sheet has it as its title), `row` in a row; the items come from the thing's hook, each with its `icon`, a `danger` one last after a line |
 | A menu on another button; ☰ | `Menu`; `header/AppMenu` in the editor, `header/PagesMenu` elsewhere |
 | Floating panel by a button | `Popover` (+ `usePopover`) |
-| Dialog | `Modal` from `common/widgets` (with the help `?`) — `icon` its sign, `tone`, a width `narrow` 400 / 520 / `mid` 640 / `wide` 820 / `max` 960, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `locked`. "Delete?": `ConfirmDelete` there |
+| Dialog | `Modal` from `common/widgets` (with the help `?`) — `icon` its sign, `tone`, a width `narrow` 400 / 520 / `mid` 640 / `wide` 820 / `max` 960, `buttons` (an `onClick` returning a Promise spins while it runs), `still` (needs an answer: no ✕), `stays` (a press on the page behind doesn’t close it: a misclick would lose what was begun), `locked`. "Delete?": `ConfirmDelete` there |
 | On touch | menu, pop-up and dialog open as a sheet by themselves; a sheet on any screen: `Modal sheet` |
 | A hint | `title` on the control (its key in brackets: "Draw (P)"); `common/Tooltips` shows it. Never a bubble by hand |
 | "?" to the help | `common/HelpLink`, right after the title |
