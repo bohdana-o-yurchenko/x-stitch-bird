@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { NoteSign } from "../common/NoteSign";
 import { rowStyles as r } from "../common/materialRowStyles";
 import { Button, buttonClass, cx, Icon, Menu, MoreMenu, StockMeter, Swatch, useDevice, useFloatHost, type MenuItem, type StockParts } from "../kit";
-import { AmountKnob, useAmountWords, type AmountKnobProps } from "./AmountKnob";
+import { AmountKnob, type AmountKnobProps } from "./AmountKnob";
+import { useAmountWords } from "./useAmountWords";
 import s from "./stockRows.module.css";
 
 /** What the projects need of it: a bar, its parts said when pointed at; on touch one word beside a small bar. */

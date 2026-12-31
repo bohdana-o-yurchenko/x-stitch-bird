@@ -46,3 +46,15 @@ export function readAmount(text: string, kind: AmountKind, { metres = USUAL_SKEI
   to.part = kind === "thread" ? Math.round(to.part * 2) / 2 : Math.round(to.part);
   return to.whole > MOST || to.part > MOST ? null : to;
 }
+
+/** Typed over an amount there is: `by` 0 is exactly that much, 1 adds ("+3m", "+2 + 1.5m"), −1 takes all that is after the sign. */
+export interface TypedAmount {
+  by: 0 | 1 | -1;
+  amount: Amount;
+}
+
+export function readTyped(text: string, kind: AmountKind, of?: { metres?: number; pack?: number }): TypedAmount | null {
+  const typed = text.trim(), by = typed.startsWith("+") ? 1 : /^[-−–]/.test(typed) ? -1 : 0;
+  const amount = readAmount(by ? typed.slice(1) : typed, kind, of);
+  return amount && { by, amount };
+}

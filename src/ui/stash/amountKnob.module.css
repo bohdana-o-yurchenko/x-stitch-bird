@@ -1,4 +1,5 @@
-/* The amount in a row of the stash (AmountKnob.tsx): pressed one more, slid — skeins over it, metres under it */
+/* The amount in a row of the stash (AmountKnob.tsx): pressed one more; held and slid — on the laptop the columns of
+   amountColumns.module.css (`slides`), on touch the lanes of exact amounts here */
 .knob {
   position: relative;
   flex: none;
@@ -41,7 +42,7 @@
   background: var(--soft);
 }
 .knob.held,
-.knob:not(.typing):active {
+.knob:not(.typing, .slides):active {
   background: var(--ink);
   box-shadow: none;
   color: var(--bg);
@@ -64,8 +65,8 @@
 .knob:hover .sign {
   stroke: var(--ink);
 }
-.held .sign,
-.knob:active .sign {
+.knob.held .sign,
+.knob:not(.slides):active .sign {
   stroke: currentColor;
 }
 .knob.typing {

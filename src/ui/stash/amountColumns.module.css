@@ -1,0 +1,92 @@
+/* More and less round the held amount of a row (AmountColumnsView.tsx): over it adds, under it takes; farther is how many */
+.columns {
+  position: fixed;
+  z-index: 86;
+  height: 0;
+  transform-origin: var(--over) 0;
+  color: var(--ink);
+  font: var(--type-body);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* held still on the parts' page: the second column over the button's middle */
+.posed {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - var(--over));
+}
+.side {
+  position: absolute;
+  left: 0;
+  filter: drop-shadow(0 0 0.5px var(--outline)) drop-shadow(0 8px 14px var(--sh2));
+}
+.line {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 4px;
+  border-radius: 24px;
+  background: var(--float);
+}
+.sign {
+  width: 28px;
+  color: var(--accent);
+  font: var(--type-section);
+  line-height: 1;
+  text-align: center;
+}
+.cell {
+  display: grid;
+  place-items: center;
+  width: var(--column);
+  height: 40px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.sign,
+.cell {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+/* the further steps: out from under the line */
+.further {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  width: calc(var(--column) + 8px);
+  background: var(--float);
+}
+.further .cell {
+  height: var(--high);
+  border-radius: 15px;
+  font-weight: 500;
+}
+.up .further {
+  bottom: 24px;
+  flex-direction: column-reverse;
+  padding: 4px 4px 24px;
+  border-radius: 20px 20px 0 0;
+}
+.down .further {
+  top: 24px;
+  flex-direction: column;
+  padding: 24px 4px 4px;
+  border-radius: 0 0 20px 20px;
+}
+/* another column holds */
+.dim {
+  opacity: 0.4;
+}
+/* there is none of it to take; off to the side: nothing is chosen */
+.none,
+.off :is(.cell, .sign) {
+  opacity: 0.35;
+}
+.cell.hit {
+  background: var(--c, var(--accent));
+  box-shadow: 0 0 0 1px var(--edge);
+  color: var(--on);
+  font-weight: 600;
+}

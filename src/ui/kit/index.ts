@@ -35,6 +35,7 @@ export { SwipePanes, type Pane } from "./SwipePanes";
 export { PullToRefresh } from "./PullToRefresh";
 export { useFloatHost } from "./host";
 export { useDrag, useHoldRepeat, useScrollAway, useSlide } from "./gesture";
+export { answer, useHeldGround, useReach } from "./held";
 export { Stepper } from "./Stepper";
 export { pushOverlay, useBackClose } from "./overlays";
 export { Disclosure } from "./Disclosure";

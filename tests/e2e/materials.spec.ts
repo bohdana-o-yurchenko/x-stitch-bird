@@ -278,6 +278,10 @@ test("a colour's panel, stitching: − and + of a skein and metres, the need as 
   await page.goto("/en/threads");
   await openColour(page);
   const stash = page.getByTestId("colour-panel").getByTestId("stash-section");
+  // − in the order of +
+  const order = (sign: string) => stash.locator(`[data-testid^="${sign}-"]`).evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.split("-")[1]));
+  expect(await order("take")).toEqual(["skein", "metre", "half"]);
+  expect((await order("add")).slice(0, 3)).toEqual(["skein", "metre", "half"]);
   for (const id of ["take-skein", "take-metre", "take-half"]) await expect(stash.getByTestId(id)).toBeDisabled();
   await stash.getByTestId("add-skein").click();
   await expect(stash.getByTestId("take-skein")).toBeEnabled();

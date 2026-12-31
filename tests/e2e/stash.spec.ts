@@ -115,35 +115,180 @@ async function stashView(page: Page, context: BrowserContext, stash: ReturnType<
   return server;
 }
 
-/** Pressed, slid up (the wholes) or down (what is loose) to the number, and let go. */
-async function slide(page: Page, id: string, lane: "up" | "down", cell: RegExp) {
-  const b = (await amountOf(page, id).boundingBox())!;
-  const x = b.x + b.width / 2, y = b.y + b.height / 2 + (lane === "up" ? -45 : 45);
-  await page.mouse.move(x, b.y + b.height / 2);
+const lanes = (page: Page) => page.getByTestId("amount-lanes");
+/** Held till the columns are there; the middle of the button. */
+async function hold(page: Page, id: string) {
+  const b = (await amountOf(page, id).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y, { steps: 4 });
-  const cells = page.getByTestId("amount-lanes").locator("[data-cell]").filter({ hasText: cell });
-  const c = (await (lane === "up" ? cells.first() : cells.last()).boundingBox())!;
-  await page.mouse.move(c.x + c.width / 2, y, { steps: 4 });
-  await page.mouse.up();
+  await expect(lanes(page).locator("[data-cell]").first()).toBeVisible();
+  return { x, y };
 }
+/** Held and slid: the `column`th of the first steps, then `far` steps farther. Not let go yet. */
+async function slideTo(page: Page, id: string, side: "up" | "down", column: number, far = 0) {
+  const from = await hold(page, id), by = side === "up" ? -1 : 1;
+  await page.mouse.move(from.x, from.y + by * 45, { steps: 3 });
+  const c = (await lanes(page).locator("[data-cell]").nth(column).boundingBox())!, x = c.x + c.width / 2;
+  await page.mouse.move(x, from.y + by * 45, { steps: 3 });
+  const y = from.y + by * (far ? 72 + 30 * (far - 0.5) : 45);
+  await page.mouse.move(x, y, { steps: 4 });
+  return { ...from, sx: x, sy: y };
+}
+const chosen = (page: Page) => lanes(page).locator("[data-chosen]");
 
-test("the amount: a press adds a skein; slid up, so many skeins; slid down, metres of the open one — saved, said, undone", async ({ page, context }) => {
+test("the amount: a press adds a skein; slid up adds, down takes — saved, said, undone (31 Dec 2026)", async ({ page, context }) => {
   const server = await stashView(page, context);
-  const toast = page.getByTestId("page-toast");
+  const toast = page.getByTestId("page-toast"), knob = amountOf(page, "dmc:310");
   await expect(rowOf(page, "dmc:310").getByRole("button", { name: /^[−+]/ })).toHaveCount(0);
-  await amountOf(page, "dmc:310").click();
-  await expect(amountOf(page, "dmc:310")).toContainText("1 skein");
+  await knob.click();
+  await expect(knob).toContainText("1 skein");
   await expect(toast).toContainText("+1 skein — DMC 310");
   await expect.poll(() => inStash(server, "310")).toEqual([1, 0]);
-  await slide(page, "dmc:310", "up", /^4$/);
-  await expect(amountOf(page, "dmc:310")).toContainText("4 skeins");
+  await slideTo(page, "dmc:310", "up", 0, 2);
+  await expect(chosen(page)).toHaveText("3 skeins");
+  // the button says the new total all the time
+  await expect(knob).toContainText("4 skeins");
+  expect(inStash(server, "310")).toEqual([1, 0]);
+  await page.mouse.up();
+  await expect(toast.last()).toContainText("+3 skeins — DMC 310");
   await expect.poll(() => inStash(server, "310")).toEqual([4, 0]);
-  await slide(page, "dmc:310", "down", /^5$/);
-  await expect(amountOf(page, "dmc:310")).toContainText("+ 5 m");
-  await expect.poll(() => inStash(server, "310")).toEqual([4, 5]);
-  await toast.getByRole("button", { name: "Undo" }).click();
+  await slideTo(page, "dmc:310", "up", 2, 2);
+  await expect(chosen(page)).toHaveText("2.5 m");
+  await page.mouse.up();
+  await expect(toast.last()).toContainText("+2.5 m — DMC 310");
+  await expect.poll(() => inStash(server, "310")).toEqual([4, 2.5]);
+  await toast.last().getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => inStash(server, "310")).toEqual([4, 0]);
+});
+
+test("slid down: 2 m of a whole skein open it; only what there is can be taken; Ctrl+Z puts it back", async ({ page, context }) => {
+  const server = await stashView(page, context, [skein("310", 1)]);
+  const knob = amountOf(page, "dmc:310");
+  await slideTo(page, "dmc:310", "down", 1, 1);
+  await expect(chosen(page)).toHaveText("2 m");
+  await expect(knob).toHaveText("6\u00a0m");
+  await page.mouse.up();
+  await expect(page.getByTestId("page-toast").last()).toContainText("−2 m — DMC 310");
+  await expect.poll(() => inStash(server, "310")).toEqual([0, 6]);
+  // no skein to take: pale, nothing chosen, nothing done
+  await slideTo(page, "dmc:310", "down", 0, 1);
+  await expect(chosen(page)).toHaveCount(0);
+  await expect(lanes(page).locator("[data-cell]")).toHaveCount(3);
+  await page.mouse.up();
+  await expect(knob).toHaveText("6\u00a0m");
+  // one slide is one change of the sitting
+  await knob.focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(() => inStash(server, "310")).toEqual([1, 0]);
+});
+
+test("past the first step the column holds, however far it drifts; back in it another is chosen", async ({ page, context }) => {
+  await stashView(page, context, [skein("310", 1)]);
+  const at = await slideTo(page, "dmc:310", "up", 1, 2);
+  await expect(chosen(page)).toHaveText("3 m");
+  await page.mouse.move(at.sx + 60, at.sy, { steps: 6 });
+  await expect(chosen(page)).toHaveText("3 m");
+  await page.mouse.move(at.sx + 60, at.y - 45, { steps: 6 });
+  await expect(chosen(page)).toHaveText("0.5 m");
+  await page.mouse.move(at.sx - 68, at.y - 45, { steps: 6 });
+  await expect(chosen(page)).toHaveText("skein");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+});
+
+test("a slide given up saves nothing: off to the side, back on the button, Escape, held without a slide", async ({ page, context }) => {
+  const server = await stashView(page, context, [skein("310", 2)]);
+  const knob = amountOf(page, "dmc:310"), same = async () => {
+    await expect(lanes(page)).toHaveCount(0);
+    await expect(knob).toHaveText("2\u00a0skeins");
+  };
+  let at = await slideTo(page, "dmc:310", "up", 1, 2);
+  await page.mouse.move(at.sx - 90, at.sy, { steps: 6 });
+  await expect(chosen(page)).toHaveCount(0);
+  await expect(knob).toHaveText("2\u00a0skeins");
+  // back in the column it is chosen again
+  await page.mouse.move(at.sx, at.sy, { steps: 6 });
+  await expect(chosen(page)).toHaveText("3 m");
+  await page.mouse.move(at.sx - 90, at.sy, { steps: 6 });
+  await page.mouse.up();
+  await same();
+
+  at = await slideTo(page, "dmc:310", "up", 0, 1);
+  await page.mouse.move(at.x, at.y, { steps: 6 });
+  await page.mouse.up();
+  await same();
+
+  await slideTo(page, "dmc:310", "up", 0, 1);
+  await page.keyboard.press("Escape");
+  await same();
+  await page.mouse.up();
+  await same();
+
+  await hold(page, "dmc:310");
+  await page.waitForTimeout(400);
+  await page.mouse.up();
+  await same();
+  await expect(page.getByTestId("page-toast")).toHaveCount(0);
+  expect(inStash(server, "310")).toEqual([2, 0]);
+});
+
+test("a quick press never shows the columns; let go of a slide they fold once, and the number never goes back", async ({ page, context }) => {
+  await stashView(page, context, [skein("310", 1)]);
+  const knob = amountOf(page, "dmc:310");
+  // every state the page goes through: the columns that came, the pictures of them that fold, what the button says
+  await page.evaluate(() => {
+    const seen = { came: 0, folds: 0, words: [] as string[] };
+    Object.assign(window, { seen });
+    new MutationObserver((all) => {
+      for (const m of all) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.querySelector("[data-cell]")) {
+        if (n.dataset.testid === "amount-lanes") seen.came++;
+        else if ("still" in n.dataset) seen.folds++;
+      }
+      const w = document.querySelector('[data-colour="dmc:310"] [data-testid="row-amount"]')?.textContent ?? "";
+      if (seen.words.at(-1) !== w) seen.words.push(w);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  const seen = () => page.evaluate(() => (window as unknown as { seen: { came: number; folds: number; words: string[] } }).seen);
+  await knob.click();
+  await expect(knob).toHaveText("2\u00a0skeins");
+  await page.waitForTimeout(300);
+  expect(await seen()).toMatchObject({ came: 0, folds: 0 });
+  await slideTo(page, "dmc:310", "up", 0, 1);
+  await expect(knob).toHaveText("4\u00a0skeins");
+  await page.mouse.up();
+  await expect(page.locator("[data-still] [data-cell]")).toHaveCount(0);
+  await expect(lanes(page)).toHaveCount(0);
+  await expect(page.getByTestId("page-toast").last()).toContainText("+2 skeins");
+  await page.waitForTimeout(300);
+  const { came, folds, words } = await seen();
+  expect([came, folds]).toEqual([1, 1]);
+  expect(words.at(-1)).toBe("4\u00a0skeins");
+  // once it says the new total it stays there
+  expect(words.slice(words.lastIndexOf("3\u00a0skeins") + 1)).toEqual(["4\u00a0skeins"]);
+});
+
+test("near the window's edge the steps get lower, then fewer; nothing goes outside", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1240, height: 560 });
+  await stashView(page, context);
+  await page.getByTestId("thread-search").fill("");
+  const all = page.getByTestId("thread-list").getByTestId("row-amount");
+  const inside = async () => {
+    const boxes = await lanes(page).locator("[data-cell]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((b) => [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom]));
+    expect(boxes.length).toBeGreaterThan(2);
+    for (const b of boxes) expect(Math.min(...b)).toBeGreaterThanOrEqual(0);
+  };
+  for (const [row, by] of [[all.first(), -1], [all.nth(4), 1]] as const) {
+    const b = (await row.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await expect(lanes(page).locator("[data-cell]").first()).toBeVisible();
+    await inside();
+    await page.mouse.move(x, by < 0 ? 2 : 558, { steps: 5 });
+    await inside();
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(lanes(page)).toHaveCount(0);
+  }
 });
 
 test("the amount's keys: Enter one more, ↑ ↓ a skein, ← → a metre; a number types it, Enter saves and goes to the next row", async ({ page, context }) => {
@@ -167,7 +312,7 @@ test("the amount's keys: Enter one more, ↑ ↓ a skein, ← → a metre; a num
   await expect(amountOf(page, "dmc:311")).toBeFocused();
 });
 
-test("the amount typed so that it can't be read: said in the row and in a toast, nothing saved; “…” types too", async ({ page, context }) => {
+test("the amount typed so that it can't be read: said in the row and in a toast, nothing saved", async ({ page, context }) => {
   const server = await stashView(page, context, [skein("310", 2)]);
   await amountOf(page, "dmc:310").focus();
   await page.keyboard.type("7");
@@ -177,11 +322,42 @@ test("the amount typed so that it can't be read: said in the row and in a toast,
   await expect(rowOf(page, "dmc:310").getByRole("alert")).toHaveText("Try 2, ½ or 3m");
   await expect(page.getByTestId("page-toast")).toContainText("That’s not an amount");
   expect(inStash(server, "310")).toEqual([2, 0]);
-  await slide(page, "dmc:310", "up", /^…$/);
-  await expect(typed).toHaveValue("2");
-  await typed.fill("9");
-  await typed.press("Enter");
-  await expect.poll(() => inStash(server, "310")).toEqual([9, 0]);
+});
+
+test("typed with a sign it adds or takes, one change with one Undo; a number alone is exactly that", async ({ page, context }) => {
+  const server = await stashView(page, context, [skein("310", 1)]);
+  const knob = amountOf(page, "dmc:310"), toast = page.getByTestId("page-toast").last();
+  const type = async (first: string, rest: string) => {
+    await knob.focus();
+    await page.keyboard.press(first);
+    await expect(rowOf(page, "dmc:310").getByTestId("row-amount-typed")).toHaveValue(first);
+    await page.keyboard.type(rest);
+    await page.keyboard.press("Enter");
+  };
+  await type("+", "2 + 1.5m");
+  await expect.poll(() => inStash(server, "310")).toEqual([3, 1.5]);
+  await expect(toast).toContainText("+2 skeins + 1.5 m — DMC 310");
+  await toast.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => inStash(server, "310")).toEqual([1, 0]);
+  await type("-", "1m");
+  await expect.poll(() => inStash(server, "310")).toEqual([0, 7]);
+  await type("-", "20m");
+  await expect.poll(() => inStash(server, "310")).toBeUndefined();
+  await expect(toast).toContainText("−7 m — DMC 310");
+  await type("2", "");
+  await expect.poll(() => inStash(server, "310")).toEqual([2, 0]);
+});
+
+test("in Ukrainian the toast says 2,5 м", async ({ page, context }) => {
+  await account(context, { stash: [skein("310", 3)] });
+  await page.goto("/uk/threads");
+  await page.getByTestId("view-compact").click();
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.getByTestId("thread-search").fill("31");
+  await slideTo(page, "dmc:310", "up", 2, 2);
+  await expect(chosen(page)).toHaveText("2,5 м");
+  await page.mouse.up();
+  await expect(page.getByTestId("page-toast").last()).toContainText("+2,5 м — DMC 310");
 });
 
 test("Go to leads to the amount; a number and Enter save it and go back to Go to; a code not there is said", async ({ page, context }) => {
@@ -288,14 +464,20 @@ test("the stash can't be reached: said with Try again, not as an empty stash", a
   await expect(page.getByTestId("thread-list").getByTestId("row-amount").first()).toBeVisible();
 });
 
-test("an amount slid to is that number, whatever another device did meanwhile (redesign 4b, B7)", async ({ page, context }) => {
+test("a slide adds to what another device made meanwhile; a typed number is that number (redesign 4b, B7)", async ({ page, context }) => {
   const server = await stashView(page, context, [skein("310", 3)]);
   await expect(amountOf(page, "dmc:310")).toContainText("3 skeins");
   // the other device has just made it 5; here it isn't known yet
-  const rev = [...server.rows.values()].find((r) => r.id === "stash:dmc:310")!.rev;
+  const row = () => [...server.rows.values()].find((r) => r.id === "stash:dmc:310")!, rev = row().rev;
   server.push("stash", "stash:dmc:310", skein("310", 5) as never, rev, ["other:1"], "other");
-  await slide(page, "dmc:310", "up", /^4$/);
-  await expect.poll(() => [...server.rows.values()].find((r) => r.id === "stash:dmc:310")!.rev).toBeGreaterThan(rev + 1);
-  expect(inStash(server, "310")).toEqual([4, 0]);
+  await slideTo(page, "dmc:310", "up", 0, 1);
+  await page.mouse.up();
+  await expect.poll(() => inStash(server, "310")).toEqual([7, 0]);
+  await expect(amountOf(page, "dmc:310")).toContainText("7 skeins");
+  server.push("stash", "stash:dmc:310", skein("310", 9) as never, row().rev, ["other:2"], "other");
+  await amountOf(page, "dmc:310").focus();
+  await page.keyboard.type("4");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => inStash(server, "310")).toEqual([4, 0]);
   await expect(amountOf(page, "dmc:310")).toContainText("4 skeins");
 });

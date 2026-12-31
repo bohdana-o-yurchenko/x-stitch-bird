@@ -8,9 +8,9 @@ import type { FabricStash, StashItem } from "@/core/stash/stash";
 import type { Want } from "@/core/stash/wants";
 import { OwnStock } from "../common/OwnStock";
 import { showError } from "../common/PageToast";
-import { useAmountWords } from "./AmountKnob";
 import { FabricStockRow as FabricRow, StockRow } from "./StockRow";
 import { OwnSizeDialog } from "./StockRowView";
+import { useAmountWords } from "./useAmountWords";
 import { entered, undoOnKey } from "./useSitting";
 import { useColourStockRow, useFabricStockRow } from "./useStockRows";
 

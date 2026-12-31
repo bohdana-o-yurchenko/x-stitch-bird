@@ -192,16 +192,16 @@ for (const lang of ["en", "uk"]) {
         const page = await context.newPage();
         await page.goto(`/${lang}/threads`);
         await page.getByTestId("thread-search").fill("310");
-        await page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first().waitFor();
+        await page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").first().waitFor();
         await page.waitForTimeout(2000);
         return { context, page };
       }));
       const [one, two] = devices as [typeof devices[0], typeof devices[0]];
       const type = async (page: Page, v: string) => {
-        const field = page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first();
-        await field.click();
-        await field.fill(v);
-        await field.press("Enter");
+        const field = page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").first();
+        await field.focus();
+        await page.keyboard.type(v);
+        await page.keyboard.press("Enter");
       };
       await two.context.setOffline(true);
       await type(one.page, "4");

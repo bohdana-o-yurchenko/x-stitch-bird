@@ -401,15 +401,15 @@ the editor: commands and `ed.toast`. Everything that loads goes through `Async` 
 
 ## 15. One feature, end to end: "+ one skein"
 
-Floss ▸ Stash, the **+** beside DMC 310 — through every level, down and back:
+Floss ▸ Stash, a press on the amount of DMC 310 — through every level, down and back:
 
 | # | Where | What |
 |---|---|---|
 | 1 | `ui/threads/InventoryListView.tsx` | the list draws a `ColourStockRow` beside each colour |
 | 2 | `ui/stash/StockRows.tsx` | joins the hook and the view |
-| 3 | `ui/stash/StockRowView.tsx` | the **+**: a button with an `onClick` from its props |
-| 4 | `ui/stash/useStockRows.ts` | `useColourStockRow`: the row's amounts and options; which steps there are is `stepsFor` in `core/stash/stash.ts` |
-| 5 | `ui/stash/useShopActions.ts` | `useStashStep`: words the toast, takes a `snapshot` for Undo, runs it through `useChange` |
+| 3 | `ui/stash/StockRow.tsx`, `AmountKnob.tsx` | the amount: a button that calls `onStep` from its props (slid: `useAmountColumns` on the laptop, `useAmountLanes` on touch; where to: `slideAim.ts`) |
+| 4 | `ui/stash/useStockRows.ts` | `useColourStockRow`: the row's amounts and options; which steps there are is `stepsFor` in `core/stash/stash.ts`, the slide's columns `core/stash/amountSteps.ts` |
+| 5 | `ui/stash/useShopActions.ts` | `useStashStep`, `useStashMove` (several at once): words the toast, takes a `snapshot` for Undo, runs it through `useChange` |
 | 6 | `editor/stash.ts` | `stashStore.apply("stash.step", id, …)` |
 | 7 | `core/changes/stash.ts` | `stashStep`: the rule, pure — one more; never below 0; an empty entry goes |
 | 8 | `editor/sync/engine.ts` | runs the change, writes item + outbox entry (`persistence/local/ownerDb.ts`), tells the stores — **the row shows it now** |

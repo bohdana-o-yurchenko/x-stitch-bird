@@ -1488,8 +1488,10 @@ export const HELP_EN: HelpTexts = {
               id: "amounts",
               q: "Adding and taking",
               a: [
-                "The **Stash** view: − and + by each colour. A colour’s panel: + **skein** · **1 m** · **0.5 m**.",
-                "Or click an amount and type: `2` skeins, `½` half a skein, `3m` metres, `2 + 3m`. Enter goes to the next row; Esc puts it back.",
+                "The **Stash** view: press an amount for one more skein. Hold it and slide: up adds, down takes; sideways a skein, 1 m or 0.5 m, farther how many. Let go and it is saved.",
+                "Changed your mind: slide off to the side, back onto the button, or press Esc. On phones and tablets this comes later: there, press the amount to open − and +.",
+                "A colour’s panel: − and + **skein** · **1 m** · **0.5 m**.",
+                "Or go to an amount (Tab) and type: `2` is exactly two skeins, `½` half a skein, `2 + 3m`; `+3m` adds, `−1m` takes. Arrows: ↑ ↓ a skein, ← → a metre. Enter goes to the next row; Esc puts it back.",
                 "**Go to no.** jumps to a number. ⋯ in the list’s head undoes this session’s changes.",
               ],
             },

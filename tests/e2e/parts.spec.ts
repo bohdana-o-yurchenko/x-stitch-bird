@@ -2403,36 +2403,37 @@ test.describe("StockRow", () => {
     await expect(amount(row)).toHaveText("2\u00a0мотки+ 3\u00a0м");
   });
 
-  test("pressed and slid: up is so many skeins, down the metres, “…” types, back on the button changes nothing", async ({ page }) => {
-    const row = await start(page), knob = amount(row), cell = (text: string, lane = 0) => page.getByTestId("amount-lanes").locator("[data-cell]").filter({ hasText: new RegExp(`^${text}$`) }).nth(lane);
+  test("held and slid: up adds, down takes only what there is; back on the button changes nothing", async ({ page }) => {
+    const row = await start(page), knob = amount(row), lanes = page.getByTestId("amount-lanes"), chosen = lanes.locator("[data-chosen]");
+    const b = (await knob.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
     const hold = async () => {
-      const b = (await knob.boundingBox())!;
-      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.move(x, y);
       await page.mouse.down();
-      return b;
-    };
-    const to = async (el: Locator) => {
-      const b = (await el.boundingBox())!;
-      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+      await expect(lanes.locator("[data-cell]")).toHaveText(["моток", "1 м", "0,5 м", "моток", "1 м", "0,5 м"]);
+      // its sign is seen on the lit button, under the mouse too
+      expect(await knob.evaluate((el) => getComputedStyle(el.querySelector("svg:last-child")!).stroke === getComputedStyle(el).color)).toBe(true);
     };
     await hold();
-    await to(cell("5"));
-    await expect(knob).toHaveText("5\u00a0мотків");
+    await page.mouse.move(x - 68, y + 45, { steps: 4 });
+    await expect(chosen).toHaveText("моток");
+    await expect(lanes.locator("[data-cell]")).toHaveText(["моток", "1 м", "0,5 м", "2", "3"]);
+    await page.mouse.move(x - 68, y + 85, { steps: 4 });
+    await expect(chosen).toHaveText("2 мотки");
+    await expect(knob).toHaveText("1\u00a0моток");
     await page.mouse.up();
-    await expect(knob).toHaveText("5\u00a0мотків");
+    await expect(knob).toHaveText("1\u00a0моток");
     await hold();
-    await to(cell("½"));
+    await page.mouse.move(x + 68, y + 45, { steps: 4 });
+    await page.mouse.move(x + 68, y + 85, { steps: 4 });
+    await expect(chosen).toHaveText("1,5 м");
     await page.mouse.up();
-    await expect(knob).toHaveText("5\u00a0мотків+ 0,5\u00a0м");
-    const b = await hold();
-    await to(cell("2"));
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
-    await page.mouse.up();
-    await expect(knob).toHaveText("5\u00a0мотків+ 0,5\u00a0м");
+    await expect(knob).toHaveText("6,5\u00a0м");
     await hold();
-    await to(cell("…"));
+    await page.mouse.move(x, y + 85, { steps: 4 });
+    await page.mouse.move(x, y, { steps: 4 });
     await page.mouse.up();
-    await expect(row.getByRole("textbox")).toHaveValue("5 + 0,5м");
+    await expect(knob).toHaveText("6,5\u00a0м");
+    await expect(page.locator("[data-testid=amount-lanes], [data-still] [data-cell]")).toHaveCount(0);
   });
 
   test("a long name keeps the row's height; a fabric shows two pieces and how many more", async ({ page }) => {

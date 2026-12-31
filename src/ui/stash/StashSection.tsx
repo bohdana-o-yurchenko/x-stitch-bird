@@ -47,7 +47,7 @@ function Steps({ item, entry, meter, canEdit, amount, label }: { item: ThreadSta
   const st = useColourSteps(entry, item);
   const some = amountParts(item).length > 0;
   // the biggest first, taking as adding
-  return <ColourStockView label={label} said={some ? amount(item) : ""} some={some} meter={meter} canEdit={canEdit} take={[...st.take].reverse()} add={st.add} onRemoveAll={st.removeAll} />;
+  return <ColourStockView label={label} said={some ? amount(item) : ""} some={some} meter={meter} canEdit={canEdit} take={st.take} add={st.add} onRemoveAll={st.removeAll} />;
 }
 
 /** The colour's or fabric's note: the thing as a whole, in the stash or not. */

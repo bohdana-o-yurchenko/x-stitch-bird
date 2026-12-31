@@ -88,6 +88,9 @@
 .amount {
   flex: none;
 }
+.row:not(.touch) .amount {
+  position: relative;
+}
 .note {
   flex: none;
   width: 22px;
