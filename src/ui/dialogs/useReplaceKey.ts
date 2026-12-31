@@ -8,7 +8,7 @@ import { swapPlacement } from "@/core/pattern/swap";
 import type { KeyEntry, KeyIndex } from "@/core/pattern/types";
 import { specialDef } from "@/core/specials/specials";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
-import { useEntryLabel } from "../i18n/labels";
+import { useEntryLabel, useKeyRowLabels } from "../i18n/labels";
 
 /** What Replace key in selection is about: what the selection has, what the chosen one can become, and doing it. */
 export function useReplaceKey(onClose: () => void) {
@@ -65,7 +65,7 @@ export function useEntryList({ entries, value, onChange, counts, onConfirm, auto
   const ed = useEditor();
   const key = useEditorState((st) => st.doc.key);
   const palette = useEditorState((st) => st.palette);
-  const label = useEntryLabel();
+  const rowLabel = useKeyRowLabels();
   const [query, setQuery] = useState("");
   const list = useRef<HTMLDivElement>(null), search = useRef<HTMLInputElement>(null);
   const long = entries.length >= LONG_KEY;
@@ -118,11 +118,11 @@ export function useEntryList({ entries, value, onChange, counts, onConfirm, auto
     list.current?.focus();
   };
 
-  const row = (k: KeyIndex) => {
+  const row = (k: KeyIndex, grouped: boolean) => {
     const e = key[k]!;
-    return { k, slot: palette[k], ...label(k), n: counts?.get(k), unit: isPointBead(e) ? ("bead" as const) : UNIT[e.t] };
+    return { k, slot: palette[k], ...rowLabel(k, grouped), n: counts?.get(k), unit: isPointBead(e) ? ("bead" as const) : UNIT[e.t] };
   };
-  return { list, search, long, query, setQuery, move, searchKeys, pick, matches: shown.length, groups: groups.map((g) => ({ kind: g.kind, rows: g.entries.map(row) })) };
+  return { list, search, long, query, setQuery, move, searchKeys, pick, matches: shown.length, groups: groups.map((g) => ({ kind: g.kind, rows: g.entries.map((k) => row(k, g.kind !== null)) })) };
 }
 
 export type EntryListVM = ReturnType<typeof useEntryList>;

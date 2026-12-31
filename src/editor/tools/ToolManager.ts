@@ -15,6 +15,8 @@ export class ToolManager {
   private underlayDrag = false;
   private lastGrid: ToolPointer["grid"] | null = null;
   private lastScreen: { x: number; y: number } | null = null;
+  /** Where the pointer last was over the chart; null once it has left. */
+  private lastPointer: ToolPointer | null = null;
 
   constructor(private ed: Editor) {}
 
@@ -63,6 +65,7 @@ export class ToolManager {
   }
 
   move(p: ToolPointer) {
+    this.lastPointer = p;
     this.lastGrid = p.grid;
     this.lastScreen = { x: p.sx, y: p.sy };
     if (this.underlayDrag) return this.ed.underlay.pointerMove(p.grid, this.lastScreen, p.shift);
@@ -91,7 +94,19 @@ export class ToolManager {
     t?.up?.(this.ed, p);
   }
 
+  /**
+   * Another tool under a pointer that stays where it is (Alt, Space held or let go): what the one before showed there
+   * goes, what this one shows comes. A stroke in progress keeps its own; a backstitch line begun keeps its start.
+   */
+  refreshHover() {
+    if (this.active || this.underlayDrag) return;
+    const { chain } = this.ed.state.overlay;
+    this.ed.setOverlay({ hoverPoint: null, knotPreview: null, partialPreview: null, linePreview: null, eraseHighlight: null, eraseKnots: null, pickerHighlight: null, chain: chain && { ...chain, hover: null } });
+    if (this.lastPointer && !this.ed.state.floating) this.move(this.lastPointer);
+  }
+
   leave() {
+    this.lastPointer = null;
     this.ed.underlay.hover(null);
     this.ed.setHover(null, 1, false);
     this.ed.setOverlay({ hoverPoint: null, knotPreview: null, partialPreview: null, linePreview: null, eraseHighlight: null, eraseKnots: null, pickerHighlight: null });

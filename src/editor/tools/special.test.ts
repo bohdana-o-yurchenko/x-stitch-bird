@@ -158,3 +158,53 @@ describe("placing special stitches", () => {
     expect(other.key[other.layers.specials[0]!.k]?.special).toBe("own:tick");
   });
 });
+
+describe("a held tool over a special stitch (SPEC §6.2)", () => {
+  it("Alt: the preview goes at once and comes back on release, the pointer standing still", () => {
+    const { ed } = setup();
+    ed.tools.move(at(4, 4));
+    expect(ed.state.overlay.linePreview).not.toBeNull();
+    ed.setMomentaryTool("picker");
+    expect(ed.state.overlay.linePreview).toBeNull();
+    expect(ed.state.overlay.hover).toEqual({ x: 4, y: 4, size: 1 });
+    ed.releaseMomentaryTool("picker");
+    expect(ed.state.overlay.linePreview).not.toBeNull();
+  });
+
+  it("Space takes the preview away too; off the chart nothing comes back", () => {
+    const { ed } = setup();
+    ed.tools.move(at(4, 4));
+    ed.setMomentaryTool("pan");
+    expect(ed.state.overlay.linePreview).toBeNull();
+    ed.tools.leave();
+    ed.releaseMomentaryTool("pan");
+    expect(ed.state.overlay.linePreview).toBeNull();
+  });
+
+  it("a backstitch line begun keeps its start", () => {
+    const { ed, entry } = setup();
+    ed.setActiveEntry(entry({ t: "back", src: "dmc:310", n: 1 }));
+    ed.tools.down(point(1, 1));
+    ed.tools.up(point(1, 1));
+    ed.tools.move(point(3, 1));
+    ed.setMomentaryTool("picker");
+    expect(ed.state.overlay.chain).toMatchObject({ last: { x: 1, y: 1 }, hover: null });
+    expect(ed.state.overlay.hoverPoint).toBeNull();
+    ed.releaseMomentaryTool("picker");
+    expect(ed.state.overlay.chain?.hover).toEqual({ x: 3, y: 1 });
+  });
+
+  it("the picker lights up all lines of the one a press would pick, without a cell square", () => {
+    const { ed, k, placed } = setup();
+    ed.tools.down(at(4, 4));
+    ed.tools.up(at(4, 4));
+    ed.tools.move(at(4, 4));
+    ed.setMomentaryTool("picker");
+    const mark = ed.state.overlay.pickerHighlight;
+    expect(mark).toMatchObject({ kind: "special", special: placed()[0], key: k });
+    expect(mark?.kind === "special" && mark.lines).toHaveLength(4);
+    expect(ed.state.overlay.hover).toBeNull();
+    ed.tools.move(at(8, 8));
+    expect(ed.state.overlay.pickerHighlight).toBeNull();
+  });
+});

@@ -13,17 +13,21 @@ function codeParts(title: string): [string, string] {
 }
 
 /**
- * An entry of the key: its sample as it looks on the chart, its code and number key, its name and strands, how much of it
+ * An entry of the key: its sample as it looks on the chart, its code and number key, how it is stitched and its name, how much of it
  * there is. A button to choose it (twice: `onOpen`); `actions` take the place of the count while the row is pointed at or
  * reached by the keyboard. `optionId`: a line of a listbox that has the keyboard itself.
  */
-export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, nth, hint, actions, optionId, onPick, onOpen, entry, moveAs }: {
+export function KeyRow({ slot, icon, title, type, strands, name, on, idle, count, unit, parts, nth, hint, actions, optionId, onPick, onOpen, entry, moveAs }: {
   slot?: PaletteSlot;
   /** Its sample where no design is open (the parts page); else `slot`'s. */
   icon?: ReactNode;
   title: string;
-  /** "Red · 2 strands". */
-  sub: string;
+  /** How it is stitched, where the list doesn’t say it: "backstitch". */
+  type?: string;
+  /** "2 strands". */
+  strands?: string;
+  /** Its colour’s name: the only part a narrow row cuts. */
+  name: string;
   on: boolean;
   /** Chosen, but the tool doesn't draw with it. */
   idle?: boolean;
@@ -44,7 +48,7 @@ export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, n
   /** In a list whose rows go to their places (`Moving`): its name there. */
   moveAs?: string;
 }) {
-  const [brand, number] = codeParts(title), [name, ...rest] = sub.split(" · ");
+  const [brand, number] = codeParts(title), made = [type, strands].filter(Boolean).join(", ");
   const key = nth && nth < 10 ? String(nth) : undefined;
   const inside = (
     <>
@@ -55,7 +59,7 @@ export function KeyRow({ slot, icon, title, sub, on, idle, count, unit, parts, n
           <span className={cx(s.number, !!brand && s.after)}>{number}</span>
           {key && <kbd className={s.key} aria-hidden>{key}</kbd>}
         </span>
-        <span className={s.name}><span className={s.cut}>{name}{rest.length > 0 && ","}</span>{rest.length > 0 && <span className={s.rest}>{rest.join(", ")}</span>}</span>
+        <span className={s.name} title={hint ? undefined : [made, name].filter(Boolean).join(", ")}>{made && <span className={s.made}>{made}{name && ","}</span>}<span className={s.cut}>{name}</span></span>
       </span>
       {count !== undefined && <span className={s.count}><Roll text={count} />{unit && <span className={s.said}> {unit}</span>}{parts && <small>{parts}</small>}</span>}
     </>

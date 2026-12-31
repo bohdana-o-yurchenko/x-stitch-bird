@@ -434,6 +434,7 @@ export class Editor {
   setMomentaryTool(tool: ToolId) {
     this.momentaryPicked = false;
     this.store.setState({ momentaryTool: tool });
+    this.tools.refreshHover();
   }
 
   /** Releasing a held key returns to the tool underneath — or the pencil after picking while erasing/panning. */
@@ -443,6 +444,7 @@ export class Editor {
     // picked a colour with the held picker from a tool that doesn't draw with it: on to drawing with it
     if (tool === "picker" && this.momentaryPicked && ["eraser", "pan", "autofill"].includes(this.state.tool)) this.setTool("pencil");
     this.momentaryPicked = false;
+    this.tools.refreshHover();
   }
 
   setActiveEntry(k: KeyIndex) {

@@ -264,7 +264,7 @@ test("key form: the foot says the entry in one comma line, a special stitch's ti
   await editorState(page, `(ed) => (ed.commands.run("specials.setEnabled", true), 0)`);
   const form = await addToKey(page);
   await colour(page, "310");
-  await expect(form.getByTestId("key-preview")).toContainText("Black, 2 strands, full cross");
+  await expect(form.getByTestId("key-preview")).toContainText("Black, 2 strands, cross");
   await form.locator("[data-kind='special']").click();
   await expect(form.locator("[data-special='smyrna2'] [data-testid='special-size']")).toHaveText("2 × 2");
 });

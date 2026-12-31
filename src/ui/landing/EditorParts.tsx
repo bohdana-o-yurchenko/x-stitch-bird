@@ -48,7 +48,7 @@ export function EditorParts() {
       <div className={s.side}>
         <CurrentToolView
           icon="pencil" name={t("toolNames.pencil")} shortcut="P" hold={false} notes={[t("current.brush", { n: 1 })]} usesEntry slot={SLOTS[0]!}
-          entry={{ title: `DMC ${KEY[0]!.code}`, sub: `${KEY[0]!.name} · ${strands}, ${t("stitches.full")}` }} edit={none} sign={(size) => sign(SLOTS[0]!, size)}
+          entry={{ title: `DMC ${KEY[0]!.code}`, strands, type: t("stitches.full"), name: KEY[0]!.name }} edit={none} sign={(size) => sign(SLOTS[0]!, size)}
         />
         <div className={s.keyHead}>
           <b>{t("key.heading")}</b> <span className={s.quiet}>{KEY.length}</span>
@@ -56,7 +56,7 @@ export function EditorParts() {
           <span className={buttonClass({ variant: "primary" })}>{t("landing.picture.add")}</span>
         </div>
         <div className={s.key}>
-          {KEY.map((k, i) => <KeyRow key={k.code} icon={sign(SLOTS[i]!, 36)} title={`DMC ${k.code}`} sub={`${k.name} · ${strands}`} on={i === 0} count={number(k.n)} nth={i + 1} onPick={none} />)}
+          {KEY.map((k, i) => <KeyRow key={k.code} icon={sign(SLOTS[i]!, 36)} title={`DMC ${k.code}`} strands={strands} name={k.name} on={i === 0} count={number(k.n)} nth={i + 1} onPick={none} />)}
         </div>
         <div className={s.group}>
           <b>{t("landing.picture.totals")}</b>

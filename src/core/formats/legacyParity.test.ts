@@ -88,10 +88,13 @@ describe("parity with the single-file app", () => {
     expect(list.beads.map((l) => l.item.id)).toEqual(legacy.beads.map((l) => l.id));
   });
 
+  // "full cross" is said as just "cross" now (SPEC §3.4)
+  const renamed = (s: string) => s.replaceAll("full cross", "cross");
+
   it("labels key entries the same way", () => {
     const p = load1();
     const labels = p.key.map((e) => (e ? formatLabel(keyLabelData(p, e), translateEn) : null));
-    expect(labels).toEqual(fixtureJson("legacy/labels1json.json"));
+    expect(labels).toEqual(JSON.parse(renamed(fixtureText("legacy/labels1json.json"))));
   });
 
   it("writes the same CSV key", () => {
@@ -99,7 +102,7 @@ describe("parity with the single-file app", () => {
     // what to buy is worked out anew (SPEC §15.67): the key before it is compared
     const key = (csv: string) => csv.slice(0, csv.indexOf('"To buy"'));
     const csv = exportCsv(p, shoppingList(p), translateEn);
-    const legacy = fixtureText("legacy/csvFrom1json.csv")
+    const legacy = renamed(fixtureText("legacy/csvFrom1json.csv"))
       .replace('"●","DMC 310","Black · 1 strand · backstitch"', `"${symbolText(LINE_STYLES[0]!)}","DMC 310","Black · 1 strand · backstitch"`)
       .replace('"■","DMC 310","Black · 2 strands · backstitch"', `"${symbolText(LINE_STYLES[1]!)}","DMC 310","Black · 2 strands · backstitch"`);
     expect(csvNoSymbols(key(csv))).toBe(csvNoSymbols(key(legacy)));

@@ -225,7 +225,7 @@
     "byWeight": "Sold by weight"
   },
   "stitches": {
-    "full": "full cross",
+    "full": "cross",
     "half": "half cross ╱",
     "halfb": "half cross ╲",
     "point": "between cells",
@@ -444,7 +444,7 @@
     "background": "Background",
     "stitchAll": "Stitch everything",
     "skipLightest": "Leave lightest colour unstitched",
-    "imageHint": "Each colour becomes a key entry: full cross, {n, plural, one {# strand} other {# strands}}. You can edit entries afterwards and the chart follows.",
+    "imageHint": "Each colour becomes a key entry: cross, {n, plural, one {# strand} other {# strands}}. You can edit entries afterwards and the chart follows.",
     "keepReference": "Keep the photo open as a reference window (with the stitch grid)",
     "imageInfo": "W {w} × H {h} stitches, {count, plural, one {# colour} other {# colours}}",
     "createPattern": "Create design",
@@ -846,15 +846,12 @@
     "title": "Drawing with",
     "held": "while {key} is held",
     "space": "Space",
-    "placesBackstitch": "{tool} with a backstitch entry",
-    "placesKnots": "{tool} with a French knot entry",
     "brush": "brush {n}×{n}",
-    "override": "override on",
+    "override": "override",
     "noEntry": "No key entry chosen",
     "noEntryHint": "Pick one in the key below",
     "edit": "Edit",
-    "placesSpecials": "{tool} with a special stitch entry",
-    "turned": "turned {deg}°"
+    "turned": "{deg}°"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",

@@ -98,7 +98,7 @@ describe("PDF chart to print: the file", () => {
   it("speaks Ukrainian when the interface does: titles, the key's labels and counts, the footer", async () => {
     const { pattern } = parsePattern(fixtureJson("1.json"), ALL_SYMBOLS);
     const shown = readText(contents(await chartPdf(pattern, { fonts, t: translateUk, print: DEFAULT_PRINT })).join("\n"));
-    for (const text of ["Дизайн символами · сторінка 1 з", "Ключ · Дизайн символами", "Кольоровий дизайн · сторінка 1 з", "Дизайн у приглушених кольорах · бекстіч яскравими кольорами", "Зміст", "13,1 × 13,1 см", "Як скласти сторінки дизайну", "2 нитки · повний хрестик", "125 хрестиків", "Створено в застосунку \nпташечка\n · \nhttps://www.x-stitch-bird.app/uk"])
+    for (const text of ["Дизайн символами · сторінка 1 з", "Ключ · Дизайн символами", "Кольоровий дизайн · сторінка 1 з", "Дизайн у приглушених кольорах · бекстіч яскравими кольорами", "Зміст", "13,1 × 13,1 см", "Як скласти сторінки дизайну", "2 нитки · хрестик", "125 хрестиків", "Створено в застосунку \nпташечка\n · \nhttps://www.x-stitch-bird.app/uk"])
       expect(shown, text).toContain(text);
     expect(shown).not.toContain("?");
   });

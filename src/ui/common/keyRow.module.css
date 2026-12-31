@@ -92,7 +92,7 @@
   font: var(--type-note);
 }
 .cut,
-.rest {
+.made {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -101,13 +101,14 @@
 .number {
   flex: none;
 }
-.after,
-.rest {
+.after {
   margin-left: 4px;
 }
-/* the name gives way first */
-.name .cut {
-  flex-shrink: 1000;
+/* only the name gives way */
+.made {
+  flex: none;
+  max-width: 100%;
+  margin-right: 4px;
 }
 .key {
   flex: none;

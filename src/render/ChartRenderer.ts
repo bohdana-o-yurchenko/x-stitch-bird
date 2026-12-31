@@ -2,7 +2,7 @@ import { clothColour } from "@/core/pattern/cloth";
 import type { ChartGroup } from "@/core/pattern/groups";
 import { rulerLabels } from "@/core/grid/numbering";
 import type { Palette } from "@/core/pattern/palette";
-import type { KeyIndex, Knot, PartialStitch, Pattern, Point, Rect, Segment } from "@/core/pattern/types";
+import type { KeyIndex, Knot, PartialStitch, Pattern, Point, Rect, Segment, SpecialStitch } from "@/core/pattern/types";
 import { ContentTracker } from "./contentTracker";
 import type { MirrorMode } from "@/core/transform/mirror";
 import { partialKind } from "@/core/stitches/partialKinds";
@@ -20,6 +20,7 @@ export interface Viewport {
 export type PickerHighlight =
   | { kind: "knot"; point: Knot; key: KeyIndex }
   | { kind: "segment"; segment: Segment; key: KeyIndex }
+  | { kind: "special"; special: SpecialStitch; lines: Segment[]; key: KeyIndex }
   | { kind: "bead" | "stitch"; cell: number; key: KeyIndex }
   | { kind: "partial"; cell: number; stitch: PartialStitch; key: KeyIndex };
 
@@ -340,19 +341,7 @@ export class ChartRenderer {
         g.fill();
       }
     }
-    if (s.eraseHighlight) {
-      g.save();
-      g.lineCap = "round";
-      g.strokeStyle = t.eraser.highlight;
-      g.lineWidth = Math.max(t.eraser.minWidth, z * t.eraser.width);
-      g.beginPath();
-      for (const seg of s.eraseHighlight) {
-        g.moveTo(ox + seg.x1 * z, oy + seg.y1 * z);
-        g.lineTo(ox + seg.x2 * z, oy + seg.y2 * z);
-      }
-      g.stroke();
-      g.restore();
-    }
+    if (s.eraseHighlight) this.lightUp(s.eraseHighlight, f);
     if (s.eraseKnots) {
       g.save();
       g.fillStyle = g.strokeStyle = t.eraser.highlight;
@@ -449,10 +438,27 @@ export class ChartRenderer {
     if (s.pickerHighlight) this.drawPickerHighlight(s.pickerHighlight, s, f);
   }
 
+  /** Lines under a thick translucent stroke: what the eraser would take, the special stitch the picker would. */
+  private lightUp(lines: readonly Segment[], { z, ox, oy }: ChartFrame) {
+    const g = this.g, t = this.theme;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = t.eraser.highlight;
+    g.lineWidth = Math.max(t.eraser.minWidth, z * t.eraser.width);
+    g.beginPath();
+    for (const l of lines) {
+      g.moveTo(ox + l.x1 * z, oy + l.y1 * z);
+      g.lineTo(ox + l.x2 * z, oy + l.y2 * z);
+    }
+    g.stroke();
+    g.restore();
+  }
+
   /** Outline the item under the picker instead of the cell beneath a top-layer item. */
   private drawPickerHighlight(hit: PickerHighlight, s: ChartScene, f: ChartFrame) {
     const g = this.g, { z, ox, oy } = f, slot = s.palette[hit.key];
     if (!slot || hit.kind === "stitch") return;
+    if (hit.kind === "special") return this.lightUp(hit.lines, f);
     g.save();
     g.strokeStyle = this.theme.accent;
     g.lineWidth = 3;

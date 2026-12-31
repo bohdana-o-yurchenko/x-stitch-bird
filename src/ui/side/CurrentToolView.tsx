@@ -11,7 +11,7 @@ export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, 
   const t = useTranslations("current");
   const kbd = !hold && shortcut && <kbd className={s.kbd}>{shortcut}</kbd>;
   const pencil = edit && <IconButton icon="edit" size="sm" label={t("edit")} onClick={edit} />;
-  const words = entry ? entry : { title: t("noEntry"), sub: t("noEntryHint") };
+  const made = entry?.type && `${entry.type}${entry.name && ","}`;
   return (
     <section className={s.current} aria-label={t("title")} data-testid="current-tool">
       <div className={s.currentHead}>
@@ -19,8 +19,9 @@ export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, 
         <HelpLink to="draw#pencil" />
         <span className={s.spacer} />
         {usesEntry && (
-          <span className={s.how}>
-            <span data-testid="current-tool-name">{name}{kbd}</span> {notes.join(", ")}
+          <span className={s.how} title={[name, ...notes].join(", ")}>
+            <span className={s.whole} data-testid="current-tool-name">{name}{kbd}</span>
+            {notes.length > 0 && <span className={s.cut}>{notes.join(", ")}</span>}
           </span>
         )}
       </div>
@@ -28,8 +29,14 @@ export function CurrentToolView({ icon, name, shortcut, hold, notes, usesEntry, 
         <div className={s.currentRow}>
           {slot ? sign(44) : <span className={s.badge} />}
           <div className={s.words}>
-            <div className={s.name}>{words.title}</div>
-            <div className={s.note}>{words.sub.replaceAll(" · ", ", ")}</div>
+            <div className={s.line} title={entry ? [entry.title, entry.strands].filter(Boolean).join(", ") : undefined}>
+              <span className={cx(s.name, s.cut)}>{entry ? entry.title : t("noEntry")}</span>
+              {entry?.strands && <span className={cx(s.note, s.whole)}>{entry.strands}</span>}
+            </div>
+            <div className={cx(s.note, s.line)} title={entry ? [entry.type, entry.name].filter(Boolean).join(", ") : undefined}>
+              {made && <span className={s.made}>{made}</span>}
+              <span className={s.cut}>{entry ? entry.name : t("noEntryHint")}</span>
+            </div>
           </div>
           {pencil}
         </div>

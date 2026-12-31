@@ -44,8 +44,8 @@ export function EntryListView({ heading, entries, value, onConfirm, testId, empt
   const tc = useTranslations("common");
   const id = (k: number) => `${testId}-${k}`;
 
-  const row = ({ k, slot, title, sub, n, unit }: EntryListVM["groups"][number]["rows"][number]) => (
-    <KeyRow key={k} optionId={id(k)} entry={k} on={k === value} onPick={() => pick(k)} onOpen={onConfirm} slot={slot} title={title} sub={sub}
+  const row = ({ k, slot, title, type, strands, name, n, unit }: EntryListVM["groups"][number]["rows"][number]) => (
+    <KeyRow key={k} optionId={id(k)} entry={k} on={k === value} onPick={() => pick(k)} onOpen={onConfirm} slot={slot} title={title} type={type} strands={strands} name={name}
       count={n === undefined ? undefined : f.number(n)} unit={t(`unit.${unit}`, { count: n ?? 0 })} />
   );
 

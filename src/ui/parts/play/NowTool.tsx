@@ -16,16 +16,18 @@ export const NowToolPlay = definePlay({
     shortcut: text("P"),
     note: text("пензель 1×1"),
     title: text("DMC 798"),
-    sub: text("Delft Blue Dark · 2 нитки"),
+    strands: text("2 нитки"),
+    type: text("хрестик"),
+    colour: text("Delft Blue Dark"),
     hold: flag(),
     usesEntry: flag(true),
     entry: flag(true),
     editable: flag(true),
     width: width(336),
   },
-  draw: ({ icon, name, shortcut, note, title, sub, hold, usesEntry, entry, editable }) => (
+  draw: ({ icon, name, shortcut, note, title, strands, type, colour, hold, usesEntry, entry, editable }) => (
     <CurrentToolView icon={icon as Parameters<typeof CurrentToolView>[0]["icon"]} name={name} shortcut={shortcut || null} hold={hold} notes={note ? [note] : []} usesEntry={usesEntry}
-      slot={(entry ? slot : null) as PaletteSlot} entry={entry ? { title, sub } : null} edit={editable ? () => {} : null}
+      slot={(entry ? slot : null) as PaletteSlot} entry={entry ? { title, strands, type, name: colour } : null} edit={editable ? () => {} : null}
       sign={(size) => <KeyIconView slot={slot} size={size} view="both" theme={defaultCanvasTheme} fabric="#F7F4EC" />} />
   ),
 });

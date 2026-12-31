@@ -223,6 +223,10 @@ export function pickerHit(ed: Editor, grid: Point): PickerHighlight | null {
         const segment = [...p.layers.segments].reverse().find((o) => o.k === k && segmentDistance(grid.x, grid.y, o.x1, o.y1, o.x2, o.y2) < PICK_RADIUS)!;
         return { kind: "segment", segment, key: k };
       }
+      if (l.id === "specials") {
+        const special = [...p.layers.specials].reverse().find((o) => o.k === k && grid.x >= o.x && grid.y >= o.y && grid.x <= o.x + o.w && grid.y <= o.y + o.h)!;
+        return { kind: "special", special, lines: linesOfSpecial(ed, special), key: k };
+      }
       const x = Math.floor(grid.x), y = Math.floor(grid.y), cell = y * p.w + x;
       if (l.id === "partials") {
         const list = p.layers.partials.get(cell)!;

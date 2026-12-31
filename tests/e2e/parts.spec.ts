@@ -2356,7 +2356,7 @@ test.describe("KeyRow", () => {
   test("a button with its number key; its actions take the count's place and nothing moves", async ({ page }) => {
     const part = await openPart(page, "KeyRow"), row = part.getByTestId("live-key"), pick = row.getByRole("button").first(), words = row.getByTestId("key-entry-text");
     await expect(pick).toHaveAttribute("aria-keyshortcuts", "1");
-    await expect(pick).toHaveAccessibleName(/DMC 321.*Red.*2 нитки.*1 240 стібків/);
+    await expect(pick).toHaveAccessibleName(/DMC 321.*2 нитки.*Red.*1 240 стібків/);
     expect((await sized(pick))[1]).toBe(56);
     const before = await sized(words);
     await expect(row.getByTestId("key-entry-actions")).toBeHidden();

@@ -9,7 +9,7 @@ import type { KeyIndex } from "@/core/pattern/types";
 import { readStored, writeStored } from "@/core/storedJson";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
 import { showToast } from "../common/PageToast";
-import { useEntryLabel } from "../i18n/labels";
+import { useEntryLabel, useKeyRowLabels } from "../i18n/labels";
 import { useListScroll } from "./useListScroll";
 import { useUsage } from "./useUsage";
 
@@ -37,7 +37,7 @@ export function useKeyPanel() {
   const doc = useEditorState((st) => st.doc);
   const [design, setDesign] = useState({ doc, n: 0 });
   if (design.doc !== doc) setDesign({ doc, n: design.n + 1 });
-  const label = useEntryLabel();
+  const label = useEntryLabel(), rowLabel = useKeyRowLabels();
   const { usage } = useUsage();
   const [query, setQuery] = useState("");
   const [view, setView] = useState(savedView);
@@ -54,10 +54,10 @@ export function useKeyPanel() {
     writeStored(VIEW_KEY, next);
   };
   const toggle = (kind: string) => setClosed((c) => new Set(c.has(kind) ? [...c].filter((k) => k !== kind) : [...c, kind]));
-  const row = (i: KeyIndex) => {
+  const row = (i: KeyIndex, grouped: boolean) => {
     const e = key[i]!, u = usage.perEntry.get(i);
     return {
-      i, slot: palette[i], ...label(i),
+      i, slot: palette[i], ...rowLabel(i, grouped),
       n: entryCount(u), parts: partialCount(u), unit: isPointBead(e) ? "bead" as const : UNIT[e.t],
       /** Its place in the key: the first nine have a shortcut. */
       nth: all.indexOf(i),
@@ -69,7 +69,7 @@ export function useKeyPanel() {
     /** Which entries there are, and what is looked at: only one more or one less moves the rows, never the order as one stitches. */
     entries: all.join(), shownAs: `${design.n} ${query} ${view.sort} ${view.grouped} ${long}`,
     long, query, setQuery, view, sorts: SORTS, change, highlight,
-    groups: groups.map((g) => ({ kind: g.kind, open: g.kind === null || !closed.has(g.kind), entries: g.entries.map(row) })),
+    groups: groups.map((g) => ({ kind: g.kind, open: g.kind === null || !closed.has(g.kind), entries: g.entries.map((i) => row(i, g.kind !== null)) })),
     toggle,
     select: (i: KeyIndex) => run("key.select", i),
     edit: (i: KeyIndex) => run("key.edit", i),

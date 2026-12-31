@@ -8,7 +8,9 @@ import { definePlay, flag, number, text, width } from "./play";
 export const KeyRowPlay = definePlay({
   knobs: {
     title: text("DMC 321"),
-    sub: text("Red · 2 нитки"),
+    type: text(),
+    strands: text("2 нитки"),
+    name: text("Red"),
     count: text("1 240"),
     unit: text("стібків"),
     parts: text(),

@@ -4,7 +4,7 @@ import { brandCode, byHue, byNumber, DMC, libraryColor, matchesQuery, ORGANIZER 
 import { customColor } from "../pattern/resolve";
 import { createPattern } from "../pattern/createPattern";
 import type { KeyEntry } from "../pattern/types";
-import { formatLabel, keyLabelData } from "./keyLabel";
+import { formatLabel, keyLabelData, keyRowLabels } from "./keyLabel";
 
 const p = createPattern(2, 2);
 p.blends["blend:a"] = { parts: [{ id: "dmc:310", n: 1 }, { id: "dmc:321", n: 2 }] };
@@ -14,9 +14,9 @@ const label = (e: Omit<KeyEntry, "sym">) => formatLabel(keyLabelData(p, { ...e, 
 
 describe("key labels (SPEC §3.4)", () => {
   it("names every kind of entry", () => {
-    expect(label({ t: "thread", src: "dmc:310", n: 2, st: "full" })).toEqual({ title: "DMC 310", sub: "Black · 2 strands · full cross" });
+    expect(label({ t: "thread", src: "dmc:310", n: 2, st: "full" })).toEqual({ title: "DMC 310", sub: "Black · 2 strands · cross" });
     expect(label({ t: "thread", src: "dmc:310", n: 1, st: "halfb" }).sub).toBe("Black · 1 strand · half cross ╲");
-    expect(label({ t: "thread", src: "blend:a", n: null, st: "full" })).toEqual({ title: "Blend 310+321", sub: "1× DMC 310 + 2× DMC 321 · full cross" });
+    expect(label({ t: "thread", src: "blend:a", n: null, st: "full" })).toEqual({ title: "Blend 310+321", sub: "1× DMC 310 + 2× DMC 321 · cross" });
     expect(label({ t: "back", src: "dmc:310", n: 1 }).sub).toBe("Black · 1 strand · backstitch");
     expect(label({ t: "knot", src: "dmc:310", n: 2 }).sub).toBe("Black · 2 strands · French knot");
     expect(label({ t: "bead", src: "bead:00557" })).toEqual({ title: "MH 00557", sub: "Old Gold · bead (Glass Seed)" });
@@ -26,6 +26,38 @@ describe("key labels (SPEC §3.4)", () => {
 
   it("shows “?” for a colour that no longer exists", () => {
     expect(label({ t: "thread", src: "dmc:nope", n: 2, st: "full" })).toEqual({ title: "?", sub: "? · 2 strands" });
+  });
+});
+
+describe("the key's rows (SPEC §7.1)", () => {
+  const rows = (...entries: Omit<KeyEntry, "sym">[]) => {
+    const q = { ...p, key: [null, ...entries.map((e) => ({ ...e, sym: "A" }))] };
+    const label = keyRowLabels(q, translateEn);
+    return (grouped: boolean) => entries.map((_, i) => label(i + 1, grouped));
+  };
+  const full = { t: "thread", src: "dmc:310", n: 2, st: "full" } as const, half = { ...full, st: "half" } as const, back = { t: "back", src: "dmc:310", n: 1 } as const;
+
+  it("not grouped, each says its type, apart from the strands and the name", () => {
+    expect(rows(full, back)(false)).toEqual([
+      { title: "DMC 310", type: "cross", strands: "2 strands", name: "Black" },
+      { title: "DMC 310", type: "backstitch", strands: "1 strand", name: "Black" },
+    ]);
+  });
+
+  it("a key of one type never says it", () => {
+    expect(rows(full, { ...full, src: "dmc:321" })(false).map((r) => r.type)).toEqual(["", ""]);
+    expect(rows(half, half)(true).map((r) => r.type)).toEqual(["", ""]);
+  });
+
+  it("grouped, only what the heading doesn't say", () => {
+    const special = { t: "special", src: "dmc:310", n: 2, special: "rhodes" } as const, knot = { t: "knot", src: "dmc:310", n: 2 } as const;
+    const key = rows(full, half, back, { t: "bead", src: "bead:00557" }, knot, { ...knot, wraps: 2 }, special);
+    expect(key(true).map((r) => r.type)).toEqual(["", "half cross ╱", "", "", "", "French knot, 2 wraps", expect.stringMatching(/rhodes/i)]);
+    expect(key(false).every((r) => r.type)).toBe(true);
+  });
+
+  it("floss + bead keeps its bead as the name", () => {
+    expect(rows(full, { t: "combo", src: "combo:a", n: 2, st: "half" })(true)[1]).toEqual({ title: "DMC 310 + MH 00557", type: "half cross ╱", strands: "2 strands", name: "with Old Gold bead" });
   });
 });
 

@@ -275,8 +275,8 @@ strands of parts), and for bead/combo: `bhex`, `bink`, `shape`. Missing colour �
   - combo: `DMC 3371 + MH 00557` / `2 strands · half cross ╱ · with Gold bead`
   - back (single): `DMC 3371` / `Black Brown · 1 strand · backstitch`
   - back (blend): `Blend a+b` / `<blend name> · backstitch`
-  - thread (blend): `Blend a+b` / `<blend name> · full cross`
-  - thread: `DMC 310` / `Black · 2 strands · full cross`
+  - thread (blend): `Blend a+b` / `<blend name> · cross`
+  - thread: `DMC 310` / `Black · 2 strands · cross`
 - `keyLabel(p)` = `title + ' — ' + sub` (used in toasts, status bar, tooltips).
 
 ---
@@ -348,8 +348,9 @@ the work is saved (§15.25). The fixed hint is gone (shortcuts are behind the he
    *New app:* the tool row moved to the header (§4.1); brush size is one-click buttons **1 2 3 4 5** (with the
    Partial tool: one-click quarter / three-quarter / petite buttons). The side panel now starts with a
    **Drawing with** card: the tool that will act (icon, name, shortcut key — a held tool such as Alt = picker or
-   Space = move shows in accent colour with "while … is held"; drawing tools with a backstitch or knot entry say so),
-   its options (brush size, partial kind, override, mirror), and the active key entry (icon, code, details, Edit).
+   Space = move shows in accent colour with "while … is held"; with a backstitch, knot or special stitch entry the tool’s name says that),
+   its options (brush size, partial kind, override, mirror), and the active key entry (icon, code and strands, then its type and colour name, Edit). Every line stays one line: only
+   its end — the colour’s name — is cut, whole in the hint.
    The entry is dimmed when the tool doesn't use it (picker, eraser, move, select). The panel is hidden and shown with
    the header's ▥ button or K (not from the card).
 2. **Key header**: "Key", count text (`N entries` / `1 entry`), *new app:* the highlight eye (V, §15.16), **+ Add to
@@ -451,7 +452,7 @@ All painting requires an active key entry; otherwise toast:
 | Filled rect (`frect`) | Shift+R | Drag; filled box. |
 | Fill (`fill`) | F | 4-connected flood fill on the active entry's layer (beads layer for bead entries, else stitches), replacing cells equal to the start value. Not available for backstitch (toast "Fill doesn’t apply to backstitch — use draw or line"). No-op if target already equals the active entry. |
 | Eraser (`eraser`) | E | Two modes, chosen by where the press starts. **On a backstitch line** — pointer within `backR = clamp(6 / zoom, 0.2, 0.45)` grid units of a segment (or of its mirror image when Mirror is on): while hovering, those segments are highlighted with a thick translucent accent stroke (`rgba(181,69,47,.5)`, width `max(7, 0.32z)`) and the cell cursor is hidden; press/drag deletes **only backstitch** within `backR` of the pointer — crosses and beads are untouched. **Anywhere else**: clears **both** stitch and bead layers within brush, and also deletes backstitch segments whose distance to the pointer (grid units) ≤ `0.3 × max(1, brush/2)`. Either way one stroke = one undo step. *New app (2026-11-23):* a third mode, checked first like the picker's order — **on a knot or a bead between cells** (within the backstitch radius, at least the picker's 0.25): hovering outlines that knot / bead (no cell cursor) and the stroke deletes only knots and beads between cells; the crosses in the cells around the point stay. |
-| Picker (`picker`) | I, or hold Alt/⌥ | Selects the entry under the pointer: backstitch within 0.25 units (topmost/last) wins, then bead, then stitch. Toast "Picked …" or "Nothing here to pick". *New app (2026-11-23):* knots and beads between cells come first and are taken **anywhere on them as drawn** — a bead's whole circle (its series' size) or a bugle's whole length, a knot's dot — plus a few screen px (at most 0.15 of a cell; a knot reaches 0.35 of a cell at most), never less than 0.25. The eraser's knot mode uses the same reach. Hidden kinds of stitches (§15.16) are skipped. |
+| Picker (`picker`) | I, or hold Alt/⌥ | Selects the entry under the pointer: backstitch within 0.25 units (topmost/last) wins, then bead, then stitch. Toast "Picked …" or "Nothing here to pick". *New app (2026-11-23):* knots and beads between cells come first and are taken **anywhere on them as drawn** — a bead's whole circle (its series' size) or a bugle's whole length, a knot's dot — plus a few screen px (at most 0.15 of a cell; a knot reaches 0.35 of a cell at most), never less than 0.25. The eraser's knot mode uses the same reach. Hidden kinds of stitches (§15.16) are skipped. *New app (2026-12-31):* on a special stitch all its lines light up as under the eraser. |
 | Pan (`pan`) | H / hold Space | Drag to pan. |
 | *New app:* Partial (`partial`) | Q cycles the kind | Quarter / three-quarter / petite at the nearest corner (§15.13). |
 | *New app:* Select (`select`) | S | Drag a box; Shift adds (§15.6). |
@@ -462,7 +463,8 @@ All painting requires an active key entry; otherwise toast:
 - **Hold Alt/⌥ = temporary picker**: Alt keydown (not auto-repeat-sensitive) switches to the picker and remembers
   the previous tool; the tool stays picker while Alt is held, so several picks are possible. On Alt keyup or
   window blur the previous tool returns — or pencil, if something was picked while the previous tool was
-  eraser or pan. An Alt+left-click on the canvas always picks, even if the keydown was missed.
+  eraser or pan. An Alt+left-click on the canvas always picks, even if the keydown was missed. The moment Alt (or Space) goes down,
+  what the tool before showed under the pointer goes and what the held one shows comes; a backstitch line begun keeps its start.
 - Switching to a tool other than pencil/line/rect/frect ends the backstitch chain.
 - Cursors: pan/space → grab, picker → copy, otherwise crosshair.
 
@@ -558,7 +560,9 @@ One row per non-null `P.pal` entry in index order:
   outline that shows around white and around black in every theme; line-style samples use the theme's text colour.
   *(New app:)* the backstitch icon is a diagonal line drawn exactly like on the chart (§5 step 8): solid and
   strand-sized in Colour view, the line style in Symbols view, no character.
-- Title (with shortcut badge `1`…`9` for the first nine rows) and subtitle (§3.4).
+- Title (with shortcut badge `1`…`9` for the first nine rows) and under it (*new app, 2026-12-31*) type, strands, colour name;
+  a narrow row cuts only the name. The type is left out when the whole key is of one type, and, grouped, when the heading says
+  it (a half cross, which special stitch and a knot’s wraps are still said).
 - Usage count (`—` if 0) with unit `stitch`/`stitches`, `beads`, or `lines` (backstitch segments).
 - Edit ✎ and delete ✕ buttons; *new app:* also **Duplicate** ⧉ (opens the form with a copy of the entry).
 - Click → set active; ✎ → edit form (no double click, no hint, redesign 4b). Active row is highlighted.

@@ -14,10 +14,10 @@ export function KeyPanelView({ listRef, entries, shownAs, count, long, query, se
   const f = useFormat();
   const t = useTranslations("key");
   const tc = useTranslations("common");
-  const row = ({ i, slot, title, sub, n, parts, unit, nth, on, idle }: KeyPanelVM["groups"][number]["entries"][number]) => (
+  const row = ({ i, slot, title, type, strands, name, n, parts, unit, nth, on, idle }: KeyPanelVM["groups"][number]["entries"][number]) => (
     <KeyRow
       key={i} slot={slot} on={on} idle={idle} entry={i} moveAs={`key ${i}`} hint={idle ? t("notUsedByAutofill") : undefined} onPick={() => select(i)}
-      title={title} sub={sub} nth={nth + 1} count={n || parts ? f.number(n) : "—"} unit={t(`unit.${unit}`, { count: n })} parts={parts > 0 ? t("partials", { count: parts }) : undefined}
+      title={title} type={type} strands={strands} name={name} nth={nth + 1} count={n || parts ? f.number(n) : "—"} unit={t(`unit.${unit}`, { count: n })} parts={parts > 0 ? t("partials", { count: parts }) : undefined}
       actions={<>
         <IconButton icon="duplicate" size="sm" label={t("duplicate")} onClick={() => duplicate(i)} />
         <IconButton icon="edit" size="sm" label={t("edit")} onClick={() => edit(i)} />
