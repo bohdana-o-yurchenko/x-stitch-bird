@@ -1219,7 +1219,7 @@ export const HELP_EN: HelpTexts = {
                 "**Projects ▸ + Project**, then where it comes from:",
                 "**From my designs** — a design you made here; **From a design file** — .xbird, .oxs or .xsd, kept with the project as it came. Its colours, amounts and crosses are counted.",
                 "**Not in пташечка** — a kit or a paper chart: its photo (or paste one, `Ctrl/⌘+V`), and the fabric, floss and beads typed in.",
-                "Then its name, manufacturer, status, and for **Fabric**, **Floss** and **Beads** each: **kit** or **stash**. Everything can be changed later on its page.",
+                "Then its name, manufacturer, status, and for **Fabric**, **Floss** and **Beads** each: **From the kit** or **From the stash**. Everything can be changed later on its page.",
               ],
               shot: true,
             },
@@ -1331,7 +1331,7 @@ export const HELP_EN: HelpTexts = {
               id: "kit-or-stash",
               q: "From the kit or from my stash",
               a: [
-                "**Fabric**, **Floss** and **Beads** each have **kit** | **stash** in their head.",
+                "**Fabric**, **Floss** and **Beads** each have **From the kit** | **From the stash** in their head.",
                 "One colour otherwise: its **From** chip ▸ **Kit** or **Stash**.",
                 "From the stash: what you have is set aside for it (in the [queue](projects#queue)’s order), what’s missing goes on the shopping list.",
                 "A kit that was short: the colour’s ⋯ ▸ **Add from my stash…** — on top of the kit.",

@@ -10,7 +10,7 @@
  * Needs a running app (dev or `next start`). Signed out, fresh browser storage each shot, the demo pattern.
  * The ids are the `shot: true` questions in src/ui/help/content.*.ts — help.test.ts checks every one is here.
  */
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
@@ -33,7 +33,7 @@ async function openEditor(page, lang) {
   await page.waitForFunction(() => window.__xbird?.state.ready === true);
   await page.locator("[data-entry]").first().waitFor();
   // the demo's own name is "Untitled pattern"; the bird reads better in the pictures
-  await page.evaluate((name) => window.__xbird.commands.run("pattern.rename", name), lang === "uk" ? "Синичка" : "Great tit");
+  await page.evaluate((name) => window.__xbird.commands.run("pattern.rename", name), lang === "uk" ? "Лелека" : "Stork");
   await sleep(400);
 }
 
@@ -93,6 +93,7 @@ async function shoot(page, file, targets, { pad = PAD, maxHeight, keepMouse = fa
   x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(vp.width, x1); y1 = Math.min(vp.height, y1);
   // out of the way (no tooltips) — unless the hover is the point, as in a menu
   if (!keepMouse) await page.mouse.move(vp.width - 2, vp.height - 2).catch(() => {});
+  if (boxes.some((b) => b.x >= vp.width || b.y >= vp.height || b.x + b.width <= 0 || b.y + b.height <= 0)) throw new Error(`${file}: a place to show is outside the window`);
   await page.screenshot({ path: file, clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, animations: "disabled", caret: "hide" });
 }
 
@@ -121,9 +122,9 @@ const SHOTS = {
     return [dialog];
   },
   async size(page, lang) {
-    const shot = await section(page, "fabric");
-    // the question is about Grid size: below the fabric and its sizes, scrolled into view
-    await page.locator("[data-section=fabric]").getByRole("button", { name: msg(lang, "fabric.crop") }).scrollIntoViewIfNeeded();
+    const shot = await section(page, "grid");
+    // the question is about Grid size: below the fabric's sizes, scrolled into view
+    await shot[0].getByRole("button", { name: msg(lang, "fabric.crop") }).scrollIntoViewIfNeeded();
     await sleep(200);
     return shot;
   },
@@ -195,7 +196,7 @@ const SHOTS = {
     const form = page.getByTestId("key-form");
     await form.waitFor();
     await sleep(300);
-    return [[form], { maxHeight: 300 }];
+    return [[form], { maxHeight: 400 }];
   },
   async specials(page) {
     // special stitches on; the key form's Special › slides in the tiles to pick from (SPEC §15.65)
@@ -206,10 +207,10 @@ const SHOTS = {
     await form.locator("[data-kind=special]").click();
     await form.getByTestId("special-picker").waitFor();
     await sleep(500);
-    return [[form], { maxHeight: 560 }];
+    return [[form], { maxHeight: 680 }];
   },
   async "key-search"(page, lang) {
-    return [page.getByPlaceholder(msg(lang, "key.search")), page.locator("[data-entry]").nth(3)];
+    return [page.getByPlaceholder(msg(lang, "pdfChart.searchPlaceholder")), page.locator("[data-entry]").nth(1)];
   },
   async pencil(page) {
     return [[page.locator("[data-guide=tool-pencil]"), page.locator("[data-guide=tool-eraser] + div")], { pad: 48 }];
@@ -253,16 +254,21 @@ const SHOTS = {
     return [page.getByTestId("groups-pop"), page.getByTestId("groups-toggle").locator("xpath=../../..")];
   },
   async ambiguous(page) {
-    // two marks by the bird, zoomed in a little so the corner marks show
+    // two marks where the stork's body meets its leg (on light and red cells: on black they don't show), zoomed in a little so the corner marks show
     for (let i = 0; i < 5; i++) await run(page, "view.zoomIn");
-    await sleep(300);
-    for (const [x, y] of [[24, 30], [27, 32]]) {
+    await sleep(500);
+    const [mx, my] = await page.evaluate(() => {
+      const { zoom, offX, offY } = window.__xbird.state.viewport;
+      const r = document.querySelector("[data-testid=chart]").getBoundingClientRect();
+      return [Math.floor((r.width / 2 - 26 - offX) / zoom), Math.floor((r.height / 2 - 26 - offY) / zoom)];
+    });
+    for (const [x, y] of [[mx + 11, my + 9], [mx + 13, my + 13]]) {
       const p = await cellPoint(page, x, y);
       await page.mouse.move(p.x, p.y);
       await page.keyboard.press("a");
     }
     await sleep(300);
-    const a = await cellPoint(page, 22, 28.5), b = await cellPoint(page, 29.5, 33.5);
+    const a = await cellPoint(page, mx + 7, my + 6.5), b = await cellPoint(page, mx + 17, my + 14.5);
     return [{ x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }];
   },
   async versions(page) {
@@ -303,7 +309,8 @@ async function makeScan(browser) {
   await openEditor(page, "en");
   const download = page.waitForEvent("download");
   await run(page, "file.export", "png-symbols");
-  const file = join(tmpdir(), `help-scan-${Date.now()}.png`);
+  // its name is the title of the reference window
+  const file = join(mkdtempSync(join(tmpdir(), "help-scan-")), "chart.png");
   await (await download).saveAs(file);
   await ctx.close();
   return file;
