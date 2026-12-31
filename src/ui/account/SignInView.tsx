@@ -2,19 +2,19 @@
 
 import { useTranslations } from "next-intl";
 import { Modal } from "../common/widgets";
-import { Button, Field, Logo, TextField } from "../kit";
+import { Bird, Button, Field, TextField } from "../kit";
 import { CodeField } from "./CodeField";
 import type { SignInVM } from "./useSignIn";
 import s from "./signIn.module.css";
 
-/** The sign-in dialog as drawn (canvas S5-signin-web-parts): the stork, the title and why, then the step's own fields. */
+/** The sign-in dialog as drawn (canvas S5-signin-web-parts), with the stork that brings a heart in place of the logo: the title and why, then the step's own fields. */
 export function SignInView({ title, why, sent, email, setEmail, code, typeCode, codeLength, running, wait, error, failed, emailInput, codeInput, sendCode, signIn, google, otherEmail, onClose }: SignInVM & { onClose: () => void }) {
   const t = useTranslations("account");
   const busy = running !== null;
   return (
     <Modal narrow title={title} hideTitle locked={busy} onClose={onClose} className={s.signIn} testId="sign-in-dialog">
       <div className={s.head}>
-        <Logo size={96} className={s.logo} />
+        <Bird kind="gift" cross={3.1} className={s.bird} />
         <h2>{title}</h2>
         <p>{sent ? t.rich("codeSent", { email: email.trim(), b: (c) => <b>{c}</b> }) : why}</p>
       </div>

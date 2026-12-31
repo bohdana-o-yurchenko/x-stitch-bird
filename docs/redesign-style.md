@@ -292,7 +292,7 @@ dark), `--stork-red`, `--accent`. One stork = one meaning, one place per page; n
 | `gift` (large only) | flies with a heart | from us to you | "Мобільна версія вже скоро!", support |
 
 **The logo** (`Logo`; chosen 29 Dec, instead of the stork of 26 Dec): a soaring stork, a silhouette in the colour of the words in every theme, nothing behind it. Three drawings by size: from 64 px, 24 to 63, under 24 (`kit/logoPaths.ts`).
-It stands by the name (32), in the sign-in dialog (96), in the browser's tab and as the installed app's icon. The iPhone's icon and Android's cut one still show the blue tit: they need a ground, not chosen yet.
+It stands by the name (32), in the browser's tab and as the installed app's icon. The iPhone's icon and Android's cut one still show the blue tit: they need a ground, not chosen yet.
 
 ### 1.6 Size and space (drawn 25 Dec, approved 26 Dec)
 

@@ -245,7 +245,7 @@ function held() {
 test("sign in: the stork over its words, both ways in as big buttons; the email's waits for an email (redesign D2)", async ({ page }) => {
   await page.getByTestId("sign-in").click();
   const dialog = signInDialog(page);
-  await expect(dialog.locator("[data-logo=big]")).toBeVisible();
+  await expect(dialog.locator("[data-bird=gift]")).toBeVisible();
   await settled(dialog);
   for (const id of ["sign-in-google", "sign-in-email", "sign-in-submit"]) expect((await page.getByTestId(id).boundingBox())!.height).toBe(48);
   await expect(page.getByTestId("sign-in-submit")).toBeDisabled();

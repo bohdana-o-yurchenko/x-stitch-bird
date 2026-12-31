@@ -468,7 +468,7 @@ Soft shapes that recede, and one that doesn't.
 - **Error:** the stork that missed the needle's eye, large or small, what happened and "Спробувати ще раз". What can't be reached (projects, the stash, the account, "Ви офлайн") has the candle instead.
 
 ### The logo
-A soaring stork, a silhouette in the colour of the words (`ink`) in every theme. Nothing behind it: no disc, tile or ground. Three drawings by size, the smaller the fewer the feathers: from 64 px, 24 to 63, under 24. In the header 32 px, in the sign-in dialog 96.
+A soaring stork, a silhouette in the colour of the words (`ink`) in every theme. Nothing behind it: no disc, tile or ground. Three drawings by size, the smaller the fewer the feathers: from 64 px, 24 to 63, under 24. In the header 32 px. The sign-in dialog has the stork with a heart (`gift`) instead.
 In the browser's tab it is dark on a light browser, light on a dark one. The installed app's icon is the large one on nothing; the iPhone's and Android's cut icon need a ground, not chosen yet.
 
 ### The stork on pages
@@ -532,6 +532,6 @@ With reduced motion each is there at once, with no paper. A project needs no pat
 - **Don't** leave words without a shape as an action.
 - **Don't** animate anything drawn, erased or changed on the chart.
 - **Don't** scatter crosses as decoration; they fly only on the landing, while it is scrolled.
-- **Don't** use a page stork in a button or a row, a large one in a panel, a dialog or a menu, or a plain icon where there is nothing to show.
+- **Don't** use a page stork in a button or a row, a large one in a panel, a dialog (only sign-in has one) or a menu, or a plain icon where there is nothing to show.
 - **Don't** put a disc, a tile or a ground behind the logo or a page stork, colour the logo's parts, or outline its feathers.
 - **Don't** draw skeletons or grey bars while something loads.
