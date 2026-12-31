@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeUsage, featureOf, MAX_COUNT, parseUsage } from "./featureUsage";
+import { encodeUsage, featureOf, MAX_COUNT, parseUsage, pressOf } from "./featureUsage";
 
 describe("feature usage counts (SPEC §15.54)", () => {
   it("a feature is the command, with its argument when that names the thing used", () => {
@@ -10,6 +10,18 @@ describe("feature usage counts (SPEC §15.54)", () => {
     expect(featureOf("selection.nudge", { dx: 1, dy: 0 })).toBe("selection.nudge");
     expect(featureOf("file.export", "png-both")).toBe("file.export:png-both");
     expect(featureOf("tool.select", "<script>")).toBeNull();
+  });
+
+  it("a press on a page is named by its control's id, never by a group or a size of someone's", () => {
+    const feature = (id: string) => {
+      const p = pressOf("projects", id);
+      return p && featureOf(p.command, p.name);
+    };
+    expect(feature("project-add-button")).toBe("projects.press:project-add-button");
+    expect(feature("edit-colours-dialog-cancel")).toBe("projects.press:edit-colours-dialog-cancel");
+    expect(feature("add-150x100")).toBe("projects.press:add-size");
+    expect(feature("group-VDV")).toBeNull();
+    expect(parseUsage(encodeUsage([["projects.press:project-add-button", true, 2, 0]]))).toHaveLength(1);
   });
 
   it("a batch goes out and comes back the same; the same feature is merged, empty rows dropped", () => {

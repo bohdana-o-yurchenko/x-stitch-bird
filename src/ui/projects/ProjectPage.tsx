@@ -38,7 +38,7 @@ export default function ProjectPage({ id }: { id: string }) {
     return (
       <div className={frame.page}>
         <main className={frame.main}>
-          <Link href="/projects" className={s.back}>{t("backToProjects")}</Link>
+          <Link href="/projects" data-testid="project-back" className={s.back}>{t("backToProjects")}</Link>
           <Async data={projects.items} failed={projects.failed} offline onRetry={reloadProjects} errorTitle={t("unreachable")} size="md" waiting={<Waiting height={520} />}>
             {() => <Placeholder kind="notFound" title={t("projectGone")} />}
           </Async>

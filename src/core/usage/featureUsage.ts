@@ -22,7 +22,7 @@ export interface UsageTotal {
 export const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A feature: a command id, with its argument when that names a different thing (`tool.select:fill`). */
-const FEATURE = /^[a-z][a-zA-Z]{0,20}\.[a-zA-Z]{1,30}(?::[a-zA-Z0-9-]{1,24})?$/;
+const FEATURE = /^[a-z][a-zA-Z]{0,20}\.[a-zA-Z]{1,30}(?::[a-zA-Z0-9-]{1,40})?$/;
 
 /** Commands whose argument names the thing used: one feature per tool, export format, transform… */
 const ARG_NAMED = new Set([
@@ -30,9 +30,20 @@ const ARG_NAMED = new Set([
   "draw.pickBrush", "draw.setPartialKind",
 ]);
 
+/** A control pressed on a page: `projects.press:project-add-button`. */
+const PRESS = ".press";
+
+/**
+ * A press on a page, as a command and what it names: the control's id. Left out: the boxes round a group (`group-…`, not
+ * controls, and named by what is in them); a piece's size is only "size", so an id says nothing of anyone's things.
+ */
+export function pressOf(page: string, id: string): { command: string; name: string } | null {
+  return id.startsWith("group-") ? null : { command: page + PRESS, name: id.replace(/\d+x\d+/, "size") };
+}
+
 /** The feature a command run counts towards (null: not one to count). */
 export function featureOf(command: string, args?: unknown): string | null {
-  const arg = ARG_NAMED.has(command) && (typeof args === "string" || typeof args === "number") ? `:${args}` : "";
+  const arg = (ARG_NAMED.has(command) || command.endsWith(PRESS)) && (typeof args === "string" || typeof args === "number") ? `:${args}` : "";
   const name = command + arg;
   return FEATURE.test(name) ? name : null;
 }

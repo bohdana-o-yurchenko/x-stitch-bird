@@ -16,7 +16,7 @@ export function HuePicker({ value, onPick, size = "md", disabled }: { value: Fam
       {FAMILIES.map((f) => {
         const on = value === f, name = t(`family_${f}`);
         return (
-          <button key={f} type="button" className={cx(s.hue, LIGHT.has(f) && s.light)} style={{ background: FAMILY_HEX[f] }} title={on ? t("clearHue", { hue: name }) : name} aria-label={name} aria-pressed={on} disabled={disabled} data-family={f} onClick={() => onPick(on ? null : f)}>
+          <button key={f} type="button" className={cx(s.hue, LIGHT.has(f) && s.light)} style={{ background: FAMILY_HEX[f] }} title={on ? t("clearHue", { hue: name }) : name} aria-label={name} aria-pressed={on} disabled={disabled} data-family={f} data-testid={`hue-${f}`} onClick={() => onPick(on ? null : f)}>
             {on && <><Icon name="check" size="sm" className={s.tick} /><Icon name="x" size="sm" className={s.clear} /></>}
           </button>
         );

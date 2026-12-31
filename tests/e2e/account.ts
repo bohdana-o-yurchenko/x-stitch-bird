@@ -8,10 +8,12 @@ import { SyncServer } from "../support/syncServer";
  * routes — the pull and the pushes — kept by the same model of the server the unit tests use. `fail(n)` makes the next
  * n pushes answer 500. Anything else under /api answers [].
  */
-export async function signedInAccount(context: BrowserContext, o: { stitch?: boolean; server?: SyncServer; user?: { id: string; email: string } } = {}) {
+export async function signedInAccount(context: BrowserContext, o: { stitch?: boolean; server?: SyncServer; user?: { id: string; email: string }; firstVisit?: boolean } = {}) {
   const server = o.server ?? new SyncServer();
   const user = o.user ?? { id: "u", email: "e2e@example.com" };
   let failing = 0;
+  // the projects' guide opens by itself on the first visit; tests start past it unless they ask (`firstVisit`)
+  if (!o.firstVisit) await context.addInitScript(() => localStorage.setItem("xbird.tipSeen.projects", "1"));
   const pushes: { method: string; id: string; base: string | null }[] = [];
   // the account's devices are the server's, whichever browser asks
   const devices = ((server as SyncServer & { devices?: Record<string, string> }).devices ??= {});

@@ -13,7 +13,7 @@ import type { ColourTableVM, MaterialRow } from "./useColourTable";
 function TakenBy({ note }: { note: NonNullable<MaterialRow["note"]> }) {
   return (
     <span title={note.title} data-testid="taken-by">
-      {note.words} <Link href={note.href}>«{note.name}»</Link>{note.place ? ` (№${note.place})` : ""}{note.more > 0 ? ` +${note.more}` : ""}
+      {note.words} <Link href={note.href} data-testid="taken-by-link">«{note.name}»</Link>{note.place ? ` (№${note.place})` : ""}{note.more > 0 ? ` +${note.more}` : ""}
     </span>
   );
 }

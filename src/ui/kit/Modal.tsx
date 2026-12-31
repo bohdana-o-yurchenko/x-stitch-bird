@@ -28,6 +28,9 @@ export interface ModalButton {
   testId?: string;
 }
 
+/** An answer's id from its dialog's: the main one `-ok`, one that only closes `-cancel`; any other says its own. */
+const answerId = (dialog: string | undefined, b: ModalButton) => (!dialog ? undefined : b.primary || b.danger ? `${dialog}-ok` : b.onClick ? undefined : `${dialog}-cancel`);
+
 /** The open dialog's close: for a foot of its own (`ModalClose`) and what's inside. */
 const CloseContext = createContext<() => void>(() => {});
 /** Closes the dialog it is in, as Esc and ✕ do. */
@@ -166,7 +169,7 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
   };
   const answers = buttons?.filter((b) => !sheet || b.onClick || b.primary || b.danger || buttons.some((x) => x.danger)) ?? [];
   const sign = tone ?? (buttons?.some((b) => b.danger) ? "bad" : undefined);
-  const x = !still && <IconButton icon="x" size={sheet ? "lg" : "md"} label={texts.close} className={cx(s.close, hideTitle && s.corner)} onClick={close} disabled={shut} />;
+  const x = !still && <IconButton icon="x" size={sheet ? "lg" : "md"} label={texts.close} className={cx(s.close, hideTitle && s.corner)} onClick={close} disabled={shut} testId={testId && `${testId}-close`} />;
   const Box = onSubmit ? "form" : "div";
   const dialog = (
     <div ref={ground} className={cx(s.backdrop, sheet && s.fromBottom)} onPointerDown={(e) => e.target === e.currentTarget && !shut && close()} onClick={stop} onDoubleClick={stop} onDragStart={stop}>
@@ -218,7 +221,7 @@ export function Modal({ title, icon, tone, narrow, mid, wide, max, full, sheet: 
                 autoFocus={b.danger}
                 disabled={b.disabled || (pending !== null && pending !== b.label)}
                 busy={pending === b.label}
-                testId={b.testId}
+                testId={b.testId ?? answerId(testId, b)}
                 onClick={(e) => void answer(b, e.currentTarget)}
               >
                 {b.label}

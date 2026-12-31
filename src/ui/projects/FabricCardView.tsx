@@ -91,7 +91,7 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
   const { p, n, chosen } = line;
   const code = vm.code ?? vm.name;
   const note = vm.note
-    ? <span title={vm.note.title} data-testid="taken-by">{vm.note.words} <Link href={vm.note.href}>«{vm.note.name}»</Link>{vm.note.place ? ` (№${vm.note.place})` : ""}</span>
+    ? <span title={vm.note.title} data-testid="taken-by">{vm.note.words} <Link href={vm.note.href} data-testid="taken-by-link">«{vm.note.name}»</Link>{vm.note.place ? ` (№${vm.note.place})` : ""}</span>
     : vm.sub && <span data-testid={vm.sub.short ? "fabric-short" : undefined}>{vm.sub.text}</span>;
   const hint = vm.hint && <span data-testid="fabric-hint">{vm.sub || vm.note ? " · " : ""}{vm.hint}</span>;
   const cut = vm.cut && <CutSelect label={t("pieceSize")} value={vm.cut.value} choices={vm.cut.choices} onChange={vm.cut.onChange} testId="piece-size" />;
@@ -134,9 +134,9 @@ export function FabricCardView({ card, canEdit, buying, way, blank }: {
         </Modal>
       )}
       {line.asking && chosen && (
-        <Modal icon="truck" title={t("orderedOther")} onClose={line.dismiss} buttons={[
+        <Modal icon="truck" testId="ordered-other" title={t("orderedOther")} onClose={line.dismiss} buttons={[
           { label: t("cancel") },
-          { label: t("freePiece"), onClick: () => line.answer(false) },
+          { label: t("freePiece"), testId: "ordered-other-free", onClick: () => line.answer(false) },
           { label: t("keepPiece"), primary: true, onClick: () => line.answer(true) },
         ]}>
           <p>{t("orderedOtherBody", { piece: pieceLabel(chosen) })}</p>

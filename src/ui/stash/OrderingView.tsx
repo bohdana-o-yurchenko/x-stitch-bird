@@ -61,7 +61,7 @@ export function OrderingView({ vm, canEdit, closed }: {
         </div>
       </Card>
       {vm.change && (
-        <Modal narrow icon="truck" title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
+        <Modal narrow icon="truck" testId="change-ordered" title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
           <Field label={vm.change.unit}>
             <NumberField autoFocus value={vm.change.value} onChange={vm.change.onValue} testId="change-amount" />
           </Field>

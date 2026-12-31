@@ -29,9 +29,9 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
   return (
     <>
       <MoreMenu label={t("fileTitle")} testId="stash-file" items={[
-        { label: t(`export_${kind}`), icon: "download", disabled: !ready, onClick: onExportPart },
-        { label: t("exportAll"), icon: "download", disabled: !ready, onClick: onExportAll },
-        ...(canEdit ? [{ label: t("import"), icon: "upload" as const, onClick: onPickFile }] : []),
+        { label: t(`export_${kind}`), testId: "stash-export", icon: "download", disabled: !ready, onClick: onExportPart },
+        { label: t("exportAll"), testId: "stash-export-all", icon: "download", disabled: !ready, onClick: onExportAll },
+        ...(canEdit ? [{ label: t("import"), testId: "stash-import", icon: "upload" as const, onClick: onPickFile }] : []),
         ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), icon: "undo" as const, testId: "undo-sitting", onClick: onUndoSitting }] : []),
         ...(extra.length ? ["-" as const, ...extra] : []),
       ]} />
@@ -57,7 +57,7 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
   const t = useTranslations("stash");
   const shown = read.skipped.slice(0, 6);
   return (
-    <Modal icon="upload" title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
+    <Modal icon="upload" testId="import-stash" title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
       <p className={s.file}>{read.name}</p>
       {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <p className={s.nothing}>{t("importNothing")}</p>}
       {read.skipped.length > 0 && (
@@ -68,7 +68,7 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
       )}
       {read.items.length > 0 && (
         <div className={s.modes} role="radiogroup" aria-label={t("importTitle")}>
-          <Check kind="radio" tile name="import-mode" checked={mode === "add"} onChange={() => onMode("add")} hint={t("modeAddHint")}>{t("modeAdd")}</Check>
+          <Check kind="radio" tile name="import-mode" checked={mode === "add"} testId="import-add" onChange={() => onMode("add")} hint={t("modeAddHint")}>{t("modeAdd")}</Check>
           <Check kind="radio" tile name="import-mode" checked={mode === "replace"} onChange={() => onMode("replace")} hint={t("modeReplaceHint")} testId="import-replace">{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</Check>
         </div>
       )}

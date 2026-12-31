@@ -3820,3 +3820,22 @@ Code: `editor/sync/{engine,account,patternCatchUp}.ts`, `editor/seenMarks.ts`, `
 
 ## 16. Stash management — built: §15.70–15.72
 Not built yet from the plan: fast entry (a typed list, "this pattern's key", CSV), *have equivalent* marks, locations (stored, not asked; notes: §15.106), other supplies (needles, hoops).
+
+### 15.109 What's new on every page, the projects' guide, ids of the controls (2026-12-31)
+- **What's new** (§9.9) also opens by itself on every page but the editor and the landing, for someone **signed in**; the
+  editor shows it to everyone, as before. Once per version, wherever it is first (the same `seenVersion`, in the account
+  too), and only while no dialog is open. Someone new gets none: they start counting from the current version.
+- **Projects guide** (uk: "Як вести проєкти") — the editor's guide (§9.8), over the list of projects. By itself the first time
+  the list opens (with projects or without; after What's new), once per person: `tipSeen.projects`, in the account
+  `seen-tip-projects`. Again: **☰ ▸ Projects guide** on every page but the editor, for someone who has projects; it goes
+  to the list first. Steps: welcome · 1 + Project · 2 statuses · 3 search, grouping, views · 4 in focus · 5 inside a
+  project · 6 Floss, Beads, Fabrics · 7 Stats · All set. It points by `data-testid` (`guide/pageTours.ts`); what isn't
+  there isn't highlighted. Laptop pages only: the phone's screens have none yet.
+- **Ids** — every control of the projects' side (Projects, a project, Stats, Floss, Beads, Fabrics) has a `data-testid`,
+  the items of ⋯ too; a dialog's buttons get theirs from the dialog's (`<dialog>-ok`, `-cancel`, `-close`).
+  `testIds.test.ts` fails on a new control without one.
+- **Presses counted** — on those pages each press adds to the feature counts (§15.54) by the control's id:
+  `<page>.press:<id>` (`projects.press:project-add-button`), in the admin's Stats page beside the editor's commands. One
+  listener in the pages' frames (`hooks/usePressCounts.ts`, `editor/pageUsage.ts`); sent as the editor's: 10 minutes after
+  the first, or when the page is hidden. An id never says anything of the person's: a manufacturer's group is
+  `fold-maker`, a piece's size `size`. An id is at most 40 characters.

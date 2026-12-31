@@ -30,6 +30,7 @@ export interface StepOption {
 
 export interface RowAction {
   label: string;
+  testId?: string;
   icon: IconName;
   danger?: boolean;
   disabled?: boolean;
@@ -110,9 +111,9 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
   const has = own.some((i) => amountParts(i).length > 0);
   const actions: RowAction[] = [
     listed
-      ? { label: t("removeFromList"), icon: "unlist", onClick: () => void run(() => unwant(wantId(entry.id)), () => t("unlistedToast", { colour: label })) }
-      : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
-    { label: t("removeAll"), icon: "trash", danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
+      ? { label: t("removeFromList"), testId: "stock-unlist", icon: "unlist", onClick: () => void run(() => unwant(wantId(entry.id)), () => t("unlistedToast", { colour: label })) }
+      : { label: t("addToList"), testId: "stock-list", icon: "list", onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
+    { label: t("removeAll"), testId: "stock-remove", icon: "trash", danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
   ];
   return { label, lines, meter: meter(kind, stock, e), actions };
 }
@@ -140,9 +141,9 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
   const [w, h] = (size ? cutsFor(size.w, size.h)[0]! : FABRIC_CUTS[0]!.join("x")).split("x").map(Number) as [number, number];
   const actions: RowAction[] = [
     wanted.length
-      ? { label: t("removeFromList"), icon: "unlist", onClick: () => void run(() => unwant(wanted), () => t("unlistedToast", { colour: label })) }
-      : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
-    { label: t("removeAll"), icon: "trash", danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
+      ? { label: t("removeFromList"), testId: "stock-unlist", icon: "unlist", onClick: () => void run(() => unwant(wanted), () => t("unlistedToast", { colour: label })) }
+      : { label: t("addToList"), testId: "stock-list", icon: "list", onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
+    { label: t("removeAll"), testId: "stock-remove", icon: "trash", danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
   ];
   const m = meter(stock);
   // the bar says it when pointed at, with the projects its pieces are set aside for

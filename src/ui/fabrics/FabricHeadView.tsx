@@ -47,7 +47,7 @@ export function FabricHeadView({ maker, inArticle, count, stitching, shownView, 
       <SearchField label={tc("searchFor.fabrics")} title={t("search")} className={s.search} value={query} onChange={(v) => setQuery(v)} testId="fabric-search" />
       {filtersButton}
       <div className={s.hues}><HuePicker value={family} onPick={setFamily} /></div>
-      <Select className={s.sort} label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
+      <Select className={s.sort} testId="fabric-sort" label={tt("sort")} value={sort} onChange={(v) => setSort(v as InventorySort)}>
         {SORTS.map((o) => <option key={o} value={o}>{tt(`sort_${o}`)}</option>)}
       </Select>
     </div>

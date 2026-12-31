@@ -6,11 +6,13 @@ import { hrefOf, pageAt, PAGE_IDS, PAGES, type PageId } from "@/core/nav/pages";
 import { sharedLibrary } from "@/editor/library";
 import { usePathname } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
+import { WhatsNewOnPage } from "../dialogs/ChangelogDialog";
 import { PageGuard } from "../nav/PageGuard";
 import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { PagesBar } from "./PagesBar";
 import { PageToast } from "../common/PageToast";
 import { PhoneGate } from "../mobile/MobileSoon";
+import { usePressCounts } from "../hooks/usePressCounts";
 import { useWarmAccount } from "./useWarmAccount";
 import { frame } from "../common/pageFrame";
 
@@ -34,6 +36,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const at = pageAt(path);
   const next = useAfterSignIn();
+  usePressCounts();
   const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
@@ -85,6 +88,7 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
         </div>
         <PageToast />
         <RoomDialogHost />
+        <WhatsNewOnPage />
       </div>
     </OpenSignIn>
     </Gate>

@@ -53,8 +53,8 @@ function Matches({ label, rows, testId, onPick }: { label: string; rows: PickRow
   const [all, setAll] = useState(false);
   return (
     <div data-testid={testId}>
-      <PickList look="match" label={label} rows={all ? rows : rows.slice(0, FEW)} onPick={onPick} />
-      {!all && rows.length > FEW && <Button size="sm" onClick={() => setAll(true)}>{t("showAll", { n: rows.length })}</Button>}
+      <PickList look="match" testId="fabric-match" label={label} rows={all ? rows : rows.slice(0, FEW)} onPick={onPick} />
+      {!all && rows.length > FEW && <Button size="sm" testId="fabric-match-all" onClick={() => setAll(true)}>{t("showAll", { n: rows.length })}</Button>}
     </div>
   );
 }

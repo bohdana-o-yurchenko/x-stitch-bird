@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CHANGELOG, releasesSince } from "@/core/release/changelog";
 import { Modal } from "../common/widgets";
 import { formatDate } from "../kit";
-import { useWhatsNew } from "./useWhatsNew";
+import { usePageNews, useWhatsNew } from "./useWhatsNew";
 import s from "./changelog.module.css";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? CHANGELOG[0]!.version;
@@ -16,7 +16,7 @@ export function ChangelogDialog({ since, onClose }: { since?: string | null; onC
   const list = since !== undefined ? releasesSince(since) : [...CHANGELOG];
   const date = (d: string) => formatDate(d, "dayLong", locale);
   return (
-    <Modal icon="news" title={t("title")} onClose={onClose} buttons={[{ label: tc("gotIt"), primary: true }]}>
+    <Modal icon="news" testId="whats-new" title={t("title")} onClose={onClose} buttons={[{ label: tc("gotIt"), primary: true }]}>
       <p className={s.current}>{t("current", { version: APP_VERSION })}</p>
       <div className={s.list}>
         {list.map((r) => (
@@ -41,4 +41,10 @@ export function ChangelogDialog({ since, onClose }: { since?: string | null; onC
 export function WhatsNewOnUpdate() {
   useWhatsNew(APP_VERSION);
   return null;
+}
+
+/** The same on every page but the editor, for someone signed in: the pages' frames hold it. */
+export function WhatsNewOnPage() {
+  const { open, close } = usePageNews(APP_VERSION);
+  return open && <ChangelogDialog since={open.since} onClose={close} />;
 }

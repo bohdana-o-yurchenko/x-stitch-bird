@@ -103,7 +103,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
         }
         return (
           <li key={e.id} className={s.row} data-row>
-            <button type="button" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} onDoubleClick={onOpen ? () => onOpen(i) : undefined} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
+            <button type="button" data-testid="colour-item" className={cx(s.item, picked === e.id && s.on)} onClick={(ev) => pick(ev, i)} onDoubleClick={onOpen ? () => onOpen(i) : undefined} aria-label={t("show", { brand: e.brand, code: e.code })} aria-current={picked === e.id || undefined} data-colour={e.id}>
               <span className={cx(s.swatch, e.kind === "bead" && s.round, swatchClass?.(i))} style={{ backgroundColor: e.hex }} />
               <span className={s.text}>
                 <b>
@@ -116,7 +116,7 @@ export function ThreadListView<I extends Item<unknown>>({ items, view, picked, o
                 {!title && <small className={s.brand}>{e.brand}</small>}
               </span>
             </button>
-            {onDuplicate && <button type="button" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}><Icon name="duplicate" size="sm" /></button>}
+            {onDuplicate && <button type="button" data-testid="colour-duplicate" className={s.duplicate} onClick={() => onDuplicate(i)} title={t("duplicateOne", { code: e.code })} aria-label={t("duplicateOne", { code: e.code })}><Icon name="duplicate" size="sm" /></button>}
           </li>
         );
       })}

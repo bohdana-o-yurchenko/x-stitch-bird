@@ -54,9 +54,9 @@ export function ColourCard({ item, sheet, pool, uses, usesFailed, onRetryUses, p
       hex={e.hex} code={`${e.brand} ${e.code}`} name={shownName(e) ? e.name : null} facts={<ColourFactsView e={e} facts={facts} />}
       tags={item.own ? [{ text: t("yours") }] : []}
       menu={[
-        ...(onEdit ? [{ id: "edit", label: t("change"), icon: "edit" as const, onClick: onEdit }] : []),
-        { id: "copy", label: t("duplicate"), icon: "duplicate", onClick: onDuplicate },
-        ...(onDelete ? [{ id: "delete", label: t("delete"), icon: "trash" as const, danger: true, onClick: onDelete }] : []),
+        ...(onEdit ? [{ id: "edit", label: t("change"), testId: "colour-menu-edit", icon: "edit" as const, onClick: onEdit }] : []),
+        { id: "copy", label: t("duplicate"), testId: "colour-menu-copy", icon: "duplicate", onClick: onDuplicate },
+        ...(onDelete ? [{ id: "delete", label: t("delete"), testId: "colour-menu-remove", icon: "trash" as const, danger: true, onClick: onDelete }] : []),
       ]}
       stash={extra}
       more={(others.length > 0 || ladder.length > 1 || similar.close.length > 0 || similar.alone) && (

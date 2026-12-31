@@ -85,13 +85,13 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
               <div className={s.npFabric}>
                 <CountSelect value={needs.fabric.count} onChange={pickCount} />
                 <span className={s.npSize}>
-                  <NumberField className={s.extra} min={0} value={needs.fabric.w || ""} label={t("width")} placeholder={t("width")} onChange={(v) => setSize("w", v)} />
+                  <NumberField className={s.extra} min={0} value={needs.fabric.w || ""} testId="new-project-width" label={t("width")} placeholder={t("width")} onChange={(v) => setSize("w", v)} />
                   <span>×</span>
-                  <NumberField className={s.extra} min={0} value={needs.fabric.h || ""} label={t("height")} placeholder={t("height")} onChange={(v) => setSize("h", v)} />
+                  <NumberField className={s.extra} min={0} value={needs.fabric.h || ""} testId="new-project-height" label={t("height")} placeholder={t("height")} onChange={(v) => setSize("h", v)} />
                   <span className={ui.hint}>{t("cm")}</span>
                 </span>
                 <span className={s.npReal}>
-                  <Button onClick={() => setPicking(true)}>{t("realFabric")}</Button>
+                  <Button testId="new-project-fabric" onClick={() => setPicking(true)}>{t("realFabric")}</Button>
                   {needs.fabric.name ? <span className={s.fabricName}>{needs.fabric.name}</span> : null}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function NewProjectAboutView({ makers, picture, fabricPicker, picked, att
                 <span data-testid="progress-added">{appName}</span>
                 <small>{t("importedDone", { n: formatNumber(imported.stitched, locale), days: imported.days.length })}{imported.days.length ? `, ${t("importedSpan", { from: dateOf(imported.days[0]!.day), to: dateOf(imported.days[imported.days.length - 1]!.day) })}` : ""}</small>
               </span>
-              <Button icon="trash" onClick={() => setImported(null)}>{t("removeIt")}</Button>
+              <Button icon="trash" testId="new-remove-progress" onClick={() => setImported(null)}>{t("removeIt")}</Button>
             </>
           ) : (
             <Button icon="clock" className={s.npProgressBtn} title={t("progressHint")} onClick={() => void addProgress()} testId="new-add-progress">{t("addProgressLink")}</Button>

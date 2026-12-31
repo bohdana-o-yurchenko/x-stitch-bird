@@ -69,7 +69,7 @@ export function FabricListView({ list, picked, onPick, onDuplicate, onRetry }: {
           title={ownOnly && own && !own.length ? t("emptyOwnTitle") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : tt("noMatch")}
           hint={ownOnly && own && !own.length ? t("emptyOwn") : tt("noMatchHint")}>
           <div className={frame.emptyButtons}>
-            <Button onClick={list.clearFilters}>{tt("clearFilters")}</Button>
+            <Button testId="clear-filters" onClick={list.clearFilters}>{tt("clearFilters")}</Button>
           </div>
         </Placeholder>
       )}

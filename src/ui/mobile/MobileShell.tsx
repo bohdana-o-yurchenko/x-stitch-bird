@@ -12,6 +12,8 @@ import { TITLES, type AppPageId } from "../app/titles";
 import { PageToast } from "../common/PageToast";
 import { RoomDialogHost } from "../common/RoomDialog";
 import { SyncStatus } from "../common/SyncStatus";
+import { WhatsNewOnPage } from "../dialogs/ChangelogDialog";
+import { usePressCounts } from "../hooks/usePressCounts";
 import { useWarmAccount } from "../home/useWarmAccount";
 import { IconButton, Modal, TopBar } from "../kit";
 import { PageGuard } from "../nav/PageGuard";
@@ -36,6 +38,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
   const drawer = drawerAt === path;
   const [signIn, setSignIn] = useState(false);
   const next = useAfterSignIn();
+  usePressCounts();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useWarmAccount(session?.user?.id ?? null);
   // the mobile app is for stitching
@@ -60,6 +63,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
         {signIn && <SignInDialog onClose={() => setSignIn(false)} onSignedIn={next.onSignedIn} returnTo={next.returnTo} />}
         <PageToast />
         <RoomDialogHost />
+        <WhatsNewOnPage />
         <SessionExpiredHost />
       </div>
     </BarSlot>

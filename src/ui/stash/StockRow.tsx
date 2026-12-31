@@ -40,7 +40,7 @@ const Meter = ({ meter, className }: { meter: RowMeter; className?: string }) =>
 
 /** The code opens its card, for the keyboard; only words when there is none. */
 const Code = ({ code, on, onPick, copy }: Pick<RowBase, "code" | "on" | "onPick" | "copy">) =>
-  onPick ? <button type="button" className={s.code} aria-current={on || undefined} title={copy?.title} onClick={() => {
+  onPick ? <button type="button" className={s.code} data-testid="stock-pick" aria-current={on || undefined} title={copy?.title} onClick={() => {
     copy?.press();
     onPick();
   }}>{code}{copy && <Icon name="copy" size="sm" />}</button> : <b className={s.code}>{code}</b>;
@@ -104,7 +104,7 @@ export function StockRow({ code, menuName = code, name, hex, round, mark, meter,
           if (x) onUnread?.();
         }} onOpen={opens ? () => setOpen(!open) : undefined} open={open} /></span>)}
       {!touch && !!amount && <span className={s.note}>{note && <NoteSign text={note} testId="row-note" />}</span>}
-      {!read && <MoreMenu label={t("moreFor", { colour: menuName })} of={[code, name].join(" ")} items={menu ?? []} />}
+      {!read && <MoreMenu testId="stock-more" label={t("moreFor", { colour: menuName })} of={[code, name].join(" ")} items={menu ?? []} />}
       {open && opens && <AmountSheet label={code} onShown={keepSeen} onClose={() => setOpen(false)}>{buttons}</AmountSheet>}
     </li>
   );
@@ -137,7 +137,7 @@ function AmountSheet({ label, onShown, onClose, children }: { label: string; /**
   }, []);
   return createPortal(
     <div ref={box} className={s.sheet} role="group" aria-label={label} data-testid="amount-sheet">
-      <button type="button" className={s.grab} aria-label={t("closeAmount")} onClick={onClose}><i /></button>
+      <button type="button" className={s.grab} data-testid="amount-close" aria-label={t("closeAmount")} onClick={onClose}><i /></button>
       <div className={s.inSheet}>{children}</div>
     </div>, host ?? document.body);
 }
@@ -182,7 +182,7 @@ export function FabricStockRow({ code, name, hex, mark, note, meter, pieces, cut
       {cuts && <AddPiece items={cuts} size={size} />}
     </span>
   );
-  const sample = <Swatch size="row" cloth hex={hex} unknown={!hex} />, dots = menu && <MoreMenu label={t("moreFor", { colour: code })} of={[code, name].join(" ")} items={menu} />;
+  const sample = <Swatch size="row" cloth hex={hex} unknown={!hex} />, dots = menu && <MoreMenu testId="stock-more" label={t("moreFor", { colour: code })} of={[code, name].join(" ")} items={menu} />;
   return touch ? (
     <li className={cx(r.row, s.fabricTouch, on && r.on, !!onPick && s.pick)} data-row data-testid={testId} onClick={rowPick(onPick)} {...data}>
       <div className={s.line}>{sample}{words}{dots}</div>

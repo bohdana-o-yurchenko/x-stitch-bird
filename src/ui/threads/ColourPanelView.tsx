@@ -23,7 +23,7 @@ export function ColourMoreView({ e, others, ladder, similar, onPick }: { e: Colo
   const t = useTranslations("threadsPage");
   const bead = e.kind === "bead";
   const list = (label: string, found: readonly { entry: ColorEntry; how: Closeness | "chart" }[]) => (
-    <PickList look="match" label={label} onPick={(id) => onPick(found.find((x) => x.entry.id === id)!.entry)}
+    <PickList look="match" testId="colour-match" label={label} onPick={(id) => onPick(found.find((x) => x.entry.id === id)!.entry)}
       rows={found.map(({ entry: x, how }): PickRow => ({
         id: x.id, sample: <Swatch hex={x.hex} round={x.kind === "bead"} />, code: x.code, sub: x.brand,
         level: how === "chart" ? "chart" : MATCH_LEVEL[how], levelLabel: how === "chart" ? t("how_chart") : t(`close_${how}`),
@@ -41,7 +41,7 @@ export function ColourMoreView({ e, others, ladder, similar, onPick }: { e: Colo
         <MaterialGroup title={t("shades")}>
           <div className={s.ladder} data-testid="colour-shades">
             {ladder.map((x) => (
-              <button key={x.id} type="button" className={cx(s.step, x.id === e.id && s.here)} style={{ background: x.hex, color: x.ink }} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`} aria-label={`${x.brand} ${x.code}`} aria-current={x.id === e.id || undefined}>{x.code}</button>
+              <button key={x.id} type="button" data-testid="colour-step" className={cx(s.step, x.id === e.id && s.here)} style={{ background: x.hex, color: x.ink }} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`} aria-label={`${x.brand} ${x.code}`} aria-current={x.id === e.id || undefined}>{x.code}</button>
             ))}
           </div>
         </MaterialGroup>

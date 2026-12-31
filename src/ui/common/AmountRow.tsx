@@ -26,11 +26,11 @@ export function AmountRow({ colour, what, onColour, field, stepper, per, onRemov
   const cell = colour && <ColourCell {...colour} />;
   return (
     <div className={cx(s.row, !colour && s.bare)} data-testid={testId} data-move={moveAs}>
-      <span className={s.what}>{cell && onColour ? <button type="button" className={s.colour} onClick={onColour.press} title={onColour.label}>{cell}</button> : (cell ?? what)}</span>
-      {field && <NumberField {...field} size={size} className={per ? s.price : s.field} />}
-      {stepper && <span className={s.stepper}><Stepper {...stepper} size={size} wide /></span>}
+      <span className={s.what}>{cell && onColour ? <button type="button" className={s.colour} data-testid="amount-colour" onClick={onColour.press} title={onColour.label}>{cell}</button> : (cell ?? what)}</span>
+      {field && <NumberField testId="amount-field" {...field} size={size} className={per ? s.price : s.field} />}
+      {stepper && <span className={s.stepper}><Stepper testId="amount-step" {...stepper} size={size} wide /></span>}
       {per && <span className={s.per}>{per}</span>}
-      {onRemove && <IconButton icon="trash" label={onRemove.label} size={size} onClick={onRemove.press} />}
+      {onRemove && <IconButton icon="trash" testId="amount-remove" label={onRemove.label} size={size} onClick={onRemove.press} />}
     </div>
   );
 }

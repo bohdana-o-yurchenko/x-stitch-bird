@@ -52,7 +52,7 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
           title={ownOnly && threads && !mine.length ? t("emptyTitle") : byPatterns && !usedCount ? t("noneInPatterns") : byStash && stash.items && !stashSets[byStash].size ? ts(`filterNone_${byStash}`) : t("noMatch")}
           hint={ownOnly && threads && !mine.length ? t(kind === "thread" ? "empty" : "emptyBeads") : t("noMatchHint")}>
           <div className={frame.emptyButtons}>
-            <Button onClick={list.clearFilters}>{t("clearFilters")}</Button>
+            <Button testId="clear-filters" onClick={list.clearFilters}>{t("clearFilters")}</Button>
           </div>
         </Placeholder>
       )}
@@ -71,7 +71,7 @@ export function InventoryListView({ kind, list, picked, onPick, onDuplicate, onR
               lines={stashLines}
               row={manager ? (i, line, at) => <ColourStockRow {...at} line={line} entry={i.entry} kind={kind} note={noteFor(i.entry.id)} items={stashByRef.get(i.entry.id) ?? NONE} stock={stocks.get(i.entry.id) ?? noStock()} want={wants.items?.get(wantId(i.entry.id))} canEdit={stash.level === "use"} />
                 // designing: the same rows without an amount and the stash
-                : !stitching ? (i, _, at) => <StockRow {...at} hex={i.entry.hex} round={i.entry.kind === "bead"} menu={[{ label: t("duplicate"), icon: "duplicate", onClick: () => onDuplicate(i) }]} />
+                : !stitching ? (i, _, at) => <StockRow {...at} hex={i.entry.hex} round={i.entry.kind === "bead"} menu={[{ label: t("duplicate"), testId: "stock-duplicate", icon: "duplicate", onClick: () => onDuplicate(i) }]} />
                 : undefined} />
           </>
         )}

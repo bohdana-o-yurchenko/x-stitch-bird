@@ -11,6 +11,7 @@ import { ListPage } from "../common/ListPage";
 import { frame } from "../common/pageFrame";
 import { PanelPart, PanelTitle } from "../common/SidePanel";
 import { StatusSign } from "../common/StatusSign";
+import { ProjectsGuide } from "../guide/ProjectsGuide";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { ProjectFiltersView } from "./ProjectFiltersView";
 import { ProjectGroupsSection } from "./ProjectGroupsSection";
@@ -50,6 +51,7 @@ export default function ProjectsApp() {
           </Async>
         </main>
         {dialog}
+        <ProjectsGuide ready={!!list} />
       </div>
     );
 
@@ -75,7 +77,7 @@ export default function ProjectsApp() {
         </>}>
           <ViewSwitch value={view} onChange={setView} label={t("view")} labels={{ gallery: t("view_gallery"), list: t("view_list") }} disabled={!ready} testId="projects-view" />
           {/* one way in, whatever it is — finished before the app too (SPEC §15.81) */}
-          {canEdit && <span data-testid="project-add"><Button variant="primary" icon="plus" disabled={!ready} onClick={() => setAdding({})}>{t("add")}</Button></span>}
+          {canEdit && <span data-testid="project-add"><Button variant="primary" icon="plus" testId="project-add-button" disabled={!ready} onClick={() => setAdding({})}>{t("add")}</Button></span>}
         </ListHead>
       }
       note={!canEdit && <p className={ui.hint} data-testid="read-only">{t("readOnly")}</p>}
@@ -86,9 +88,10 @@ export default function ProjectsApp() {
         </PanelPart>
       )) : <PanelPart><PanelTitle icon="star">{t("starred")}</PanelTitle>{ready && <Placeholder size="sm" art="choose" title={t("focusEmptyTitle")} hint={t("focusEmpty")} testId="focus-empty" />}</PanelPart>}>
       {!ready || !shown ? <div aria-busy="true" data-testid="projects-loading"><Waiting /></div>
-        : !shown.length ? <Placeholder art="noMatch" testId="projects-none" title={t("noMatch")} hint={q ? t("noMatchHint") : undefined}><Button onClick={() => { setQuery(""); filters.clear(); }}>{t("clearFilters")}</Button></Placeholder>
+        : !shown.length ? <Placeholder art="noMatch" testId="projects-none" title={t("noMatch")} hint={q ? t("noMatchHint") : undefined}><Button testId="clear-filters" onClick={() => { setQuery(""); filters.clear(); }}>{t("clearFilters")}</Button></Placeholder>
         : <ProjectGroupsSection lib={lib} q={groups} list={shown} plans={plans} patternOf={patternOf} patterns={patterns} view={view} by={by} only={!!filters.title} canEdit={canEdit} onNotice={setNotice} />}
     </ListPage>
     {dialog}
+    <ProjectsGuide ready={ready && !!list} />
   </>);
 }

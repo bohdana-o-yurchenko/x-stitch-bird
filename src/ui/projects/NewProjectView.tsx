@@ -31,7 +31,7 @@ export function NewProjectView({ lib, onClose, about, step, setStep, patterns, p
     : [...(given ? [{ label: t("cancel") }] : [back(manual || attached ? "how" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk || reading, onClick: create }];
 
   return (
-    <Modal icon={step === "pattern" ? "grid" : step === "about" ? "info" : "plus"} title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} help="projects#new-project" wide={step !== "how"} locked={reading} onClose={onClose} buttons={buttons}>
+    <Modal icon={step === "pattern" ? "grid" : step === "about" ? "info" : "plus"} title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} help="projects#new-project" wide={step !== "how"} locked={reading} testId="new-project" onClose={onClose} buttons={buttons}>
       <div key={step} className={cx(s.wizard, step === "how" && s.wizardHow)} data-testid={`new-project-${step}`}>
         {step === "how" && (
           <Choices label={t("newTitle")} items={[

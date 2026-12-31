@@ -60,24 +60,24 @@ export function useProjectMenu({ project: p, canEdit, onDeleted, onNotice, lib, 
     router.push(EDITOR);
   };
   // as a design's ⋯ (SPEC §15.83): open first, what's done with it, Delete last
-  const remove: MenuItem = { label: t(inList ? "deleteMore" : "delete"), icon: "trash", danger: true, onClick: () => setDialog("delete") };
+  const remove: MenuItem = { label: t(inList ? "deleteMore" : "delete"), testId: "project-delete", icon: "trash", danger: true, onClick: () => setDialog("delete") };
   // without Pro a project is only looked at — or deleted: one's own data is never stuck (SPEC §15.68)
   // its place first: ★, up and down the queue
   const place: MenuItem[] = [
-    ...(focus ? [{ label: t(focus.on ? "unstar" : "star"), icon: "star" as const, onClick: focus.toggle }] : []),
+    ...(focus ? [{ label: t(focus.on ? "unstar" : "star"), testId: "project-focus", icon: "star" as const, onClick: focus.toggle }] : []),
     ...(move ? [
-      { label: t("moveUp"), icon: "up" as const, disabled: move.first, onClick: () => move.by(-1) },
-      { label: t("moveDown"), icon: "lower" as const, disabled: move.last, onClick: () => move.by(1) },
+      { label: t("moveUp"), testId: "project-up", icon: "up" as const, disabled: move.first, onClick: () => move.by(-1) },
+      { label: t("moveDown"), testId: "project-down", icon: "lower" as const, disabled: move.last, onClick: () => move.by(1) },
     ] : []),
   ];
   const items: MenuItem[] = !canEdit ? [remove] : [
     ...(place.length ? [...place, "-" as const] : []),
-    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), icon: "link" as const, onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }] : []),
-    { label: t("progressFromFile"), icon: "clock", onClick: () => void importProgress(p, onNotice) },
+    ...(p.patternId && !stitchOnly && patterns?.some((x) => x.id === p.patternId) ? [{ label: t("openPatternButton"), testId: "project-open-design", icon: "link" as const, onClick: () => void lib.openable(p.patternId!).then((ok) => (ok ? router.push({ pathname: EDITOR, query: { open: p.patternId! } }) : onNotice(tAll("home.notOnDevice")))) }] : []),
+    { label: t("progressFromFile"), testId: "project-progress-file", icon: "clock", onClick: () => void importProgress(p, onNotice) },
     ...(!p.patternId && !p.file ? [
-      { label: p.image ? t("changePhoto") : t("addPhoto"), icon: "image" as const, onClick: () => void photo() },
-      ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), icon: "grid" as const, onClick: () => void chart() }] : []),
-      ...(patterns?.length ? [{ label: t("linkPattern"), icon: "chain" as const, onClick: () => setDialog("link") }] : []),
+      { label: p.image ? t("changePhoto") : t("addPhoto"), testId: "project-photo", icon: "image" as const, onClick: () => void photo() },
+      ...(p.image && !stitchOnly ? [{ label: t("chartFromPhoto"), testId: "project-chart-photo", icon: "grid" as const, onClick: () => void chart() }] : []),
+      ...(patterns?.length ? [{ label: t("linkPattern"), testId: "project-link-design", icon: "chain" as const, onClick: () => setDialog("link") }] : []),
     ] : []),
     "-",
     remove,

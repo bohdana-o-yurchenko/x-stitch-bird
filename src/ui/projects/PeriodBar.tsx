@@ -11,7 +11,7 @@ type Href = React.ComponentProps<typeof Link>["href"];
 /** ‹ or ›: a link to the period beside this one, or the same button with nowhere to go. */
 function Arrow({ href, icon, label, testId }: { href: Href | null; icon: "back" | "right"; label: string; testId?: string }) {
   return href ? <Link href={href} className={iconButtonClass({ variant: "quiet" })} aria-label={label} title={label} data-testid={testId}><Icon name={icon} /></Link>
-    : <IconButton icon={icon} label={label} variant="quiet" disabled />;
+    : <IconButton icon={icon} testId={testId} label={label} variant="quiet" disabled />;
 }
 
 const capital = (x: string, locale: string) => x.charAt(0).toLocaleUpperCase(locale) + x.slice(1);

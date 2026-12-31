@@ -8,5 +8,5 @@ export function boxesOf(selector: string, pad: number): Box[] {
   });
 }
 
-/** The boxes of the `data-guide` targets named. */
-export const targetBoxes = (names: string[], pad: number) => names.flatMap((n) => boxesOf(`[data-guide="${n}"]`, pad));
+/** The boxes of the `data-guide` targets named; a name with "[" in it is a selector itself (the pages' tours). */
+export const targetBoxes = (names: string[], pad: number) => names.flatMap((n) => boxesOf(n.includes("[") ? n : `[data-guide="${n}"]`, pad));

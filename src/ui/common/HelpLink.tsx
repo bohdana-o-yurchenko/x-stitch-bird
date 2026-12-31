@@ -25,6 +25,7 @@ export function HelpLink({ to, className }: { to: string; className?: string }) 
       title={t("link")}
       aria-label={t("link")}
       data-help={to}
+      data-testid="help-link"
       // a "?" inside something clickable (a section's header) opens the help, not that
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}

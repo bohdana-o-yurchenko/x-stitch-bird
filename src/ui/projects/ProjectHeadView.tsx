@@ -57,7 +57,7 @@ export function ProjectHeadView({ p, picture, canEdit, place, patternNote, info,
         </PanelPart>
         <PanelPart>
           {info}
-          {!p.patternId && !p.file && canEdit && p.image && <Button className={s.photoButton} title={t("pastePhotoHint")} onClick={onPhoto}>{t("changePhoto")}</Button>}
+          {!p.patternId && !p.file && canEdit && p.image && <Button className={s.photoButton} testId="change-photo" title={t("pastePhotoHint")} onClick={onPhoto}>{t("changePhoto")}</Button>}
           {patternNote && <Notice size="sm" testId="pattern-not-editable">{tr("patternNote")}</Notice>}
         </PanelPart>
       </SidePanel>

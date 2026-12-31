@@ -18,10 +18,10 @@ export function ProjectMenuView({ name, items, dialog, linkDialog, onClose, onDe
   const t = useTranslations("projectsPage");
   return (
     <>
-      <MoreMenu label={t("moreFor", { name })} of={name} items={items} />
+      <MoreMenu testId="project-more" label={t("moreFor", { name })} of={name} items={items} />
       {linkDialog}
       {dialog === "delete" && (
-        <Modal narrow icon="trash" title={t("deleteTitle", { name })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: onDelete }]}>
+        <Modal narrow icon="trash" testId="delete-project" title={t("deleteTitle", { name })} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("delete"), danger: true, onClick: onDelete }]}>
           <p>{t("deleteBody")}</p>
         </Modal>
       )}

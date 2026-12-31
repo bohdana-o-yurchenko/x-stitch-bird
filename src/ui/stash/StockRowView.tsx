@@ -18,13 +18,13 @@ export function OwnSizeDialog({ title, onAdd, onClose }: { title: string; onAdd:
     onAdd(Number(w), Number(h));
   };
   return (
-    <Modal narrow title={title} onClose={onClose} buttons={[{ label: td("cancel") }, { label: t("add"), primary: true, disabled: !ok, onClick: add }]}>
+    <Modal narrow testId="piece-dialog" title={title} onClose={onClose} buttons={[{ label: td("cancel") }, { label: t("add"), primary: true, disabled: !ok, onClick: add }]}>
       <form className={s.ownSize} onSubmit={(e) => {
         e.preventDefault();
         if (add() !== false) onClose();
       }}>
-        <NumberField autoFocus label={t("width")} placeholder={t("width")} value={w} onChange={setW} />×
-        <NumberField label={t("height")} placeholder={t("height")} value={h} onChange={setH} />{t("cm")}
+        <NumberField autoFocus testId="piece-width" label={t("width")} placeholder={t("width")} value={w} onChange={setW} />×
+        <NumberField label={t("height")} testId="piece-height" placeholder={t("height")} value={h} onChange={setH} />{t("cm")}
         <button type="submit" hidden />
       </form>
     </Modal>

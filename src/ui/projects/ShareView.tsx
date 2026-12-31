@@ -9,7 +9,7 @@ import type { ShareVM } from "./useShare";
 
 export function ShareView({ help, onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, failed, retry, canvas, canShare, save, share }: ShareVM & { /** The question about it: a project's picture, or the stats'. */ help: string; onClose: () => void }) {
   return (
-    <Modal icon="share" title={t("shareTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share, disabled: failed }] : []), { label: t("saveImage"), primary: true, onClick: save, disabled: failed }]}>
+    <Modal icon="share" testId="share-picture" title={t("shareTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), testId: "share-send", onClick: share, disabled: failed }] : []), { label: t("saveImage"), primary: true, onClick: save, disabled: failed }]}>
       <div className={s.shareBox} data-testid="share-dialog">
         {/* the picture on a fixed stage: switching the shape doesn't move anything around it */}
         <div className={s.shareStage}>

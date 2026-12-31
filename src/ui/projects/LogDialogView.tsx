@@ -39,7 +39,7 @@ export function LogDialogView({ editing, total, mode, onMode, day, onDay, value,
   const wrong = mode === "percent" && v > 100 ? t("logOver100")
     : mode !== "today" && v > 0 && (total || mode === "total") && stitches <= 0 ? t("logNotMore") : null;
   return (
-    <Modal icon={editing ? "edit" : "needle"} title={editing ? t("editDay") : t("logTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !ok, onClick: onSave }]}>
+    <Modal icon={editing ? "edit" : "needle"} testId="log-crosses" title={editing ? t("editDay") : t("logTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !ok, onClick: onSave }]}>
       <div className={s.form} data-testid="log-dialog">
         {!editing && (
           <Tabs label={t("logHow")} value={mode} onChange={onMode}
@@ -57,17 +57,17 @@ export function LogDialogView({ editing, total, mode, onMode, day, onDay, value,
         <Field label={t("logDay")}>
           <DateField value={day} max={today()} onChange={onDay} testId="log-day" />
         </Field>
-        <Check onChange={(v) => onWithTime(v)} checked={withTime}>
+        <Check onChange={(v) => onWithTime(v)} testId="log-with-time" checked={withTime}>
           {t("logTime")}
         </Check>
         {withTime && (
           <div className={s.minutes}>
-            <NumberField min={0} max={1440} label={t("logMinutes")} value={minutes} onChange={(v) => onMinutes(v)} />
+            <NumberField min={0} max={1440} testId="log-minutes" label={t("logMinutes")} value={minutes} onChange={(v) => onMinutes(v)} />
             <span className={ui.hint}>{t("logMinutesUnit")}</span>
           </div>
         )}
         <Field label={t("logNote")}>
-          <TextField maxLength={NOTE} placeholder={t("logNoteExample")} value={note} onChange={onNote} />
+          <TextField maxLength={NOTE} testId="log-note" placeholder={t("logNoteExample")} value={note} onChange={onNote} />
         </Field>
       </div>
     </Modal>

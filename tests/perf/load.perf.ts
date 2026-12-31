@@ -104,7 +104,7 @@ async function serveAccount(context: BrowserContext, server: () => number) {
 async function returning(context: BrowserContext, prefs: Record<string, string> = {}) {
   await context.addInitScript(([version, extra]) => {
     if (localStorage.getItem("perf.set")) return;
-    for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck"]) localStorage.setItem(`xbird.${tour}`, "1");
+    for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck", "tipSeen.projects"]) localStorage.setItem(`xbird.${tour}`, "1");
     localStorage.setItem("xbird.seenVersion", version as string);
     // a stitcher: the stash's pages show the stash
     localStorage.setItem("xbird.mode", "stitch");

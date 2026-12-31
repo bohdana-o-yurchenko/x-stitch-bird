@@ -30,18 +30,18 @@ export function ThreadDialogView({ kind, brands, seriesOf, editing, onDelete, on
       foot={
         <ModalFoot>
           {editing && onDelete && (
-            <Button variant="dangerText" className={dialogStyles.delete} onClick={onDelete}>{t("delete")}</Button>
+            <Button variant="dangerText" testId="colour-delete" className={dialogStyles.delete} onClick={onDelete}>{t("delete")}</Button>
           )}
           {editing && onDuplicate && <Button onClick={onDuplicate} testId="thread-duplicate">{t("duplicate")}</Button>}
           <span className={dialogStyles.spacer} />
           <ModalClose>{t("cancel")}</ModalClose>
-          <Button type="submit" variant="primary" busy={busy}>{editing ? t("save") : t("add")}</Button>
+          <Button type="submit" testId="colour-save" variant="primary" busy={busy}>{editing ? t("save") : t("add")}</Button>
         </ModalFoot>
       }
     >
       <div className={dialogStyles.fields}>
         <Field label={f("brand")} required error={err("brand")} hint={t("brandHelp")}>
-          <BrandField required value={v.brand} onChange={(brand) => set({ ...v, brand })} brands={brands}
+          <BrandField required testId="colour-brand" value={v.brand} onChange={(brand) => set({ ...v, brand })} brands={brands}
             placeholder={f(kind === "bead" ? "brandBeadExample" : "brandExample")} />
         </Field>
 
@@ -52,26 +52,26 @@ export function ThreadDialogView({ kind, brands, seriesOf, editing, onDelete, on
 
         <div className={dialogStyles.pair}>
           <Field label={f("code")} required error={err("code")}>
-            <TextField ref={first} aria-required="true" autoComplete="off" maxLength={CODE} value={v.code} onChange={(code) => set({ ...v, code })} />
+            <TextField ref={first} testId="colour-code" aria-required="true" autoComplete="off" maxLength={CODE} value={v.code} onChange={(code) => set({ ...v, code })} />
           </Field>
           <Field label={f("colour")} required error={err("hex")}>
             <div className={dialogStyles.colour}>
               <span className={cx(dialogStyles.chip, kind === "bead" && dialogStyles.round)} style={{ background: shown }} title={f("colour")}>
                 <input
-                  type="color"
+                  type="color" data-testid="colour-hex-pick"
                   aria-label={f("colour")}
                   value={isHex(hex) ? asHex(hex).toLowerCase() : "#000000"}
                   onChange={(e) => setHex(e.target.value.toUpperCase())}
                 />
               </span>
-              <TextField className={dialogStyles.hex} spellCheck={false} autoComplete="off" maxLength={7} value={hex} onChange={setHex}
+              <TextField className={dialogStyles.hex} testId="colour-hex" spellCheck={false} autoComplete="off" maxLength={7} value={hex} onChange={setHex}
                 onBlur={() => isHex(hex) && setHex(asHex(hex))} />
             </div>
           </Field>
         </div>
 
         <Field label={f("name")} optional={f("optional")}>
-          <TextField autoComplete="off" value={v.name} onChange={(name) => set({ ...v, name })} />
+          <TextField autoComplete="off" value={v.name} testId="colour-name" onChange={(name) => set({ ...v, name })} />
         </Field>
       </div>
     </Modal>

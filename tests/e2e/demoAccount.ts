@@ -21,13 +21,13 @@ export const th = (code: string, name: string, hex: string, metres: number) => (
 export const project = (id: string, o: Record<string, unknown> = {}): Rec => ({ id: `project:${id}`, name: "Storks", status: "active", sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, fabric: { from: "stash" }, created: 1, ...o });
 export const floss = (o: Record<string, unknown> = {}) => project("floss001", { needs: { threads: [th("310", "Black", "#000000", 20), th("321", "Red", "#C72B3B", 12)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true }, ...o });
 /** The account: a design, its projects and stash, stitching unless said otherwise. */
-export async function account(context: BrowserContext, o: { projects?: Rec[]; stash?: Rec[]; mode?: "stitch" | "design" } = {}) {
+export async function account(context: BrowserContext, o: { projects?: Rec[]; stash?: Rec[]; mode?: "stitch" | "design"; firstVisit?: boolean } = {}) {
   const server = new SyncServer();
   server.savePattern(bird());
   seed(server, "project", o.projects ?? []);
   seed(server, "stash", o.stash ?? []);
   await context.addInitScript((m) => localStorage.setItem("xbird.mode", m), o.mode ?? "stitch");
-  const a = await signedInAccount(context, { server });
+  const a = await signedInAccount(context, { server, firstVisit: o.firstVisit });
   await patternRoutes(context, server);
   return { ...a, server };
 }

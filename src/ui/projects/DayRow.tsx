@@ -43,7 +43,7 @@ export function DayRow({ d, total, short, lit, onEdit, onDelete }: {
       <span className={s.dayShare}>{d.done !== null ? percent(d.done, locale) : ""}</span>
       <span className={s.dayTime}>{minutes ? <><Icon name="clock" size="sm" />{spent.h ? tw("hm", spent) : tw("m", spent)}</> : null}</span>
       <span className={s.dayActions}>
-        {onEdit && <IconButton icon="edit" size="sm" label={t("editDay")} onClick={onEdit} />}
+        {onEdit && <IconButton icon="edit" testId="edit-day" size="sm" label={t("editDay")} onClick={onEdit} />}
         {onDelete && <IconButton icon="trash" size="sm" label={t("deleteDay")} testId="delete-day" onClick={onDelete} />}
       </span>
       {note && <span className={s.dayNote}><Icon name="note" size="sm" />«{note}»</span>}

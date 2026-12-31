@@ -54,7 +54,7 @@ export function sample() {
 /** Nothing that appears by itself on a first visit: the guide, the tips, "What's new". */
 export async function seen(context: BrowserContext) {
   await context.addInitScript((version) => {
-    for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck"]) localStorage.setItem(`xbird.${tour}`, "1");
+    for (const tour of ["guideSeen", "tipSeen.underlay", "tipSeen.reference", "tipSeen.autofill", "tipSeen.autofillReview", "tipSeen.keyEntry", "tipSeen.ownColours", "tipSeen.oxsCheck", "tipSeen.projects"]) localStorage.setItem(`xbird.${tour}`, "1");
     localStorage.setItem("xbird.seenVersion", version);
     localStorage.setItem("xbird.tips", JSON.stringify({ v: 1, since: "2000-01-01", day: null, off: true, offAt: 0, shown: {}, used: {} }));
   }, VERSION);

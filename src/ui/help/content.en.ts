@@ -719,7 +719,7 @@ export const HELP_EN: HelpTexts = {
             {
               id: "guide",
               q: "The quick start guide again, and what’s new",
-              a: ["**☰ ▸ Quick start guide** and **☰ ▸ What’s new**."],
+              a: ["**☰ ▸ Quick start guide** and **☰ ▸ What’s new** in the editor; **☰ ▸ Projects guide** on the other pages."],
             },
           ],
         },

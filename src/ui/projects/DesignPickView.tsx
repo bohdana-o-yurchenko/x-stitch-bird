@@ -45,7 +45,7 @@ export function DesignPickView({ lib, pick, picked, onPick, onOpen, loading, fai
       {(shown) => picker(shown, pick.query
         ? (
           <Placeholder size="sm" art="noMatch" title={t("noMatch")} hint={t("pickNoMatchHint")}>
-            <Button onClick={() => pick.setQuery("")}>{t("clearFilters")}</Button>
+            <Button testId="pick-clear" onClick={() => pick.setQuery("")}>{t("clearFilters")}</Button>
           </Placeholder>
         )
         : <Placeholder size="sm" title={t("noPatterns")} />)}

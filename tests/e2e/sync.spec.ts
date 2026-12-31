@@ -168,7 +168,8 @@ test("two tabs: one syncs, both show the change", async ({ context }) => {
   await a.getByTestId("stash-section").getByTestId("add-skein").click();
   await expect(b.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("1", { timeout: 10_000 });
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 1 });
-  expect(account.pushes.filter((p) => p.base !== null)).toHaveLength(1);
+  // (what was seen — the version — goes to the account by itself, SPEC §15.109)
+  expect(account.pushes.filter((p) => p.base !== null && p.id !== "tips")).toHaveLength(1);
 });
 
 test("two devices type a different amount of the same colour: the second keeps its own and hears it, naming the first (B2)", async ({ browser }) => {

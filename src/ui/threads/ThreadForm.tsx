@@ -80,7 +80,7 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
         {fixedBrand ? (
           <span className={s.fixed} data-testid="fixed-brand">{label(f.brand)}</span>
         ) : (
-          <BrandField value={f.brand} onChange={(brand) => { setError(null); set({ ...f, brand }); }} brands={choices} autoFocus={!choices.length}
+          <BrandField value={f.brand} testId="own-brand" onChange={(brand) => { setError(null); set({ ...f, brand }); }} brands={choices} autoFocus={!choices.length}
             placeholder={t(kind === "bead" ? "brandBeadExample" : "brandExample")} />
         )}
       </Field>}
@@ -89,19 +89,19 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
       </Field>}
       <div className={s.row}>
         <Field className={s.code} label={t(organizer ? "number" : "code")} error={errorOf("code")}>
-          <TextField required autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(v) => { setError(null); set({ ...f, code: v }); }} />
+          <TextField required testId="own-code" autoFocus={choices.length > 0} maxLength={CODE} value={f.code} onChange={(v) => { setError(null); set({ ...f, code: v }); }} />
         </Field>
         <Field label={t("colour")} group>
           <div className={s.colour}>
             <span className={cx(dialogStyles.chip, kind === "bead" && dialogStyles.round)} style={{ background: f.hex }}>
-              <input type="color" aria-label={t("colour")} value={f.hex} onChange={(e) => { setTyped(null); set({ ...f, hex: e.target.value.toUpperCase() }); }} />
+              <input type="color" data-testid="own-hex-pick" aria-label={t("colour")} value={f.hex} onChange={(e) => { setTyped(null); set({ ...f, hex: e.target.value.toUpperCase() }); }} />
             </span>
-            <TextField className={s.hex} aria-label={t("hex")} maxLength={7} value={typed ?? f.hex} onChange={typeHex} onBlur={() => setTyped(null)} />
+            <TextField className={s.hex} testId="own-hex" aria-label={t("hex")} maxLength={7} value={typed ?? f.hex} onChange={typeHex} onBlur={() => setTyped(null)} />
           </div>
         </Field>
       </div>
       {!organizer && <Field label={t("name")} optional={t("optional")}>
-        <TextField maxLength={NAME} value={f.name} onChange={(v) => set({ ...f, name: v })} />
+        <TextField maxLength={NAME} testId="own-name" value={f.name} onChange={(v) => set({ ...f, name: v })} />
       </Field>}
       <div className={s.foot}>
         <div className={s.preview} data-testid="own-preview">
@@ -112,8 +112,8 @@ export function ThreadForm({ kind, brands, seriesOf, initial, saveLabel, onSave,
           </span>
         </div>
         <div className={s.buttons}>
-          <Button onClick={onCancel}>{t("cancel")}</Button>
-          <Button type="submit" variant="primary">{saveLabel}</Button>
+          <Button testId="own-cancel" onClick={onCancel}>{t("cancel")}</Button>
+          <Button type="submit" testId="own-save" variant="primary">{saveLabel}</Button>
         </div>
       </div>
     </form>

@@ -11,7 +11,7 @@ import { Button } from "../kit";
 export function FocusFullView({ name, onClose, children }: { name: string; onClose: () => void; children: ReactNode }) {
   const t = useTranslations("projectsPage");
   return (
-    <Modal icon="star" title={t("focusFullTitle", { n: MAX_FOCUS })} help="projects#in-focus" onClose={onClose} buttons={[{ label: t("cancel") }]}>
+    <Modal icon="star" testId="focus-full" title={t("focusFullTitle", { n: MAX_FOCUS })} help="projects#in-focus" onClose={onClose} buttons={[{ label: t("cancel") }]}>
       <p className={ui.hint}>{t("focusFullHint", { name })}</p>
       <div>{children}</div>
     </Modal>

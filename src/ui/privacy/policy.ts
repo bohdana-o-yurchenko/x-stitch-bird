@@ -2,7 +2,7 @@ import { formatDate } from "../kit";
 
 /** The privacy policy's text (SPEC §15.23): one entry per language, the same sections in the same order. */
 export const CONTACT_EMAIL = "ptashechka.app@gmail.com";
-const POLICY_UPDATED = "2026-12-29";
+const POLICY_UPDATED = "2026-12-31";
 const updated = (locale: string) => formatDate(POLICY_UPDATED, "dayLong", locale);
 
 type Section = { title: string; body: string[] };
@@ -61,7 +61,7 @@ export const POLICY: Record<"en" | "uk", Policy> = {
         title: "Analytics and cookies",
         body: [
           "We use Vercel Web Analytics and Speed Insights to count page views and measure how fast the app loads. They do not use cookies, do not collect personal data, and do not track you across other websites.",
-          "The editor also counts how often each of its buttons and keyboard shortcuts is used, to learn which features matter. Only the totals are sent — which feature, how many times, and whether you were signed in — added to everyone's counts per day. Nothing that identifies you, your device or your designs is sent or kept.",
+          "The app also counts how often each button and keyboard shortcut is used — in the editor and on the pages of projects, stats, floss, beads and fabrics — to learn which features matter. Only the totals are sent — which feature, how many times, and whether you were signed in — added to everyone's counts per day. Nothing that identifies you, your device, your designs or your projects is sent or kept.",
           "For the tip of the day, the editor also keeps its own count of the features you use and the tips you have seen — in your browser, and in your account when you are signed in — only to choose tips that are new to you. It is never added to the shared counts or shown to anyone.",
           "When you sign in, a sign-in session cookie keeps you signed in. We use no advertising or tracking cookies.",
         ],
@@ -140,7 +140,7 @@ export const POLICY: Record<"en" | "uk", Policy> = {
         title: "Аналітика й файли cookie",
         body: [
           "Ми використовуємо Vercel Web Analytics і Speed Insights, щоб рахувати перегляди сторінок і вимірювати швидкість завантаження. Вони не використовують cookie, не збирають персональних даних і не відстежують вас на інших сайтах.",
-          "Редактор також рахує, як часто використовують кожну його кнопку й клавіатурне скорочення, щоб знати, які функції потрібні. Надсилаються лише підсумки — яка функція, скільки разів і чи ви увійшли, — і додаються до спільних лічильників за день. Нічого, що визначає вас, ваш пристрій чи ваші дизайни, не надсилається й не зберігається.",
+          "Застосунок також рахує, як часто використовують кожну кнопку й клавіатурне скорочення — у редакторі й на сторінках проєктів, статистики, муліне, бісеру й тканин, — щоб знати, які функції потрібні. Надсилаються лише підсумки — яка функція, скільки разів і чи ви увійшли, — і додаються до спільних лічильників за день. Нічого, що визначає вас, ваш пристрій, ваші дизайни чи проєкти, не надсилається й не зберігається.",
           "Для поради дня редактор ще й сам рахує, якими можливостями ви користуєтеся і які поради вже бачили, — у вашому браузері, а якщо ви увійшли, то й в обліковому записі, — лише щоб добирати нові для вас поради. До спільних лічильників це не додається й нікому не показується.",
           "Коли ви входите, cookie сеансу зберігає вхід. Рекламних чи відстежувальних cookie ми не використовуємо.",
         ],

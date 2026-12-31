@@ -43,7 +43,7 @@ export function BuyActionsView({ unit, one, listed, coming, onReceive, onCancel,
             <StateCell kind="way">{t("onItsWay", { what: Object.entries(coming.ordered ?? {}).map(([k, v]) => tp(`unit_${k}`, { n: v })).join(" + ") })}</StateCell>
             <OrderButton step="got" size={size} wide onPress={onReceive} />
           </div>
-          <Button icon="x" size={size} wide onClick={onCancel}>{tp("cancelOrder")}</Button>
+          <Button icon="x" testId="cancel-order" size={size} wide onClick={onCancel}>{tp("cancelOrder")}</Button>
         </>
       )}
       {listed

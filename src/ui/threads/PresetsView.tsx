@@ -34,15 +34,15 @@ export function PresetListView({ picked, mine, like, onPick, onRename, onDrop }:
       }} />
     ) : (
       <div key={id} className={s.presetRow} onDoubleClick={own ? () => setRenaming(id) : undefined}>
-        <Check kind="radio" tile name="preset" checked={picked === id} aria-checked={picked === id} onChange={() => onPick(id)} hint={hint}
+        <Check kind="radio" tile name="preset" testId="preset" checked={picked === id} aria-checked={picked === id} onChange={() => onPick(id)} hint={hint}
           data-preset={id} title={own ? t("renameHint") : undefined}>
           {name}
         </Check>
         {own && (
-          <MoreMenu label={t("presetMore", { name })} items={[
-            { label: t("rename"), icon: "edit", onClick: () => setRenaming(id) },
+          <MoreMenu testId="preset-more" label={t("presetMore", { name })} items={[
+            { label: t("rename"), testId: "preset-rename", icon: "edit", onClick: () => setRenaming(id) },
             "-",
-            { label: t("deletePreset", { name }), icon: "trash", danger: true, onClick: () => onDrop(id) },
+            { label: t("deletePreset", { name }), testId: "preset-delete", icon: "trash", danger: true, onClick: () => onDrop(id) },
           ]} />
         )}
       </div>
@@ -62,7 +62,7 @@ function NameInput({ initial = "", onDone }: { initial?: string; onDone: (name: 
   const t = useTranslations("patternUses");
   const [name, setName] = useState(initial);
   return (
-    <TextField autoFocus value={name} onChange={setName} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
+    <TextField autoFocus testId="preset-name" value={name} onChange={setName} placeholder={t("presetName")} aria-label={t("presetName")} maxLength={NAME}
       onFocus={(e) => e.currentTarget.select()}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
@@ -96,7 +96,7 @@ export function SavePresetView({ already, full, onSave }: {
           if (name) onSave(name);
         }} />
       ) : (
-        <Button icon="plus" disabled={already || full} onClick={() => setNaming(true)}>{t("savePreset")}</Button>
+        <Button icon="plus" testId="preset-save" disabled={already || full} onClick={() => setNaming(true)}>{t("savePreset")}</Button>
       )}
       {!naming && (already || full) && <p className={s.hint}>{already ? t("presetMatches") : t("presetsFull", { max: MAX_PRESETS })}</p>}
     </div>

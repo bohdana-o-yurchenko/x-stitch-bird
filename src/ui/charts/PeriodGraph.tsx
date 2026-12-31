@@ -108,7 +108,7 @@ export function PeriodGraph({ label, bars, series, pointed, onPoint, testId }: {
             };
             if (!sum) return <span key={b.key} {...attrs}>{inner}</span>;
             return (
-              <Link key={b.key} href={b.href} {...attrs} draggable={false} aria-label={`${b.name}: ${f.number(sum)}`} tabIndex={b.key === tab ? 0 : -1} onKeyDown={(e: KeyboardEvent<HTMLElement>) => onKeyDown(e, b)}
+              <Link key={b.key} href={b.href} data-testid="graph-bar" {...attrs} draggable={false} aria-label={`${b.name}: ${f.number(sum)}`} tabIndex={b.key === tab ? 0 : -1} onKeyDown={(e: KeyboardEvent<HTMLElement>) => onKeyDown(e, b)}
                 onFocus={(e: FocusEvent<HTMLElement>) => { setStop(b.key); if (e.currentTarget.matches(":focus-visible")) point(b, true); }} onBlur={() => onPoint(null)}
                 // a tap says what was stitched, it doesn't lead away
                 onClick={(e: MouseEvent) => { if (touched.current && e.detail > 0) e.preventDefault(); }}>{inner}</Link>

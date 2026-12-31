@@ -155,15 +155,15 @@ function MaterialPick({ kind, brands, choices, defaults, locked, none, noneLocke
               const on = brands.includes(b);
               const fixed = mode === "several" ? locked.has(b) || (on && brands.length === 1) : !on && usedBrands.length > 0;
               return (
-                <Chip key={b} pressed={on} disabled={fixed} title={locked.has(b) ? t("brandUsed", { brand: label(b) }) : undefined} onClick={() => chip(b)}>
+                <Chip key={b} testId="uses-brand" pressed={on} disabled={fixed} title={locked.has(b) ? t("brandUsed", { brand: label(b) }) : undefined} onClick={() => chip(b)}>
                   {label(b)}
                 </Chip>
               );
             })}
             {naming ? (
-              <InlineName className={s.chipNew} label={t("brandName")} onDone={add} onCancel={() => setNaming(false)} />
+              <InlineName className={s.chipNew} testId="uses-brand-name" label={t("brandName")} onDone={add} onCancel={() => setNaming(false)} />
             ) : (
-              <Chip add onClick={() => setNaming(true)}>{t("newBrand")}</Chip>
+              <Chip add testId="uses-brand-add" onClick={() => setNaming(true)}>{t("newBrand")}</Chip>
             )}
           </div>
         )}

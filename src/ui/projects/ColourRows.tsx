@@ -108,7 +108,7 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange, named, 
         <Button icon="plus" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
         <TextField className={shared.typed} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
           onChange={setText} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} testId={`manual-${kind}-input`} />
-        {text.trim() && <Button onClick={addTyped}>{t("addColours")}</Button>}
+        {text.trim() && <Button onClick={addTyped} testId={`typed-${kind}-add`}>{t("addColours")}</Button>}
       </div>
       {unknown.length > 0 && <Notice size="sm" alert>{t("unknownColours", { list: unknown.join(", ") })}</Notice>}
 

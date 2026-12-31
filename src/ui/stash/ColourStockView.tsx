@@ -32,7 +32,7 @@ export function ColourStockView({ said, some, take, add, onRemoveAll, canEdit, m
   return (
     <div className={s.steps}>
       <OwnStock label={label} amount={said} meter={meter} less={canEdit ? take : undefined} more={canEdit ? add : undefined} />
-      {!canEdit && some && <Button icon="trash" size={size} wide onClick={onRemoveAll}>{t("removeAll")}</Button>}
+      {!canEdit && some && <Button icon="trash" testId="stock-remove-all" size={size} wide onClick={onRemoveAll}>{t("removeAll")}</Button>}
     </div>
   );
 }
@@ -56,7 +56,7 @@ export function PreciosaStockView({ entries, size, onSize, canEdit, meter, add, 
       {entries.length ? entries.map((e, i) => renderEntry(e, `${t("title")}, ${e.size}`, i ? null : meter)) : <OwnStock meter={meter} />}
       {canEdit && !entries.some((e) => e.size === size) && (
         <div className={s.sizeAdd}>
-          <Select className={s.sizeSelect} size={big} label={t("size")} value={size} onChange={(v) => onSize(v as PreciosaSize)}>
+          <Select className={s.sizeSelect} testId="bead-size" size={big} label={t("size")} value={size} onChange={(v) => onSize(v as PreciosaSize)}>
             {sizes.map((x) => <option key={x} value={x}>{x}</option>)}
           </Select>
           {add.map((o) => <Button key={o.id} size={big} disabled={o.disabled} aria-label={o.title} onClick={o.onClick} testId={`add-${o.id}`}>+{"\u00a0"}{o.label.replace(" ", "\u00a0")}</Button>)}

@@ -49,9 +49,9 @@ export function FabricCard({ fabric, sheet, all, uses, usesFailed, onRetryUses, 
       name={(name || f.article) && <>{name}{f.article && <>{name && ", "}<CopyCode text={f.article} show={t("article", { n: f.article })} /></>}</>}
       tags={[...(f.own ? [{ text: t("yours") }] : []), ...(f.discontinued ? [{ text: t("discontinued"), testId: "fabric-discontinued" }] : [])]}
       menu={[
-        ...(onEdit ? [{ id: "edit", label: t("change"), icon: "edit" as const, onClick: onEdit }] : []),
-        { id: "copy", label: t("duplicate"), icon: "duplicate", onClick: onDuplicate },
-        ...(onDelete ? [{ id: "delete", label: t("delete"), icon: "trash" as const, danger: true, onClick: onDelete }] : []),
+        ...(onEdit ? [{ id: "edit", label: t("change"), testId: "fabric-menu-edit", icon: "edit" as const, onClick: onEdit }] : []),
+        { id: "copy", label: t("duplicate"), testId: "fabric-menu-copy", icon: "duplicate", onClick: onDuplicate },
+        ...(onDelete ? [{ id: "delete", label: t("delete"), testId: "fabric-menu-remove", icon: "trash" as const, danger: true, onClick: onDelete }] : []),
       ]}
       stash={extra}
       more={<>

@@ -33,7 +33,7 @@ export function ProjectGroupsView({ q, view, by, only, item, dialogs }: {
         const rows = view === "list" ? <div className={s.rows}>{g.items.map((p, i) => item(p, i, g.items))}</div>
           : <div className={s.tiles}><Tiles>{g.items.map((p, i) => item(p, i, g.items))}</Tiles></div>;
         return <div key={g.key} className={cx(s.group, q.pale(g) && s.pale)} data-group={g.key} data-testid={`group-${g.key}`} {...q.groupDrop(g)}>
-          {only ? rows : <Group list title={g.title} count={g.items.length} status={g.status} icon={g.icon} open={q.open(g.key)} onToggle={(open) => q.setOpen(g.key, open)}>{rows}</Group>}
+          {only ? rows : <Group list testId={by === "maker" ? "fold-maker" : `fold-${g.key}`} title={g.title} count={g.items.length} status={g.status} icon={g.icon} open={q.open(g.key)} onToggle={(open) => q.setOpen(g.key, open)}>{rows}</Group>}
         </div>;
       })}
       </Moving>

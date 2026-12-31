@@ -159,7 +159,7 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
     const replace: MenuItem = { label: t("replaceColour"), icon: "replace", onClick: () => setSubFor(n), testId: "row-replace" };
     const extra = l.source === "kit" && l.want > 0;
     const items: MenuItem[] | undefined = !canEdit || mode === "done" ? undefined
-      : l.sub ? [{ label: t("subBack", { colour: original }), icon: "undo" as const, onClick: back }, replace]
+      : l.sub ? [{ label: t("subBack", { colour: original }), testId: "colour-sub-back", icon: "undo" as const, onClick: back }, replace]
       : [
           { label: t("fromKit"), icon: "box", checked: l.source === "kit", disabled: !hasKit(project), aside: q(need), onClick: pickSource("kit"), testId: "from-kit" },
           { label: t("fromStash"), icon: "spool", checked: l.source === "stash", aside: t("freeAside", { a: q(freeFor(all, l)) }), onClick: pickSource("stash"), testId: "from-stash" },
@@ -168,11 +168,11 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
         ];
     const menu: MenuItem[] = !canEdit || mode === "done" ? [] : [
       replace,
-      ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), icon: "spool" as const, onClick: () => onExtra(n.ref, l.want) }] : []),
-      ...(l.sub ? [{ label: t("subBack", { colour: original }), icon: "undo" as const, onClick: back }] : []),
-      ...(coming && stock?.orderIds.length ? [{ label: t("cancelOrder"), icon: "x" as const, onClick: () => void orders.cancelAll(stock.orderIds, () => t("cancelledToast", { colour: label })) }] : []),
-      ...(l.pinned > 0 ? [{ label: t("unpin"), icon: "unpin" as const, onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
-      ...(project.needs?.manual ? ["-" as const, { label: t("removeFromProject"), icon: "trash" as const, danger: true, onClick: () => void run(() => removeColour(project.id, kind, n.ref), () => t("removedColour", { colour: original })) }] : []),
+      ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), testId: "colour-extra", icon: "spool" as const, onClick: () => onExtra(n.ref, l.want) }] : []),
+      ...(l.sub ? [{ label: t("subBack", { colour: original }), testId: "colour-sub-back", icon: "undo" as const, onClick: back }] : []),
+      ...(coming && stock?.orderIds.length ? [{ label: t("cancelOrder"), testId: "colour-cancel-order", icon: "x" as const, onClick: () => void orders.cancelAll(stock.orderIds, () => t("cancelledToast", { colour: label })) }] : []),
+      ...(l.pinned > 0 ? [{ label: t("unpin"), testId: "colour-unpin", icon: "unpin" as const, onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
+      ...(project.needs?.manual ? ["-" as const, { label: t("removeFromProject"), testId: "colour-remove", icon: "trash" as const, danger: true, onClick: () => void run(() => removeColour(project.id, kind, n.ref), () => t("removedColour", { colour: original })) }] : []),
     ];
 
     const parts = rowParts(l);

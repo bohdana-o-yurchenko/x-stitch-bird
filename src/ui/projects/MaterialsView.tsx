@@ -109,7 +109,7 @@ export function MaterialsView({ pp, canEdit, m, end, fabricLine, renderTable, re
               tools={buying ? undefined : <>
                 {manual && canEdit && (p.sources[c] === "kit"
                   ? <Button onClick={() => onTake(c)} testId={`take-${c}`}>{t("takeFromStash")}</Button>
-                  : <Button icon="edit" onClick={() => m.setEditing(true)}>{t("editColours")}</Button>)}
+                  : <Button icon="edit" testId="edit-colours" onClick={() => m.setEditing(true)}>{t("editColours")}</Button>)}
                 <SourceSwitch pp={pp} c={c} canEdit={canEdit} onSource={onSource} />
               </>}>
               {lines.length > 0 ? renderTable(c, lines, places)
@@ -146,7 +146,7 @@ export function TakeDialogView({ kind, own, onSave, onClose }: { kind: "floss" |
   const t = useTranslations("projectsPage");
   const [items, setItems] = useState<(ThreadNeed | BeadNeed)[]>([]);
   return (
-    <Modal icon="box" title={t("takeFromStash")} help="project#kit-or-stash" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !items.length, onClick: () => onSave(items) }]}>
+    <Modal icon="box" title={t("takeFromStash")} testId="take-from-stash" help="project#kit-or-stash" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, disabled: !items.length, onClick: () => onSave(items) }]}>
       <p className={ui.hint}>{t("takeHint")}</p>
       <ColourRows kind={kind} items={items} own={own} onChange={setItems} />
     </Modal>
@@ -157,10 +157,10 @@ export function ExtraDialogView({ kind, now, onSave, onClose }: { kind: "floss" 
   const t = useTranslations("projectsPage");
   const [v, setV] = useState(now ? String(now) : "");
   return (
-    <Modal narrow icon="box" title={t("extraTitle")} help="project#kit-or-stash" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
+    <Modal narrow icon="box" testId="extra-dialog" title={t("extraTitle")} help="project#kit-or-stash" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(Math.max(0, Number(v.replace(",", ".")) || 0)) }]}>
       <p className={ui.hint}>{t("extraHint")}</p>
       <Field label={t(kind === "floss" ? "extraMetres" : "extraBeads")}>
-        <NumberField unit={t(kind === "floss" ? "unitM" : "unitBeads")} min={0} step={kind === "floss" ? 0.5 : 10} autoFocus value={v} onChange={(v) => setV(v)} />
+        <NumberField testId="extra-amount" unit={t(kind === "floss" ? "unitM" : "unitBeads")} min={0} step={kind === "floss" ? 0.5 : 10} autoFocus value={v} onChange={(v) => setV(v)} />
       </Field>
     </Modal>
   );
@@ -170,7 +170,7 @@ export function EditColoursView({ needs, own, onSave, onClose }: { needs: Needs;
   const t = useTranslations("projectsPage");
   const [n, setN] = useState(needs);
   return (
-    <Modal icon="edit" title={t("editColoursTitle")} help="project#replace-colour" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
+    <Modal icon="edit" testId="edit-colours-dialog" title={t("editColoursTitle")} help="project#replace-colour" wide onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("save"), primary: true, onClick: () => onSave(n) }]}>
       <div>
         <ColourRows card={{ title: t("cat_floss"), icon: SIGN.floss }} kind="floss" items={n.threads} own={own} onChange={(threads: ThreadNeed[]) => setN({ ...n, threads })} />
         <ColourRows card={{ title: t("cat_beads"), icon: SIGN.beads }} kind="beads" items={n.beads} own={own} onChange={(beads: BeadNeed[]) => setN({ ...n, beads })} />

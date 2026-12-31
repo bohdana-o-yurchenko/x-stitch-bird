@@ -1100,6 +1100,74 @@
         "1": "Apps read .oxs files differently: some skip bead sizes, some show ¼ stitches as petites.",
         "2": "Check yours once with a test file: <hl>App check</hl> — in the account menu, or in ☰ when signed out."
       }
+    },
+    "projectsTitle": "Projects guide",
+    "projectsWelcome": {
+      "title": "Your stitching in one place",
+      "points": {
+        "1": "A project is a design you stitch: its materials, what’s still to buy, and your progress.",
+        "2": "7 short steps — a couple of minutes.",
+        "3": "Come back any time: <hl>☰ ▸ Projects guide</hl>."
+      }
+    },
+    "projectsAdd": {
+      "title": "1. A new project",
+      "points": {
+        "1": "<hl>+ Project</hl> starts one: from your design, from a file, or without a design — a kit, for example.",
+        "2": "Projects you finished long ago can be added too."
+      },
+      "tip": "Say whether the materials come from the kit or from your stash — the app works out what’s missing."
+    },
+    "projectsStatuses": {
+      "title": "2. Statuses",
+      "points": {
+        "1": "Every project has a status, from <hl>Want to stitch</hl> to <hl>Finished</hl>.",
+        "2": "Click a status to go to its projects."
+      },
+      "tip": "Drag a project onto another status to move it there, or up and down to change who goes first."
+    },
+    "projectsFind": {
+      "title": "3. Find and arrange",
+      "points": {
+        "1": "Search by a project’s name, its manufacturer or its design.",
+        "2": "Group by status, readiness or manufacturer; look at them as a <hl>Gallery</hl> or a <hl>List</hl>."
+      }
+    },
+    "projectsFocus": {
+      "title": "4. In focus",
+      "points": {
+        "1": "Up to three projects you’re stitching now are always in sight.",
+        "2": "<hl>Add crosses</hl> there logs today’s stitching without opening the project.",
+        "3": "To choose one yourself: <hl>⋯ ▸ Put in focus</hl>."
+      }
+    },
+    "projectsOpen": {
+      "title": "5. Inside a project",
+      "points": {
+        "1": "Click a project to open it.",
+        "2": "There: its floss, beads and fabric, what’s to buy, your progress and a diary."
+      }
+    },
+    "projectsMaterials": {
+      "title": "6. Your materials",
+      "points": {
+        "1": "<hl>Floss</hl>, <hl>Beads</hl> and <hl>Fabrics</hl> keep what you have at home.",
+        "2": "Keep your stash there, and each project knows what you already have and what’s to buy."
+      }
+    },
+    "projectsStats": {
+      "title": "7. Your stats",
+      "points": {
+        "1": "<hl>Stats</hl> shows your crosses by month and by year.",
+        "2": "They come from the crosses you log in your projects."
+      }
+    },
+    "projectsDone": {
+      "title": "All set!",
+      "points": {
+        "1": "Add your first project, or open one you’re stitching.",
+        "2": "The guide is always here: <hl>☰ ▸ Projects guide</hl>."
+      }
     }
   },
   "work": {
