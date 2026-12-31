@@ -1,0 +1,29 @@
+/* "?" (HelpLink.tsx): a round sign 14 across, in a place of 20, pressed within 28; 8 px from the title whatever its size */
+.help {
+  --icon: 20px;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 -3px 0 5px;
+  border-radius: 50%;
+  color: var(--muted);
+  vertical-align: middle;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.help::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.help:hover {
+  color: var(--ink);
+}
+.help:active {
+  color: var(--accent);
+  transition-duration: 0s;
+}

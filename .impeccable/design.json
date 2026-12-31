@@ -1,0 +1,979 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T02:28:02Z",
+  "title": "Design System: пташечка",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Avocado Green",
+        "canonical": "#466710",
+        "tonalRamp": [
+          "#060e00",
+          "#1a2a01",
+          "#314c02",
+          "#4e6f1c",
+          "#709443",
+          "#98b777",
+          "#c2d6ae",
+          "#e8f3dc"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "on-accent",
+        "canonical": "#f6f9ec",
+        "tonalRamp": [
+          "#0b0c06",
+          "#23251d",
+          "#414439",
+          "#62655a",
+          "#85887c",
+          "#aaaca2",
+          "#cdcec8",
+          "#eeefeb"
+        ]
+      },
+      "sel": {
+        "role": "primary",
+        "displayName": "Young Leaf",
+        "canonical": "#d3e3ab",
+        "tonalRamp": [
+          "#090d00",
+          "#202800",
+          "#3d4814",
+          "#5d6a37",
+          "#7f8d59",
+          "#a5b186",
+          "#cad2b7",
+          "#ecf1e1"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Linen",
+        "canonical": "#f6f9ec",
+        "tonalRamp": [
+          "#0b0c06",
+          "#23251d",
+          "#414439",
+          "#62655a",
+          "#85887c",
+          "#aaaca2",
+          "#cdcec8",
+          "#eeefeb"
+        ]
+      },
+      "float": {
+        "role": "neutral",
+        "displayName": "Linen, floating",
+        "canonical": "#f6f9ec",
+        "tonalRamp": [
+          "#0b0c06",
+          "#23251d",
+          "#414439",
+          "#62655a",
+          "#85887c",
+          "#aaaca2",
+          "#cdcec8",
+          "#eeefeb"
+        ]
+      },
+      "p-deep": {
+        "role": "neutral",
+        "displayName": "Leaf Shadow",
+        "canonical": "#e9f2d1",
+        "tonalRamp": [
+          "#0a0d01",
+          "#222710",
+          "#3f462b",
+          "#60674a",
+          "#838a6c",
+          "#a8ae96",
+          "#ccd0c0",
+          "#edf0e7"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "rgba(99, 131, 1, 0.102)",
+        "tonalRamp": [
+          "#080e00",
+          "#1d2901",
+          "#374a02",
+          "#536f01",
+          "#739422",
+          "#9bb765",
+          "#c3d6a4",
+          "#e8f4d7"
+        ]
+      },
+      "fill-solid": {
+        "role": "neutral",
+        "displayName": "fill-solid",
+        "canonical": "#e7edd4",
+        "tonalRamp": [
+          "#0a0c03",
+          "#232615",
+          "#414531",
+          "#616650",
+          "#848973",
+          "#a9ad9b",
+          "#cccfc3",
+          "#eeefe8"
+        ]
+      },
+      "surface2": {
+        "role": "neutral",
+        "displayName": "Soft Button",
+        "canonical": "#dbe6c0",
+        "tonalRamp": [
+          "#090d00",
+          "#21270b",
+          "#3e4726",
+          "#5f6846",
+          "#818b68",
+          "#a7af92",
+          "#cbd1be",
+          "#edf0e5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f2616",
+        "tonalRamp": [
+          "#090d04",
+          "#202718",
+          "#3e4634",
+          "#5e6754",
+          "#818a77",
+          "#a6ae9e",
+          "#cbd0c5",
+          "#edf0ea"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "#535c42",
+        "tonalRamp": [
+          "#090d02",
+          "#202712",
+          "#3e462d",
+          "#5e684d",
+          "#818b6f",
+          "#a6af98",
+          "#cbd0c1",
+          "#edf0e7"
+        ]
+      },
+      "l1": {
+        "role": "neutral",
+        "displayName": "l1",
+        "canonical": "rgba(60, 84, 20, .17)",
+        "tonalRamp": [
+          "#070e00",
+          "#1a2a00",
+          "#344b08",
+          "#546d2f",
+          "#769152",
+          "#9db481",
+          "#c5d4b4",
+          "#e9f2e0"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "soft",
+        "canonical": "rgba(60, 84, 20, .11)",
+        "tonalRamp": [
+          "#070e00",
+          "#1a2a00",
+          "#344b08",
+          "#546d2f",
+          "#769152",
+          "#9db481",
+          "#c5d4b4",
+          "#e9f2e0"
+        ]
+      },
+      "mid": {
+        "role": "neutral",
+        "displayName": "mid",
+        "canonical": "rgba(60, 84, 20, .19)",
+        "tonalRamp": [
+          "#070e00",
+          "#1a2a00",
+          "#344b08",
+          "#546d2f",
+          "#769152",
+          "#9db481",
+          "#c5d4b4",
+          "#e9f2e0"
+        ]
+      },
+      "line2": {
+        "role": "neutral",
+        "displayName": "line2",
+        "canonical": "#c4cca7",
+        "tonalRamp": [
+          "#0a0d00",
+          "#22270b",
+          "#404626",
+          "#616746",
+          "#838b68",
+          "#a8af92",
+          "#ccd0be",
+          "#edf0e5"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "outline",
+        "canonical": "#7b8265",
+        "tonalRamp": [
+          "#0a0d01",
+          "#222710",
+          "#40462b",
+          "#60674b",
+          "#838a6d",
+          "#a8ae96",
+          "#ccd0c0",
+          "#edf0e7"
+        ]
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "Danger",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#1f0000",
+          "#4b0001",
+          "#800605",
+          "#b3251e",
+          "#dd5043",
+          "#f88576",
+          "#ffbaaf",
+          "#ffe9e5"
+        ]
+      },
+      "on-danger": {
+        "role": "neutral",
+        "displayName": "on-danger",
+        "canonical": "#f6f9ec",
+        "tonalRamp": [
+          "#0b0c06",
+          "#23251d",
+          "#414439",
+          "#62655a",
+          "#85887c",
+          "#aaaca2",
+          "#cdcec8",
+          "#eeefeb"
+        ]
+      },
+      "danger-bg": {
+        "role": "neutral",
+        "displayName": "danger-bg",
+        "canonical": "#fbe8e6",
+        "tonalRamp": [
+          "#110908",
+          "#2d211f",
+          "#4d3e3d",
+          "#6f5f5d",
+          "#938280",
+          "#b5a7a5",
+          "#d5cbca",
+          "#f2edec"
+        ]
+      },
+      "warn": {
+        "role": "warning",
+        "displayName": "Amber",
+        "canonical": "#e0a526",
+        "tonalRamp": [
+          "#120900",
+          "#312100",
+          "#573d03",
+          "#815c04",
+          "#ac7d0e",
+          "#d1a24c",
+          "#e7c997",
+          "#fdecd0"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Success",
+        "canonical": "#1c6034",
+        "tonalRamp": [
+          "#001004",
+          "#002d11",
+          "#045025",
+          "#317346",
+          "#569768",
+          "#86ba92",
+          "#b7d8be",
+          "#e2f4e5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "number": {
+        "displayName": "Number",
+        "purpose": "The number a page is about, one on a page"
+      },
+      "page": {
+        "displayName": "Page",
+        "purpose": "A page's name, a project's name"
+      },
+      "chosen": {
+        "displayName": "Chosen",
+        "purpose": "What is chosen in a list, in its panel"
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "A section of a page, the head of its list"
+      },
+      "dialog": {
+        "displayName": "Dialog",
+        "purpose": "A dialog's name"
+      },
+      "group": {
+        "displayName": "Group",
+        "purpose": "A group in a list, a section inside a ground or a dialog, page tabs"
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "A design or a project in a row"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text, controls, fields"
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Small controls, chips"
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "The second line of a row, hints"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Heads of columns"
+      },
+      "page-touch": {
+        "displayName": "Page touch",
+        "purpose": "A page's name on touch"
+      },
+      "section-touch": {
+        "displayName": "Section touch",
+        "purpose": "A section on touch"
+      },
+      "body-touch": {
+        "displayName": "Body touch",
+        "purpose": "Text and controls on touch"
+      },
+      "logo": {
+        "displayName": "Logo",
+        "purpose": "The name пташечка only"
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 0 0 1px rgba(60,84,20,.11),0 10px 20px -12px rgba(60,84,20,.24)",
+        "purpose": "Pictures"
+      },
+      {
+        "name": "lift",
+        "value": "0 0 0 1px rgba(60,84,20,.19),0 18px 26px -14px rgba(60,84,20,.24)",
+        "purpose": "A picture under the mouse; it also rises 3 px"
+      },
+      {
+        "name": "float",
+        "value": "0 0 0 1px rgba(60,84,20,.11),0 2px 4px rgba(60,84,20,.1),0 16px 32px -14px rgba(60,84,20,.24)",
+        "purpose": "Menus, pop-ups, toasts, a row being moved"
+      },
+      {
+        "name": "dialog",
+        "value": "0 0 0 1px rgba(60,84,20,.19),0 4px 10px rgba(60,84,20,.1),0 28px 60px -18px rgba(60,84,20,.24)",
+        "purpose": "Dialogs and sheets, over the dimmed page"
+      },
+      {
+        "name": "panel",
+        "value": "0 0 0 1px rgba(60,84,20,.11), 10px 0 26px -18px rgba(60,84,20,.24)",
+        "purpose": "Side panels; mirrored on the right"
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-fast",
+        "value": "120ms",
+        "purpose": "The state of a control, a hint"
+      },
+      {
+        "name": "dur-base",
+        "value": "200ms",
+        "purpose": "Menus, a fade, the chosen tint; a panel, a sheet or a fold that closes"
+      },
+      {
+        "name": "dur-slow",
+        "value": "320ms",
+        "purpose": "Dialogs, toasts, panels, sheets, folds, rows"
+      },
+      {
+        "name": "dur-out",
+        "value": "160ms",
+        "purpose": "What leaves"
+      },
+      {
+        "name": "dur-chart",
+        "value": "140ms",
+        "purpose": "Zoom and fit by a button; everything drawn is instant"
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.2,.8,.2,1)",
+        "purpose": "In"
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(.4,0,.2,1)",
+        "purpose": "Out"
+      },
+      {
+        "name": "moment-finished",
+        "value": "2300ms",
+        "purpose": "“Готово!”: the picture is stitched once more, then the seal and a rain of paper"
+      },
+      {
+        "name": "moment-packed",
+        "value": "1100ms",
+        "purpose": "“Позначити зібраним”: the materials go into the box, the box to the status"
+      },
+      {
+        "name": "moment-share",
+        "value": "640ms after 260ms",
+        "purpose": "A picture to share fills once when its dialog opens, in the order it was stitched"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "focus-stacked",
+        "value": "860px"
+      },
+      {
+        "name": "list-head-two-rows",
+        "value": "940px"
+      },
+      {
+        "name": "groups-on-top",
+        "value": "1040px"
+      },
+      {
+        "name": "tighter-gaps",
+        "value": "1180px"
+      },
+      {
+        "name": "phone-shortest-side-under",
+        "value": "600px"
+      },
+      {
+        "name": "row-columns-project",
+        "value": "700px of the list"
+      },
+      {
+        "name": "row-columns-design",
+        "value": "820px of the list"
+      },
+      {
+        "name": "row-tall",
+        "value": "920px of the list"
+      }
+    ],
+    "gradients": [
+      {
+        "name": "page",
+        "value": "radial-gradient(1080px 300px at 0 0,color-mix(in oklab,var(--p-deep) 100.0%,transparent) 0%,color-mix(in oklab,var(--p-deep) 95.0%,transparent) 22%,color-mix(in oklab,var(--p-deep) 78.0%,transparent) 38%,color-mix(in oklab,var(--p-deep) 52.0%,transparent) 52%,color-mix(in oklab,var(--p-deep) 27.0%,transparent) 66%,color-mix(in oklab,var(--p-deep) 10.0%,transparent) 80%,color-mix(in oklab,var(--p-deep) 2.5%,transparent) 91%,transparent),radial-gradient(680px 1080px at 0 0,color-mix(in oklab,var(--p-deep) 92.0%,transparent) 0%,color-mix(in oklab,var(--p-deep) 87.4%,transparent) 22%,color-mix(in oklab,var(--p-deep) 71.8%,transparent) 38%,color-mix(in oklab,var(--p-deep) 47.8%,transparent) 52%,color-mix(in oklab,var(--p-deep) 24.8%,transparent) 66%,color-mix(in oklab,var(--p-deep) 9.2%,transparent) 80%,color-mix(in oklab,var(--p-deep) 2.3%,transparent) 91%,transparent),var(--bg)",
+        "purpose": "A laptop page; not the editor"
+      },
+      {
+        "name": "page-touch",
+        "value": "radial-gradient(420px 230px at 0 0,color-mix(in oklab,var(--p-deep) 100.0%,transparent) 0%,color-mix(in oklab,var(--p-deep) 95.0%,transparent) 22%,color-mix(in oklab,var(--p-deep) 78.0%,transparent) 38%,color-mix(in oklab,var(--p-deep) 52.0%,transparent) 52%,color-mix(in oklab,var(--p-deep) 27.0%,transparent) 66%,color-mix(in oklab,var(--p-deep) 10.0%,transparent) 80%,color-mix(in oklab,var(--p-deep) 2.5%,transparent) 91%,transparent),var(--bg)",
+        "purpose": "Phone and tablet"
+      }
+    ],
+    "themes": {
+      "937": {
+        "label": "937 green, light (default)",
+        "tokens": {
+          "bg": "#f6f9ec",
+          "float": "#f6f9ec",
+          "surface2": "#dbe6c0",
+          "sel": "#d3e3ab",
+          "fill": "rgba(99,131,1,0.102)",
+          "fill0": "#e7edd4",
+          "p-deep": "#e9f2d1",
+          "ink": "#1f2616",
+          "muted": "#535c42",
+          "line2": "#c4cca7",
+          "outline": "#7b8265",
+          "accent": "#466710",
+          "on-accent": "#f6f9ec",
+          "danger": "#b3261e",
+          "on-danger": "#f6f9ec",
+          "danger-bg": "#fbe8e6",
+          "success": "#1c6034",
+          "warn": "#e0a526",
+          "soft": "rgba(60,84,20,.11)",
+          "mid": "rgba(60,84,20,.19)",
+          "l1": "rgba(60,84,20,.17)",
+          "sh": "rgba(60,84,20,.1)",
+          "sh2": "rgba(60,84,20,.24)",
+          "backdrop": "rgba(31,38,22,.34)",
+          "panel": "#f6f9ec"
+        }
+      },
+      "797": {
+        "label": "797 blue, light",
+        "tokens": {
+          "bg": "#f2f6fe",
+          "float": "#f2f6fe",
+          "surface2": "#d2e0f8",
+          "sel": "#c3d8fe",
+          "fill": "rgba(64,117,204,0.101)",
+          "fill0": "#e0e9f9",
+          "p-deep": "#e1ecff",
+          "ink": "#171f30",
+          "muted": "#46526c",
+          "line2": "#b7c5dd",
+          "outline": "#697997",
+          "accent": "#17419f",
+          "on-accent": "#f2f6fe",
+          "danger": "#b3261e",
+          "on-danger": "#f2f6fe",
+          "danger-bg": "#fbe8e6",
+          "success": "#1c6034",
+          "warn": "#e0a526",
+          "soft": "rgba(36,56,102,.11)",
+          "mid": "rgba(36,56,102,.19)",
+          "l1": "rgba(36,56,102,.17)",
+          "sh": "rgba(36,56,102,.1)",
+          "sh2": "rgba(36,56,102,.24)",
+          "backdrop": "rgba(30,35,48,.34)",
+          "panel": "#f2f6fe"
+        }
+      },
+      "550-light": {
+        "label": "550 violet, light",
+        "tokens": {
+          "bg": "#f7f5fd",
+          "float": "#f7f5fd",
+          "surface2": "#e3dbf5",
+          "sel": "#ded2f6",
+          "fill": "rgba(128,96,184,0.101)",
+          "fill0": "#ebe6f6",
+          "p-deep": "#efe8fd",
+          "ink": "#221b2d",
+          "muted": "#585069",
+          "line2": "#c9c1db",
+          "outline": "#7e7592",
+          "accent": "#6530ac",
+          "on-accent": "#f7f5fd",
+          "danger": "#b3261e",
+          "on-danger": "#f7f5fd",
+          "danger-bg": "#fbe8e6",
+          "success": "#1c6034",
+          "warn": "#e0a526",
+          "soft": "rgba(70,46,105,.11)",
+          "mid": "rgba(70,46,105,.19)",
+          "l1": "rgba(70,46,105,.17)",
+          "sh": "rgba(70,46,105,.1)",
+          "sh2": "rgba(70,46,105,.24)",
+          "backdrop": "rgba(34,27,45,.34)",
+          "panel": "#f7f5fd"
+        }
+      },
+      "3350": {
+        "label": "3350 rose, light",
+        "tokens": {
+          "bg": "#fcf4f7",
+          "float": "#fcf4f7",
+          "surface2": "#f4d8e1",
+          "sel": "#f5d0dc",
+          "fill": "rgba(193,86,118,0.101)",
+          "fill0": "#f6e4ea",
+          "p-deep": "#fbe7ed",
+          "ink": "#2d2228",
+          "muted": "#69565f",
+          "line2": "#dabfc8",
+          "outline": "#907985",
+          "accent": "#a32a60",
+          "on-accent": "#fcf4f7",
+          "danger": "#b3261e",
+          "on-danger": "#fcf4f7",
+          "danger-bg": "#fbe8e6",
+          "success": "#1c6034",
+          "warn": "#e0a526",
+          "soft": "rgba(106,42,70,.11)",
+          "mid": "rgba(106,42,70,.19)",
+          "l1": "rgba(106,42,70,.17)",
+          "sh": "rgba(106,42,70,.1)",
+          "sh2": "rgba(106,42,70,.24)",
+          "backdrop": "rgba(45,34,40,.34)",
+          "panel": "#fcf4f7"
+        }
+      },
+      "900": {
+        "label": "900 orange, light",
+        "tokens": {
+          "bg": "#fdf6ef",
+          "float": "#fdf6ef",
+          "surface2": "#f4dac8",
+          "sel": "#fbd5b7",
+          "fill": "rgba(184,78,21,0.101)",
+          "fill0": "#f6e5d9",
+          "p-deep": "#fce8d9",
+          "ink": "#2a1f18",
+          "muted": "#67503e",
+          "line2": "#dac0ae",
+          "outline": "#90745f",
+          "accent": "#a04310",
+          "on-accent": "#fdf6ef",
+          "danger": "#ae123e",
+          "on-danger": "#fdf6ef",
+          "danger-bg": "#fbe8e6",
+          "success": "#1c6034",
+          "warn": "#e0a526",
+          "soft": "rgba(109,55,17,.11)",
+          "mid": "rgba(109,55,17,.19)",
+          "l1": "rgba(109,55,17,.17)",
+          "sh": "rgba(109,55,17,.1)",
+          "sh2": "rgba(109,55,17,.24)",
+          "backdrop": "rgba(42,31,24,.34)",
+          "panel": "#fdf6ef"
+        }
+      },
+      "937-dark": {
+        "label": "937 green, dark",
+        "tokens": {
+          "bg": "#15190c",
+          "float": "#262b1b",
+          "surface2": "#333a25",
+          "sel": "#3e4923",
+          "fill": "rgba(150,164,131,0.101)",
+          "fill0": "#222718",
+          "p-deep": "#212810",
+          "ink": "#eef1e9",
+          "muted": "#bac1ae",
+          "line2": "#4c533b",
+          "outline": "#828a70",
+          "accent": "#b7d36b",
+          "on-accent": "#14180d",
+          "danger": "#ff9696",
+          "on-danger": "#15190c",
+          "danger-bg": "#43282f",
+          "success": "#50fa7b",
+          "warn": "#f7b955",
+          "soft": "rgba(205,213,187,.1)",
+          "mid": "rgba(205,213,187,.2)",
+          "l1": "rgba(205,213,187,.17)",
+          "sh": "rgba(0,0,0,.34)",
+          "sh2": "rgba(0,0,0,.5)",
+          "backdrop": "rgba(0,0,0,.6)",
+          "panel": "#262b1b"
+        }
+      },
+      "797-dark": {
+        "label": "797 blue, dark",
+        "tokens": {
+          "bg": "#0e1727",
+          "float": "#1d283c",
+          "surface2": "#283751",
+          "sel": "#2b436f",
+          "fill": "rgba(133,152,197,0.101)",
+          "fill0": "#1a2437",
+          "p-deep": "#15243f",
+          "ink": "#ebf0f7",
+          "muted": "#b1bed7",
+          "line2": "#3f506e",
+          "outline": "#7487a8",
+          "accent": "#8fb6fc",
+          "on-accent": "#0e1624",
+          "danger": "#ff9696",
+          "on-danger": "#0e1727",
+          "danger-bg": "#43282f",
+          "success": "#50fa7b",
+          "warn": "#f1c453",
+          "soft": "rgba(191,210,243,.1)",
+          "mid": "rgba(191,210,243,.2)",
+          "l1": "rgba(191,210,243,.17)",
+          "sh": "rgba(0,0,0,.34)",
+          "sh2": "rgba(0,0,0,.5)",
+          "backdrop": "rgba(0,0,0,.6)",
+          "panel": "#1d283c"
+        }
+      },
+      "550": {
+        "label": "550 violet, dark",
+        "tokens": {
+          "bg": "#171425",
+          "float": "#29253b",
+          "surface2": "#38324e",
+          "sel": "#48396a",
+          "fill": "rgba(162,149,195,0.101)",
+          "fill0": "#252135",
+          "p-deep": "#271e3d",
+          "ink": "#efeef7",
+          "muted": "#bdbad5",
+          "line2": "#4f4b6c",
+          "outline": "#8481a6",
+          "accent": "#c4a0fa",
+          "on-accent": "#1d1e27",
+          "danger": "#ff9696",
+          "on-danger": "#171425",
+          "danger-bg": "#43282f",
+          "success": "#50fa7b",
+          "warn": "#f1c453",
+          "soft": "rgba(200,206,244,.1)",
+          "mid": "rgba(200,206,244,.2)",
+          "l1": "rgba(200,206,244,.17)",
+          "sh": "rgba(0,0,0,.34)",
+          "sh2": "rgba(0,0,0,.5)",
+          "backdrop": "rgba(0,0,0,.6)",
+          "panel": "#29253b"
+        }
+      },
+      "3350-dark": {
+        "label": "3350 rose, dark",
+        "tokens": {
+          "bg": "#211218",
+          "float": "#352229",
+          "surface2": "#472e38",
+          "sel": "#5f3446",
+          "fill": "rgba(182,137,153,0.101)",
+          "fill0": "#301e25",
+          "p-deep": "#351b26",
+          "ink": "#f6edf0",
+          "muted": "#cfb6bf",
+          "line2": "#634651",
+          "outline": "#9c7c88",
+          "accent": "#f59ac5",
+          "on-accent": "#1f1117",
+          "danger": "#ff9a80",
+          "on-danger": "#211218",
+          "danger-bg": "#43282f",
+          "success": "#50fa7b",
+          "warn": "#f1c453",
+          "soft": "rgba(231,199,211,.1)",
+          "mid": "rgba(231,199,211,.2)",
+          "l1": "rgba(231,199,211,.17)",
+          "sh": "rgba(0,0,0,.34)",
+          "sh2": "rgba(0,0,0,.5)",
+          "backdrop": "rgba(0,0,0,.6)",
+          "panel": "#352229"
+        }
+      },
+      "900-dark": {
+        "label": "900 orange, dark",
+        "tokens": {
+          "bg": "#1f140e",
+          "float": "#32251d",
+          "surface2": "#443228",
+          "sel": "#593c2a",
+          "fill": "rgba(180,149,133,0.101)",
+          "fill0": "#2e211a",
+          "p-deep": "#322014",
+          "ink": "#f6ede9",
+          "muted": "#cbbab0",
+          "line2": "#5f4b3f",
+          "outline": "#988174",
+          "accent": "#f8a461",
+          "on-accent": "#1d140e",
+          "danger": "#ff98a6",
+          "on-danger": "#1f140e",
+          "danger-bg": "#43282f",
+          "success": "#50fa7b",
+          "warn": "#f7dc5a",
+          "soft": "rgba(226,204,191,.1)",
+          "mid": "rgba(226,204,191,.2)",
+          "l1": "rgba(226,204,191,.17)",
+          "sh": "rgba(0,0,0,.34)",
+          "sh2": "rgba(0,0,0,.5)",
+          "backdrop": "rgba(0,0,0,.6)",
+          "panel": "#32251d"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a place; in a dialog the last button.",
+      "html": "<button class=\"ds-btn-primary\">Зберегти</button>",
+      "css": ".ds-btn-primary{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;height:34px;padding:0 14px;border:0;border-radius:11px;background:#466710;color:#f6f9ec;font-weight:550;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),transform 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn-primary:hover{background:color-mix(in srgb,#1f2616 9%,#466710)}.ds-btn-primary:active{background:color-mix(in srgb,#1f2616 17%,#466710);transform:scale(.985);transition-duration:0s}.ds-btn-primary:focus-visible{outline:2px solid #466710;outline-offset:2px}.ds-btn-primary:disabled{opacity:.45}"
+    },
+    {
+      "name": "Soft button",
+      "kind": "button",
+      "refersTo": "button-soft",
+      "description": "Every other button. An action with a sign of its own has the icon first.",
+      "html": "<button class=\"ds-btn-soft\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Додати колір…</button>",
+      "css": ".ds-btn-soft{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;height:34px;padding:0 14px;border:0;border-radius:11px;background:#dbe6c0;color:#1f2616;font-weight:550;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),transform 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn-soft:hover{background:color-mix(in srgb,#1f2616 9%,#dbe6c0)}.ds-btn-soft:active{background:color-mix(in srgb,#1f2616 17%,#dbe6c0);transform:scale(.985);transition-duration:0s}.ds-btn-soft:focus-visible{outline:2px solid #466710;outline-offset:2px}.ds-btn-soft:disabled{opacity:.45}"
+    },
+    {
+      "name": "Danger text button",
+      "kind": "button",
+      "refersTo": "button-danger-text",
+      "description": "Deleting from a page, a panel or a menu; it asks first or can be undone.",
+      "html": "<button class=\"ds-btn-danger-text\">Видалити</button>",
+      "css": ".ds-btn-danger-text{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;height:34px;padding:0 14px;border:0;border-radius:11px;background:#dbe6c0;color:#b3261e;font-weight:550;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),transform 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn-danger-text:hover{background:color-mix(in srgb,#1f2616 9%,#dbe6c0)}.ds-btn-danger-text:active{background:color-mix(in srgb,#1f2616 17%,#dbe6c0);transform:scale(.985);transition-duration:0s}.ds-btn-danger-text:focus-visible{outline:2px solid #466710;outline-offset:2px}.ds-btn-danger-text:disabled{opacity:.45}"
+    },
+    {
+      "name": "Switch, one of several",
+      "kind": "custom",
+      "refersTo": "row-chosen",
+      "description": "A view or a filter: one thin outline round all, the chosen one tinted.",
+      "html": "<div class=\"ds-grp\" role=\"group\"><button aria-pressed=\"false\">Галерея</button><button aria-pressed=\"true\">Список</button></div>",
+      "css": ".ds-grp{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;display:flex;width:fit-content;border-radius:11px;box-shadow:inset 0 0 0 1px rgba(60,84,20,.19)}.ds-grp button{position:relative;isolation:isolate;height:34px;padding:0 11px;border:0;background:none;font:inherit;font-weight:500;color:#1f2616;cursor:pointer}.ds-grp button::after{content:\"\";position:absolute;inset:3px;z-index:-1;border-radius:8px;background:#d3e3ab;opacity:0;transition:opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-grp button[aria-pressed=\"true\"]{font-weight:600}.ds-grp button[aria-pressed=\"true\"]::after{opacity:1}.ds-grp button:not([aria-pressed=\"true\"]):hover::after{background:rgba(60,84,20,.11);opacity:1}.ds-grp button:active{opacity:.7}.ds-grp button:focus-visible{outline:2px solid #466710;outline-offset:2px;border-radius:11px}"
+    },
+    {
+      "name": "Page tabs",
+      "kind": "nav",
+      "refersTo": "group",
+      "description": "Where you are on a page: 2 px of ink on one thin line.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Матеріали</button><button role=\"tab\" aria-selected=\"false\">Щоденник</button></div>",
+      "css": ".ds-tabs{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;display:flex;gap:28px;box-shadow:inset 0 -1px 0 rgba(60,84,20,.19)}.ds-tabs button{position:relative;height:40px;padding:0;border:0;background:none;font:inherit;font-size:17px;font-weight:500;color:#535c42;cursor:pointer}.ds-tabs button::after{content:\"\";position:absolute;inset:auto 0 0;height:2px;border-radius:1px;background:#1f2616;transform:scaleX(0);transition:transform 200ms cubic-bezier(.2,.8,.2,1)}.ds-tabs button:hover{color:#1f2616}.ds-tabs button[aria-selected=\"true\"]{color:#1f2616;font-weight:600}.ds-tabs button[aria-selected=\"true\"]::after{transform:none}.ds-tabs button:active{opacity:.7}.ds-tabs button:focus-visible{outline:2px solid #466710;outline-offset:2px}"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "The frame of every field: no outline until hover or focus.",
+      "html": "<label class=\"ds-fld\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.5 4.5\"/></svg><input type=\"search\" placeholder=\"Пошук дизайнів\" aria-label=\"Пошук дизайнів\"></label>",
+      "css": ".ds-fld{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;display:flex;align-items:center;gap:8px;width:260px;height:34px;padding:0 12px;border-radius:10px;background:rgba(99,131,1,0.102);color:#1f2616;box-sizing:border-box;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow 120ms cubic-bezier(.2,.8,.2,1)}.ds-fld svg{color:#535c42;flex:none}.ds-fld input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;font:inherit;color:inherit;appearance:none}.ds-fld input::placeholder{color:#535c42;opacity:1}.ds-fld:hover{box-shadow:inset 0 0 0 1px rgba(60,84,20,.19)}.ds-fld:focus-within{box-shadow:inset 0 0 0 2px #466710}"
+    },
+    {
+      "name": "Filter chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "On and off differ by fill and weight.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Купити 4</button> <button class=\"ds-chip\" aria-pressed=\"true\">У запасах 8</button>",
+      "css": ".ds-chip{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;height:30px;padding:0 12px;border:0;border-radius:15px;background:rgba(99,131,1,0.102);color:#1f2616;font-size:14px;font-weight:500;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1)}.ds-chip[aria-pressed=\"true\"]{background:#d3e3ab;font-weight:600}.ds-chip:hover{background:color-mix(in srgb,#1f2616 9%,rgba(99,131,1,0.102))}.ds-chip[aria-pressed=\"true\"]:hover{background:color-mix(in srgb,#1f2616 9%,#d3e3ab)}.ds-chip:active{background:color-mix(in srgb,#1f2616 17%,rgba(99,131,1,0.102))}.ds-chip:focus-visible{outline:2px solid #466710;outline-offset:2px}"
+    },
+    {
+      "name": "Key row",
+      "kind": "custom",
+      "refersTo": "row-chosen",
+      "description": "A colour of the design's key: its sample, code, name and count. The chosen one is tinted.",
+      "html": "<div class=\"ds-keys\"><button class=\"ds-kr\" aria-pressed=\"true\"><i style=\"background:#c72b3b\"></i><span><b>DMC 321</b><small>Red, 2 нитки</small></span><em>1 240</em></button><button class=\"ds-kr\" aria-pressed=\"false\"><i style=\"background:#0e365c\"></i><span><b>DMC 311</b><small>Wedgwood Ultra Very Dark, 2 нитки</small></span><em>386</em></button></div>",
+      "css": ".ds-keys{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;width:348px;color:#1f2616}.ds-kr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 8px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1)}.ds-kr i{flex:none;width:36px;height:36px;border-radius:6px;box-shadow:inset 0 0 0 1px color-mix(in srgb,#1f2616 22%,transparent)}.ds-kr span{flex:1;min-width:0}.ds-kr b{display:block;font-weight:600}.ds-kr small{display:block;margin-top:2px;font-size:13px;color:#535c42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-kr em{flex:none;font-style:normal;font-weight:500}.ds-kr:hover{background:rgba(60,84,20,.11)}.ds-kr:active{background:rgba(60,84,20,.19)}.ds-kr[aria-pressed=\"true\"]{background:#d3e3ab}.ds-kr[aria-pressed=\"true\"] small{color:color-mix(in srgb,#1f2616 38%,#535c42)}.ds-kr:focus-visible{outline:2px solid #466710;outline-offset:-2px}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "What just happened, with the way back and ✕, always. 6 seconds; a failure is red and stays until closed.",
+      "html": "<div class=\"ds-toast\" role=\"status\">Проєкт видалено<button>Повернути</button><button class=\"x\" aria-label=\"Закрити\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg></button></div>",
+      "css": ".ds-toast{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;display:inline-flex;align-items:center;gap:14px;min-height:44px;box-sizing:border-box;padding:5px 6px 5px 18px;border-radius:12px;background:#1f2616;color:#f6f9ec;line-height:1.25;box-shadow:0 0 0 1px rgba(60,84,20,.11),0 2px 4px rgba(60,84,20,.1),0 16px 32px -14px rgba(60,84,20,.24)}.ds-toast button{height:32px;padding:0 12px;border:0;border-radius:10px;background:none;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-toast .x{display:grid;place-items:center;width:32px;padding:0;margin-left:-10px}.ds-toast button:hover{background:color-mix(in srgb,#f6f9ec 16%,transparent)}.ds-toast button:active{background:color-mix(in srgb,#f6f9ec 28%,transparent)}.ds-toast button:focus-visible{outline:2px solid #f6f9ec;outline-offset:-2px}"
+    },
+    {
+      "name": "Amount in the stash",
+      "kind": "custom",
+      "refersTo": "amount",
+      "description": "One thing to press in a stock row: press for one more, slide up for skeins, down for metres.",
+      "html": "<button class=\"ds-amk\"><b>3 мотки</b><svg viewBox=\"0 0 10 18\" aria-hidden=\"true\"><path d=\"M1.5 6 5 2.5 8.5 6M1.5 12 5 15.5 8.5 12\"/></svg></button>",
+      "css": ".ds-amk{font:400 15px/1.36 Fixel,Onest,sans-serif;font-variant-numeric:tabular-nums lining-nums;position:relative;display:grid;place-content:center;width:118px;height:36px;padding:0 20px 0 10px;border:0;border-radius:18px;background:#dbe6c0;color:#1f2616;box-sizing:border-box;white-space:nowrap;cursor:grab;transition:background-color 120ms cubic-bezier(.2,.8,.2,1)}.ds-amk b{font-size:16px;font-weight:600}.ds-amk svg{position:absolute;right:8px;top:9px;width:10px;height:18px;fill:none;stroke:#535c42;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ds-amk:hover{background:color-mix(in srgb,#1f2616 9%,#dbe6c0)}.ds-amk:hover svg{stroke:#1f2616}.ds-amk:active{background:#1f2616;color:#f6f9ec;cursor:grabbing}.ds-amk:focus-visible{outline:2px solid #466710;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cloth Under the Stitches",
+    "overview": "The interface is the fabric; the embroidery is the picture. Everything the app draws around a design lies flat on one ground in one tone, separated by space and a short thin line, so the floss is always the most colourful thing on the screen. The only light on the page is one soft gradient in the theme's own tint, deepest round the logo and gone by the middle of the window.\n\nSize and space lead, not colour. A page has one number of 44, one strong tint and one filled button in a place; everything else is quiet. The density is \"compact, with air\": small text, controls and rows, and the space saved goes round the sections. Warmth comes from Fixel's Ukrainian letters and the white and black stork, from soft corners, and from motion that is felt rather than noticed.\n\nTried and refused, so never a way back: hairlines everywhere, high contrast between areas, relief and shine, white cards under rows, frames round lists, coloured status tags, gradients of several colours, a hoop drawing, loose crosses as decoration, small crisp corners \"like a bank app\".",
+    "keyCharacteristics": [
+      "One ground, flat. What floats takes the lightest colour of the theme and a shadow.",
+      "Ten looks from one rule: light or dark, and one of five floss colours. A theme changes colours and nothing else.",
+      "A tint is a choice. An underline is where you are. A soft shape can be pressed.",
+      "One role, one size: eleven text sizes, from 12 to 44.",
+      "One shared part for each kind of thing, the same on every screen.",
+      "The chart answers at once; everything around it glides."
+    ],
+    "rules": [
+      {
+        "name": "The One Tone Rule",
+        "body": "The page, cards, rows and dialogs share `bg`. Nothing behind a list is whiter or darker than the page.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Pure White Rule",
+        "body": "White is only paper (print, PDF), fabric and floss. The words on a filled button and the knob of a switch take the theme's lightest colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Strong Tint Rule",
+        "body": "One flat `sel` ground on a page, on what the page is about. Every other ground is `fill` and lets the gradient through.",
+        "section": "colors"
+      },
+      {
+        "name": "The Floss First Rule",
+        "body": "No red theme, no coloured tags, no second accent. Colour beyond the theme comes only from floss, beads, fabric and pictures.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Role, One Size Rule",
+        "body": "A thing of the same role has the same size on every page. Nothing on a screen is smaller than 12.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bold Number Rule",
+        "body": "Among facts the numbers are 600 in ink and their words are quiet: \"**12** кольорів\". A space stands in thousands and before %.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "If it doesn't float over something or show a picture, it has no shadow, inner shadow or shine.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Nothing Shifts Rule",
+        "body": "Whatever comes later has its place from the first paint. Editing in place, a hover button or a hint never moves or covers its neighbours.",
+        "section": "layout"
+      },
+      {
+        "name": "The Space Before Lines Rule",
+        "body": "Space separates first, then a short thin line. No line between sections of a page or groups of one kind, and none beside a ground.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "Do use the shared part, and make a change in the part, so every screen follows.",
+      "Do keep one filled button (`accent`) in a place, and one number of 44 on a page.",
+      "Do tint only what is chosen with `sel`, and mark where you are with an underline.",
+      "Do put 44 px before a section and 12 px after its name.",
+      "Do keep text at least 4.5:1 and touch targets at least 48 px in all ten looks.",
+      "Do say a state with a sign and a word, never with colour alone.",
+      "Do write \"дизайн\" for the chart and \"Уже\" on a button that marks what the person has done."
+    ],
+    "donts": [
+      "Don't use pure white or black in the interface; white is paper, fabric and floss.",
+      "Don't put a box, a frame or a lighter ground behind a list.",
+      "Don't write a style rule that names a theme; a theme is only its colours.",
+      "Don't add a second accent, a gradient of several colours or a coloured status tag.",
+      "Don't leave words without a shape as an action.",
+      "Don't animate anything drawn, erased or changed on the chart.",
+      "Don't scatter crosses as decoration; they fly only on the landing, while it is scrolled.",
+      "Don't use the page stork in a button, a row or a menu.",
+      "Don't draw skeletons or grey bars while something loads."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "8f8e42ff64834098ca034854e1cf3e764b19e443aa41f511e993729c6747af96"
+  }
+}

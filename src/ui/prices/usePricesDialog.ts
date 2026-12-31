@@ -6,7 +6,7 @@ import { keysOf, priceOf, type PriceLine, type PricePer } from "@/core/stash/pri
 import { PRICE_TABLES, type Currency, type ProjectPrices } from "@/core/projects/projectPrices";
 import type { Project } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { currencySign } from "../kit";
 import { DEFAULT_CURRENCY } from "./CostLine";
 import { rowKey, SECTIONS } from "./priceRows";
@@ -44,7 +44,7 @@ export function usePricesDialog(project: Project, lines: readonly PriceLine[]) {
     const fabric = rows.fabric.length ? kept(draft[rowKey(rows.fabric[0]!)]) : now?.fabric;
     if (fabric !== undefined) next.fabric = fabric;
     const ok = await projectsStore.update(project.id, { prices: next });
-    showToast(ok ? t("saved") : t("notSaved"));
+    (ok ? showToast : showError)(t(ok ? "saved" : "notSaved"));
     return ok;
   };
 

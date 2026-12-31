@@ -10,7 +10,8 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--page-ground);
+  --bar: transparent; /* the bar lies on the gradient */
   color: var(--ink);
 }
 .scroller {
@@ -20,7 +21,14 @@
   display: flex;
   flex-direction: column;
 }
-/* a page in it: its footer sits at the bottom even when the page is short */
+/* what is in it, its panels too, is as wide as the bar over it */
+.scroller > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--frame);
+  margin-inline: auto;
+}
+/* a page in it: at least as high as the window */
 .page {
   flex: 1 0 auto;
   display: flex;
@@ -36,20 +44,12 @@
   box-sizing: border-box;
   max-width: 1120px;
   margin: 0 auto;
-  /* as much under the content as over it: the footer is sticky, so more would only make a page that fits scroll */
+  /* as much under the content as over it */
   padding: 28px 20px;
   display: flex;
   flex-direction: column;
   gap: 28px;
 }
-/* a main page's list ruled off from what's stacked above it (the card to continue, those in focus, a notice); a list
-   with nothing above it (beside the brands: Floss, Beads, Fabrics, Stitches) has neither the line nor its room — its
-   head level with the columns beside it */
-.main > * + section > [data-list-head] {
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-
 .kicker {
   font-size: 12px;
   font-weight: 600;
@@ -58,11 +58,6 @@
   color: var(--accent);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 18px;
-}
 
 /* nothing yet */
 .emptyButtons {
@@ -71,16 +66,6 @@
   justify-content: center;
   gap: 10px;
   margin-top: 14px;
-}
-
-/* switching modes: the page and the tabs fade out, change, fade in — nothing jumps (SPEC §15.79) */
-:global(html[data-switching="out"]) .scroller {
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-:global(html[data-switching="in"]) .scroller {
-  opacity: 1;
-  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 /* the editor, opened by an account that only stitches (SPEC §15.80): said plainly */

@@ -1,81 +1,95 @@
-/* My year (or all my time) in stitching, on a sheet (SPEC §15.76). */
+/* My year (or all my time) in stitching, on a sheet (SPEC §15.76): one thing under another, what doesn't fit left out. */
 
-import { createCharts } from "./charts";
-import type { Sheet } from "./sheet";
+import { monthBars } from "./charts";
+import { FILL, type Sheet } from "./sheet";
+import { stork } from "./stork";
 import type { Block, ShareDrawData } from "./types";
 
-export function drawYear(sheet: Sheet, d: Extract<ShareDrawData, { kind: "year" }>) {
-  const { g, P, story, M, CW, top, footY, tx, parts, pictures, n, font, fit, lines, eyebrow, stack, framed, tiles, middle } = sheet;
-  const { monthBars } = createCharts(sheet);
-  const st = d.stats;
-  const title = lines(tx.title, story ? 84 : 62, M, CW, { serif: true, max: 2 });
-  title.draw(top);
-  const from = top + title.h + (story ? 48 : 28), to = footY - (story ? 48 : 28);
-  const bs: Block[] = [];
-  if (parts.crosses) {
-    const num = n(st.crosses), px = fit(num, story ? 240 : 168, CW, { serif: true });
-    bs.push({ ...stack([{ h: px * 0.82, draw: (y) => { g.font = font(px, { serif: true }); g.fillStyle = P.accent; g.fillText(num, M - px * 0.04, y + px * 0.78); } }, lines(tx.crossesLabel, story ? 40 : 32, M, CW, { color: P.muted })], story ? 22 : 14), part: "crosses" });
+type YearData = Extract<ShareDrawData, { kind: "year" }>;
+
+const PAD = 28;
+/** The free place kept over the foot. */
+const AIR = { story: 24, square: 52 } as const;
+/** The stork's height, and the least it is drawn at. */
+const STORK = 140, STORK_MIN = 80;
+
+/** The months shown, with their crosses: a year's twelve; of all time, from the first one with crosses, the last two years at most. */
+function monthsOf(d: YearData): { month: string; n: number }[] {
+  const sums = new Map(d.stats.months.map((m) => [m.month, [...m.byProject.values()].reduce((a, v) => a + v, 0)]));
+  let keys: string[] = [];
+  if (d.year !== null) keys = Array.from({ length: 12 }, (_, i) => `${d.year}-${String(i + 1).padStart(2, "0")}`);
+  else {
+    const have = [...sums.keys()].filter((k) => sums.get(k)).sort();
+    if (have.length) {
+      const [fy, fm] = have[0]!.split("-").map(Number) as [number, number];
+      const [ly, lm] = have[have.length - 1]!.split("-").map(Number) as [number, number];
+      for (let y = fy, m = fm; y < ly || (y === ly && m <= lm); m === 12 ? ((m = 1), y++) : m++) keys.push(`${y}-${String(m).padStart(2, "0")}`);
+    }
+    keys = keys.slice(-24);
   }
+  return keys.map((month) => ({ month, n: sums.get(month) ?? 0 }));
+}
+
+/** When its last month has grown, ms. */
+export const yearEnd = (d: YearData) => Math.max(0, monthsOf(d).filter((m) => m.n).length - 1) * FILL.monthStep + FILL.month;
+
+export function drawYear(sheet: Sheet, d: YearData) {
+  const { g, P, look, story, W, tx, parts, pictures, dropped, n, lines, title, stack, number, figures, framed, foot } = sheet;
+  const st = d.stats, CW = W - 2 * PAD, gap = story ? 12 : 10;
+  const footY = foot(PAD);
+  let y = PAD;
+  /** Under what is there already, if it fits. */
+  const put = (b: Block, part?: string) => {
+    const at = y === PAD ? y : y + gap;
+    if (part && at + b.h > footY - AIR[story ? "story" : "square"]) return void dropped.push(part);
+    b.draw(at);
+    y = at + b.h;
+  };
+
+  put(title(tx.title, PAD, CW, 2));
+  if (parts.crosses) put(stack([number(n(st.crosses), PAD, CW), lines(tx.crossesLabel, 13, PAD, CW)], 0), "crosses");
+  const months = monthsOf(d);
+  /** Nothing to put under the numbers yet. */
+  const little = months.filter((m) => m.n).length < 2 && !st.finished.length && !st.colours.length;
   const facts = [{ value: n(st.finished.length), label: tx.finishedLabel(st.finished.length) }];
   if (parts.days) facts.push({ value: n(st.daysStitched), label: tx.daysLabel(st.daysStitched) }, { value: n(st.longestStreak), label: tx.streakLabel(st.longestStreak) });
-  if (parts.pace && st.perDay) facts.push({ value: n(st.perDay), label: tx.paceLabel });
-  bs.push(tiles(facts, M, CW));
-  if (parts.months) {
-    // every month of the year; all time: from the first month with crosses, the last two years at most
-    const sums = new Map(st.months.map((m) => [m.month, [...m.byProject.values()].reduce((a, v) => a + v, 0)]));
-    let keys: string[];
-    if (d.year !== null) keys = Array.from({ length: 12 }, (_, i) => `${d.year}-${String(i + 1).padStart(2, "0")}`);
-    else {
-      const have = [...sums.keys()].filter((k) => sums.get(k)).sort();
-      keys = [];
-      if (have.length) {
-        const [fy, fm] = have[0]!.split("-").map(Number) as [number, number];
-        const [ly, lm] = have[have.length - 1]!.split("-").map(Number) as [number, number];
-        for (let y = fy, m = fm; y < ly || (y === ly && m <= lm); m === 12 ? ((m = 1), y++) : m++) keys.push(`${y}-${String(m).padStart(2, "0")}`);
-      }
-      keys = keys.slice(-24);
-    }
-    if (keys.length > 1) bs.push({ ...stack([eyebrow(tx.monthsLabel, M, CW), monthBars(keys.map((k) => ({ month: k, n: sums.get(k) ?? 0 })), M, CW, story ? 120 : 110)], story ? 22 : 16), part: "months" });
+  if (parts.pace && st.perDay) {
+    // a square has one row of three, while there is something under it
+    if (story || little || facts.length < 3) facts.push({ value: n(st.perDay), label: tx.paceLabel });
+    else dropped.push("pace");
   }
+  put(figures(facts, PAD, CW, story ? 2 : 3));
+
+  if (parts.months && months.length > 1) put(monthBars(sheet, months.map((m) => ({ letter: tx.monthLetter(m.month), n: m.n })), PAD, CW), "months");
   if (parts.pictures && pictures.length) {
-    // four in a row (two rows on a story); a row that isn't full is centred
-    const cols = 4, gap = story ? 24 : 18, cell = (CW - gap * (cols - 1)) / cols;
-    const shown = pictures.slice(0, story ? 2 * cols : cols);
-    const rows = Math.ceil(shown.length / cols);
-    const grid: Block = {
-      h: rows * cell + (rows - 1) * gap,
-      draw: (y) => shown.forEach((p, i) => {
-        const row = Math.floor(i / cols), inRow = Math.min(cols, shown.length - row * cols);
-        const x0 = M + ((cols - inRow) * (cell + gap)) / 2;
-        framed(p, x0 + (i % cols) * (cell + gap), y + row * (cell + gap), cell, story ? 24 : 18);
-      }),
-    };
-    const head = eyebrow(tx.picturesLabel, M, CW);
-    const oneRow = shown.length > cols ? { ...grid, h: cell, draw: (y: number) => shown.slice(0, cols).forEach((p, i) => framed(p, M + i * (cell + gap), y, cell, story ? 24 : 18)) } : undefined;
-    bs.push({ ...stack([head, grid], story ? 22 : 16), part: "pictures", alt: oneRow && stack([head, oneRow], story ? 22 : 16) });
+    // up to three, each as wide as a fourth of the row
+    const cell = (CW - 3 * 8) / 4;
+    put({ h: cell, draw: (at) => pictures.slice(0, 3).forEach((p, i) => framed(p, PAD + i * (cell + 8), at, cell, 12)) }, "pictures");
   }
   if (parts.colours && st.colours.length) {
-    const k = Math.min(story ? 8 : 9, st.colours.length), gap = story ? 20 : 14;
-    const dia = Math.min(story ? 92 : 80, (CW - gap * (k - 1)) / k), codePx = story ? 22 : 19;
-    const row: Block = {
-      h: dia + 14 + codePx * 1.2,
-      draw: (y) => st.colours.slice(0, k).forEach((c, i) => {
-        const cx0 = M + i * (dia + gap) + dia / 2;
-        g.fillStyle = c.hex;
+    const dot = 24, step = dot + 6;
+    put({
+      h: dot,
+      draw: (at) => st.colours.slice(0, Math.min(8, Math.floor((CW + 6) / step))).forEach((c, i) => {
         g.beginPath();
-        g.arc(cx0, y + dia / 2, dia / 2, 0, Math.PI * 2);
+        g.arc(PAD + i * step + dot / 2, at + dot / 2, dot / 2, 0, Math.PI * 2);
+        g.fillStyle = c.hex;
         g.fill();
-        g.strokeStyle = "rgba(0, 0, 0, 0.12)";
-        g.lineWidth = 2;
+        // its edge, inside it: a white one is seen too
+        g.beginPath();
+        g.arc(PAD + i * step + dot / 2, at + dot / 2, dot / 2 - 0.5, 0, Math.PI * 2);
+        g.globalAlpha = 0.16;
+        g.strokeStyle = P.ink;
+        g.lineWidth = 1;
         g.stroke();
-        g.font = font(codePx, { weight: 500 });
-        g.fillStyle = P.muted;
-        g.textAlign = "center";
-        g.fillText(c.code, cx0, y + dia + 14 + codePx * 0.92, dia + gap);
-        g.textAlign = "left";
+        g.globalAlpha = 1;
       }),
-    };
-    bs.push({ ...stack([eyebrow(tx.coloursLabel, M, CW), row], story ? 22 : 16), part: "colours" });
+    }, "colours");
   }
-  middle(from, to, bs);
+
+  // the stork in the free place
+  if (little) {
+    const room = footY - y - 2 * gap, h = Math.min(STORK, room);
+    if (h >= STORK_MIN) stork(g, look.stork, PAD, y + gap + (room - h) / 2, CW, h);
+  }
 }

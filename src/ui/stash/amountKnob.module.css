@@ -1,0 +1,143 @@
+/* The amount in a row of the stash (AmountKnob.tsx): pressed one more, slid — skeins over it, metres under it */
+.knob {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 118px;
+  height: 36px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0 20px 0 10px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface2);
+  color: var(--ink);
+  font: var(--type-body);
+  line-height: 1.05;
+  white-space: nowrap;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.knob b {
+  font-weight: 600;
+}
+.knob small {
+  font: var(--type-note);
+  line-height: 1.05;
+}
+.knob:hover {
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface2));
+}
+.none {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--mid);
+}
+.none:hover {
+  background: var(--soft);
+}
+.knob.held,
+.knob:not(.typing):active {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--bg);
+  cursor: grabbing;
+  transition-duration: 0s;
+}
+.sign {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 10px;
+  height: 18px;
+  margin-top: -9px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.knob:hover .sign {
+  stroke: var(--ink);
+}
+.held .sign,
+.knob:active .sign {
+  stroke: currentColor;
+}
+.knob.typing {
+  display: block;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  outline: 0;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 600;
+  text-align: center;
+  touch-action: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .knob {
+  width: 112px;
+  height: 44px;
+  border-radius: 22px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .knob.typing {
+  border-radius: 12px;
+}
+.lane {
+  composes: fadeIn from "../kit/motion.module.css";
+  z-index: 86;
+  display: flex;
+  padding: 4px;
+  border-radius: 28px;
+  background: var(--float);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font: var(--type-body);
+  pointer-events: none;
+}
+.unit {
+  align-self: center;
+  box-sizing: border-box;
+  width: 56px;
+  padding-left: 10px;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.cell {
+  display: grid;
+  place-items: center;
+  width: var(--cell, 41px);
+  height: 44px;
+  border-radius: 22px;
+  font-weight: 600;
+}
+/* what there is now, and what it is slid to: in the colour itself */
+.now {
+  box-shadow: inset 0 0 0 1.5px var(--mid);
+}
+.hit {
+  background: var(--c, var(--accent));
+  box-shadow: 0 0 0 1px var(--edge);
+  color: var(--on);
+}
+/* held still on the parts' page */
+.shown .lane {
+  position: absolute;
+  right: 78px;
+}
+.shown .whole {
+  bottom: calc(50% + 24px);
+}
+.shown .part {
+  top: calc(50% + 24px);
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .shown .lane {
+  right: 0;
+}

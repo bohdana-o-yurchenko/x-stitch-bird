@@ -1,16 +1,23 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
-import { HomeFooter } from "../home/HomeHeader";
+import { useTranslations } from "next-intl";
 import { HELP_EN } from "./content.en";
 import { HELP_UK } from "./content.uk";
 import { allQuestions, HELP_PARTS, helpHref, helpLocale, parseInline, type HelpPage, type HelpPart, type HelpTexts } from "./help";
 import { HelpSearch } from "./HelpSearch";
 import { HelpToc } from "./HelpToc";
 import s from "./help.module.css";
-import { Card } from "../kit";
+import { buttonClass, Card, Icon, type IconName } from "../kit";
+import { PanelPart, SidePanel } from "../common/SidePanel";
+import { SUPPORT, supportMail } from "../support/support";
 
-const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+/** Each page's sign (board S7-help-web). */
+const SIGNS: Record<string, IconName> = {
+  start: "grid", import: "image", key: "list", draw: "pencil", check: "checks", fix: "eraser", export: "share", patterns: "cloth", floss: "spool",
+  projects: "needle", project: "diary", stash: "packed", stats: "stats", app: "me", offline: "cloud",
+};
+const sign = (id: string): IconName => SIGNS[id] ?? "book";
 
 export const helpTexts = (locale: string): HelpTexts => (helpLocale(locale) === "uk" ? HELP_UK : HELP_EN);
 
@@ -46,30 +53,32 @@ function shotSize(file: string): { width: number; height: number } | null {
   }
 }
 
-/** The list of pages beside every help page (the bar is the main pages'); `toc`: the page's own contents, on the right (none: the column stays, empty). */
+/** The list of pages beside every help page (the bar is the main pages'); `toc`: the page's own contents, on the right. */
 function Shell({ locale, current, children, toc }: { locale: string; current: string | null; children: ReactNode; toc?: ReactNode }) {
   const texts = helpTexts(locale);
   return (
     <div className={s.page}>
-      {/* the contents page too: the same columns as a page, the right one empty (the same width throughout) */}
-      <div className={cx(s.layout, s.withToc)}>
-        <nav className={s.nav} aria-label={texts.title}>
-          <a className={cx(s.navItem, s.navAll)} href={`/${helpLocale(locale)}/help`} aria-current={current === null ? "page" : undefined}>{texts.contents}</a>
-          {partsOf(texts).map(({ part, title, pages }) => (
-            <div key={part} className={s.navPart}>
-              <p className={s.navPartTitle}>{title}</p>
-              {pages.map((p) => (
-                <a key={p.id} className={s.navItem} href={helpHref(locale, p.id)} aria-current={p.id === current ? "page" : undefined}>{p.title}</a>
+      <div className={s.cols}>
+        <SidePanel label={texts.title} size="slim" stack className={s.side}>
+          <PanelPart>
+            <nav className={s.nav} aria-label={texts.title}>
+              <a className={s.navItem} href={`/${helpLocale(locale)}/help`} aria-current={current === null ? "page" : undefined}>{texts.contents}</a>
+              {partsOf(texts).map(({ part, title, pages }) => (
+                <div key={part} className={s.navPart}>
+                  <p className={s.navPartTitle}>{title}</p>
+                  {pages.map((p) => (
+                    <a key={p.id} className={s.navItem} href={helpHref(locale, p.id)} aria-current={p.id === current ? "page" : undefined}>{p.title}</a>
+                  ))}
+                </div>
               ))}
-            </div>
-          ))}
-        </nav>
+            </nav>
+          </PanelPart>
+        </SidePanel>
         <div className={s.scroll} data-help-scroll>
           <main className={s.content} data-testid="help">{children}</main>
         </div>
-        {toc ?? <div className={s.toc} aria-hidden />}
+        {toc}
       </div>
-      <HomeFooter />
     </div>
   );
 }
@@ -82,17 +91,15 @@ export function HelpIndex({ locale }: { locale: string }) {
     <Shell locale={locale} current={null}>
       <h1 className={s.title}>{texts.title}</h1>
       <p className={s.intro}>{texts.intro}</p>
-      <HelpSearch items={items} placeholder={texts.search} noMatch={texts.noMatch} />
+      <HelpSearch items={items} placeholder={texts.search} mail={supportMail(locale)} write={SUPPORT[helpLocale(locale)].write} />
       {partsOf(texts).map(({ part, title, pages }) => (
         <section key={part} className={s.part}>
           <h2 className={s.partTitle}>{title}</h2>
           <div className={s.cards}>
-            {pages.map((p, n) => (
-              <Card key={p.id} className={s.card}>
-                <span className={s.cardNum}>{n + 1}</span>
-                <h3><a href={helpHref(locale, p.id)}>{p.title}</a></h3>
-                <p>{p.intro}</p>
-                <ul>
+            {pages.map((p) => (
+              <Card key={p.id} block icon={sign(p.id)} title={<a className={s.cardLink} href={helpHref(locale, p.id)}>{p.title}</a>} className={s.card}>
+                <p className={s.cardIntro}>{p.intro}</p>
+                <ul className={s.cardList}>
                   {p.groups.flatMap((g) => g.qs).map((q) => (
                     <li key={q.id}><a href={helpHref(locale, `${p.id}#${q.id}`)}>{q.q}</a></li>
                   ))}
@@ -109,14 +116,15 @@ export function HelpIndex({ locale }: { locale: string }) {
 /** `/[locale]/help/<page>`: its questions, each with its anchor, answer and screenshot. */
 export function HelpPageView({ locale, page }: { locale: string; page: HelpPage }) {
   const texts = helpTexts(locale);
+  const th = useTranslations("help");
   const lang = helpLocale(locale);
   const n = texts.pages.findIndex((p) => p.id === page.id);
   const next = texts.pages[n + 1];
   const part = partsOf(texts).find((x) => x.pages.some((p) => p.id === page.id))!;
   return (
     <Shell locale={locale} current={page.id} toc={<HelpToc title={texts.onThisPage} groups={page.groups.map((g) => ({ title: g.title, qs: g.qs.map((q) => ({ id: q.id, q: q.q })) }))} />}>
-      <p className={s.kicker}>{part.title} · {part.pages.findIndex((p) => p.id === page.id) + 1} / {part.pages.length}</p>
-      <h1 className={s.title}>{page.title}</h1>
+      <p className={s.kicker}>{th("position", { part: part.title, n: part.pages.findIndex((p) => p.id === page.id) + 1, total: part.pages.length })}</p>
+      <h1 className={s.title}><span className={s.sign}><Icon name={sign(page.id)} /></span>{page.title}</h1>
       <p className={s.intro}>{page.intro}</p>
       {page.groups.map((g) => (
         <section key={g.title} className={s.group}>
@@ -143,7 +151,7 @@ export function HelpPageView({ locale, page }: { locale: string; page: HelpPage 
       ))}
       {next && (
         <div className={s.next}>
-          <a href={helpHref(locale, next.id)}>{texts.next}: {next.title} →</a>
+          <a className={buttonClass()} href={helpHref(locale, next.id)}>{texts.next}: {next.title}</a>
         </div>
       )}
     </Shell>

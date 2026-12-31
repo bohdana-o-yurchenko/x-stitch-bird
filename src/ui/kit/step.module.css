@@ -1,0 +1,12 @@
+/* one of several in the same place (Step.tsx) */
+.step {
+  position: relative;
+  min-width: 0;
+}
+.fill,
+.fill > * {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

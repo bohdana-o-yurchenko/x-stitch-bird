@@ -1,0 +1,230 @@
+/* /dev/parts: only places and quiet names; every look here is a part's own */
+.page {
+  min-height: var(--screen-h);
+  background: var(--bg);
+}
+/* the window scrolls, not a box in it: a picture then holds a part of any height */
+:global(body):has(.page) {
+  height: auto;
+  overflow: visible;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+}
+.main {
+  min-width: 0;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 32px;
+  background: var(--bg);
+}
+/* the contents do it on a wide window */
+.narrow {
+  display: none;
+}
+.contents {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--space-3);
+  height: var(--screen-h);
+  padding: var(--space-4) 0 0 var(--space-4);
+}
+.toc {
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-5) 0;
+}
+.tocLevel {
+  margin: var(--space-3) 0 0;
+  font: var(--type-name);
+}
+.tocGroup {
+  margin: var(--space-3) 0 var(--space-1);
+  font: var(--type-caption);
+  color: var(--muted);
+}
+.tocList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tocLink {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font: var(--type-note);
+  color: var(--ink);
+  text-decoration: none;
+}
+.tocLink:hover {
+  background: var(--hover);
+}
+.tocLink[aria-current] {
+  background: var(--sel);
+}
+.partName {
+  margin: 0;
+  padding: var(--space-4) 32px;
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+}
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 0 32px var(--space-5);
+}
+.onlyShows {
+  display: none;
+}
+.play:not(:has(> .stage :is(button, a, input, textarea, [tabindex]))) .onlyShows {
+  display: inline;
+}
+.stage {
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--l1);
+  border-radius: var(--radius-ground);
+}
+.knobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-items: end;
+  gap: var(--space-3) var(--space-4);
+}
+@media (max-width: 919px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contents {
+    display: none;
+  }
+  .narrow {
+    display: inline-flex;
+  }
+}
+.title {
+  margin: 0;
+  font: var(--type-group);
+}
+.quiet {
+  font: var(--type-note);
+  color: var(--muted);
+}
+.part {
+  padding: var(--space-5) 32px;
+}
+.answer {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 1;
+  max-width: 360px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-float);
+  background: var(--float);
+  box-shadow: var(--shadow-float);
+  font: var(--type-note);
+  color: var(--ink);
+  pointer-events: none;
+}
+.answer:empty {
+  display: none;
+}
+.phone {
+  display: block;
+  width: 412px;
+  height: calc(var(--screen-h) - 96px);
+  margin: var(--space-4) 32px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-sheet);
+}
+
+/* a part's states: as on its board */
+.board {
+  display: grid;
+  grid-template-columns: 104px repeat(var(--states), max-content);
+  gap: var(--space-4) var(--space-5);
+  align-items: center;
+  margin-top: var(--space-4);
+}
+.head,
+.over {
+  font: var(--type-caption);
+  color: var(--muted);
+}
+.name {
+  font: var(--type-note);
+  color: var(--muted);
+}
+.over {
+  display: none;
+}
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4) 32px;
+  margin-top: var(--space-4);
+}
+.sample {
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  gap: var(--space-2);
+  max-width: 100%;
+}
+/* a window in the page: what is fixed stands in it */
+.frame {
+  position: relative;
+  transform: translateZ(0);
+  max-width: 100%;
+  overflow: clip;
+  overflow-clip-margin: 40px;
+}
+.dim {
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 40px);
+  gap: var(--space-4);
+  max-width: 1000px;
+  margin-top: var(--space-4);
+}
+:global(html[data-form="phone"]) .partName {
+  padding-inline: var(--space-4);
+}
+:global(html[data-form="phone"]) .play {
+  padding-inline: var(--space-4);
+}
+:global(html[data-form="phone"]) .part {
+  padding: var(--space-4);
+}
+:global(html[data-form="phone"]) .board {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--space-3);
+}
+:global(html[data-form="phone"]) :is(.corner, .head) {
+  display: none;
+}
+:global(html[data-form="phone"]) .name {
+  grid-column: 1 / -1;
+}
+:global(html[data-form="phone"]) .over {
+  display: block;
+}
+:global(html[data-form="phone"]) .cell:empty {
+  display: none;
+}

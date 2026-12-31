@@ -6,7 +6,8 @@ import type { SampleBox } from "@/core/formats/pdfChart/read";
 import { renderPdfPage } from "@/platform/pdf";
 
 import s from "./pdfViewer.module.css";
-import { AsyncView, Button, IconButton, Select, Skeleton } from "../kit";
+import { Zoom } from "../common/Zoom";
+import { AsyncView, IconButton, Select, Waiting } from "../kit";
 
 /** Long side of a drawn page: sharp enough to read a key's small print zoomed in. */
 const SIDE = 2600;
@@ -72,10 +73,12 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
     opening.current = null;
     // (not `return el.scrollTo(…)`: browsers now return a promise from it, which React takes for a clean-up)
     if ("kept" in o) return void el.scrollTo({ left: o.kept.left, top: o.kept.top });
-    const m = markOf(o.focus, o.row, size), k = el.clientWidth * zoom / size.w;
+    // measured on the page itself: the scroller pads around it
+    const sheet = el.firstElementChild as HTMLElement;
+    const m = markOf(o.focus, o.row, size), k = sheet.clientWidth / size.w;
     // a key row from its start, with what's left of it in view (its symbol, a line's sample); a place in the chart, centred
     const left = o.row ? m.x * k - el.clientWidth * 0.25 : (o.focus.x + o.focus.w / 2) * k - el.clientWidth / 2;
-    el.scrollTo({ left, top: (m.y + m.h / 2) * k - el.clientHeight / 2 });
+    el.scrollTo({ left: left + sheet.offsetLeft, top: sheet.offsetTop + (m.y + m.h / 2) * k - el.clientHeight / 2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it opens
   }, []);
   // where it is, handed over when it closes: for when it's shown again
@@ -92,19 +95,17 @@ export function PdfViewer({ file, sizes, start, focus, row, kept, onLeave }: {
   return (
     <div className={s.viewer} data-testid="pdf-viewer">
       <div className={s.bar}>
-        <IconButton kind="pager" label={t("pagePrev")} disabled={page === 0} onClick={() => setPage(page - 1)}>‹</IconButton>
+        <IconButton icon="back" size="sm" label={t("pagePrev")} disabled={page === 0} onClick={() => setPage(page - 1)} />
         <Select label={t("page")} value={page} onChange={(v) => setPage(Number(v))} testId="pdf-viewer-page">
           {sizes.map((_, i) => <option key={i} value={i}>{t("pageOf", { page: i + 1, pages })}</option>)}
         </Select>
-        <IconButton kind="pager" label={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>›</IconButton>
+        <IconButton icon="right" size="sm" label={t("pageNext")} disabled={page >= pages - 1} onClick={() => setPage(page + 1)} />
         <span className={s.spacer} />
-        <Button size="sm" aria-label={t("zoomOut")} title={t("zoomOut")} disabled={zoom === ZOOMS[0]} onClick={() => step(-1)}>−</Button>
-        <Button size="sm" className={s.fit} title={t("zoomFit")} onClick={() => setZoom(1)} testId="pdf-viewer-zoom">{Math.round(zoom * 100)}%</Button>
-        <Button size="sm" aria-label={t("zoomIn")} title={t("zoomIn")} disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => step(1)}>+</Button>
+        <Zoom percent={zoom * 100} min={zoom === ZOOMS[0]} max={zoom === ZOOMS.at(-1)} fit="width" onOut={() => step(-1)} onIn={() => step(1)} onFit={() => setZoom(1)} testId="pdf-viewer-zoom" />
       </div>
       <div className={s.scroller} ref={scroller} onScroll={keep}>
         <div className={s.sheet} style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}>
-          <AsyncView data={urls[page]} failed={failed} errorTitle={t("pageFailed")} skeleton={<Skeleton width="100%" height="100%" />} className={s.pageImage}>
+          <AsyncView data={urls[page]} failed={failed} errorTitle={t("pageFailed")} waiting={<Waiting height="100%" />} className={s.pageImage}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a page drawn here, as an object URL */}
             {(src) => <img src={src} alt={t("pageOf", { page: page + 1, pages })} draggable={false} />}
           </AsyncView>

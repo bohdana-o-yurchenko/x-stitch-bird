@@ -3,73 +3,55 @@
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { closeness, type Closeness, type Match, type similar as similarIn } from "@/core/catalog/colourInfo";
-import { cx, ui } from "../common/widgets";
+import { cx } from "../common/widgets";
+import { CopyCode } from "../common/CopyCode";
+import { MaterialGroup } from "../common/MaterialPanel";
 import s from "./colourPanel.module.css";
-import { MatchMeter, Swatch } from "../kit";
-import { shownName } from "@/core/labels/colourLabel";
-import { panelStyles } from "../common/materialsStyles";
+import { PickList, Swatch, type PickRow } from "../kit";
+import { MATCH_LEVEL } from "../common/matchLevel";
 
 /* A colour's own parts of its panel (`ColourCard` puts them in their places). */
 
-/** Its name, its hex (copied when clicked) and the rest said of it. */
-export function ColourFactsView({ e, facts, copied, onCopyHex }: { e: ColorEntry; facts: string; copied: boolean; onCopyHex: () => void }) {
+/** Its hex (copied when pressed) and the rest said of it. */
+export function ColourFactsView({ e, facts }: { e: ColorEntry; facts: string }) {
   const t = useTranslations("threadsPage");
-  return (
-    <>
-      {shownName(e) && <p className={panelStyles.name}>{e.name}</p>}
-      <p className={panelStyles.facts}>
-        <button type="button" className={s.hex} onClick={onCopyHex} title={t("copyHex")}>{copied ? t("copied") : e.hex}</button>
-        <span>{facts}</span>
-      </p>
-    </>
-  );
+  return <><CopyCode text={e.hex} say={t("copyHexRgb", { rgb: e.rgb.join(", ") })} />, {facts}</>;
 }
 
 /** What's folded under "more": the same colour in the other brands, lighter and darker, similar ones of its brand. */
 export function ColourMoreView({ e, others, ladder, similar, onPick }: { e: ColorEntry; others: Match[]; ladder: readonly ColorEntry[]; similar: ReturnType<typeof similarIn>; onPick: (e: ColorEntry) => void }) {
   const t = useTranslations("threadsPage");
   const bead = e.kind === "bead";
-  const LEVEL = { veryClose: 3, close: 2, rough: 1 } as const;
-  /** How close a colour is: a meter, its words in the tooltip. */
-  const near = (how: Closeness | "chart") => <MatchMeter level={how === "chart" ? "chart" : LEVEL[how]} label={how === "chart" ? t("how_chart") : t(`close_${how}`)} />;
-  const chip = (x: ColorEntry, tag?: React.ReactNode) => (
-    <button key={x.id} type="button" className={panelStyles.chip} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`}>
-      <Swatch size={22} hex={x.hex} round={x.kind === "bead"} />
-      <span className={panelStyles.chipText}>
-        <b>{x.code}</b>
-        <small>{x.brand}</small>
-      </span>
-      {tag}
-    </button>
+  const list = (label: string, found: readonly { entry: ColorEntry; how: Closeness | "chart" }[]) => (
+    <PickList look="match" label={label} onPick={(id) => onPick(found.find((x) => x.entry.id === id)!.entry)}
+      rows={found.map(({ entry: x, how }): PickRow => ({
+        id: x.id, sample: <Swatch hex={x.hex} round={x.kind === "bead"} />, code: x.code, sub: x.brand,
+        level: how === "chart" ? "chart" : MATCH_LEVEL[how], levelLabel: how === "chart" ? t("how_chart") : t(`close_${how}`),
+      }))} />
   );
-
+  const near = similar.close.length ? similar.close : similar.alone ? [similar.alone] : [];
   return (
     <>
       {others.length > 0 && (
-        <section className={panelStyles.section} data-testid="colour-other-brands">
-          <h3>{bead ? t("matches") : t("inOtherBrands")}</h3>
-          <div className={panelStyles.chips}>{others.map((m) => chip(m.entry, near(m.how === "chart" ? "chart" : closeness(m.d))))}</div>
-        </section>
+        <MaterialGroup title={t(bead ? "matches" : "inOtherBrands")} testId="colour-other-brands">
+          {list(t(bead ? "matches" : "inOtherBrands"), others.map((m) => ({ entry: m.entry, how: m.how === "chart" ? "chart" : closeness(m.d) })))}
+        </MaterialGroup>
       )}
       {ladder.length > 1 && (
-        <section className={panelStyles.section}>
-          <h3>{t("shades")}</h3>
+        <MaterialGroup title={t("shades")}>
           <div className={s.ladder} data-testid="colour-shades">
             {ladder.map((x) => (
-              <button key={x.id} type="button" className={cx(s.step, x.id === e.id && s.here)} style={{ background: x.hex }} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`} aria-label={`${x.brand} ${x.code}`} aria-current={x.id === e.id || undefined}>
-                <span style={{ color: x.ink }}>{x.code}</span>
-              </button>
+              <button key={x.id} type="button" className={cx(s.step, x.id === e.id && s.here)} style={{ background: x.hex, color: x.ink }} onClick={() => onPick(x)} title={`${x.brand} ${x.code} — ${x.name}`} aria-label={`${x.brand} ${x.code}`} aria-current={x.id === e.id || undefined}>{x.code}</button>
             ))}
           </div>
-        </section>
+        </MaterialGroup>
       )}
-      {(similar.close.length > 0 || similar.alone) && (
-        <section className={panelStyles.section} data-testid="colour-similar">
-          <h3>{t("similarIn", { brand: e.brand })}</h3>
+      {near.length > 0 && (
+        <MaterialGroup title={t("similarIn", { brand: e.brand })} testId="colour-similar">
           {/* only colours that look close, said how close; none: said so, with the one nearest */}
-          {!similar.close.length && <p className={cx(ui.hint, s.alone)}>{t("nothingClose", { brand: e.brand })}</p>}
-          <div className={panelStyles.chips}>{(similar.close.length ? similar.close : [similar.alone!]).map((x) => chip(x.entry, near(closeness(x.d))))}</div>
-        </section>
+          {!similar.close.length && <p className={s.alone}>{t("nothingClose", { brand: e.brand })}</p>}
+          {list(t("similarIn", { brand: e.brand }), near.map((x) => ({ entry: x.entry, how: closeness(x.d) })))}
+        </MaterialGroup>
       )}
     </>
   );

@@ -124,8 +124,8 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": [
         "error",
         ...["select", "table", "details", "datalist"].map((el) => ({ selector: `JSXOpeningElement[name.name="${el}"]`, message: `Use the kit's part instead of a raw <${el}> (src/ui/kit, B64).` })),
-        ...["checkbox", "radio", "search", "number", "date", "datetime-local", "month", "week"].map((type) => ({ selector: `JSXOpeningElement[name.name="input"] > JSXAttribute[name.name="type"][value.value="${type}"]`, message: `Use the kit's Checkbox / Switch / Radio / SearchField / NumberField / DateField instead of <input type="${type}"> (B64).` })),
-        ...["switch", "menu", "tablist", "tree", "combobox"].map((role) => ({ selector: `JSXAttribute[name.name="role"][value.value="${role}"]`, message: `role="${role}" is the kit's (Switch, Menu, Tabs, Tree, Combobox, ButtonGroup — B64).` })),
+        ...["checkbox", "radio", "search", "number", "date", "datetime-local", "month", "week"].map((type) => ({ selector: `JSXOpeningElement[name.name="input"] > JSXAttribute[name.name="type"][value.value="${type}"]`, message: `Use the kit's Check / SearchField / NumberField / DateField instead of <input type="${type}"> (B64).` })),
+        ...["switch", "menu", "tablist", "tree", "combobox"].map((role) => ({ selector: `JSXAttribute[name.name="role"][value.value="${role}"]`, message: `role="${role}" is the kit's (Check, Menu, Tabs, Tree, Combobox — B64).` })),
         ...storageKeyLiterals,
         ...oldName,
       ],
@@ -162,7 +162,9 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "index.html", "playwright-report/**", "test-results/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "index.html", "playwright-report/**", "test-results/**",
+    // worktrees and skills; the redesign canvas's saved files (not ours, not in git)
+    ".claude/**", "docs/redesign-canvas/**"]),
 ]);
 
 export default eslintConfig;

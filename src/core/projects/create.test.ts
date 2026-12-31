@@ -25,8 +25,8 @@ describe("a new project", () => {
   });
 
   it("keeps the crosses, the maker and the photo — crosses and photo only without a design", () => {
-    const typed = answers({ status: "planned", stitches: "4 100", maker: " Panna ", image: "img:1" });
-    expect(projectFrom(typed, NOW)).toMatchObject({ rank: NOW, stitches: 4100, maker: "Panna", image: "img:1" });
+    const typed = answers({ status: "planned", stitches: "4 100", maker: " VDV ", image: "img:1" });
+    expect(projectFrom(typed, NOW)).toMatchObject({ rank: NOW, stitches: 4100, maker: "VDV", image: "img:1" });
     const designed = projectFrom({ ...typed, manual: false }, NOW);
     expect(designed.stitches).toBeUndefined();
     expect(designed.image).toBeUndefined();

@@ -1,12 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import type { KeyThread } from "@/core/formats/pdfChart/key";
 import { parsePaletteId } from "@/core/formats/pdfChart/palette";
 import { cx, ui } from "../../common/widgets";
-import { Button, Tabs } from "../../kit";
+import { Button, buttonClass, Icon, Swatch, Tabs } from "../../kit";
 import { PdfViewer } from "../PdfViewer";
 import { ChartPreview } from "./ChartPreview";
 import { ThreadSearch } from "./ThreadSearch";
@@ -25,17 +26,47 @@ const threadLabel = (t: KeyThread) => t.ids.map(idLabel).join(" + ");
 const threadName = (t: KeyThread) => t.ids.map(idName).join(" + ");
 const threadHex = (t: KeyThread | null) => (t ? hexOf(t.ids[0]) : undefined);
 
+/** The window of the key step. */
+export const keyModalClass = s.keyModal;
+
+/** A symbol or a line style of the key: what was settled for it, and — opened — the choosing. */
+function SettleRow({ testId, sample, thread, leftOut, unread, sub, open, onToggle, children }: {
+  testId: string; sample: ReactNode; thread: { hex?: string; code: string; name: string } | null; leftOut: boolean;
+  unread: string; sub: string; open: boolean; onToggle: (el: HTMLElement) => void; children: ReactNode;
+}) {
+  const t = useTranslations("pdfChart");
+  const ok = !!thread || leftOut;
+  return (
+    <div className={cx(s.row, (!ok || open) && s.ground)} data-testid={testId}>
+      {/* the whole row opens the choosing; what looks like a button says what it does */}
+      <button type="button" className={s.rowHead} aria-expanded={open} onClick={(e) => onToggle(e.currentTarget)}>
+        <span className={s.sample}>{sample}</span>
+        <span className={s.rowText}>
+          <span className={s.chosen}>
+            {thread ? <><Swatch size="sm" hex={thread.hex} /><b>{thread.code}</b><span>{thread.name}</span></>
+              : leftOut ? <span className={s.out}>{t("leftOut")}</span>
+              : <><span className={s.sign}><Icon name="alert" /></span><b>{unread}</b></>}
+          </span>
+          <small>{sub}</small>
+        </span>
+        <span className={buttonClass({ size: "sm" })}>{ok ? t("change") : t("choose")}</span>
+      </button>
+      {open && <div className={s.rowBody}>{children}</div>}
+    </div>
+  );
+}
+
 /** The key: a thread for every symbol and line, set up beside the PDF it is read from. */
 export function KeyStep(props: KeyStepProps) {
   const t = useTranslations("pdfChart");
   const { file, content, read, symbols, lines, fadedEmpty } = props;
-  const { taken, open, samples, settled, othersOf, picked, known, view, setView, focus, focusRow, keyPage, place, setPlace, list, toggle, setSymbol, setLine } = useKeyStep(props);
+  const { taken, open, samples, settled, allSet, othersOf, picked, known, view, setView, focus, focusRow, keyPage, place, setPlace, list, toggle, setSymbol, setLine } = useKeyStep(props);
   const colours = settled.symbols.map((x) => threadHex(x.thread) ?? null);
   const lineColours = settled.lineStyles.map((x) => hexOf(x.thread ?? undefined) ?? null);
   return (
     <div className={s.keyStep}>
       <div className={s.left}>
-        <Tabs size="sm" value={view} onChange={setView} options={[{ value: "pdf", label: t("viewPdf") }, { value: "chart", label: t("viewChart") }]} />
+        <Tabs mode="tabs" size="sm" value={view} onChange={setView} options={[{ value: "pdf", label: t("viewPdf") }, { value: "chart", label: t("viewChart") }]} />
         {view === "pdf" ? (
           <PdfViewer file={file} sizes={content.pages} start={keyPage?.page ?? 0} focus={focus} row={focusRow} kept={place} onLeave={setPlace} />
         ) : (
@@ -43,53 +74,32 @@ export function KeyStep(props: KeyStepProps) {
         )}
       </div>
       <div className={s.keyList} ref={list}>
-        <p className={ui.hint}>{known === read.symbols.length && read.lineStyles.every((x) => x.thread) ? t("keyAllRead") : t("keyHint", { read: known, total: read.symbols.length })}</p>
+        <p className={ui.hint}>{allSet ? t("keyAllSet") : known === read.symbols.length ? t("keyAllRead") : t("keyHint", { read: known, total: read.symbols.length })}</p>
         {read.symbols.map((x, i) => {
-          const c = symbols[x.id], thread = settled.symbols[i]!.thread, ok = !!thread || c === "skip";
+          const thread = settled.symbols[i]!.thread;
           return (
-            <div key={x.id} className={cx(s.row, !ok && s.unset, open === x.id && s.openRow)} data-testid="pdf-chart-row">
-              <button type="button" className={s.rowHead} onClick={(e) => toggle(x.id, e.currentTarget)}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- the symbol as the PDF draws it */}
-                <span className={s.sample}>{samples[x.id] ? <img src={samples[x.id]} alt="" /> : null}</span>
-                <span className={s.rowText}>
-                  <span className={s.chosen}>
-                    {thread ? <><i style={{ background: threadHex(thread) }} /><b>{threadLabel(thread)}</b> {threadName(thread)}</> : c === "skip" ? <em>{t("leftOut")}</em> : <em className={s.warnText}>{t("notRead")}</em>}
-                  </span>
-                  <small className={ui.hint}>{x.keyText ? t("inKey", { text: x.keyText }) : t("notInKey")} · {t("cells", { count: x.count })}</small>
-                </span>
-                <span className={s.change}>{ok ? t("change") : t("choose")}</span>
-              </button>
-              {open === x.id && (
-                <div className={s.rowBody}>
-                  <ThreadSearch kinds={["thread", "bead"]} near={x.fill} taken={taken} others={othersOf(x.id)} onPick={(th) => setSymbol(x.id, th)} />
-                  <Button variant="ghost" onClick={() => setSymbol(x.id, "skip")}>{t("leaveOut")}</Button>
-                </div>
-              )}
-            </div>
+            <SettleRow key={x.id} testId="pdf-chart-row" open={open === x.id} onToggle={(el) => toggle(x.id, el)}
+              // eslint-disable-next-line @next/next/no-img-element -- the symbol as the PDF draws it
+              sample={samples[x.id] ? <img src={samples[x.id]} alt="" /> : null}
+              thread={thread ? { hex: threadHex(thread), code: threadLabel(thread), name: threadName(thread) } : null}
+              leftOut={!thread && symbols[x.id] === "skip"} unread={t("notRead")}
+              sub={`${x.keyText ? t("inKey", { text: x.keyText }) : t("notInKey")}, ${t("cells", { count: x.count })}`}>
+              <ThreadSearch kinds={["thread", "bead"]} near={x.fill} taken={taken} others={othersOf(x.id)} onPick={(th) => setSymbol(x.id, th)} />
+              <Button size="sm" onClick={() => setSymbol(x.id, "skip")}>{t("leaveOut")}</Button>
+            </SettleRow>
           );
         })}
         {read.lineStyles.length > 0 && <h4 className={s.subhead}>{t("lines")}</h4>}
         {read.lineStyles.map((x, i) => {
-          const key = `line:${i}`, c = lines[i], thread = settled.lineStyles[i]!.thread, ok = !!thread || c === "skip";
+          const key = `line:${i}`, thread = settled.lineStyles[i]!.thread;
           return (
-            <div key={key} className={cx(s.row, !ok && s.unset, open === key && s.openRow)} data-testid="pdf-chart-line">
-              <button type="button" className={s.rowHead} onClick={(e) => toggle(key, e.currentTarget)}>
-                <span className={s.sample}><i className={s.lineSample} style={{ background: x.ink }} /></span>
-                <span className={s.rowText}>
-                  <span className={s.chosen}>
-                    {thread ? <><i style={{ background: hexOf(thread) }} /><b>{idLabel(thread)}</b> {idName(thread)}</> : c === "skip" ? <em>{t("leftOut")}</em> : <em className={s.warnText}>{t("lineNotRead")}</em>}
-                  </span>
-                  <small className={ui.hint}>{t("lineCount", { count: x.count })}</small>
-                </span>
-                <span className={s.change}>{ok ? t("change") : t("choose")}</span>
-              </button>
-              {open === key && (
-                <div className={s.rowBody}>
-                  <ThreadSearch kinds={["thread"]} near={null} taken={taken} others={othersOf(key)} onPick={(th) => setLine(i, th.ids[0]!)} />
-                  <Button variant="ghost" onClick={() => setLine(i, "skip")}>{t("leaveOutLines")}</Button>
-                </div>
-              )}
-            </div>
+            <SettleRow key={key} testId="pdf-chart-line" open={open === key} onToggle={(el) => toggle(key, el)}
+              sample={<i className={s.lineSample} style={{ background: x.ink }} />}
+              thread={thread ? { hex: hexOf(thread), code: idLabel(thread), name: idName(thread) } : null}
+              leftOut={!thread && lines[i] === "skip"} unread={t("lineNotRead")} sub={t("lineCount", { count: x.count })}>
+              <ThreadSearch kinds={["thread"]} near={null} taken={taken} others={othersOf(key)} onPick={(th) => setLine(i, th.ids[0]!)} />
+              <Button size="sm" onClick={() => setLine(i, "skip")}>{t("leaveOutLines")}</Button>
+            </SettleRow>
           );
         })}
       </div>

@@ -1,106 +1,78 @@
-/* A project's materials (tables redesign): fixed columns, so All / To buy and the fold never move them. */
-.table {
-  table-layout: fixed;
+/* A project's materials: places only, the rows are the shared parts' */
+.materials {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
-.table th:nth-child(1) {
-  width: 27%;
+/* air between the groups, no lines (the canvas) */
+.part:not(:first-child) {
+  margin-top: calc(var(--section-before) - var(--space-4));
 }
-.table th:nth-child(2) {
-  width: 92px;
+/* on its way: there with its first row (it comes from the tables, by a portal) */
+.way:not(:has(li:not([data-still]))) {
+  display: none;
 }
-.table th:nth-child(3) {
-  width: 104px;
-}
-.table td {
-  height: 56px;
-  overflow-wrap: anywhere;
-}
-/* the amount's unit stays on the stepper's line */
-.table td [data-testid="to-buy"] {
-  white-space: nowrap;
-}
-.table tfoot td {
-  height: 44px;
-  color: var(--ink);
-}
-.amount {
+/* under a row's words: how much, which cut */
+.answer {
   display: block;
-  font-variant-numeric: tabular-nums;
+  margin-top: var(--space-2);
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.list {
+  margin: 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+/* the shared table has an edge of its own: its rows stand in line with the headings */
+.table {
+  margin: 0 -20px;
 }
 .under {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font: var(--type-note);
 }
-.flash {
-  composes: flash from "../kit/motion.module.css";
-}
-.link {
-  all: unset;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.link:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.note a {
-  color: inherit;
-}
-.fold td {
-  height: 44px;
-  background: var(--panel);
-}
-.table .fold td {
-  padding: 0 16px;
-}
-.fold button {
-  all: unset;
-  box-sizing: border-box;
+.total {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  cursor: pointer;
+  gap: var(--space-2);
 }
-.fold button:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.fold small {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* the fabric: a card — the cloth, its name and where from, what it needs, its state */
-.fab {
-  position: relative;
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 14px;
-  padding: 14px 46px 14px 16px;
-  max-width: 720px;
-}
-.swatch {
-  width: 64px;
-  height: 64px;
-}
-.body {
+.sums {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.add {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+.grow {
+  flex: 1;
   min-width: 0;
 }
-.head {
+/* a project's own base (B42): a setting in each line; what it means under them */
+.baseForm {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
 }
-.head small {
-  color: var(--muted);
-  font-size: 12px;
+.baseForm > [role="radiogroup"] {
+  align-self: flex-start;
 }
-.need {
-  font-size: 13px;
+.baseHint {
+  margin: 16px 0 0;
 }

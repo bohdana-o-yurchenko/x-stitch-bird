@@ -1,49 +1,40 @@
 "use client";
 
 import { SIZES, type ShareSize } from "@/render/share/types";
-import { Modal, ui } from "../common/widgets";
-import { AsyncView, ButtonGroup, Checkbox, Field, GroupItem, Skeleton, cx } from "../kit";
-import s from "./projects.module.css";
+import { Async } from "../common/Async";
+import { Modal } from "../common/widgets";
+import { Card, Check, cx, Tabs, Waiting } from "../kit";
+import s from "./share.module.css";
 import type { ShareVM } from "./useShare";
 
-export function ShareView({ onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share }: ShareVM & { onClose: () => void }) {
+export function ShareView({ help, onClose, t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, failed, retry, canvas, canShare, save, share }: ShareVM & { /** The question about it: a project's picture, or the stats'. */ help: string; onClose: () => void }) {
   return (
-    <Modal title={t("shareTitle")} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share }] : []), { label: t("saveImage"), primary: true, onClick: save }]}>
+    <Modal icon="share" title={t("shareTitle")} help={help} wide onClose={onClose} buttons={[{ label: t("close") }, ...(canShare ? [{ label: t("shareButton"), onClick: share, disabled: failed }] : []), { label: t("saveImage"), primary: true, onClick: save, disabled: failed }]}>
       <div className={s.shareBox} data-testid="share-dialog">
         {/* the picture on a fixed stage: switching the shape doesn't move anything around it */}
         <div className={s.shareStage}>
-          <AsyncView data={pictures} skeleton={<Skeleton className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</AsyncView>
+          <Async data={pictures} failed={failed} onRetry={retry} errorTitle={t("shareFailed")} errorHint={t("shareFailedHint")} errorTestId="share-failed" waiting={<Waiting className={cx(s.shareWait, size === "square" && s.shareWaitSquare)} />}>{() => <canvas ref={canvas} className={s.shareCanvas} />}</Async>
         </div>
         <div className={s.shareSide}>
-          <Field label={t("shareSize")} size="md" group>
-            {() => (
-              <ButtonGroup look="card" label={t("shareSize")} className={s.shareSizes}>
-                {(Object.keys(SIZES) as ShareSize[]).map((x) => (
-                  <GroupItem key={x} on={size === x} onClick={() => setSize(x)} testId={`share-size-${x}`}>
-                    <span className={s.shareSizeOpt}>
-                      <span className={cx(s.shareGlyph, x === "square" && s.shareGlyphSquare)} aria-hidden="true" />
-                      <span>{t(`shareSize_${x}`)}</span>
-                      <small>{x === "story" ? "9 : 16" : "1 : 1"}</small>
-                    </span>
-                  </GroupItem>
-                ))}
-              </ButtonGroup>
-            )}
-          </Field>
-          <Field label={t("shareShow")} size="md" group>
-            {() => (
-              <div className={s.shareParts}>
-                {keys.map((k) => (
-                  <Checkbox onChange={(v) => setParts({ ...asked, [k]: v })} checked={parts[k]!} disabled={!!missing[k]} hint={missing[k] ? t(missing[k]) : undefined} key={k} testId={`share-part-${k}`}>
+          <Card block icon="ruler" title={t("shareSize")}>
+            <Tabs label={t("shareSize")} value={size} onChange={setSize}
+              options={(Object.keys(SIZES) as ShareSize[]).map((x) => ({ value: x, label: `${t(`shareSize_${x}`)} ${x === "story" ? "9 : 16" : "1 : 1"}`, testId: `share-size-${x}` }))} />
+          </Card>
+          <Card block icon="eye" title={t("shareShow")}>
+            <div className={s.shareParts}>
+              {keys.map((k) => {
+                // asked for, but no room in this shape: off, and said under it
+                const noRoom = dropped.includes(k);
+                return (
+                  <Check onChange={(v) => setParts({ ...asked, [k]: v })} checked={parts[k]! && !noRoom} disabled={!!missing[k]}
+                    hint={missing[k] ? t(missing[k]) : noRoom ? t("shareNoRoom") : undefined} key={k} testId={`share-part-${k}`}>
                     {t(`sharePart_${k}`)}
-                    {/* asked for, but no room in this shape: said on the same line, so nothing moves */}
-                    {dropped.includes(k) && <span className={s.shareNoRoom}> · {t("shareNoRoom")}</span>}
-                  </Checkbox>
-                ))}
-              </div>
-            )}
-          </Field>
-          <p className={ui.hint}>{t("shareHint")}</p>
+                  </Check>
+                );
+              })}
+            </div>
+          </Card>
+          <p className={s.shareHint}>{t("shareHint")}</p>
         </div>
       </div>
     </Modal>

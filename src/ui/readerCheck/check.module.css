@@ -1,252 +1,150 @@
-/* "Does my app read it?" (SPEC §15.51): the intro, the three files as tabs, the check's bar, chart beside list */
-.page {
-  --good: #2f7d4a;
-  --good-bg: color-mix(in srgb, var(--good) 13%, var(--surface));
-  --bad: var(--danger);
-  --bad-bg: var(--danger-bg);
-}
-
+/* "Does my app read it?" (SPEC §15.51): the files and checks at the left, the chart between, the numbers at the right */
 .main {
-  flex: 1 0 auto;
+  display: flex;
+  align-items: stretch;
   width: 100%;
-  box-sizing: border-box;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 26px 20px 48px;
+}
+.center {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  padding: var(--space-4) calc(var(--space-4) + var(--space-5));
+  overflow-y: auto;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font: var(--type-group);
+}
+.head > b {
+  color: var(--accent);
+  font: var(--type-section);
+}
+.hint {
+  margin: var(--space-2) 0 0;
+  font: var(--type-note);
+  color: var(--muted);
+}
+/* as wide as the rows' tint over it */
+.another {
+  margin: var(--space-3) -12px 0;
+}
+.linkBtn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
 }
 
-/* the intro: what it is and the three steps, side by side */
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 28px;
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
-.intro h1 {
-  font-family: var(--font-heading);
-  font-size: 30px;
-  margin: 2px 0 6px;
+.titleRow h1 {
+  min-width: 0;
+  margin: 0;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
 }
-.lead {
+.intro p {
   margin: 0;
   color: var(--muted);
-  max-width: 46ch;
-  line-height: 1.45;
 }
 .steps {
   list-style: none;
-  margin: 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
 }
 .steps li {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  font-size: 13.5px;
-  line-height: 1.35;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 .steps li > b {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 12.5px;
-}
-.steps strong {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--sel);
   color: var(--accent);
 }
-
-.tabName {
-  font-weight: 600;
-  font-size: 15px;
+.pop {
+  box-sizing: border-box;
+  width: 366px;
+  padding: var(--space-4) var(--space-3);
 }
-.tabHint {
-  font-size: 12.5px;
-  color: var(--muted);
+.pop .steps {
+  grid-template-columns: 1fr;
+}
+.appRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.app {
+  width: 280px;
+  max-width: 100%;
 }
 
-/* the account's trouble (B65): over the page, under its bar — it pushes nothing down; empty, nothing at all */
+/* the account's trouble (B65): over the page, under its bar — it pushes nothing down */
 .banner {
   position: fixed;
   top: 66px;
   left: 50%;
   translate: -50% 0;
   z-index: 40;
-  max-width: min(640px, calc(100vw - 32px));
-}
-.banner section[role="alert"] {
-  border: 1px solid var(--warn-line);
-  border-radius: 10px;
-  background: var(--warn-bg);
-  box-shadow: var(--shadow);
-}
-
-/* the check: which one (signed in), the app, the file, the progress, the actions */
-.bar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-}
-.runs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.run {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 11px;
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 13px;
-  color: var(--ink);
-}
-.run small {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.runOn {
-  border-color: var(--chosen);
-  background: var(--chosen);
-  color: var(--on-chosen);
-}
-.runOn small {
-  color: inherit;
-  opacity: 0.75;
-}
-.runNew {
-  border-style: dashed;
-  color: var(--muted);
-}
-.barRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-}
-.app {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.app input {
-  width: 200px;
-  color: var(--ink);
-}
-.download {
-  font-weight: 600;
-}
-.progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.meter {
-  display: flex;
-  width: 120px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--line);
-  overflow: hidden;
-}
-.meterOk {
-  background: var(--good);
-}
-.meterBad {
-  background: var(--bad);
-}
-.hint {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.linkBtn {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-}
-.grow {
-  flex: 1;
-}
-
-/* the chart beside the list, as tall as the window allows */
-.work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
-  gap: 14px;
-  height: max(480px, calc(100vh - 150px));
+  width: min(760px, calc(100vw - 32px));
+  border-radius: var(--radius-float);
+  background: var(--float);
+  box-shadow: var(--shadow-float);
 }
 
 .chartPane {
+  flex: 1 0 360px;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  overflow: hidden;
+  gap: var(--space-2);
 }
 .chartTools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+  gap: var(--space-2);
 }
 .chartTitle {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font: var(--type-group);
 }
 .chartNote {
-  font-size: 12px;
+  font: var(--type-note);
   color: var(--muted);
-  margin-left: 6px;
 }
-.on {
-  background: var(--chosen);
-  border-color: var(--chosen);
-  color: var(--on-chosen);
+.grow {
+  flex: 1;
 }
 .chartBox {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background: var(--stage);
 }
 .chartInner {
   position: relative;
   margin: 0 auto;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-card);
 }
 .canvas {
   display: block;
@@ -257,7 +155,7 @@
   position: absolute;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
   transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
@@ -267,12 +165,12 @@
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 .areaOk {
-  border-color: color-mix(in srgb, var(--good) 55%, transparent);
-  background: color-mix(in srgb, var(--good) 9%, transparent);
+  border-color: color-mix(in srgb, var(--success) 55%, transparent);
+  background: color-mix(in srgb, var(--success) 9%, transparent);
 }
 .areaBad {
-  border-color: color-mix(in srgb, var(--bad) 70%, transparent);
-  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 70%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 .areaOn,
 .areaOn:hover {
@@ -282,276 +180,229 @@
   z-index: 1;
 }
 
-/* the list */
+/* the right panel: the sum stands, the list scrolls */
+.results {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.progressPart {
+  flex: none;
+}
+/* the one picked: its row and what unfolds under it on one ground; the rest are lines */
+.row {
+  margin-inline: calc(-1 * var(--space-3));
+  border-radius: var(--radius-ground);
+  transition: background-color var(--dur-slow) var(--ease-out);
+}
+.on {
+  composes: onSoft from "../kit/ground.module.css";
+  margin-block: 6px;
+  padding-top: 7px;
+  background: var(--fill);
+}
+.card {
+  padding: 6px var(--space-3) var(--space-3);
+}
+.how {
+  margin: 0 0 var(--space-3);
+  font: var(--type-note);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.how code {
+  font-family: ui-monospace, Menlo, monospace;
+  color: var(--ink);
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.marks > button {
+  flex: 1;
+}
+.noted {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+.note {
+  width: 100%;
+  box-sizing: border-box;
+}
 .list {
+  flex: 1;
   min-height: 0;
   overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  padding: 4px 10px 14px;
+  overflow-anchor: none;
+  /* under the group's heading, that stays */
+  scroll-padding: 40px 0 var(--space-3);
+  padding: 0 20px var(--space-4);
 }
 .group h3 {
   position: sticky;
-  top: -4px;
+  top: 0;
   z-index: 1;
-  margin: 0;
-  padding: 12px 4px 6px;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-3) var(--space-3) var(--space-1);
   background: var(--panel);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: var(--type-note);
   color: var(--muted);
 }
 .group ol {
   list-style: none;
   margin: 0;
   padding: 0;
+  /* two margins that meet are not one: the way from card to card is the same all along */
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 .item {
-  border-radius: 9px;
-  border: 1px solid transparent;
-}
-.itemOn {
-  border-color: var(--accent);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-.itemHead {
   width: 100%;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 7px 8px;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 5px var(--space-3);
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: transparent;
-  text-align: left;
   color: var(--ink);
-  font-size: 13.5px;
-  line-height: 1.35;
+  font: var(--type-body);
+  line-height: 1.3;
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
-.itemHead:hover {
-  background: var(--sel2);
+.row:not(.on) > .item:hover {
+  background: var(--fill);
 }
-.itemOn .itemHead:hover {
-  background: transparent;
+.item:focus-visible {
+  outline-offset: -2px;
+}
+.on > .item {
+  font-weight: 600;
 }
 .num {
   flex: none;
-  min-width: 26px;
-  height: 22px;
-  padding: 0 4px;
-  box-sizing: border-box;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--surface2);
-  font-size: 12px;
+  width: 28px;
+  color: var(--accent);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.itemOk .num {
-  background: var(--good);
-  color: #fff;
-}
-.itemBad .num {
-  background: var(--bad);
-  color: #fff;
-}
-.itemOn .num {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+/* marked: quieter than those left */
+.did > .item,
+.did .num {
+  color: var(--muted);
 }
 .what {
   flex: 1;
-  padding-top: 1px;
+  min-width: 0;
 }
 .tag {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--surface2);
-  font-size: 11px;
-  color: var(--muted);
-  vertical-align: 1px;
-}
-.tagAbsent {
-  background: var(--warn-bg);
-  color: var(--ink);
+  margin-left: var(--space-2);
 }
 .state {
   flex: none;
-  width: 18px;
-  text-align: center;
-  font-weight: 700;
-  padding-top: 1px;
-}
-.itemOk .state {
-  color: var(--good);
-}
-.itemBad .state {
-  color: var(--bad);
-}
-.detail {
+  align-self: center;
+  width: var(--icon-sm);
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 2px 10px 12px 44px;
+  color: var(--success);
 }
-.how {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
+.good {
+  color: var(--success);
 }
-.how code {
-  font-size: 11.5px;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.absent {
-  margin: 0;
-  padding: 6px 9px;
-  border-radius: 8px;
-  background: var(--warn-bg);
-  font-size: 12.5px;
-}
-.marks {
-  display: flex;
-  gap: 8px;
-}
-.marks button {
-  flex: 1;
-  justify-content: center;
-  padding: 8px 10px;
-  font-weight: 600;
-}
-.okBtn {
-  color: var(--good);
-}
-.okBtn:hover {
-  background: var(--good-bg);
-}
-.okOn,
-.okOn:hover {
-  background: var(--good);
-  border-color: var(--good);
-  color: #fff;
-}
-.badBtn {
-  color: var(--bad);
-}
-.badBtn:hover {
-  background: var(--bad-bg);
-}
-.badOn,
-.badOn:hover {
-  background: var(--bad);
-  border-color: var(--bad);
-  color: #fff;
-}
-.noteRow {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-.note {
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-  font: inherit;
-  font-size: 13px;
+.bad {
+  color: var(--danger);
 }
 
 /* the results */
-.results {
+.summary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
-.results h3 {
-  margin: 6px 0 0;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+.summary h3 {
+  margin: var(--space-2) 0 0;
+  font: var(--type-group);
 }
 .headline {
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: 21px;
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
 }
 .headlineOk {
-  color: var(--good);
+  color: var(--success);
 }
-.lines {
-  list-style: none;
+.quiet {
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  font: var(--type-note);
+  color: var(--muted);
 }
-.lines li {
-  padding: 8px 12px;
-  border-radius: 9px;
-  font-size: 14px;
-}
-.lineAll {
-  background: var(--bad-bg);
-  border-left: 4px solid var(--bad);
-}
-.linePart {
-  background: var(--warn-bg);
-  border-left: 4px solid var(--warn-line);
-}
-.lineOk {
-  background: var(--good-bg);
-  border-left: 4px solid var(--good);
-}
+.lines,
 .badList {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.lines li {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13.5px;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
 .badList li {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--l1);
 }
-.badList .num {
-  background: var(--bad);
-  color: #fff;
+.badList li > b {
+  min-width: 24px;
 }
 .badList em {
+  display: block;
+  font-style: normal;
   color: var(--muted);
 }
 
-@media (max-width: 900px) {
-  .intro,
-  .steps {
-    grid-template-columns: 1fr;
+/* the page itself doesn't scroll: the columns do */
+@media (min-width: 920px) {
+  .page.page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
   }
-  .work {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(300px, 50vh) minmax(360px, auto);
-    height: auto;
+  .main {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+@media (max-width: 1399px) {
+  .center {
+    padding-inline: var(--space-5);
+  }
+}
+@media (max-width: 919px) {
+  .main {
+    flex-direction: column;
+  }
+  .center {
+    flex: none;
+    overflow: visible;
+  }
+  .chartPane {
+    flex: none;
+    height: max(360px, 60vh);
+  }
+  .results {
+    overflow: visible;
   }
   .list {
-    max-height: 70vh;
+    overflow: visible;
   }
-  .app input {
-    width: 160px;
+  /* the page scrolls: nothing to stay under */
+  .group h3 {
+    position: static;
+    background: none;
   }
 }

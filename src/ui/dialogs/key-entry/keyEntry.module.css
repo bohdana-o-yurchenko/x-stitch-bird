@@ -1,294 +1,30 @@
-.picker {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.search {
-  flex: 1 1 180px;
-}
-.rows {
-  overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 2px 10px;
-  cursor: pointer;
-  border-left: 3px solid transparent;
-}
-.item:hover {
-  background: var(--sel);
-}
-.item.on {
-  background: var(--sel);
-  border-left-color: var(--accent);
-}
-.code {
-  font-weight: 600;
-  min-width: 52px;
-  font-variant-numeric: tabular-nums;
-}
-.name {
-  color: var(--muted);
-  font-size: 13px;
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tag {
-  font-size: 10.5px;
-  padding: 1px 6px;
-  border-radius: 10px;
-  background: var(--surface2);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.label {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
-  background: var(--surface2);
-  border-radius: 10px;
-}
+/* drawing one's own: a symbol (SymbolDrawer), a special stitch (SpecialEditor) */
 
-/* the form docked in the side panel (SPEC §8): header, scrolling body, buttons always in view */
-.form {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-}
-.formHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 12px 8px 14px;
-  border-bottom: 1px solid var(--line);
-}
-.formHead h3 {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 17px;
-  margin: 0;
-  flex: 1;
-}
-.formBody {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.formFoot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 10px 14px 12px;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-}
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.inline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.spacer {
-  flex: 1;
-}
-/* the line colour's sample: shows the chosen colour, not a picker */
-.inkWell {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--edge);
-  border-radius: 6px;
-}
-/* colour lines: a single floss, each floss of a blend, a combo's floss and bead — same look, own strands */
-.lines {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 1px solid var(--line2);
-  border-radius: 10px;
-  background: var(--surface);
-  cursor: pointer;
-}
-.line.lineOn {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.line select {
-  flex: none;
-}
-.lineText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.lineLabel {
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
-}
-.lineValue {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-  min-width: 0;
-  font-size: 14px;
-}
-.lineName {
-  color: var(--muted);
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* a row of icon buttons with the chosen option's name: entry type, stitch, symbol */
-.choiceRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.choiceRow > .label {
-  flex: none;
-  min-width: 52px;
-}
-.choiceName {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* symbols: quick picks in the row, everything in the popover */
-.quick {
-  display: flex;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-.symcell {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--line2);
-  border-radius: 7px;
-  background: var(--surface);
-}
-.symcell:hover {
-  border-color: var(--muted);
-}
-.symcell.wide {
-  width: 52px;
-}
-.symcell.used {
-  opacity: 0.3;
-}
-.symcell.cur {
-  opacity: 1;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-  background: var(--sel);
-}
-.allBtn {
-  flex: none;
-}
-/* all symbols (a kit Popover): tabs over a grid */
-.symPop {
-  z-index: 90;
-  width: 330px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-}
-/* a track with the chosen option as a raised pill: entry type, symbol groups; wraps on a narrow panel */
-.symgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 32px);
-  justify-content: space-between;
-  gap: 5px;
-  max-height: 232px;
-  overflow-y: auto;
-  padding: 2px;
-  padding-inline-end: 6px;
-}
-/* a 4 px scrollbar of its own that takes its own room: an overlay one (macOS) or a wide one (Windows) covered the
-   last column */
-.symgrid::-webkit-scrollbar {
-  width: 4px;
-}
-.symgrid::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background: var(--line2);
-}
-.symgrid::-webkit-scrollbar-track {
-  background: transparent;
-}
-@supports not selector(::-webkit-scrollbar) {
-  .symgrid {
-    scrollbar-width: thin;
-    scrollbar-color: var(--line2) transparent;
-  }
-}
-.symgrid.lines {
-  grid-template-columns: repeat(auto-fill, 52px);
-}
-/* drawing a symbol by hand */
-.drawer {
-  width: min(640px, 100%);
-}
+/* a symbol: the grid on the left, what to draw it with on the right */
 .drawRow {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
   align-items: flex-start;
+  gap: var(--space-5);
+}
+.drawBoard,
+.drawSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.drawSide {
+  flex: 1 1 262px;
+  min-width: 0;
+  gap: var(--space-4);
+}
+.drawFrame {
+  border: 1px solid var(--mid);
+  border-radius: var(--radius);
 }
 .drawArea {
   position: relative;
-  flex: none;
-  border: 1px solid var(--line2);
-  border-radius: 10px;
-  background: #fff;
-  color: #1d1a16;
+  color: var(--ink);
   cursor: crosshair;
   touch-action: none;
 }
@@ -299,70 +35,29 @@
   display: block;
 }
 .gridLine line {
-  stroke: #e6dfd2;
+  stroke: var(--l1);
   stroke-width: 1;
 }
 .gridLine.gridMid line {
-  stroke: #c9bda9;
+  stroke: var(--mid);
 }
 .drawInk {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.drawSide {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-.drawSamples {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-}
-.drawSample {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--edge);
-  border-radius: 5px;
-  background: #fff;
-  color: #1d1a16;
-}
-.drawWarn {
-  color: var(--danger);
-}
-.drawControls {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 6px 10px;
-}
-.drawControlRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.paintSeg > button {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  width: auto;
-  gap: 6px;
-  padding: 0 10px;
-  font-size: 13px;
+.drawEmpty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--muted);
+  font: var(--type-note);
   white-space: nowrap;
-}
-.paintSeg button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.paintHint {
-  font-size: 12px;
+  pointer-events: none;
 }
 .drawCuts {
   position: absolute;
@@ -376,418 +71,213 @@
   stroke-dasharray: 5 4;
   vector-effect: non-scaling-stroke;
 }
-.drawTip {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface2);
+.drawButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
-.drawExamples {
+.drawGroup {
   display: flex;
   flex-direction: column;
-  align-self: stretch;
-  gap: 6px;
-  margin-top: 4px;
-}
-.drawExampleRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-}
-.drawExample {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 5px 4px;
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 11.5px;
-  line-height: 1.2;
-  text-align: center;
-}
-.drawExample:hover {
-  border-color: var(--muted);
-}
-.drawExample svg {
-  width: 26px;
-  height: 26px;
-  color: #1d1a16;
-  background: #fff;
-  border-radius: 4px;
-}
-
-/* brand tabs over the thread list (SPEC §15.28) */
-.addBrand,
-.brandName {
-  height: 26px;
-  max-width: 150px;
-  font-size: 12.5px;
-  padding: 0 6px;
-  border: 1px dashed var(--line2);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-}
-.editCustom {
-  flex: none;
-  padding: 0 6px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  opacity: 0;
-}
-.item:hover .editCustom,
-.item.on .editCustom {
-  opacity: 1;
-}
-
-/* Bead in a pattern without beads: greyed out; its hint says where beads are turned on */
-.tabOff {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-/* special stitches (SPEC §15.65): the last tab, an arrow — it slides the picker in over the form */
-.tabSpecial {
-  margin-left: auto;
-}
-.tabSpecial span {
-  margin-left: 2px;
-  font-size: 15px;
-  line-height: 1;
-}
-/* a special stitch entry: the one chosen, a card of its own under the kinds */
-.specialNow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-}
-.specialNow canvas {
-  border-radius: 6px;
-}
-.specialNowText {
-  flex: 1;
+  gap: var(--space-2);
   min-width: 0;
+}
+.drawHead {
   display: flex;
-  flex-direction: column;
-}
-.specialNowText b {
-  font-size: 13.5px;
-}
-.specialNowText small {
-  color: var(--muted);
-  font-size: 11.5px;
-}
-/* the picker, slid in from the right; the form slides back from the left */
-.specialPickerBox {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.pickerHead {
-  flex: none;
-  padding: 12px 14px 10px;
-}
-/* the two-way selector (a special stitch entry, the picker): two halves, each its arrow */
-.twoWay {
-  flex-wrap: nowrap;
-}
-.twoWay > button {
-  flex: 1 1 0;
-}
-.twoWay > button span {
-  font-size: 15px;
-  line-height: 1;
-}
-.twoWay > button[aria-current] {
-  cursor: default;
-}
-.pickerBody {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 14px 14px;
-}
-.pickerBody .specialGrid {
-  margin-top: 0;
-}
-.slideIn {
-  composes: slideIn from "../../kit/motion.module.css";
-}
-.slideBack {
-  composes: slideBack from "../../kit/motion.module.css";
-}
-@media (prefers-reduced-motion: reduce) {
-  .slideIn,
-  .slideBack {
-    animation: none;
-  }
-}
-.specialTile.tileOff {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.specialGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 6px;
-  margin-top: 6px;
-}
-.specialTile {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 6px 4px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 11.5px;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  margin-bottom: calc(-1 * var(--space-1));
 }
-.specialTile canvas {
-  border-radius: 6px;
-}
-.specialTile.on {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+.drawName {
+  font: var(--type-body);
   font-weight: 600;
 }
-.specialDims {
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
+/* always there (hidden unless a triangle is chosen), so nothing below jumps */
+.keepPlace {
+  visibility: hidden;
 }
-.specialMore {
-  justify-content: center;
-  color: var(--muted);
-  border-style: dashed;
+.drawDirs > .drawDir {
+  min-width: var(--control-sm);
+  height: var(--control-sm);
 }
-.specialPlus {
-  font-size: 22px;
-  line-height: 34px;
+.drawPaint {
+  align-self: flex-start;
+}
+.drawNote {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.drawExamples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.drawExamples > button {
+  height: var(--control-lg);
+  padding: 0;
+}
+.drawIn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.drawIn > :first-child {
+  flex: 1;
+}
+/* a sample of floss on the chart: its colour and its ink are data (SymbolDrawer) */
+.drawSample {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-btn);
+}
+.drawCount {
+  margin-right: auto;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.drawWarn {
+  color: var(--danger);
 }
 
-/* drawing a special stitch of one's own */
+/* a special stitch: settings and the stitches on the left, the stitch on a stage on the right, one size whatever it is */
+.edLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: var(--space-5);
+  height: min(520px, calc(90vh - 150px));
+}
+.edSettings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+.edSettings > * {
+  flex-shrink: 0;
+}
+.edSize {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.edNum.edNum {
+  width: 72px;
+}
+.edCells {
+  color: var(--muted);
+}
+/* the stitches take what is left, the list scrolls in itself */
+.edSettings > .edStitches {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 140px;
+}
+.edStitches > div {
+  min-height: 0;
+  overflow-y: auto;
+}
+.edList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.edList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-btn-sm);
+  cursor: grab;
+}
+.edList li:hover {
+  background: var(--hover);
+}
+.edList li.on {
+  background: var(--sel);
+}
+.edList li.dragging {
+  opacity: 0.4;
+}
+.edList li.dropBefore {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.edList li.dropAfter {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.edList li > svg {
+  flex: none;
+  color: var(--muted);
+}
+/* a row's buttons come with the pointer, the choice or the keyboard; their place is kept */
+.edList li > button {
+  opacity: 0;
+}
+.edList li:hover > button,
+.edList li.on > button,
+.edList li:focus-within > button {
+  opacity: 1;
+}
+.edNumber {
+  flex: none;
+  width: 20px;
+  font-weight: 700;
+}
+.edText {
+  flex: 1;
+  min-width: 0;
+}
+.edEmpty {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.edStage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+/* the dotted ground of the stage, the stitch on a sheet of the page's colour */
+.edSheet {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-4);
+  border-radius: var(--radius-ground);
+  background-color: var(--fill);
+  background-image: radial-gradient(var(--mid) 1px, transparent 1.5px);
+  background-size: 8px 8px;
+}
+.edSheet svg {
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: crosshair;
+}
 /* where the stitch being made comes up, and the hole under the pointer: in the gradient's deep colour (its variables
    are the chart's, common/specialDiagram.module.css), clear on the paper in every theme */
-.specialChainEnd {
-  fill: var(--diagram-first);
-  pointer-events: none;
-}
 .specialHover {
   fill: none;
   stroke: var(--diagram-first);
   stroke-width: 2;
   pointer-events: none;
 }
-.drawArea svg {
-  cursor: crosshair;
-}
-.specialPending {
-  color: var(--diagram-first);
-  opacity: 0.75;
-  pointer-events: none;
-}
-.specialPending line {
-  stroke: currentColor;
-  stroke-linecap: round;
-}
-.specialPending polygon {
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1;
-  stroke-linejoin: round;
-}
-.specialSideFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.specialSideFoot {
-  justify-content: flex-start;
-}
-.specialList {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 260px;
+.edHint {
   margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-.specialList li {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.specialList li:hover {
-  background: var(--panel);
-}
-.specialList li.on {
-  background: var(--sel);
-}
-.specialListNum {
-  flex: none;
-  width: 22px;
-  font-weight: 700;
-  text-align: center;
-}
-.specialListText {
-  flex: 1;
-  min-width: 0;
-  font-size: 12.5px;
   color: var(--muted);
+  font: var(--type-note);
 }
-.specialList button {
-  width: 24px;
-  height: 24px;
-  font-size: 13px;
-}
-@media (max-width: 640px) {
-  .drawRow {
-    flex-wrap: wrap;
-  }
-}
-
-/* the stitch editor (SPEC §15.58): the large dialogs' frame — settings left, the stitch on a stage, one size always */
-.specialEditor {
-  width: min(900px, 100%);
-}
-.edLayout {
-  display: grid;
-  grid-template-columns: minmax(260px, 300px) 1fr;
-  gap: 20px;
-  height: min(520px, calc(90vh - 150px));
-}
-.edSettings {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-height: 0;
-}
-.edGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.edGroup h3 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-.edGroupHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.edField {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.edField > select,
-.edField > input {
-  width: 100%;
-}
-.edSize {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.edHint b {
   color: var(--ink);
-}
-/* the size as in the New dialog: "W [ 2 ] × H [ 2 ] cells" */
-.edAxis {
-  color: var(--muted);
-  font-size: 12px;
-}
-.edAxis + .edNum {
-  margin-left: -2px;
-}
-.edNum.edNum {
-  width: 64px;
-}
-.edTimes {
-  margin: 0 2px;
-  color: var(--muted);
-}
-.edNote {
-  margin: 0;
-}
-.edStitches {
-  flex: 1;
-  min-height: 0;
-}
-.edStitches .specialList {
-  flex: 1;
-  max-height: none;
-  min-height: 0;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-}
-.edEmpty {
-  padding: 8px 6px !important;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: default !important;
-}
-.edStage {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-}
-.edSheet {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  background: var(--stage);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.edSheet svg {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(40, 25, 10, 0.18);
-  cursor: crosshair;
-}
-.edHints {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
 }
 @media (max-width: 760px) {
   .edLayout {
@@ -797,38 +287,7 @@
   .edSheet {
     min-height: 360px;
   }
-  .edStitches .specialList {
+  .edStitches > div {
     max-height: 200px;
   }
-}
-
-/* the stitches list: rows dragged to change the order */
-.specialList li[draggable] {
-  cursor: grab;
-}
-.specialList li.dragging {
-  opacity: 0.4;
-}
-.specialList li.dropBefore {
-  box-shadow: inset 0 2px 0 var(--accent);
-}
-.specialList li.dropAfter {
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-.grip {
-  flex: none;
-  width: 14px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: -2px;
-  text-align: center;
-  opacity: 0.6;
-}
-.specialList li:hover .grip {
-  opacity: 1;
-}
-
-/* hidden, its place kept (the grid below never jumps) */
-.keepPlace {
-  visibility: hidden;
 }

@@ -28,23 +28,22 @@ audit :
 audit the sync and async model 
 the tips still do not get saved in my account. 
 i need to skip them every time open the app on new device even when i'm logged in. 
-need to write the full design for the web also. 
 
-define the repeating ui elements. create a lib of elements. 
-elevate the design for BOTH web and mobile. 
-
-aligh the code with the shared lib of componetns. 
-align the ui with new design. 
-
-audit the ui / core split once again. 
-
-
-ALSO show the change dialog NOT ONLY in the editor 
+ALSO show the change-log dialog NOT ONLY in the editor 
 
 right now the navigation is a mess
 i do not get autonavigated to the main page when i reload the landing when i logged in.it's not clear what are the exact faulty paths. but they are many 
 also need to do a proper navigation after log in. and display the change log on the my patterns and my projects pages 
 
+perform the libs check. mention all the libs in the notice 
+audit the security with some free tool 
+
+we support a full blown api right now. i believe it's not needed now as we moved away from the online first model 
+it's now offline first 
+
+
+add some skills and imprve the structure / folders in the app 
+with another skill - reduce the number of docs and plan files. they are not needed 
 
 ---
 
@@ -52,7 +51,9 @@ also need to do a proper navigation after log in. and display the change log on 
 
 Decided 2026-12-16, after v3.0.1. The bugs below **must** make it; the mobile view is the release's main feature.
 
+
 ### Must: bugs found after v3.0
+
 0. in editor i get bombarded with 'everything is loaded. the app works offline' snackbars. the whole update and load process needs testing and rework. 
 the upload looks like it takes 3 different reloads. and it sjould only be one. remove the snackbar after each update with the server. 
 1. one more : in safari. in downloaeed app. when i tried adding some 1-cell smyrna - after changes the whole pattern got broken. it is a glitch in rendereing. cus the pattern got fixed after a couple of secconds by itself. but it's a concerning bug
@@ -92,13 +93,9 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    every browser tab saves one language's pictures (~4 MB) and the installed app all of them — on a phone too. Convert
    to WebP (or compress the PNGs) in `scripts/help-shots.mjs`; `HelpPages` reads the size from the PNG header
    (`shotSize`) and `help.test.ts` checks `.png` — both follow the new format. — S
-5. **The e2e failing since v3.0.0** — `flows.spec` "Floss: the whole catalogue…" (expects > 400 rows; the list is
-   windowed at 50), "Fabrics, In my designs" (the click times out); `sync.spec` "Keep theirs on a colour to buy"
-   (flaky). Fix or rewrite them before the mobile work, so they don't hide its regressions. — XS–S
 6. when i iimport xsd file (or oxs) and some floss is of unknown brand right now it shows me a dialog for me to chose: own custom brand or numbered organizer. 
    the issue is. the app doesn't tell me what exact floss is unknown. so i am forced to make the decision blindly. it's not user frieldly. 
-7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all. 
-8. lol. the patterns page has the same layout as projects (3 items 'in focus') yet it never shows more than one
+7. also i am forced to mark the note on the project statuses on every new device. so the tips are not properly saved after all.
 9. **A design that never reached the account follows to the next account** (found 2026-12-23) — signed in as A, make a
    design that doesn't get to the account (offline), *Sign out* → *Sign out anyway*, sign in as B: it shows on B's
    *My designs* (not seen uploaded to B's account, but B can open and save it). The dialog says it "stays on this
@@ -106,6 +103,16 @@ update : the zoom-in zoom out fixes the bug. the bug happens even when i simply 
    browser's own, moves to the guest database and is adopted by B (`leaving` in `persistence/local/patternDb.ts`).
    Fix: keep it with A until A signs in again, told apart from a design made signed out (that one stays with whoever
    is here); e2e in `accountSwitch.spec`. — S–M
+10. **Undo after deleting a design doesn't bring its older versions back** (found 2026-12-24) — *My designs* → ⋯ →
+   *Delete…* → *Undo*: the design and its pictures return, the versions kept in the account don't. For good: versions made
+   on another device and never opened here are lost. This browser's own seem to survive (nothing deletes them here, and
+   they go up again when the design is opened) — to check. Cause: `deletePattern` (`server/patterns.ts`) deletes
+   `pattern_versions` at once, while the design's row stays 90 days as a tombstone; Undo (`remove` in
+   `editor/library.ts`) saves only the design, its picture windows and the picture behind the chart.
+   Fix: Undo returns everything. Suggested: the account keeps the versions until the 90-day purge (not counted in the
+   room for versions meanwhile) and they are back once the design is saved again. Then the line "Older versions won’t
+   come back, even if you undo." (`home.deleteBody`) goes from the delete dialog. Tests: `patterns.sql.test`, and an e2e
+   with a version made on another device. — S
 
 - **B68 019** (the plan is `docs/b68-architecture-audit.md` §8) — after a release with no old clients left: drop
   `threads`, `user_specials`, `user_presets`, `reader_checks`, `user_tips` and their wrapper routes. Breaks old tabs

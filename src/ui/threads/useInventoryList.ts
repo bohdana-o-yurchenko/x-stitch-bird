@@ -7,7 +7,7 @@ import { seriesOf } from "@/core/catalog/colourInfo";
 import { SORTS, VIEWS, countBy, type InventoryView, type Item } from "@/core/catalog/inventoryView";
 import { makeColor } from "@/core/color/colorEntry";
 import type { StashFilter } from "@/core/stash/filters";
-import type { PatternSummary } from "@/editor/types";
+import { useUses } from "../common/useUses";
 import { useMode } from "../account/mode";
 import { useRoleKnown } from "../account/useRole";
 import { useMaterialList, type Counts } from "../common/useMaterialList";
@@ -44,7 +44,7 @@ export function useInventoryList(kind: "thread" | "bead") {
   const [inPatterns, setInPatterns] = useState(false);
   /** One of my stash's filters (SPEC §15.78): in it, to buy, on its way, set aside, free, used up. */
   const [stashFilter, setStashFilter] = useState<StashFilter | null>(null);
-  const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(() => lib.peekColourUses() ?? null);
+  const { uses, ...reading } = useUses(lib.colourUses, lib.peekColourUses);
   // design: which patterns use what; stitching: the stash (SPEC §15.79)
   const mode = useMode();
   // (the role not known yet: taken as stitching, so the head has its controls from the first paint)
@@ -83,7 +83,7 @@ export function useInventoryList(kind: "thread" | "bead") {
     setStashFilter(null);
   };
 
-  return { tc, ...own, ...stock, ...list, catalogues, builtIn, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, uses, setUses, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, orderReady, stashComing, items, usedCount, clearFilters };
+  return { tc, ...own, ...stock, ...list, catalogues, builtIn, onlyMine, setOnlyMine, inPatterns, setInPatterns, stashFilter, setStashFilter, uses, ...reading, mode, stitching, byPatterns, byStash, ownOnly, shownView, manager, shopping, orderReady, stashComing, items, usedCount, clearFilters };
 }
 
 export type InventoryList = ReturnType<typeof useInventoryList>;

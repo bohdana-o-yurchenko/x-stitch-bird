@@ -2,77 +2,27 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
 }
 .steps {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+.sizeAdd {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.sizeSelect {
+  grid-column: 1 / -1;
+}
 .amount {
   margin: 0;
   font-size: 14px;
 }
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.cm {
-  width: 64px;
-}
-.pieces {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.pieces li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 14px;
-}
 
-/* where the stash goes (SPEC §15.78): set aside | free, then on its way; who lacks it */
-.booked {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-.bar {
-  display: flex;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--surface2);
-}
-.barSet {
-  background: var(--accent);
-}
-.barFree {
-  background: color-mix(in srgb, var(--accent) 25%, var(--surface2));
-}
-.barText {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.coming {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent2);
-}
+/* who lacks it (a fabric) */
 .lacking {
   margin: 4px 0 0;
   color: var(--accent);
@@ -80,42 +30,9 @@
   font-weight: 600;
 }
 /* the projects a colour is in: the rows are the colour panel's pattern rows; its chips under the status */
-.useChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-.thumbPhoto {
-  object-fit: contain;
-}
 .used {
   margin: 8px 0 0;
   font-size: 12px;
-}
-.word {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 7px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  font-size: 12px;
-  line-height: 19px;
-  white-space: nowrap;
-}
-.wordShort {
-  color: var(--accent);
-  border-color: var(--accent);
-  font-weight: 600;
-}
-.wordWould {
-  color: var(--muted);
-  border-style: dashed;
-}
-.pieces li > span:first-child {
-  flex: 1;
 }
 
 /* a pattern's colours the stash has free */
@@ -133,9 +50,4 @@
 /* an entry's note: under its amount (a fabric: under its piece) */
 .noteField {
   width: 100%;
-}
-.noteOwn {
-  display: block;
-  color: var(--ink);
-  overflow-wrap: anywhere;
 }

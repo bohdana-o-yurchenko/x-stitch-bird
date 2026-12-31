@@ -1,0 +1,105 @@
+/*
+ * The Projects page: the groups, their rows and tiles, and dragging a project (SPEC §15.71–15.73).
+ * Places only: what things look like is the parts'.
+ */
+
+.queue {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-4);
+}
+.group + .group {
+  margin-top: 32px;
+}
+/* the numbers stand under the group's sign, the pictures under the first letter of its name */
+.rows {
+  margin-left: -12px;
+}
+.tiles {
+  padding: var(--space-2) 0 var(--space-1);
+}
+.tileWrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+}
+.tileWrap[draggable="true"] {
+  cursor: grab;
+}
+
+/* dragging: nothing moves, not a name, not a row; what it wouldn't go to pales, and what is in the hand */
+.group {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.pale,
+.inHand {
+  opacity: 0.42;
+}
+/* where it would go among its own */
+.drop {
+  position: relative;
+}
+.drop::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: var(--space-2);
+  left: 106px;
+  z-index: 1;
+  height: 2px;
+  background: var(--accent);
+}
+.drop.after::before {
+  top: auto;
+  bottom: -1px;
+}
+.dropTile {
+  box-shadow: -4px 0 0 var(--accent);
+}
+.dropTile.after {
+  box-shadow: 4px 0 0 var(--accent);
+}
+/* what is carried */
+.lift {
+  position: fixed;
+  top: 0;
+  left: -1000px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 18px var(--space-2) var(--space-2);
+  border-radius: var(--radius-float);
+  background: var(--float);
+  color: var(--ink);
+  font: var(--type-name);
+  white-space: nowrap;
+}
+.lift img {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-btn-sm);
+  object-fit: cover;
+}
+
+/* today's crosses, from a card in focus */
+.logPanel {
+  width: 360px;
+}
+/* no project is being stitched: what will stand there */
+
+/* the left panel by manufacturer or readiness: the statuses stay, the tree under them scrolls; in a very low window both do */
+.filters {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.filters > .statuses.statuses {
+  flex: none;
+  padding-bottom: 14px;
+}
+.filters > .tree {
+  flex: 1 0 0;
+  min-height: 160px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

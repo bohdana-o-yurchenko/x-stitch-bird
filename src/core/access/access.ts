@@ -18,7 +18,7 @@ export interface Role {
   home: string;
 }
 
-/** Roles (SPEC §15.79), given by hand on the admin page: designing patterns, stitching them, or both (the switch). */
+/** Roles (SPEC §15.79): designing patterns, stitching them, or both (the switch). Everyone is given both; an admin can take one away. */
 export const ROLES = {
   design: { free: "use", home: "patterns" },
   /**

@@ -15,7 +15,8 @@ import { colourStocks } from "@/core/stash/views";
 import { WANT_STEP, wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import { unpin } from "@/editor/orders";
 import type { Library } from "@/editor/library";
-import type { MenuItem, SourceTone } from "../kit";
+import { useBuyStepper, type BuyStepper } from "../common/useBuyStepper";
+import type { MenuItem } from "../kit";
 import { useConfirmFirst, type RowButton } from "../stash/useConfirmFirst";
 import { useOrders } from "../stash/useOrders";
 import { useWants } from "../stash/useWants";
@@ -60,11 +61,12 @@ export interface MaterialRow {
   /** Stitched with another colour: the one it stands in for. */
   insteadOf?: { code: string; undo?: () => void };
   needs: { main: string; sub?: string };
-  from: { tone: SourceTone; label: string; items?: MenuItem[]; sub?: string };
+  from: { label: string; items?: MenuItem[]; sub?: string };
   lines: { key: string; dot: DotKind; text: string; title?: string }[];
   note?: Note;
   orders?: string;
-  stepper?: { n: number; unit: WantUnit; step: number; label: string; onChange: (n: number) => void };
+  /** How much is on its way, or how much to get. */
+  stepper?: BuyStepper;
   bought?: RowButton;
   order?: RowButton;
   receive?: RowButton;
@@ -91,6 +93,7 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
   onExtra: (ref: string, now: number) => void;
 }) {
   const t = useTranslations("projectsPage");
+  const buying = useBuyStepper();
   const run = useChange();
   const orders = useOrders();
   const wants = useWants();
@@ -99,6 +102,8 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
   const own = useOwnColours(lib);
   const [subFor, setSubFor] = useState<Need | null>(null);
   const [open, setOpen] = useState(false);
+  /** How much to get of a colour, where it isn't what is lacking: for the next Ordered or Bought, not saved. */
+  const [typed, setTyped] = useState<Record<string, number | undefined>>({});
   const project = pp.project, mode = pageMode(project.status);
   const thread = kind === "floss" ? "thread" : "bead";
   const lines: Line<Need>[] = kind === "floss" ? pp.threads : pp.beads;
@@ -139,9 +144,11 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
     const amount = filter === "buy" && mode !== "done" ? missingOf(l) : need;
     const inShop = shopAmount(unit, amount, e);
     const listed = wants.items?.get(wantId(ref));
-    const count = listed && listed.what !== "fabric" ? listed.n : shopCount(unit, l.short, e);
-    const get = (how: "buy" | "order") => () =>
-      orders.getColour(how, ref, thread, { [unit]: count }, () => t(how === "order" ? "orderedToast" : "boughtToast", { what: shop(unit, count), colour: label }), { id: project.id, short: l.short });
+    const count = typed[ref] ?? (listed && listed.what !== "fabric" ? listed.n : shopCount(unit, l.short, e));
+    const get = (how: "buy" | "order") => async () => {
+      const saved = await orders.getColour(how, ref, thread, { [unit]: count }, () => t(how === "order" ? "orderedToast" : "boughtToast", { what: shop(unit, count), colour: label }), { id: project.id, short: l.short });
+      if (saved) setTyped((all) => ({ ...all, [ref]: undefined }));
+    };
     const [orderedUnit, orderedN] = (Object.entries(stock?.ordered ?? {})[0] ?? []) as [WantUnit?, number?];
 
     const pickSource = (source: Source) => () => {
@@ -149,23 +156,23 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       void run(() => chooseSource(project.id, kind, n.ref, source), () => t(source === "kit" ? "sourceKitToast" : "sourceStashToast", { colour: original }));
     };
     const back = () => void run(() => setSub(project.id, n.ref, null), () => t("swapToast", { from: label, to: original }));
-    const replace: MenuItem = { label: t("replaceColour"), onClick: () => setSubFor(n), testId: "row-replace" };
+    const replace: MenuItem = { label: t("replaceColour"), icon: "replace", onClick: () => setSubFor(n), testId: "row-replace" };
     const extra = l.source === "kit" && l.want > 0;
     const items: MenuItem[] | undefined = !canEdit || mode === "done" ? undefined
-      : l.sub ? [{ label: t("subBack", { colour: original }), onClick: back }, replace]
+      : l.sub ? [{ label: t("subBack", { colour: original }), icon: "undo" as const, onClick: back }, replace]
       : [
-          { label: t("fromKit"), checked: l.source === "kit", disabled: !hasKit(project), aside: q(need), onClick: pickSource("kit"), testId: "from-kit" },
-          { label: t("fromStash"), checked: l.source === "stash", aside: t("freeAside", { a: q(freeFor(all, l)) }), onClick: pickSource("stash"), testId: "from-stash" },
+          { label: t("fromKit"), icon: "box", checked: l.source === "kit", disabled: !hasKit(project), aside: q(need), onClick: pickSource("kit"), testId: "from-kit" },
+          { label: t("fromStash"), icon: "spool", checked: l.source === "stash", aside: t("freeAside", { a: q(freeFor(all, l)) }), onClick: pickSource("stash"), testId: "from-stash" },
           "-",
           replace,
         ];
     const menu: MenuItem[] = !canEdit || mode === "done" ? [] : [
       replace,
-      ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), onClick: () => onExtra(n.ref, l.want) }] : []),
-      ...(l.sub ? [{ label: t("subBack", { colour: original }), onClick: back }] : []),
-      ...(coming && stock?.orderIds.length ? [{ label: t("cancelOrder"), onClick: () => void orders.cancelAll(stock.orderIds, () => t("cancelledToast", { colour: label })) }] : []),
-      ...(l.pinned > 0 ? [{ label: t("unpin"), onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
-      ...(project.needs?.manual ? ["-" as const, { label: t("removeFromProject"), danger: true, onClick: () => void run(() => removeColour(project.id, kind, n.ref), () => t("removedColour", { colour: original })) }] : []),
+      ...(l.source === "kit" && !l.sub ? [{ label: l.want ? t("changeExtra") : t("addExtra"), icon: "spool" as const, onClick: () => onExtra(n.ref, l.want) }] : []),
+      ...(l.sub ? [{ label: t("subBack", { colour: original }), icon: "undo" as const, onClick: back }] : []),
+      ...(coming && stock?.orderIds.length ? [{ label: t("cancelOrder"), icon: "x" as const, onClick: () => void orders.cancelAll(stock.orderIds, () => t("cancelledToast", { colour: label })) }] : []),
+      ...(l.pinned > 0 ? [{ label: t("unpin"), icon: "unpin" as const, onClick: () => void run(() => unpin(project.id, n.ref)) }] : []),
+      ...(project.needs?.manual ? ["-" as const, { label: t("removeFromProject"), icon: "trash" as const, danger: true, onClick: () => void run(() => removeColour(project.id, kind, n.ref), () => t("removedColour", { colour: original })) }] : []),
     ];
 
     const parts = rowParts(l);
@@ -180,7 +187,6 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       insteadOf: l.sub ? { code: n.code, undo: canEdit && mode !== "done" ? back : undefined } : undefined,
       needs: { main: amount ? q(amount) : "—", sub: inShop ? shop(inShop.unit, inShop.n) : undefined },
       from: {
-        tone: l.source === "kit" ? "kit" : "stash",
         label: l.source === "stash" ? t("fromStash") : extra ? t("fromKitMore") : t("fromKit"),
         sub: extra ? t("moreWanted", { a: q(l.want) }) : undefined,
         items,
@@ -188,13 +194,15 @@ export function useColourTable({ lib, kind, pp, all, stash, canEdit, filter, onE
       lines: parts.map((p) => ({ key: p.is, dot: p.dot, text: word(p), title: p.is === "setAside" ? t("pinnedTitle") : undefined })),
       note: noteOf(l),
       orders: coming && (stock?.orderIds.length ?? 0) > 1 ? t("ordersN", { n: stock!.orderIds.length }) : undefined,
-      stepper: acts && coming && orderedUnit && orderedN ? {
+      stepper: acts && coming && orderedUnit && orderedN ? buying({
         n: orderedN, unit: orderedUnit, step: WANT_STEP[orderedUnit], label,
         onChange: (v) => void orders.change(ref, thread, orderedUnit, v, () => (v ? t("orderedToast", { what: shop(orderedUnit, v), colour: label }) : t("cancelledToast", { colour: label })), { id: project.id, want: l.want }),
-      } : undefined,
+      }) : acts && !coming && l.short > 0 ? buying({
+        n: count, unit, step: WANT_STEP[unit], min: 1, label, onChange: (v) => setTyped((all) => ({ ...all, [ref]: v })),
+      }) : undefined,
       receive: acts && coming && stock?.orderIds.length ? button(`receive:${n.ref}`, () => orders.receive(stock.orderIds, () => t("receivedToast", { colour: label }))) : undefined,
-      bought: acts && !coming && l.short > 0 ? button(`buy:${n.ref}`, get("buy"), true) : undefined,
-      order: acts && !coming && l.short > 0 ? button(`order:${n.ref}`, get("order"), true) : undefined,
+      bought: acts && !coming && l.short > 0 ? button(`buy:${n.ref}`, get("buy")) : undefined,
+      order: acts && !coming && l.short > 0 ? button(`order:${n.ref}`, get("order")) : undefined,
       menu,
     };
   };

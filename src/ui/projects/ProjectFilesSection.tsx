@@ -16,5 +16,5 @@ export function ProjectFilesSection({ p, lib, pattern, canEdit, onPatterns, onNo
 
 function OwnPatternSection({ lib, pattern, designer, busy, onSave }: { lib: Library; pattern: PatternSummary; designer: boolean; busy: string | null; onSave: Parameters<typeof OwnPatternView>[0]["onSave"] }) {
   const o = useOwnPattern(lib, pattern);
-  return <OwnPatternView pattern={pattern} src={o.src} details={o.details} designer={designer} busy={busy} onSave={onSave} />;
+  return <OwnPatternView pattern={pattern} src={o.src ?? null} details={o.details} designer={designer} busy={busy} onSave={onSave} />;
 }

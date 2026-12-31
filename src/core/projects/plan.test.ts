@@ -3,6 +3,7 @@ import { addOrdered, emptyThread, receive, type StashItem, type ThreadStash } fr
 import { calcSettings } from "../calculator/fabric";
 import { crossMetres } from "../calculator/shopping";
 import { lacksOf, plan, rankBetween, takeFromStash, toBuyFor } from "./plan";
+import { readiness } from "./readiness";
 import { cleanProject, keepNeeded, newProject, type Needs, type Project } from "./projects";
 
 const t = (ref: string, metres: number) => ({ ref, brand: "DMC", code: ref.slice(4), name: "", hex: "#000000", metres });
@@ -117,16 +118,18 @@ describe("projects and the stash (SPEC §15.71–15.72)", () => {
     expect(ordered.toBuy.extras.map((x) => x.extra.state)).toEqual(["ordered"]);
     expect(got.toBuy.extras).toEqual([]);
     expect(got.pieces.size).toBe(0);
-    expect([get, got].map((r) => lacksOf(r.projects[0]))).toEqual([1, 0]);
+    expect([get, ordered, got].map((r) => lacksOf(r.projects[0]))).toEqual([1, 0, 0]);
+    // the bar of its page says the same as its card
+    for (const r of [get, ordered, got]) expect(readiness(r.projects[0]!).short).toBe(lacksOf(r.projects[0]));
   });
 
-  it("checklist items not got: in the project's extras, to buy, and counted as lacking; a finished project's stays and lacks nothing", () => {
+  it("checklist items not got: in the project's extras and to buy; one to get is lacking, one on its way isn't; a finished project's stays and lacks nothing", () => {
     const items = [{ id: "chk:aaaaaaaa", text: "frame" }, { id: "chk:bbbbbbbb", text: "charm", ordered: true as const }, { id: "chk:cccccccc", text: "bow", done: true as const }];
     const a = project({ checklist: items }, needs([t("dmc:310", 5)]), 1), done = project({ status: "done", checklist: items }, needs([]), 2);
     const r = plan([a, done], [], look);
     expect(r.projects.find((x) => x.project === a)!.extras.map((e) => e.state)).toEqual(["get", "ordered", "got"]);
     expect(r.toBuy.extras.map((x) => [x.project, x.extra.text])).toEqual([[a.id, "frame"], [a.id, "charm"]]);
-    expect(r.projects.map((x) => lacksOf(x))).toEqual([2, 0]); // the kit's floss lacks nothing; two extras to get
+    expect(r.projects.map((x) => lacksOf(x))).toEqual([1, 0]); // the kit's floss lacks nothing; the frame does, the charm is on its way
     expect(r.projects.find((x) => x.project === done)!.extras).toHaveLength(3);
   });
 

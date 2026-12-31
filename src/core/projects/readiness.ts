@@ -33,8 +33,11 @@ export interface Readiness {
   total: number;
 }
 
-/** Floss, beads and fabric together: each is short, else on its way, else ready. */
-export function readiness(p: Pick<ProjectPlan, "project" | "threads" | "beads" | "fabric">): Readiness {
+/**
+ * Floss, beads, fabric and what to get (a frame, a charm) together: each is short, else on its way, else ready. A base
+ * got for this project alone is its fabric's row: counted there, once.
+ */
+export function readiness(p: Pick<ProjectPlan, "project" | "threads" | "beads" | "fabric" | "extras">): Readiness {
   let ready = 0, coming = 0, short = 0;
   for (const l of [...p.threads, ...p.beads]) {
     if (l.short > 0) short++;
@@ -49,8 +52,11 @@ export function readiness(p: Pick<ProjectPlan, "project" | "threads" | "beads" |
     } else if (f.piece?.ordered) coming++;
     else ready++;
   }
+  for (const e of p.extras) {
+    if (e.kind === "base" && f) continue;
+    if (e.state === "get") short++;
+    else if (e.state === "ordered") coming++;
+    else ready++;
+  }
   return { ready, coming, short, total: ready + coming + short };
 }
-
-/** A project card's dot: all there, N lacking; a wished-for one only would (faint). */
-export const needsDot = (wish: boolean, lacks: number): { kind: DotKind; count: number } => ({ kind: wish ? "free" : lacks ? "miss" : "ok", count: lacks });

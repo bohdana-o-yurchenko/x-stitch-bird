@@ -233,6 +233,9 @@ describe("PUT /api/patterns/[id] saves for the signed-in user only", () => {
     const conflict = await PUT!(req("PUT", doc, { "x-base-rev": "3" }), ctx());
     expect(conflict.status).toBe(409);
     expect(await conflict.json()).toEqual({ rev: 9, doc });
+    // with the time of its save when it's known; `rev` and `doc` stay as older apps read them (redesign L10)
+    vi.mocked(putPattern).mockResolvedValueOnce({ ok: false, current: { doc: doc as never, rev: 9, updatedAt: 1234 } });
+    expect(await (await PUT!(req("PUT", doc, { "x-base-rev": "3" }), ctx())).json()).toEqual({ rev: 9, doc, updatedAt: 1234 });
     vi.mocked(putPattern).mockResolvedValueOnce({ ok: false, limit: 20 });
     const full = await PUT!(req("PUT", doc), ctx());
     expect(full.status).toBe(403);

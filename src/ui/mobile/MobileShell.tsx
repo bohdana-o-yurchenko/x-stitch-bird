@@ -13,15 +13,16 @@ import { PageToast } from "../common/PageToast";
 import { RoomDialogHost } from "../common/RoomDialog";
 import { SyncStatus } from "../common/SyncStatus";
 import { useWarmAccount } from "../home/useWarmAccount";
-import { Drawer, TopBar } from "../kit";
+import { IconButton, Modal, TopBar } from "../kit";
 import { PageGuard } from "../nav/PageGuard";
+import { useAfterSignIn } from "../nav/useAfterSignIn";
 import { BarSlot } from "./BarAction";
 import { MobileNav } from "./MobileNav";
 import s from "./mobile.module.css";
 
 /**
  * The phone's and tablet's frame for every page of the app (mobile plan 3.1): one column — a bar (☰, the page's title,
- * its one main action, the sync badge), the page under it, the burger's drawer over it. What the pages' frame does on a
+ * its one main action, the sync badge), the page under it, the burger's sheet over it. What the pages' frame does on a
  * laptop is done here too: the account's lists read as soon as it is known, the stitching mode, who may open the page.
  */
 export function MobileShell({ children }: { children: ReactNode }) {
@@ -34,6 +35,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
   const [drawerAt, setDrawerAt] = useState<string | null>(null);
   const drawer = drawerAt === path;
   const [signIn, setSignIn] = useState(false);
+  const next = useAfterSignIn();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useWarmAccount(session?.user?.id ?? null);
   // the mobile app is for stitching
@@ -45,15 +47,17 @@ export function MobileShell({ children }: { children: ReactNode }) {
   return (
     <BarSlot value={slot}>
       <div className={s.shell} data-testid="mobile-shell">
-        <TopBar title={title} menuLabel={t("mobile.menu")} onMenu={() => setDrawerAt(path)} testId="mobile-bar"
-          action={<span ref={setSlot} className={s.slot} />} trailing={<SyncStatus compact />} />
+        <TopBar title={title} testId="mobile-bar" action={<span ref={setSlot} className={s.slot} />} trailing={<SyncStatus compact />}>
+          {/* the drawer goes when the four places come (step 5.1 of docs/redesign-prompts.md) */}
+          <IconButton icon="menu" label={t("mobile.menu")} size="lg" onClick={() => setDrawerAt(path)} testId="topbar-menu" />
+        </TopBar>
         <div className={s.scroller} data-page-scroller>
           <PageGuard onSignIn={() => setSignIn(true)}>{children}</PageGuard>
         </div>
-        <Drawer open={drawer} onClose={close} label={t("mobile.menu")} testId="mobile-drawer">
+        {drawer && <Modal sheet title={t("mobile.menu")} onClose={close} testId="mobile-drawer">
           <MobileNav onSignIn={() => { setDrawerAt(null); setSignIn(true); }} />
-        </Drawer>
-        {signIn && <SignInDialog onClose={() => setSignIn(false)} />}
+        </Modal>}
+        {signIn && <SignInDialog onClose={() => setSignIn(false)} onSignedIn={next.onSignedIn} returnTo={next.returnTo} />}
         <PageToast />
         <RoomDialogHost />
         <SessionExpiredHost />

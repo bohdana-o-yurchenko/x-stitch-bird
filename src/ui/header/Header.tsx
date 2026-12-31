@@ -1,16 +1,14 @@
 "use client";
 
-import { Icon } from "../common/Icon";
 import { IconButton } from "../kit";
+import s from "./header.module.css";
 import { HeaderView } from "./HeaderView";
 import { useHeader, usePanelToggle } from "./useHeader";
 
 function PanelToggle() {
   const { label, open, toggle } = usePanelToggle();
   return (
-    <IconButton kind="tool" label={label} pressed={open} testId="panel-toggle" data-guide="panel-toggle" onClick={toggle}>
-      <Icon name="panel" size={18} />
-    </IconButton>
+    <IconButton icon="panel" label={label} pressed={open} className={s.panelToggle} testId="panel-toggle" data-guide="panel-toggle" onClick={toggle} />
   );
 }
 

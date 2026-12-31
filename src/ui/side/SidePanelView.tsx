@@ -1,76 +1,57 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { HelpLink } from "../common/HelpLink";
-import { Icon } from "../common/Icon";
-import { cx } from "../common/widgets";
 import { KeyEntryForm } from "../dialogs/key-entry/KeyEntryForm";
+import { cx, Icon, IconButton, motion, Room, Step, useBecame } from "../kit";
 import { CurrentTool } from "./CurrentTool";
 import { KeyPanel } from "./KeyPanel";
-import { InSidePanel } from "./Section";
 import s from "./side.module.css";
 import type { SidePanelVM } from "./useSidePanel";
 
-export function SidePanelView({ all, form, shown, sections, unfolded, height, main, drag, reset, unfold, toggle, panels }: SidePanelVM & { panels: Record<string, ReactNode> }) {
+export function SidePanelView({ all, form, shown, section, height, main, drag, reset, toggle, panels }: SidePanelVM & { panels: Record<string, ReactNode> }) {
   const t = useTranslations();
+  const changed = useBecame(section?.id);
   return (
-    <div className={s.tools}>
+    <div className={s.tools} data-hints="quick">
       <div ref={main} className={s.toolMain}>
-        {form ? (
-          <KeyEntryForm key={form.seq} edit={form.edit} duplicate={form.duplicate} />
-        ) : (
-          <>
-            <CurrentTool />
-            <KeyPanel />
-            {unfolded && <div className={s.sectionHandle} role="separator" aria-orientation="horizontal" title={t("side.resize")} data-testid="section-resizer" onPointerDown={drag} onDoubleClick={reset} />}
-            {sections.length > 0 && (
-              <div className={s.sectionStack}>
-                {sections.map((x) => {
-                  const isOpen = x.id === unfolded?.id;
-                  return (
-                    <div key={x.id} className={s.stackItem}>
-                      <div className={s.stackHeadRow}>
-                        <button type="button" className={cx(s.stackHead, isOpen && s.open)} aria-expanded={isOpen} data-testid={`section-${x.id}`} onClick={() => unfold(isOpen ? null : x.id)}>
-                          <span className={s.chev} aria-hidden />
-                          <span>{t(x.title)}</span>
-                        </button>
-                        <HelpLink to={x.help} className={s.stackHelp} />
-                      </div>
-                      {isOpen && (
-                        <div className={s.stackBody} style={{ height }}>
-                          <InSidePanel.Provider value>{panels[x.id]}</InSidePanel.Provider>
-                        </div>
-                      )}
+        {/* the form is a step deeper than the key: it takes the whole panel, the bar of signs too */}
+        <Step fill by={form ? `form ${form.seq}` : "key"} way={form ? 1 : -1}>
+          {form ? <KeyEntryForm edit={form.edit} duplicate={form.duplicate} /> : (
+            <>
+              <CurrentTool />
+              <KeyPanel />
+              <Room open={!!section} className={s.open}>
+                {section && (
+                  <div className={s.opened}>
+                    <div className={s.sectionHandle} role="separator" aria-orientation="horizontal" title={t("side.resize")} data-testid="section-resizer" onPointerDown={drag} onDoubleClick={reset} />
+                    <div className={s.openHead} data-testid={`section-${section.id}`}>
+                      <span key={section.id} className={cx(s.openName, changed && motion.fadeIn)}>
+                        <Icon name={section.icon} />
+                        <h3 className={s.title}>{t(section.title)}</h3>
+                        <HelpLink to={section.help} />
+                      </span>
+                      <span className={s.spacer} />
+                      <IconButton icon="x" size="sm" label={t("common.close")} onClick={() => toggle(section.id)} />
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </>
-        )}
+                    <div className={s.openBody} style={{ height }}><Step by={section.id} way={0}>{panels[section.id]}</Step></div>
+                  </div>
+                )}
+              </Room>
+              <nav className={s.rail} aria-label={t("side.tools")}>
+                {all.map((x, n) => (
+                  <Fragment key={x.id}>
+                    {/* the two groups: used while stitching · about the pattern */}
+                    {n > 0 && all[n - 1]!.group !== x.group && <span className={s.railSep} aria-hidden />}
+                    <IconButton icon={x.icon} size="sm" label={t(x.title)} pressed={shown.includes(x.id)} testId={`rail-${x.id}`} data-guide={`side-${x.id}`} onClick={() => toggle(x.id)} />
+                  </Fragment>
+                ))}
+              </nav>
+            </>
+          )}
+        </Step>
       </div>
-      <nav className={s.rail} aria-label={t("side.tools")}>
-        {all.map((x, n) => [
-          // the two groups: used while stitching · about the pattern
-          n > 0 && all[n - 1]!.group !== x.group && <span key={`${x.id}-sep`} className={s.railSep} aria-hidden />,
-          <button
-            key={x.id}
-            type="button"
-            className={cx(s.railBtn, shown.includes(x.id) && s.on)}
-            title={t(x.title)}
-            aria-label={t(x.title)}
-            aria-pressed={shown.includes(x.id)}
-            disabled={!!form}
-            data-testid={`rail-${x.id}`}
-            data-guide={`side-${x.id}`}
-            data-tip-instant
-            onClick={() => toggle(x.id)}
-          >
-            <Icon name={x.icon} size={18} />
-          </button>,
-        ])}
-      </nav>
     </div>
   );
 }

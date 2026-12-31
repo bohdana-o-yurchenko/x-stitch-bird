@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { entryCount, partialCount } from "@/core/calculator/usage";
 import { isPointBead } from "@/core/entryKinds/registry";
@@ -7,6 +8,7 @@ import { keyView, LONG_KEY, UNIT, type KeySort } from "@/core/pattern/keyView";
 import type { KeyIndex } from "@/core/pattern/types";
 import { readStored, writeStored } from "@/core/storedJson";
 import { useCommand, useEditor, useEditorState } from "../hooks/editor";
+import { showToast } from "../common/PageToast";
 import { useEntryLabel } from "../i18n/labels";
 import { useListScroll } from "./useListScroll";
 import { useUsage } from "./useUsage";
@@ -24,6 +26,7 @@ const savedView = (): { sort: KeySort; grouped: boolean } =>
 export function useKeyPanel() {
   const run = useCommand();
   const ed = useEditor();
+  const t = useTranslations("dialogs");
   const key = useEditorState((st) => st.doc.key);
   useEditorState((st) => st.keyRevision);
   const palette = useEditorState((st) => st.palette);
@@ -31,6 +34,9 @@ export function useKeyPanel() {
   const autofill = useEditorState((st) => st.tool === "autofill");
   const active = useEditorState((st) => st.activeEntry);
   const highlight = useEditorState((st) => st.highlight);
+  const doc = useEditorState((st) => st.doc);
+  const [design, setDesign] = useState({ doc, n: 0 });
+  if (design.doc !== doc) setDesign({ doc, n: design.n + 1 });
   const label = useEntryLabel();
   const { usage } = useUsage();
   const [query, setQuery] = useState("");
@@ -59,13 +65,24 @@ export function useKeyPanel() {
     };
   };
   return {
-    listRef, count: all.length, long, query, setQuery, view, sorts: SORTS, change, highlight,
+    listRef, count: all.length,
+    /** Which entries there are, and what is looked at: only one more or one less moves the rows, never the order as one stitches. */
+    entries: all.join(), shownAs: `${design.n} ${query} ${view.sort} ${view.grouped} ${long}`,
+    long, query, setQuery, view, sorts: SORTS, change, highlight,
     groups: groups.map((g) => ({ kind: g.kind, open: g.kind === null || !closed.has(g.kind), entries: g.entries.map(row) })),
     toggle,
     select: (i: KeyIndex) => run("key.select", i),
     edit: (i: KeyIndex) => run("key.edit", i),
     duplicate: (i: KeyIndex) => run("key.duplicate", i),
-    requestDelete: (i: KeyIndex) => run("key.requestDelete", i),
+    requestDelete: async (i: KeyIndex) => {
+      const doc = ed.doc, entry = doc.key[i];
+      if (!entry) return;
+      const name = label(i).title;
+      ed.usage.count("key.requestDelete", i, "click");
+      await ed.commands.run("key.requestDelete", i);
+      // gone without a question (it wasn't on the chart): the message brings it back — to this design only
+      if (!ed.doc.key[i]) showToast(t("entryRemoved", { name }), async () => void (ed.doc === doc && (await ed.commands.run("key.restore", { i, entry }))));
+    },
     add: () => run("key.add"),
     toggleHighlight: () => run("view.toggleHighlight"),
   };

@@ -1,30 +1,31 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Readiness } from "@/core/projects/readiness";
-import { ButtonGroup, cx, MeterBar, StatusDot } from "../kit";
+import { Meter, Tabs, useDevice } from "../kit";
 import s from "./readiness.module.css";
 
 type ReadinessFilter = "all" | "buy";
 
-/** How ready a project's materials are: the headline, the meter, All / To buy. `compact`: without the bar (stitching). */
-export function ReadinessStrip({ r, filter, onFilter, compact, action }: { r: Readiness; filter: ReadinessFilter; onFilter: (f: ReadinessFilter) => void; compact?: boolean; /** What to do now that it's ready. */ action?: ReactNode }) {
+/** How ready a project's materials are: the bar and what it says in words. */
+export function ReadinessBar({ r }: { r: Readiness }) {
   const t = useTranslations("readiness");
-  const all = r.ready === r.total;
-  const rest = [r.coming > 0 && t("coming", { n: r.coming }), r.short > 0 && t("short", { n: r.short })].filter(Boolean).join(" · ");
+  const all = r.ready === r.total, words = all ? t("allReady", { n: r.total }) : t("readyOf", { ready: r.ready, total: r.total });
+  const coming = r.coming > 0 && t("coming", { n: r.coming }), short = r.short > 0 && t("short", { n: r.short });
   return (
-    <div className={cx(s.strip, compact && s.compact)} data-testid="readiness">
-      <div className={s.head}>
-        <b>{all && <StatusDot kind="ok" />}{all ? t("allReady", { n: r.total }) : t("readyOf", { ready: r.ready, total: r.total })}</b>
-        <small>{all ? t("good") : rest}</small>
-      </div>
-      {!compact && <MeterBar className={s.bar} parts={{ have: r.ready, coming: r.coming, missing: r.short }} />}
-      <span className={s.end}>
-        {action}
-        <ButtonGroup<ReadinessFilter> look="round" label={t("show")} value={filter} onChange={onFilter}
-          options={[{ value: "all", label: t("all", { n: r.total }), testId: "filter-all" }, { value: "buy", label: t("buy", { n: r.coming + r.short }), testId: "filter-buy" }]} />
-      </span>
-    </div>
+    <Meter size="big" label={t("materials")} value={r.ready} coming={r.coming} max={r.total} left={words} right={all ? t("good") : [coming, short].filter(Boolean).join(", ")}
+      hints={{ value: words, coming: t("comingHint", { n: r.coming }), missing: t("shortHint", { n: r.short }) }} />
   );
 }
+
+/** Which materials are shown: all, or only what is to buy (or on its way). */
+export function ReadinessPick({ r, filter, onFilter }: { r: Readiness; filter: ReadinessFilter; onFilter: (f: ReadinessFilter) => void }) {
+  const t = useTranslations("readiness"), size = useDevice() === "laptop" ? "md" : "lg", buy = r.coming + r.short;
+  return (
+    <Tabs<ReadinessFilter> label={t("show")} size={size} value={filter} onChange={onFilter}
+      options={[{ value: "all", label: t("all", { n: r.total }), testId: "filter-all" }, { value: "buy", label: t("buy", { n: buy }), disabled: !buy && filter !== "buy", testId: "filter-buy" }]} />
+  );
+}
+
+/** Both: the switch at the bar's end, on a narrow place under it. A project's page puts the switch on the line of its tabs instead. */
+export const ReadinessStrip = (p: Parameters<typeof ReadinessPick>[0]) => <div className={s.strip}><div className={s.bar}><ReadinessBar r={p.r} /></div><ReadinessPick {...p} /></div>;

@@ -31,3 +31,9 @@ export function canAddBytes(r: Pick<Room, "bytes" | "maxBytes">, size: number): 
 
 /** How full, 0–1 (over the limit: 1): the closer-to-full of the two. */
 export const roomShare = (r: Room) => Math.min(1, Math.max(r.patterns / r.maxPatterns, r.bytes / r.maxBytes));
+
+/** Nearly full: over this share — the bar turns yellow, and only from then on it's in the pages' bar. */
+export const NEARLY_FULL = 0.75;
+export type RoomLevel = "ok" | "high" | "full";
+/** How a share reads: `ok`, `high` (nearly full: over 75 %), `full`. */
+export const roomLevel = (share: number): RoomLevel => (share >= 1 ? "full" : share > NEARLY_FULL ? "high" : "ok");

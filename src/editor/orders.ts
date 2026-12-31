@@ -1,6 +1,7 @@
 import { libraryColor } from "@/core/catalog/catalog";
 import { skeinMetres } from "@/core/calculator/skeins";
-import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
+import type { ColorEntry } from "@/core/color/colorEntry";
+import { beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, newPieceId, PRECIOSA_SIZES, type BeadStash, type FabricStash, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import { canBeOverTwo, fabricFromPiece, withFabric } from "@/core/projects/fabric";
 import type { Project } from "@/core/projects/projects";
 import { fabricById, ownFabrics } from "./fabrics";

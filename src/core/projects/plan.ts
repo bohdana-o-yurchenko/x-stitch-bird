@@ -306,12 +306,12 @@ export const toBuyFor = (p: ProjectPlan): ToBuy => toBuy([p], true);
 
 /**
  * How many things a project still lacks (its page's, its card's number): floss and beads short, fabric to find, extras
- * not got — a finished project lacks nothing.
+ * to get — what's on its way isn't lacking, a finished project lacks nothing.
  */
 export const lacksOf = (plan: ProjectPlan | undefined): number =>
   !plan || !isOpen(plan.project.status)
     ? 0
-    : plan.threads.filter((l) => l.short).length + plan.beads.filter((l) => l.short).length + (plan.fabric?.short && plan.fabric.source !== "own" ? 1 : 0) + plan.extras.filter((e) => e.state !== "got").length;
+    : plan.threads.filter((l) => l.short).length + plan.beads.filter((l) => l.short).length + (plan.fabric?.short && plan.fabric.source !== "own" ? 1 : 0) + plan.extras.filter((e) => e.state === "get").length;
 
 /** The piece is big enough for the need (either way round). */
 export const bigEnough = (need: FabricNeed, p: Pick<FabricStash, "w" | "h">): boolean => fits(need, p);

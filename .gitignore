@@ -10,6 +10,8 @@
 !.yarn/releases
 !.yarn/versions
 
+graphify-out/cache/
+
 # testing
 /coverage
 # other people's charts, for reading tests on this computer only (SPEC §15.47)
@@ -57,3 +59,19 @@ next-env.d.ts
 # the refactor's pictures of the screens: recorded on this computer before each phase (docs/refactor-plan.md, D5)
 /tests/e2e/looks.spec.ts-snapshots/
 /tests/e2e/shareDrawing.spec.ts-snapshots/
+/tests/e2e/parts.spec.ts-snapshots/
+
+# the redesign inventory pictures (docs/redesign-inventory.md), taken by tests/e2e/redesign.spec.ts
+/docs/redesign-pictures/
+# the canvas's own files, as saved for the build (docs/redesign-boards.md)
+/docs/redesign-canvas/
+
+
+/.claude/skills/vercel-composition-patterns
+/.claude/skills/vercel-react-best-practices
+/.claude/skills/feature-sliced-design
+/.claude/skills/vercel-react-native-skills
+/.claude/skills/vercel-react-view-transitions
+/.claude/skills/web-design-guidelines
+/.claude/skills/writing-guidelines
+/.agents/skills/

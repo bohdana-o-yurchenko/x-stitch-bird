@@ -27,6 +27,13 @@ export interface PatternSummary {
   header?: PatternListing;
 }
 
+/** The account's copy of a pattern: its revision, and when it was saved (ms) — unless the server is from before it said so. */
+export interface AccountCopy {
+  rev: number;
+  doc: PatternFile;
+  updatedAt?: number;
+}
+
 /**
  * `limit`: refused — the account has its most patterns (SPEC §15.35); the browser keeps it.
  * `account`: while signed in, whether the account got it too (false: offline or refused — the browser copy has it).
@@ -35,7 +42,7 @@ export interface PatternSummary {
  * this change was made over (SPEC §15.34); here it is.
  */
 export type SaveResult =
-  | { ok: true; account?: boolean; rev?: number; conflict?: { rev: number; doc: PatternFile }; limit?: number; tooBig?: boolean }
+  | { ok: true; account?: boolean; rev?: number; conflict?: AccountCopy; limit?: number; tooBig?: boolean }
   | { ok: false; reason: "quota" | "conflict" | "error" };
 
 /**
@@ -83,6 +90,8 @@ export interface RefWindowData {
   grid: boolean;
   showSt: boolean;
   marks: string | null;
+  /** ✕ was pressed (L15): not on the screen, listed in the panel. Written only when true. */
+  hidden?: boolean;
   /**
    * A page of a PDF (SPEC §15.41): the PDF (`source`) is the stored picture; `image` is the page shown, drawn from
    * it (this browser only, drawn again where missing). `marks` are the page shown's; the other pages' are kept here.
@@ -118,8 +127,8 @@ export interface ImageRepository {
   /** Only these stay marked kept (the photos the projects use now). */
   keepOnly?(ids: readonly string[]): Promise<void>;
   get(id: string): Promise<Blob | null>;
-  /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet). */
-  collectGarbage(): Promise<void>;
+  /** Removes pictures nothing refers to any more (keeps very recent ones that may not be saved yet, and those `keep` names). */
+  collectGarbage(keep?: unknown): Promise<void>;
 }
 
 export interface ReferenceRepository {

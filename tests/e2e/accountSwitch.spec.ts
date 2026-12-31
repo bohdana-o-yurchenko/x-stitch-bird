@@ -5,6 +5,7 @@ import { serializePattern } from "../../src/core/formats/json/serialize";
 import { createPattern } from "../../src/core/pattern/createPattern";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, patternRoutes, seed, signedInAccount } from "./account";
+import { openEditor } from "./helpers";
 
 interface Person {
   user: { id: string; email: string };
@@ -49,7 +50,8 @@ async function amount(page: Page, colour: string) {
 /** Signed in: their design, floss and project — nothing of the other's. */
 async function sees(page: Page, mine: Person, other: Person) {
   await page.goto("/en/patterns");
-  await expect(shown(page, mine.design)).toBeVisible({ timeout: 15_000 });
+  // on top and in the list
+  await expect(shown(page, mine.design)).toHaveCount(2, { timeout: 15_000 });
   await expect(shown(page, other.design)).toHaveCount(0);
   await page.goto("/en/threads");
   await expect(await amount(page, mine.colour)).toContainText(`${mine.skeins} skeins`);
@@ -77,7 +79,8 @@ async function signOut(page: Page, waiting = false) {
   await page.getByTestId("account").getByRole("button").click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   if (waiting) await page.getByRole("dialog").getByRole("button", { name: "Sign out anyway" }).click();
-  await expect(page.getByTestId("sign-in").first()).toBeVisible({ timeout: 15_000 });
+  // signing out leads to the landing page (redesign L18)
+  await expect(page.getByTestId("landing")).toBeVisible({ timeout: 15_000 });
 }
 
 /** The page notices what another tab did to the session, as when it comes back into view. */
@@ -157,4 +160,16 @@ test("A → out → B with a second tab open: nothing of A's shows in it, and A'
   await expect(shown(other, a.project)).toHaveCount(0);
   expect(b.server.items("stash").get(`stash:dmc:${a.colour}`)).toBeUndefined();
   expect([...b.server.items("project").keys()]).toEqual(["project:bbbbbbbb"]);
+});
+
+test("signing out in the editor leads to the landing page too, and the site opens there next time (redesign L18)", async ({ context }) => {
+  const a = person("a", "Owl", "Storks", "310", 4);
+  await signIn(context, a);
+  const page = await context.newPage();
+  await openEditor(page);
+  await expect(page.getByTestId("account")).toBeVisible({ timeout: 15_000 });
+  await signOut(page);
+  await expect(page).toHaveURL(/\/en$/);
+  await page.reload();
+  await expect(page.getByTestId("landing")).toBeVisible();
 });

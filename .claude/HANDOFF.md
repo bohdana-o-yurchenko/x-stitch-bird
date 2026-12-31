@@ -10,7 +10,7 @@ Ukrainian (default) and English. The internal name is `xbird`. The first version
 still used by the person: **don't edit it**.
 
 ## Read first
-- `CLAUDE.md` — how to work here, the layers, the UI rules. `AGENTS.md` — this Next.js differs from what you know.
+- `CLAUDE.md` — how to work here, the layers; `docs/UI.md` — the UI rules. `AGENTS.md` — this Next.js differs from what you know.
 - `docs/ARCHITECTURE.md` — the map of the code: levels §2, folders §3, tests and guards §12, storage and sync §13, the
   interface §14, one feature end to end §15, "I want to change…" §16.
 - `docs/SPEC.md` — what the app does (§15.x per feature). `docs/BACKLOG.md` — not built yet. `docs/DONE.md` — built.

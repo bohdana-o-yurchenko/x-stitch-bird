@@ -1,0 +1,111 @@
+/* The New project dialog */
+
+.extra {
+  width: 84px;
+}
+/* the New project dialog: its steps, each fading in where the last was */
+.wizard {
+  composes: fadeIn from "../kit/motion.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 240px;
+}
+/* the first step, how: just the ways, no room kept for the steps after it */
+.wizardHow {
+  min-height: 0;
+  padding: 4px 0 8px;
+}
+/* the picker: its search, then the designs or what stands in their place */
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fabricName {
+  font: var(--type-note);
+  overflow-wrap: anywhere;
+}
+/* a new project (SPEC §15.71): picture and status on the left, the rest on the right */
+.np {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-4) 32px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .np {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.npSide,
+.npMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.npPicture,
+.npPhoto {
+  width: 200px;
+  max-width: 100%;
+}
+.npPhoto {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.npDates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* what's typed under a material's line */
+.npLine > :not(:first-child) {
+  margin-bottom: var(--space-3);
+}
+.npFabric {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.npSize {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* the real fabric on a line of its own, its name beside it */
+.npReal {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+/* what another app's progress file said (SPEC §15.81) */
+.npProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.npImported {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font: var(--type-name);
+}
+.npImported small {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.npProgressBtn {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--control-md);
+  padding-block: var(--space-1);
+  text-align: left;
+  white-space: normal;
+}

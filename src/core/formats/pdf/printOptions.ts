@@ -109,7 +109,7 @@ export function normalizePrint(raw: unknown): PrintOptions {
 }
 
 /** The list with chart `i` moved `d` places (up is -1, down is 1). */
-export function moveChart(list: readonly ChartSpec[], i: number, d: number): ChartSpec[] {
+export function moveChart<T>(list: readonly T[], i: number, d: number): T[] {
   const out = [...list], [c] = out.splice(i, 1);
   out.splice(i + d, 0, c!);
   return out;

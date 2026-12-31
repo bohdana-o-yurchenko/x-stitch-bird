@@ -38,6 +38,16 @@ const rect = { x: 0, y: 0, w: 4, h: 3 };
 const window1 = (image: string, marks: string | null = null): RefWindowData => ({ image, marks, x: 10, y: 20, w: 300, h: 200 }) as unknown as RefWindowData;
 const snap = (projectId: string, time: number): Snapshot => ({ projectId, time, reason: "manual", w: 5, h: 5, thumb: "", doc: {} }) as unknown as Snapshot;
 
+describe("a hidden reference window (L15)", () => {
+  it("is kept hidden; a record from before has no such field and reads as it was", async () => {
+    const image = await images.indexedDbImageRepository.put(png(1));
+    await refs.indexedDbReferenceRepository.save("p", [{ ...window1(image), hidden: true }, window1(image)]);
+    const [hidden, old] = await refs.indexedDbReferenceRepository.load("p");
+    expect(hidden).toHaveProperty("hidden", true);
+    expect(old).not.toHaveProperty("hidden");
+  });
+});
+
 describe("pictures in the image store", () => {
   it("stores a picture once, by what it contains, and gives it back", async () => {
     const a = await images.indexedDbImageRepository.put(png(1));
@@ -92,6 +102,17 @@ describe("collecting pictures nothing uses", () => {
     vi.setSystemTime(HOUR + 1);
     await images.indexedDbImageRepository.collectGarbage();
     expect(await images.indexedDbImageRepository.get(a)).toBeNull();
+  });
+
+  it("a window deleted a moment ago can still be brought back: its picture and marks stay", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(0);
+    const image = await images.indexedDbImageRepository.put(png(21)), marks = await images.indexedDbImageRepository.put(png(22));
+    vi.setSystemTime(2 * HOUR);
+    await images.indexedDbImageRepository.collectGarbage([window1(image, marks)]);
+    for (const id of [image, marks]) expect(await images.indexedDbImageRepository.get(id)).not.toBeNull();
+    await images.indexedDbImageRepository.collectGarbage();
+    expect(await images.indexedDbImageRepository.get(image)).toBeNull();
   });
 
   it("a picture used by only one of two patterns stays until that one goes too", async () => {

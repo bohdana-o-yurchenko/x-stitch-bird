@@ -7,6 +7,7 @@ import { ALL_SYMBOLS, isShapeSymbol } from "@/core/symbols/symbols";
 import { RULER_SIZE } from "@/render/ChartRenderer";
 import { defaultCanvasTheme, type CanvasTheme } from "@/render/theme";
 import { account, createPersistence, sendUsage, type Persistence } from "@/persistence";
+import { FAILED_TOASTS, TOAST_MS } from "./toasts";
 import { TipsService } from "./tips";
 import { UsageCounter } from "./usage";
 import { Derived } from "./derived";
@@ -18,11 +19,11 @@ import { photoFits } from "./images/photoRoom";
 import { pictureIn } from "./images/pictureIn";
 import { addPdf } from "./images/pdfPages";
 import { isPdf } from "@/platform/pdf";
-import { bodyFontFamily, usableSymbols } from "@/platform/fontProbe";
-import { chromeColours } from "@/platform/themeColours";
+import { chartFontFamily, usableSymbols } from "@/platform/fontProbe";
+import { chartDuration, chromeColours } from "@/platform/themeColours";
 import { createFromImage, saveToLibrary } from "./actions/importExport";
 import type { StartIntent } from "./startRequest";
-import { demoPattern, emptyPattern, loadPattern, replaceDoc } from "./actions/pattern";
+import { emptyPattern, loadPattern, replaceDoc, startDesign } from "./actions/pattern";
 import { Autosave } from "./autosave";
 import { CommandRegistry } from "./commands/registry";
 import { syncPresets } from "./presetsLibrary";
@@ -55,11 +56,11 @@ let toastId = 0;
 export const SETTLE_MS = 300;
 
 
-/** The canvas theme with the stage, rulers and accent taken from the interface theme. */
+/** The canvas theme with the reference window's ground, rulers and accent taken from the interface theme. */
 function withChrome(theme: CanvasTheme): CanvasTheme {
   const c = chromeColours();
   if (!c) return theme;
-  return { ...theme, stageBackground: c.stage, accent: c.accent, rulers: { ...theme.rulers, background: c.rulerBackground, text: c.rulerText, line: c.rulerLine } };
+  return { ...theme, stageBackground: c.stage, accent: c.accent, glide: { ms: chartDuration() }, flash: { ...theme.flash, ringMs: chartDuration() * 2 }, rulers: { ...theme.rulers, text: c.rulerText, line: c.rulerLine } };
 }
 
 /**
@@ -154,7 +155,7 @@ export class Editor {
     return Promise.race([this.accountReady, new Promise<void>((done) => setTimeout(done, 8_000))]);
   }
 
-  /** The canvas around the fabric follows the interface theme (CSS tokens); the chart itself never changes. */
+  /** The canvas around the fabric follows the interface theme (CSS tokens); of the chart only a transparent cloth does. */
   refreshChrome() {
     this.theme = withChrome(this.theme);
     this.store.setState({});
@@ -162,7 +163,7 @@ export class Editor {
 
   private async boot(intent: StartIntent) {
     await document.fonts?.ready;
-    const family = bodyFontFamily();
+    const family = chartFontFamily();
     this.theme = withChrome({ ...defaultCanvasTheme, fontFamily: family });
     // vector shapes always draw; only the letters, digits and signs depend on the font
     const drawable = new Set(usableSymbols(ALL_SYMBOLS.filter((s) => !isShapeSymbol(s)), family));
@@ -219,15 +220,15 @@ export class Editor {
       void this.underlay.switchTo(id, null);
     });
     // pictures no record uses any more (closed windows, replaced underlays, old marks)
-    setTimeout(() => void this.persistence.images.collectGarbage().catch(() => {}), 10_000);
+    setTimeout(() => void this.persistence.images.collectGarbage(this.references.deleted).catch(() => {}), 10_000);
   }
 
   /**
    * The pattern worked on last (the draft) — else the demo, or nothing when something new is being started (from a
-   * PDF, a picture, a file, blank), which starts from nothing, not from the demo's heart.
+   * PDF, a picture, a file, blank), which starts from nothing, not from the start design.
    */
   private showDraft(pattern: Pattern | null, starting: boolean) {
-    loadPattern(this, pattern ?? (starting ? emptyPattern() : demoPattern(this.state.symbols)));
+    loadPattern(this, pattern ?? (starting ? emptyPattern() : startDesign(this)));
     // a restored draft is saved to the library once it's edited; the demo (or the empty start) not even drafted till then
     if (pattern) this.autosave.markSaved();
     else this.autosave.untouched();
@@ -288,6 +289,7 @@ export class Editor {
     if (s.activeEntry && !s.doc.key[s.activeEntry]) this.store.setState({ activeEntry: 0 });
     this.settleLater();
     this.autosave.schedule();
+    this.live.edited();
     this.keep.changed();
   }
 
@@ -311,9 +313,14 @@ export class Editor {
   }
 
   toast(key: string, values?: Record<string, string | number>) {
-    const t = { id: ++toastId, key, values };
+    const t = { id: ++toastId, key, values, ...(FAILED_TOASTS.has(key) ? { bad: true } : {}) };
     this.store.setState({ toasts: [...this.state.toasts.slice(-2), t] });
-    setTimeout(() => this.store.setState({ toasts: this.state.toasts.filter((x) => x.id !== t.id) }), 2600);
+    if (!t.bad) setTimeout(() => this.dismissToast(t.id), TOAST_MS);
+  }
+
+  /** ✕ of a message, or its time is over. */
+  dismissToast(id: number) {
+    this.store.setState({ toasts: this.state.toasts.filter((x) => x.id !== id) });
   }
 
   openDialog(d: DialogRequest) {
@@ -387,7 +394,7 @@ export class Editor {
     await this.persistence.pictures?.settle();
     const gone = await forgetAccountHere(this.persistence);
     if (!gone.includes(this.doc.id)) return;
-    loadPattern(this, demoPattern(this.state.symbols));
+    loadPattern(this, startDesign(this));
     this.autosave.untouched();
   }
 

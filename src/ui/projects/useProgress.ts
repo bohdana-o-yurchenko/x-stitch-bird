@@ -66,4 +66,4 @@ export function useProgressOf(p: Project) {
   return { loaded: !!byProject, entries, days, total, done, share: days.length ? days[days.length - 1]!.done : null, pace, left, forecast: fc, paused, until };
 }
 
-export { percent } from "./progressFormat";
+export { percent } from "../common/progressFormat";

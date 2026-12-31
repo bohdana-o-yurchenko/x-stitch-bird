@@ -111,11 +111,11 @@ describe("the chart canvas", () => {
     expect(t.c.calls("fillRect").length).toBeGreaterThan(0);
   });
 
-  it("starts from the stage background over the whole canvas, then draws the chart", () => {
+  it("starts from a wiped canvas, see-through where the chart isn't, then draws the chart", () => {
     const t = setup();
     t.fresh();
-    expect(t.c.log.find((l) => l[0] === "set" && l[1] === "fillStyle")![2]).toBe(theme.stageBackground);
-    expect(t.c.calls("fillRect")[0]).toEqual([0, 0, 600, 400]);
+    expect(t.c.calls("clearRect")[0]).toEqual([0, 0, 600, 400]);
+    expect(t.c.values("fillStyle")).not.toContain(theme.stageBackground);
     expect(t.c.log.length).toBeGreaterThan(100);
   });
 
@@ -134,9 +134,9 @@ describe("the chart canvas", () => {
   it("a new theme is drawn in the next frame", () => {
     const t = setup();
     t.c.log.length = 0;
-    t.r.setTheme({ ...theme, stageBackground: "#123456" });
+    t.r.setTheme({ ...theme, rulers: { ...theme.rulers, text: "#123456" } });
     vi.advanceTimersByTime(20);
-    expect(t.c.values("fillStyle")[0]).toBe("#123456");
+    expect(t.c.values("fillStyle")).toContain("#123456");
   });
 
   it("draws more when more is zoomed in on: a cell off the screen is not drawn", () => {

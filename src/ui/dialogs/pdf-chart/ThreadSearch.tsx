@@ -4,29 +4,24 @@ import { useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { CODE, NAME } from "@/core/text/limits";
+import { SearchField } from "../../common/SearchField";
 import { ui } from "../../common/widgets";
 import { useWindowed } from "../../hooks/useWindowed";
-import { Button, Chip, controlClass } from "../../kit";
+import { Button, Chip, Field, PickList, Swatch, TextField } from "../../kit";
 import { useThreadSearch, type ThreadSearchProps } from "./useThreadSearch";
 import s from "./threadSearch.module.css";
 
 const label = (e: ColorEntry) => `${e.brand} ${e.code}`;
 
 /** The catalogue's rows, only those in view drawn: a brand has hundreds. */
-function Results({ items, onPick }: { items: readonly ColorEntry[]; onPick: (e: ColorEntry) => void }) {
+function Results({ name, items, onPick }: { name: string; items: readonly ColorEntry[]; onPick: (e: ColorEntry) => void }) {
+  const t = useTranslations("threadsPage");
   const list = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => items.map((e) => e.id), [items]);
   const { from, to, padding } = useWindowed(list, ids, "threads");
   return (
-    <div className={s.results}>
-      <div ref={list} style={padding} role="listbox">
-        {items.slice(from, to).map((e) => (
-          <button key={e.id} type="button" role="option" aria-selected={false} className={s.result} onClick={() => onPick(e)}>
-            <i style={{ background: e.hex }} /> <b>{label(e)}</b> <span>{e.name}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+    <PickList className={s.results} label={name} list={{ ref: list, style: padding }} onPick={(id) => onPick(items.find((e) => e.id === id)!)} none={t("noMatch")}
+      rows={items.slice(from, to).map((e) => ({ id: e.id, code: label(e), title: e.name, sample: <Swatch hex={e.hex} round={e.kind === "bead"} /> }))} />
   );
 }
 
@@ -40,15 +35,16 @@ export function ThreadSearch(props: ThreadSearchProps) {
   const v = useThreadSearch(props);
   return (
     <div className={s.search} data-testid="pdf-chart-search">
+      {v.kinds.length > 1 && (
+        <div className={s.tabs}>
+          {v.kinds.map((k) => <Chip key={k} pressed={k === v.kind} onClick={() => v.setKind(k)}>{t(k)}</Chip>)}
+        </div>
+      )}
       <div className={s.tabs}>
-        {v.kinds.length > 1 && v.kinds.map((k) => (
-          <Chip key={k} size="sm" pressed={k === v.kind} onClick={() => v.setKind(k)}>{t(k)}</Chip>
-        ))}
-        {v.kinds.length > 1 && <span className={s.sep} />}
         {v.brands.map((b) => (
-          <Chip key={b} size="sm" pressed={!v.own && b === v.brand} onClick={() => v.setBrand(b)}>{b}</Chip>
+          <Chip key={b} pressed={!v.own && b === v.brand} onClick={() => v.setBrand(b)}>{b}</Chip>
         ))}
-        {v.organizer && <Chip size="sm" pressed={v.own} testId="pdf-chart-palette-tab" onClick={v.showOwn}>{t("palette")}</Chip>}
+        {v.organizer && <Chip pressed={v.own} testId="pdf-chart-palette-tab" onClick={v.showOwn}>{t("palette")}</Chip>}
       </div>
       {v.own && (
         <form
@@ -61,19 +57,20 @@ export function ThreadSearch(props: ThreadSearchProps) {
         >
           <p className={ui.hint}>{t("paletteHint")}</p>
           <div className={s.paletteRow}>
-            <label>{t("paletteNumber")}<input className={controlClass()} autoFocus required maxLength={CODE} value={v.code} onChange={(e) => v.setCode(e.target.value)} /></label>
-            <label>{t("paletteColour")}<input type="color" value={v.hex} onChange={(e) => v.setHex(e.target.value.toUpperCase())} /></label>
-            <Button type="submit" variant="primary">{t("paletteUse")}</Button>
+            <Field label={t("paletteNumber")} className={s.number}><TextField autoFocus required maxLength={CODE} value={v.code} onChange={v.setCode} /></Field>
+            <Field label={t("paletteColour")}><input type="color" className={s.colour} value={v.hex} onChange={(e) => v.setHex(e.target.value.toUpperCase())} /></Field>
+            <Button type="submit" variant="primary" className={s.use}>{t("paletteUse")}</Button>
           </div>
         </form>
       )}
-      {!v.own && <input className={controlClass()} autoFocus maxLength={NAME} placeholder={t("searchPlaceholder")} value={v.query} onChange={(e) => v.setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && v.pickTop()} aria-label={t("searchPlaceholder")} />}
+      {!v.own && <SearchField autoFocus maxLength={NAME} label={t("searchPlaceholder")} placeholder={t("searchPlaceholder")} value={v.query} onChange={v.setQuery} onKeyDown={(e) => e.key === "Enter" && v.pickTop()} />}
       {!v.own && v.closest && (
         <button type="button" className={s.closest} onClick={() => v.pick(v.closest!)}>
-          <i style={{ background: v.near! }} /> {t("closest")} <i style={{ background: v.closest.hex }} /> <b>{label(v.closest)}</b> {v.closest.name}
+          <span className={s.closestSays}>{t("closest")} <Swatch size="sm" hex={v.near!} /></span>
+          <span className={s.closestRow}><Swatch size="sm" hex={v.closest.hex} /> <b>{label(v.closest)}</b> {v.closest.name}</span>
         </button>
       )}
-      {!v.own && <Results items={v.shown} onPick={v.pick} />}
+      {!v.own && <Results name={v.brand} items={v.shown} onPick={v.pick} />}
     </div>
   );
 }

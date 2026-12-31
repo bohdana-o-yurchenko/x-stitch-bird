@@ -26,9 +26,9 @@ function target(from: string, spec: string): { folder: string; file: string } | 
 /** What a screen may take from another folder of src/ui. */
 const NEUTRAL = new Set(["kit", "hooks", "mobile", "i18n"]);
 /** Common parts that know the app but not a page's layout. */
-const COMMON_OK = /^(Async|Icon|EmptyState|NotFound|PageToast|DateField|BrandField|ColourCell|SymbolGlyph|Tiles|ListRow|ListHead|usage|source|exportItems|specialName|syncMoments|widgets|SyncStatus|RoomDialog|Tooltips|StorageMeter|TimeSpent|useFormat|FabricPicker|ColourPickList|MaterialPanel|UsesList|DeviceSection|SyncPanelSection|BuyButtons)(\.tsx?)?$/;
+const COMMON_OK = /^(Async|Icon|NotFound|PageToast|DateField|SearchField|BrandField|ColourCell|SymbolGlyph|Tiles|ListRow|ListHead|usage|source|exportItems|specialName|syncMoments|widgets|SyncStatus|RoomDialog|Tooltips|StorageMeter|TimeSpent|useFormat|FabricPicker|ColourPickList|MaterialPanel|UsesList|InUseRow|LogButton|DeviceSection|SyncPanelSection|BuyButtons|Facts|Figures|FocusRow|Group|LinkRow|LogToday|ProjectLine|StatusSelect|StatusSign|AmountRow|ColourTable|CopyCode|GetRow|HuePicker|MaterialTile|NoteSign|OrderButton|OwnStock|QuickFilters|ReadinessStrip|StateCell)(\.tsx?)?$/;
 /** Logic files of a page's folder: hooks, the edits, changes, scroll memory. */
-const LOGIC = /(^|\/)(use[A-Z]\w*|\w+Edits|changes|keptScroll|projectHref|projectPhoto|ProjectMenuSection|titles|mode|appTheme|Charts|progressFile|UsageCardsView|InstallApp|EditorLink|LanguageSwitch|ThemeSwitcher|PageGuard|SessionExpiredHost|Celebration|ChangelogDialog|DeleteAccountDialog|NewProjectDialog|SignInDialog)\.tsx?$/;
+const LOGIC = /(^|\/)(use[A-Z]\w*|\w+Edits|changes|keptScroll|projectHref|projectPhoto|ProjectMenuSection|titles|mode|appTheme|Charts|progressFile|UsageCardsView|InstallApp|EditorLink|LanguageSwitch|ThemePick|PageGuard|SessionExpiredHost|Celebration|ChangelogDialog|DeleteAccountDialog|NewProjectDialog|SignInDialog)\.tsx?$/;
 
 describe("src/ui/mobile imports no desktop page component", () => {
   const found = files(join(ROOT, "mobile")).flatMap((f) => {

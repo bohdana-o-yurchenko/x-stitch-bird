@@ -6,6 +6,7 @@ import { place, WINDOW_MIN } from "@/core/geometry/windowPlace";
 import type { RefWindowData } from "@/editor/types";
 import { WheelReader } from "@/editor/viewport/viewport";
 import { drawReference } from "@/render/referenceRenderer";
+import { showToast } from "../common/PageToast";
 import { useEditor, useEditorState } from "../hooks/editor";
 import { useReferenceMarks } from "./useReferenceMarks";
 
@@ -22,10 +23,9 @@ export function useReferenceWindow(data: RefWindowData) {
   const [z, setZ] = useState(() => ++topZ);
   const [renaming, setRenaming] = useState(false);
   const [info, setInfo] = useState("");
-  const [confirm, setConfirm] = useState<null | "close" | "clear">(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const { imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, clear } = useReferenceMarks(data);
+  const { ready, failed, retry, imageRef, marksRef, viewRef, hasMarksRef, saveMarks, keepForStroke, paint, takeBack, redo, clear } = useReferenceMarks(data);
   const update = (patch: Partial<RefWindowData>) => ed.references.update(data.id, patch);
 
   const fit = () => {
@@ -147,8 +147,9 @@ export function useReferenceWindow(data: RefWindowData) {
   useLayoutEffect(() => {
     onWheel.current = wheel;
   });
-  const undoMark = () => {
-    if (!takeBack()) return;
+  /** After Undo or Redo of the marks. */
+  const stepped = (done: boolean) => {
+    if (!done) return;
     redraw();
     saveMarks();
   };
@@ -157,15 +158,13 @@ export function useReferenceWindow(data: RefWindowData) {
     redraw();
     update({ view: viewRef.current });
   };
-  const askClear = () => {
-    if (hasMarksRef.current) setConfirm("clear");
-  };
-  const closeWindow = () => setConfirm("close");
-  const confirmed = () => {
-    if (confirm === "close") return ed.references.remove(data.id);
-    clear();
+  // without a question (ED11): the message and the window's Undo both bring the marks back
+  const clearMarks = () => {
+    if (!hasMarksRef.current) return;
+    const bringBack = clear();
     redraw();
     saveMarks();
+    showToast(t("dialogs.marksCleared", { name: data.name }), async () => { if (bringBack()) saveMarks(); });
   };
 
   // a native listener (React's are passive, so the browser would zoom the page too), on the canvas whenever it is
@@ -179,15 +178,17 @@ export function useReferenceWindow(data: RefWindowData) {
   }, [data.min]);
 
   return {
-    data, pos, z, front, dragHead, dragGrip, update, renaming,
+    data, ready, failed, retry, pos, z, front, dragHead, dragGrip, update, renaming,
     startRename: () => setRenaming(true),
     cancelRename: () => setRenaming(false),
     rename: (name: string) => { update({ name }); setRenaming(false); },
     showPage: (page: number) => void ed.references.showPage(data.id, page),
     canvas, body, info,
     leave: () => setInfo(""),
-    down, move, up, undoMark, fitPhoto, askClear, closeWindow, confirm, confirmed,
-    cancelConfirm: () => setConfirm(null),
+    down, move, up, fitPhoto, clearMarks,
+    undoMark: () => stepped(takeBack()),
+    redoMark: () => stepped(redo()),
+    hide: () => ed.references.hide(data.id),
   };
 }
 

@@ -153,6 +153,8 @@ export interface Pattern {
    * wherever the fabric itself can't be looked up). Set with the count and colour; changing either by hand drops it.
    */
   fabricRef?: FabricRef;
+  /** The cloth has no colour of its own: the screen shows it in the look's tone (`isClear`, core/pattern/cloth). Only ever true. */
+  clearCloth?: true;
   /** The base's thickness in mm (core/calculator/fabric); absent = the base's own. */
   thickness?: number;
   /** Fabric spare on each side, cm; absent = 5. Fabric only: a plastic or wooden blank is used as it is. */

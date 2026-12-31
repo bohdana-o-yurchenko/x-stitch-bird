@@ -1,271 +1,134 @@
-/* Text inputs, selects and search (B64): sm in the side panel and dense rows, md on the pages. */
-.control {
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
-  min-width: 0;
-}
-.md {
+/* The one frame of every field (control.ts): a shade darker than what it lies on, a line only under the pointer, in focus and
+   when it is wrong. On the control itself, or round it (.wrap) when a sign, a unit or a ✕ stands in it. */
+.frame {
   height: var(--control-md);
-  padding: 0 10px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--radius);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--ink);
+  font: var(--type-body);
+  text-align: left;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
 }
-/* a touch target (phones and tablets): 48 px, text of 16 px so a focused field isn't zoomed */
+.sm {
+  height: var(--control-sm);
+  padding: 0 10px;
+  font: var(--type-control);
+  font-weight: 400;
+}
 .lg {
   height: var(--control-lg);
-  padding: 0 14px;
+  padding: 0 16px;
+  border-radius: var(--radius-ground);
   font-size: 16px;
-  border-radius: var(--radius);
 }
-.control:disabled {
-  opacity: 0.55;
+.frame:hover {
+  box-shadow: inset 0 0 0 1px var(--mid);
 }
-.control:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.frame:focus-within,
+.frame[aria-expanded="true"],
+.frame:has(> [aria-expanded="true"]) {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
-.control[aria-invalid="true"] {
-  border-color: var(--danger);
+.frame[aria-invalid="true"],
+.frame:has([aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 2px var(--danger);
 }
-textarea.control {
-  min-height: 70px;
-  resize: vertical;
+.frame:disabled,
+.frame:has(> :is(input, [role="combobox"]):disabled) {
+  box-shadow: none;
+  opacity: 0.5;
 }
-/* TextArea: as tall as its text (two lines at least), measured in the part */
-textarea.grow {
-  min-height: 0;
-  resize: none;
-  overflow: hidden;
-  line-height: 1.4;
+.frame::placeholder,
+.wrap > input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* a number changes with ↑ ↓: no small arrows over it */
+.frame[type="number"],
+.wrap > input[type="number"] {
+  appearance: textfield;
+}
+.frame::-webkit-inner-spin-button,
+.wrap > input::-webkit-inner-spin-button,
+.wrap > input::-webkit-search-cancel-button {
+  display: none;
 }
 
-/* label over the control, hint and error under it — sm: a dense column (side panel, small dialogs) */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wrap > input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: none;
+  text-overflow: ellipsis;
+}
+.wrap > svg {
+  color: var(--muted);
+}
+.unit {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.clear {
+  margin-right: -8px;
+}
+/* several lines: as tall as its text (three lines at least), measured in the part */
+.area {
+  display: block;
+  height: auto;
+  min-height: 76px;
+  padding: 8px 12px;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.32;
+}
+
+/* a label over its control, a hint or an error under it */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-/* a label with its control inside: the control in the app's look, whatever it is */
-.field > input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
-.field > select,
-.field > textarea {
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13.5px;
+  gap: 4px;
   min-width: 0;
 }
-.field > textarea {
-  min-height: 70px;
-  resize: vertical;
-}
-/* md: a form's field (add a thread, a fabric): the label strong, required starred, optional said */
-.fieldMd {
-  gap: 6px;
-}
-.fieldMd > label {
+.label {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  color: var(--ink);
-  font-size: 13px;
+  font: var(--type-body);
   font-weight: 600;
 }
-.fieldMd > label i {
+.label i {
   color: var(--danger);
   font-style: normal;
 }
-.fieldMd > label span {
+.label span {
   margin-left: auto;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.fieldMd .control {
-  width: 100%;
-  height: 36px;
-  padding: 0 10px;
-  font-size: 14px;
+  font: var(--type-note);
 }
 .error,
 .hint {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
+  font: var(--type-note);
 }
 .error {
   color: var(--danger);
 }
 .hint {
   color: var(--muted);
-}
-
-/* search: a box with ✕ that clears */
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.search > input {
-  width: 100%;
-  padding-right: 26px;
-}
-.search > input::-webkit-search-cancel-button {
-  display: none;
-}
-.clear {
-  position: absolute;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1;
-}
-.clear:hover {
-  background: var(--sel2);
-  color: var(--ink);
-}
-
-/* a checkbox with its words */
-.check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.check input {
-  margin: 0;
-  flex: none;
-  accent-color: var(--accent);
-}
-.check:has(input:disabled) {
-  opacity: 0.55;
-  cursor: default;
-}
-.checkText {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.checkText small {
-  color: var(--muted);
-  font-size: 11.5px;
-}
-
-/* a small on / off switch, as a checkbox */
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  font-size: 13.5px;
-  cursor: pointer;
-}
-.switch.sm {
-  gap: 8px;
-  font-size: 13px;
-}
-.switch input {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 30px;
-  height: 17px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--line2);
-  transition: background var(--dur-fast) var(--ease-out);
-  cursor: pointer;
-}
-.switch input::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-.switch input:checked {
-  background: var(--accent);
-}
-.switch input:checked::after {
-  transform: translateX(13px);
-  background: var(--on-accent); /* white on a dark accent, dark on 310's white one */
-}
-.switch input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.switch input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-/* the words take the room; a count (small) goes to the right */
-.switchText {
-  flex: 1;
-  min-width: 0;
-}
-.switch small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* a number and its unit */
-.number {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.unit {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* lg: the whole line is a touch target (a checkbox, a radio, a switch) */
-.check.lg,
-.switch.lg {
-  min-height: var(--control-lg);
-  gap: var(--space-touch);
-  font-size: 16px;
-}
-.check.lg input {
-  width: 24px;
-  height: 24px;
-}
-.switch.lg input {
-  width: 46px;
-  height: 26px;
-}
-.switch.lg input::after {
-  width: 20px;
-  height: 20px;
-  top: 3px;
-  left: 3px;
-}
-.switch.lg input:checked::after {
-  transform: translateX(20px);
 }

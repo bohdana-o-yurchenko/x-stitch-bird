@@ -19,19 +19,21 @@ export const endSession = () => authClient.signOut();
  * Signing out, from wherever it's asked: changes not in the account yet are asked about first (`waiting` > 0 — the
  * screen asks, with *Wait for sync* and *Sign out anyway*), then `before` (the account's patterns leave this browser),
  * the session ends, its cached keys go and its records engine closes (its database stays, for the next sign-in),
- * then `after`. A page needs neither; the editor passes its own.
+ * then `after`, and on to the landing page (decided 23 Dec 2026) — but not when the session couldn't be ended (offline):
+ * the landing would lead a session still there straight back. A page needs neither; the editor passes its own.
  */
 export function useSignOut({ before, after }: { before?: () => Promise<unknown>; after?: () => void } = {}) {
   const router = useRouter();
   const [waiting, setWaiting] = useState(0);
   const signOut = async () => {
     await (before ? before() : sharedLibrary().forgetAccountHere());
-    await endSession();
+    const ended = await endSession();
     forgetUsage();
     forgetAccountKeys();
     void accountSync.use(null);
-    if (after) after();
-    else router.refresh();
+    after?.();
+    if (ended.error) router.refresh();
+    else router.push("/");
   };
   return {
     waiting,

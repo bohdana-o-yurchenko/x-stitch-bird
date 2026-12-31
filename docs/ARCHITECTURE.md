@@ -1,7 +1,7 @@
 # пташечка (xbird) — the map of the code
 
 > Where things are and what may import what, as the code is now (checked 2026-12-23). What the app does: [`SPEC.md`](./SPEC.md).
-> What isn't built: [`BACKLOG.md`](./BACKLOG.md). How to write UI: [`CLAUDE.md`](../CLAUDE.md).
+> What isn't built: [`BACKLOG.md`](./BACKLOG.md). How to write UI: [`UI.md`](./UI.md).
 > Where this file and the code disagree, the code wins — then fix this file.
 >
 > Paths start at `src/`, or at the repo root (`docs/`, `tests/`, `db/`…). A bare file name is in the folder named before it.
@@ -122,13 +122,14 @@ single-file app: don't edit it. Unit tests sit beside the file they test.
 |---|---|
 | `ui/app/` | `AppRoot.tsx` picks the page from the address; `AppShell.tsx` is what the server draws |
 | `ui/layout/`, `ui/header/`, `ui/stage/`, `ui/side/`, `ui/status/`, `ui/references/`, `ui/dialogs/` | the editor's screen; `ui/dialogs/key-entry/`, `ui/dialogs/pdf-chart/` and `ui/dialogs/simple/` inside the last |
-| `ui/home/` | My designs, and the pages' frame (`PagesShell.tsx`) and bar (`HomeHeader.tsx`) |
+| `ui/home/` | My designs, and the pages' frame (`PagesShell.tsx`) and bar (`PagesBar.tsx`, drawn by `common/PageBar`) |
 | `ui/threads/`, `ui/fabrics/`, `ui/stitches/` | Floss and Beads; Fabrics; Special stitches |
 | `ui/stash/`, `ui/projects/`, `ui/prices/`, `ui/charts/` | the stitching side: amounts and ordering; projects and My stats; prices; graphs |
 | `ui/account/`, `ui/nav/`, `ui/admin/`, `ui/stats/` | session, roles and the design / stitch mode; guards and links; the admin's access and usage pages |
 | `ui/guide/`, `ui/tips/`, `ui/help/`, `ui/readerCheck/`, `ui/landing/`, `ui/privacy/`, `ui/support/` | tours, tips, help and the plain pages |
 | `ui/install/`, `ui/theme/`, `ui/i18n/` | service workers and manifest; themes; labels into words |
 | `ui/kit/`, `ui/common/`, `ui/hooks/`, `ui/mobile/` | §14 |
+| `ui/parts/` | `/dev/parts`: the shared parts, one at a time (never all at once: it was too slow), grouped (`groups.ts`): a playground (`play/`), then every state (`examples/`); only in `next dev` and test builds (`page.dev.tsx`, `next.config.ts`) |
 
 ---
 
@@ -301,7 +302,7 @@ lint refuses `toLocaleString` and `Intl` formats elsewhere. Release notes: `core
 | Sync | `editor/sync/sync.fuzz.test.ts`: devices, lost answers, offline, at random | with the unit tests |
 | End to end | `tests/e2e/`; the account is played by `tests/support/syncServer.ts` | `source scripts/test-env.sh && pnpm test:e2e` |
 | Phone, tablet | `tests/e2e/mobile.spec.ts`, `tests/e2e/layout.spec.ts` in a build with the screens on | `pnpm test:e2e:mobile` |
-| Pictures | `tests/e2e/looks.spec.ts`, recorded on this computer, not in git | `pnpm exec playwright test looks` |
+| Pictures | `tests/e2e/looks.spec.ts` (screens), `tests/e2e/parts.spec.ts` (parts), recorded on this computer, not in git | `pnpm exec playwright test looks` |
 
 `scripts/test-env.sh` points every address at nothing: a build or test run can't reach the real database.
 
@@ -317,10 +318,11 @@ Minimums per area in `vitest.config.mts` (`pnpm test:coverage`), for `core`, `ed
 
 | Guard | Keeps |
 |---|---|
-| `ui/layers.test.ts` + `ui/layers.baseline.json` | per file: `logic` (editor, store, toast, fetch in a `.tsx`), `viewLeaks`, `storeWrites`, `foreignCss`, `disables`, `long` (over 250 lines). Lower: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts` |
+| `ui/layers.test.ts` + `ui/layers.baseline.json` | per file: `logic` (editor, store, toast, fetch in a `.tsx`), `viewLeaks`, `storeWrites`, `foreignCss`, `rawButtons` (a `<button>` by hand), `disables`, `long` (over 250 lines). Lower: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts` |
 | `ui/thin.test.ts` | logic markers in components of every folder but the kit, help and landing; the files in `FAT` may not grow, all others have none |
 | `ui/testIds.test.ts` + `ui/testIds.baseline.json` | no `testId` disappears |
-| `ui/motion.test.ts` | no `@keyframes`, `animation` or hand-timed `transition` outside the kit |
+| `ui/motion.test.ts` | no `@keyframes`, `animation`, hand-timed `transition` or `.animate()` outside the kit; the kit's set keeps to its tokens |
+| `ui/parts.test.ts` + `ui/parts.json` | each of the canvas's 102 parts is built, a lane's or not yet; a built one is on `/dev/parts`; a released build has none of that page |
 | `ui/textLimits.test.ts` | every text field has a limit |
 | `ui/mobile/boundary.test.ts`, `ui/mobile/bundle.test.ts` | phone screens import no laptop page; the editor stays out of their bundle |
 | `core/catalog/shippedIds.test.ts` | no colour id that was ever shipped goes away |
@@ -386,7 +388,7 @@ same hooks and lay them out for a thumb.
 ### 14.2 Shared parts
 `ui/kit/` — plain parts, all exported from `ui/kit/index.ts`. `ui/common/` — parts that know the app: lists (`ListHead`, `ListRow`, `Tiles`),
 materials (`MaterialPanel`, `UsesList`, `useMaterialList`), pickers (`FabricPicker`, `ColourPickList`, `PatternPicker`), buying (`BuyButtons`,
-`BuyStepper`), the key (`KeyRow`), the sync status. Which to use for what: `CLAUDE.md` §1.
+`useBuyStepper`), the key (`KeyRow`), the sync status. Which to use for what: `UI.md` §1.
 
 A look used by several folders is a file in `ui/common/` that hands out the classes: `pageFrame.ts`, `materialsStyles.ts`, `sideStyles.ts`.
 Another feature's `.module.css` is never imported.
@@ -446,7 +448,7 @@ and a button in a view (3); nothing between or below changes. The phone's row (`
 | Who may open a page; what a plan allows | `core/nav/pages.ts`; `core/access/access.ts` |
 | What the sync status says | `ui/common/useSync.ts`, `ui/common/SyncStatusView.tsx` |
 | Signing in and out | `ui/account/useSession.ts`, `ui/account/useSignOut.ts` |
-| A colour, radius or duration of the interface | `app/globals.css`; themes `ui/theme/appTheme.ts` |
+| A colour, radius or duration of the interface | `app/globals.css`; the ten looks `core/looks.ts`, `ui/theme/appTheme.ts` |
 | A help answer, a tip | `ui/help/content.en.ts` and its `uk` twin; `core/tips/tips.ts` |
 
 ---

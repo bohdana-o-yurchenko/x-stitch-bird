@@ -6,6 +6,7 @@ import { HOLD_BINDINGS, shortcutLabel } from "@/editor/shortcuts/keymap";
 import { resolveTool } from "@/editor/tools/registry";
 import { useCommand, useEditor, useEditorState, useKeyNames } from "../hooks/editor";
 import { useEntryLabel } from "../i18n/labels";
+import type { IconName } from "../kit";
 
 /** What the pointer does right now: the effective tool and options, and the active key entry. */
 function useEffectiveTool() {
@@ -46,7 +47,7 @@ export function useCurrentTool() {
   if (usesEntry && mirror !== "off") notes.push(tt(`mirror${mirror[0]!.toUpperCase()}${mirror.slice(1)}`));
 
   return {
-    icon: effective.icon, name: tn(effective.id), shortcut, hold: !!hold, notes, usesEntry,
+    icon: effective.icon as IconName, name: tn(effective.id), shortcut, hold: !!hold, notes, usesEntry,
     slot, entry: active ? label(active) : null,
     /** Opens the key form for the active entry; nothing with none. */
     edit: active > 0 ? () => run("key.edit", active) : null,

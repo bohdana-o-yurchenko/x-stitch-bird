@@ -19,10 +19,11 @@ async function bitmap(src: string | null): Promise<ImageBitmap | null> {
   }
 }
 
-/** The finished projects' pictures (at most eight): the kits' photos, or the patterns' previews. */
+/** The finished projects' pictures (three at most, of the first eight): the kits' photos, or the patterns' previews. */
 async function finishedPictures(d: Extract<ShareData, { kind: "year" }>): Promise<Pic[]> {
   const out: Pic[] = [];
   for (const p of d.stats.finished.slice(0, 8)) {
+    if (out.length === 3) break;
     const pattern = p.patternId ? d.patterns?.find((x) => x.id === p.patternId) : undefined;
     const photo = !!p.image;
     const src = p.image ? await projectPhotoUrl(p.image) : pattern ? await d.lib.previewUrl(pattern) : null;

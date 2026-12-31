@@ -3,7 +3,7 @@
 import { useEditorApp, useEditorShell } from "./useEditorApp";
 import { EditorToasts } from "./common/EditorToasts";
 import { PageToast } from "./common/PageToast";
-import { EditorShellSkeleton } from "./layout/EditorShellSkeleton";
+import { EditorFrame } from "./layout/EditorFrame";
 import { DialogHost } from "./dialogs/DialogHost";
 import { Header } from "./header/Header";
 import { EditorContext } from "./hooks/editor";
@@ -22,7 +22,7 @@ function Shell() {
   if (arriving)
     return (
       <div data-testid="editor-arriving">
-        <EditorShellSkeleton />
+        <EditorFrame />
         <DialogHost />
         <EditorToasts />
         <Tooltips />

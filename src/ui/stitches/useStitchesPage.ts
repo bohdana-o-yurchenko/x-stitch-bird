@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import type { SpecialDef } from "@/core/pattern/types";
 import { BUILT_IN_SPECIALS, isBuiltInSpecial } from "@/core/specials/specials";
 import { sharedLibrary } from "@/editor/library";
-import type { PatternSummary } from "@/editor/types";
 import type { SpecialDraft } from "@/editor/actions/specials";
 import { dropFromLibrary, keepInLibrary, onSpecials, saveInLibrary, savedLibrary, syncLibrary } from "@/editor/specialsLibrary";
 import { useSession } from "../account/useSession";
 import { showToast } from "../common/PageToast";
+import { useUses } from "../common/useUses";
 import { useWide } from "../threads/useWide";
 
 /** What the stitch editor is open for: a new one, one's own to change, or a new one starting from another. */
@@ -29,7 +29,7 @@ export function useStitchesPage() {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(null);
+  const { uses, usesFailed, loadUses, retryUses } = useUses(lib.specialUses);
   const [editing, setEditing] = useState<Editing>(null);
   // no question asked: the toast takes it back
   const remove = (d: SpecialDef) => {
@@ -44,8 +44,8 @@ export function useStitchesPage() {
   useEffect(() => {
     if (isPending) return;
     void syncLibrary().then(setMine);
-    void lib.specialUses().then(setUses);
-  }, [isPending, u, lib]);
+    loadUses();
+  }, [isPending, u, loadUses]);
   // drawn in the editor in another tab (or synced from another device): shown here too
   useEffect(() => onSpecials(() => setMine(savedLibrary())), []);
 
@@ -73,7 +73,7 @@ export function useStitchesPage() {
   };
 
   return {
-    user, wide, mine, onlyMine, setOnlyMine, onlyUsed, setOnlyUsed, query, setQuery, uses, used, usedCount, shown, current, panelShown, pick,
+    user, wide, mine, onlyMine, setOnlyMine, onlyUsed, setOnlyUsed, query, setQuery, uses, usesFailed, retryUses, used, usedCount, shown, current, panelShown, pick,
     setSheetOpen, name, remove, editing, setEditing, save, preview: lib.previewUrl,
   };
 }

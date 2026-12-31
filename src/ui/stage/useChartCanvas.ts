@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { scene } from "@/editor/chartScene";
 import type { ToolPointer } from "@/editor/tools/types";
+import { chartCloth } from "@/platform/themeColours";
 import { ChartRenderer } from "@/render/ChartRenderer";
 import { useEditor } from "../hooks/editor";
 
@@ -13,7 +14,7 @@ export function useChartCanvas() {
 
   useEffect(() => {
     const canvas = ref.current!;
-    const renderer = new ChartRenderer(canvas, ed.theme, () => scene(ed.state, { frame: ed.underlay.frame(), buttons: ed.underlay.rotateButtons() }));
+    const renderer = new ChartRenderer(canvas, ed.theme, () => ({ ...scene(ed.state, { frame: ed.underlay.frame(), buttons: ed.underlay.rotateButtons() }), cloth: chartCloth() }));
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -39,6 +40,7 @@ export function useChartCanvas() {
     };
     const down = (e: PointerEvent) => {
       canvas.setPointerCapture(e.pointerId);
+      ed.viewport.endGlide();
       ed.tools.down(pointer(e));
       canvas.style.cursor = ed.tools.cursor();
     };

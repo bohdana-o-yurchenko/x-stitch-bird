@@ -1,0 +1,33 @@
+/* ☰: the rows that aren't items (AppMenu.tsx, PagesMenu.tsx) */
+.own {
+  padding: 0 12px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+}
+.toolbar {
+  display: grid;
+  padding: 2px 12px;
+}
+.toolbar > span {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.glory {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 6px;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.flag {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(#0057b7 50%, #ffd700 50%);
+}

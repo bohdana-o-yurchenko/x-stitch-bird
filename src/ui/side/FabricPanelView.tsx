@@ -4,51 +4,42 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { LIMITS } from "@/core/calculator/fabric";
 import { BaseSwitch, CountSelect, NumberSetting, useCountLabel } from "../common/base";
-import { sideStyles } from "../common/sideStyles";
-import { Button, ButtonGroup } from "../kit";
-import { Section } from "./Section";
+import { cx } from "../common/widgets";
+import { Button, Check, Choice, Tabs } from "../kit";
+import { Group, Section } from "./Section";
 import s from "./side.module.css";
 import type { FabricMode, FabricPanelVM } from "./useFabricPanel";
 
-export function FabricPanelView({ set, real, mode, choose, count, colour, setBase, setCount, setThickness, setColour, pick, picker }: Omit<FabricPanelVM, "picking"> & { picker: ReactNode }) {
+export function FabricPanelView({ set, real, mode, choose, count, colour, clear, setClear, setBase, setCount, setThickness, setColour, pick, picker }: Omit<FabricPanelVM, "picking"> & { picker: ReactNode }) {
   const t = useTranslations("fabric");
   const tf = useTranslations("fabricsPage");
   const countLabel = useCountLabel();
   return (
-    <Section id="fabric" title={t("fabricHeading")}>
-      <div className={sideStyles.group}>
-        <ButtonGroup<FabricMode> look="pill" label={t("fabricKind")} testId="fabric-mode" value={mode} onChange={choose}
+    <Section id="fabric">
+      <Group>
+        <Tabs<FabricMode> wide label={t("fabricKind")} testId="fabric-mode" value={mode} onChange={choose}
           options={[{ value: "generic", label: t("generic"), testId: "fabric-generic" }, { value: "catalogue", label: t("catalogue"), testId: "fabric-catalogue" }]} />
         {real ? (
           <>
-            <div className={s.prow} data-testid="real-fabric">
+            <div className={s.row} data-testid="real-fabric">
               <span className={s.fabricSwatch} style={{ background: colour }} aria-hidden />
-              <b className={s.fabricName}>{real.name}</b>
-            </div>
-            <div className={s.prowNote} data-testid="real-fabric-count">{t("countIs", { count: countLabel(count) })}</div>
-            <div className={s.buttons}>
+              <div className={s.words}>
+                <b className={s.fabricName}>{real.name}</b>
+                <div className={s.note} data-testid="real-fabric-count">{t("countIs", { count: countLabel(count) })}</div>
+              </div>
               <Button size="sm" onClick={pick} testId="real-fabric-pick">{tf("change")}</Button>
             </div>
           </>
         ) : (
-          <>
-            <div className={s.prow}>
-              <span className={s.prowLabel}>{t("base")}</span>
-              <BaseSwitch value={set.base} onChange={setBase} />
-            </div>
-            <label className={s.prow}>
-              <span className={s.prowLabel}>{t("count")}</span>
-              <CountSelect value={count} onChange={setCount} />
-            </label>
-            <NumberSetting label={t("thickness")} unit={t("mm")} value={set.thickness} step={0.1} limits={LIMITS.thickness} testId="thickness"
+          <div className={s.settings}>
+            <Choice label={t("base")} group className={s.setting}><BaseSwitch value={set.base} onChange={setBase} /></Choice>
+            <Choice label={t("count")} className={cx(s.setting, s.field)}><CountSelect value={count} onChange={setCount} /></Choice>
+            <NumberSetting className={cx(s.setting, s.field)} label={t("thickness")} unit={t("mm")} value={set.thickness} step={0.1} limits={LIMITS.thickness} testId="thickness"
               onChange={setThickness} />
-            <label className={s.prow}>
-              <span className={s.prowLabel}>{t("colour")}</span>
-              <input type="color" className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} />
-            </label>
-          </>
+            <Choice label={t("colour")} group className={s.setting}><div className={s.clothColour}><Check checked={clear} onChange={setClear} testId="fabric-clear">{t("clear")}</Check><input type="color" disabled={clear} aria-label={t("colour")} className={s.colourSwatch} value={colour} onChange={(e) => setColour(e.target.value)} /></div></Choice>
+          </div>
         )}
-      </div>
+      </Group>
       {picker}
     </Section>
   );

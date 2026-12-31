@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DMC_BY_CODE, libraryColor } from "../catalog/catalog";
-import { addOrdered, amountParts, beadCount, cancelOrder, receive, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
+import { addOrdered, amountParts, beadCount, cancelOrder, receive, beadUnit, canTake, cleanStashItem, emptyBead, emptyThread, exactly, isEmpty, SCRAP_BEADS, step, stepsFor, threadMetres, type BeadStash, type ThreadStash } from "./stash";
 
 const dmc310 = DMC_BY_CODE.get("310")!;
 
@@ -14,6 +14,28 @@ describe("my stash (SPEC §15.70)", () => {
     expect(amountParts(t)).toEqual([["skein", 2], ["metre", 1.5]]);
     expect(stepsFor(t, dmc310)).toEqual(["skein", "metre", "half"]);
     expect(step(t, "skein", -5)).toMatchObject({ skeins: 0 });
+  });
+
+  it("exactly N (redesign L6): skeins alone, or the metres beside the skeins — as steps, nothing when it's that already", () => {
+    const t: ThreadStash = { ...emptyThread("dmc:310"), skeins: 3, metres: 2.5, ordered: { skeins: 1 } };
+    const five = exactly(t, "whole", 5, dmc310);
+    expect(five.item).toMatchObject({ skeins: 5, metres: 0, ordered: { skeins: 1 } });
+    expect(five.steps).toEqual([["metre", -2.5], ["skein", 2]]);
+    expect(exactly(t, "whole", 0, dmc310).item).toMatchObject({ skeins: 0, metres: 0 });
+    // fewer metres never open a skein
+    expect(exactly(t, "part", 0.5, dmc310).item).toMatchObject({ skeins: 3, metres: 0.5 });
+    expect(exactly(t, "part", 7, dmc310).item).toMatchObject({ skeins: 3, metres: 7 });
+    expect(exactly(t, "part", 2.5, dmc310).steps).toEqual([]);
+    expect(exactly(t, "whole", -1, dmc310).item).toMatchObject({ skeins: 0, metres: 0 });
+  });
+
+  it("exactly N beads: packs or grams alone, or the loose ones beside them (leftovers are loose too)", () => {
+    const seed: BeadStash = { ...emptyBead("bead:00557"), packs: 2, loose: 10, scraps: 1 }, e = { brand: "Mill Hill", pack: 165 };
+    expect(exactly(seed, "whole", 4, e).item).toMatchObject({ packs: 4, loose: 0, scraps: 0 });
+    expect(exactly(seed, "part", 60, e).item).toMatchObject({ packs: 2, loose: 60, scraps: 0 });
+    const gram: BeadStash = { ...emptyBead("preciosa:13600", "10/0"), grams: 7, loose: 30 }, p = { brand: "Preciosa" };
+    expect(exactly(gram, "whole", 20, p).item).toMatchObject({ grams: 20, loose: 0 });
+    expect(exactly(gram, "part", 90, p).item).toMatchObject({ grams: 7, loose: 90 });
   });
 
   it("beads: packs and leftovers for seed beads, pieces for big ones, grams of a size for Preciosa", () => {

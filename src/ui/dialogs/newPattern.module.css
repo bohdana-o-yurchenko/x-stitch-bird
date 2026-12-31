@@ -2,8 +2,8 @@
    of it in view — what sits under each row of modes keeps one height, so nothing jumps */
 .layout {
   display: grid;
-  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
 }
 .left {
   display: flex;
@@ -19,23 +19,7 @@
 }
 /* brand chips (two rows), or a hint: the same room either way */
 .right [data-pick-body] {
-  min-height: 62px;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.field > input,
-.field > select {
-  width: 100%;
-}
-.label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
+  min-height: 46px;
 }
 .sizeLine {
   display: flex;
@@ -44,25 +28,49 @@
   flex-wrap: wrap;
 }
 .num {
-  width: 72px;
+  width: 88px;
 }
 .axis,
 .times,
 .unit {
   color: var(--muted);
-  font-size: 13px;
+}
+.finished,
+.later {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
 }
 .finished {
-  margin: -6px 0 0;
+  margin-top: -6px;
 }
-.later {
-  margin: 2px 0 0;
+.later b {
+  color: var(--ink);
 }
-.foot {
+.sets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.heading {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font: var(--type-group);
+}
+.heading svg {
+  color: var(--accent);
 }
 @media (max-width: 760px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+}
+/* a low window: all of it still in view (SPEC §15.67) */
+@media (max-height: 760px) {
+  .left {
+    gap: var(--space-2);
   }
 }

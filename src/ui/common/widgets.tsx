@@ -1,29 +1,23 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
-import { useFormFactor } from "../hooks/useFormFactor";
 import { HelpLink } from "./HelpLink";
-import { Icon } from "./Icon";
-import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem } from "../kit";
+import { cx, IconButton, Modal as KitModal, Swatch as Sample, type MenuItem, type ModalProps } from "../kit";
 import s from "./common.module.css";
 
 export { cx };
 
-/** The one dialog (kit Modal); `help`: a "?" by the title — the help at this question (HelpLink). */
-export function Modal({ help, ...props }: Omit<ComponentProps<typeof KitModal>, "titleExtra" | "sheet"> & { help?: string }) {
-  // on a phone or tablet every dialog is a sheet (mobile plan 2.4): the same props, the same dialog
-  const sheet = useFormFactor() !== "laptop";
-  return <KitModal {...props} sheet={sheet} titleExtra={help && <HelpLink to={help} />} />;
+/** The one dialog (kit Modal; on touch a sheet by itself); `help`: a "?" by the title — the help at this question (HelpLink). */
+export function Modal({ help, ...props }: Omit<ModalProps, "titleExtra"> & { help?: string }) {
+  return <KitModal {...props} titleExtra={help && <HelpLink to={help} />} />;
 }
 
 /** The one delete button everywhere: a red bin. `label` says what it deletes (tooltip and screen readers). */
-export function DeleteButton({ label, onClick, size = 17, testId }: { label: string; onClick: () => void; size?: number; testId?: string }) {
+export function DeleteButton({ label, onClick, testId }: { label: string; onClick: () => void; testId?: string }) {
   return (
-    <IconButton label={label} tone="danger" testId={testId} onClick={(e) => { e.stopPropagation(); onClick(); }}>
-      <Icon name="trash" size={size} />
-    </IconButton>
+    <IconButton icon="trash" size="sm" label={label} variant="danger" testId={testId} onClick={(e) => { e.stopPropagation(); onClick(); }} />
   );
 }
 
@@ -31,7 +25,7 @@ export function DeleteButton({ label, onClick, size = 17, testId }: { label: str
 export function ConfirmDelete({ title, confirm, onConfirm, onClose, children }: { title: string; confirm: string; onConfirm: () => unknown; onClose: () => void; children: ReactNode }) {
   const t = useTranslations("dialogs");
   return (
-    <Modal title={title} onClose={onClose} buttons={[{ label: t("cancel") }, { label: confirm, danger: true, onClick: onConfirm }]}>
+    <Modal narrow icon="trash" title={title} onClose={onClose} buttons={[{ label: t("cancel") }, { label: confirm, danger: true, onClick: onConfirm }]}>
       <div data-testid="confirm-delete" style={{ display: "contents" }}>{children}</div>
     </Modal>
   );
@@ -39,10 +33,10 @@ export function ConfirmDelete({ title, confirm, onConfirm, onClose, children }: 
 
 /** Colour sample: beads round, blends striped with their mix in the middle, combos thread + bead dot. */
 export function Swatch({ entry }: { entry: ColorEntry | undefined }) {
-  if (!entry) return <Sample size={26} />;
+  if (!entry) return <Sample />;
   if (entry.isCombo && entry.thread && entry.bead)
     return (
-      <Sample size={26} hex={entry.thread.hex}>
+      <Sample hex={entry.thread.hex}>
         <span style={{ position: "absolute", inset: "22%", borderRadius: "50%", background: entry.bead.hex, border: "1px solid rgba(0,0,0,.4)" }} />
       </Sample>
     );
@@ -50,12 +44,12 @@ export function Swatch({ entry }: { entry: ColorEntry | undefined }) {
     const n = entry.parts.length;
     const bg = `linear-gradient(135deg,${entry.parts.map((p, i) => `${p.entry.hex} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`).join(",")})`;
     return (
-      <Sample size={26} hex={bg}>
+      <Sample hex={bg}>
         <span style={{ position: "absolute", inset: "25%", borderRadius: 3, background: entry.hex, border: "1px solid rgba(255,255,255,.6)" }} />
       </Sample>
     );
   }
-  return <Sample size={26} hex={entry.hex} round={entry.kind === "bead"} />;
+  return <Sample hex={entry.hex} round={entry.kind === "bead"} />;
 }
 
 export type { MenuItem };

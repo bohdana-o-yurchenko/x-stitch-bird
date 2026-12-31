@@ -2,82 +2,69 @@
 
 import { useTranslations } from "next-intl";
 import { Modal, cx } from "../common/widgets";
-import { ColourCell } from "../common/ColourCell";
-import { EmptyState } from "../common/EmptyState";
-import { Button, fieldClass, motion, NumberField, RowMenu, StatusDot, Tag, transitionName, useSlidingList } from "../kit";
-import { BuyButtons } from "../common/BuyButtons";
-import { BuyStepper } from "../common/BuyStepper";
+import { GetRow } from "../common/GetRow";
+import { Group } from "../common/Group";
 import { CutSelect } from "../common/CutSelect";
+import { rowStyles } from "../common/materialRowStyles";
+import { Button, Card, Field, Icon, motion, Moving, NumberField, Placeholder, Stepper, useDevice } from "../kit";
 import type { OrderingVM, OrderRowVM } from "./useOrdering";
 import s from "./ordering.module.css";
 
-const key = (r: OrderRowVM) => r.key;
-
-/** `slide`: its view-transition name — its colour's when it is the colour's one row, so a row ordered moves to On its way. */
-function Row({ row, slide, canEdit }: { row: OrderRowVM; slide: string; canEdit: boolean }) {
-  const t = useTranslations("stash");
-  const tp = useTranslations("projectsPage");
+/** `moveAs`: the colour when this is its one row, so a row ordered moves to On its way. */
+function Row({ row, canEdit, moveAs }: { row: OrderRowVM; canEdit: boolean; moveAs: string }) {
+  const touch = useDevice() !== "laptop";
   const { item, stepper, size } = row;
   const { order, receive } = row.buttons;
   return (
-    <li className={s.row} style={{ viewTransitionName: transitionName(slide) }} data-row data-testid="order-row" data-section={row.section} data-ref={item.id}>
-      <ColourCell hex={item.hex ?? "transparent"} round={item.round} label={item.code} note={[item.name, item.note].filter(Boolean).join(" · ")} title={item.note ? `${item.code} · ${item.name} · ${item.note}` : undefined} large />
-      <span className={s.status}>
-        <StatusDot kind={row.dot} />
-        <span className={s.words}>
-          <b title={row.line1}>{row.line1}</b>
-          <small title={[...row.line2, row.spare].filter(Boolean).join(" · ")}>
-            {row.line2.join(" · ")}
-            {row.spare && <span className={s.spare}>{row.line2.length ? " · " : ""}{row.spare}</span>}
-          </small>
-        </span>
-      </span>
-      <span className={s.actions}>
-        {canEdit && stepper && <BuyStepper n={stepper.n} unit={stepper.unit} step={stepper.step} label={stepper.label} onChange={stepper.onChange} />}
-        {canEdit && size && <CutSelect value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
-        {canEdit && order && <BuyButtons look="state" untitled className={s.order} onOrdered={order} />}
-        {canEdit && receive && <Button variant="soft" size="sm" className={s.order} busy={receive.busy} onClick={receive.press} testId="received">{tp("received")}</Button>}
-      </span>
-      {canEdit && <RowMenu title={t("moreFor", { colour: item.label })} items={row.menu} />}
-    </li>
+    <GetRow view="order" testId="order-row" dataRef={item.id} moveAs={moveAs} read={!canEdit} state={row.section === "way" ? "way" : "get"}
+      thing={{ hex: item.hex ?? undefined, round: item.round, cloth: item.cloth, code: item.label, title: item.name, mark: item.note }}
+      kind={row.dot} word={row.line1} wordNote={row.line2}
+      amount={stepper ? <Stepper size={touch ? "lg" : "md"} {...stepper} /> : size && <CutSelect size={touch ? "lg" : "md"} value={size.value} choices={size.choices} onChange={size.onChange} testId="piece-size" />}
+      onOrdered={order} onReceived={receive} menu={row.menu} />
   );
 }
 
-/** To order, then On its way: a head with its count, the rows, and the totals with Copy list. */
-export function OrderingView({ vm, canEdit }: { vm: OrderingVM; canEdit: boolean }) {
+/** To order, then On its way: two groups that fold, their rows, and the totals with Copy list. */
+export function OrderingView({ vm, canEdit, closed }: {
+  vm: OrderingVM;
+  canEdit: boolean;
+  /** Which of the two groups are folded, remembered. */
+  closed: { isClosed: (id: string) => boolean; setClosed: (id: string, closed: boolean) => void };
+}) {
   const t = useTranslations("stash");
   const tc = useTranslations("common");
-  const shown = useSlidingList(vm.rows, key);
   const perColour = new Map<string, number>();
-  for (const r of shown) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
-  if (!shown.length) return <EmptyState testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
-  const section = (id: "todo" | "way", count: number) => (
-    <section aria-label={t(`sec_${id}`)} data-testid={`order-${id}`}>
-      <h3 className={s.head}>
-        <span>{t(`sec_${id}`)}</span>
-        <Tag className={s.count}>{count}</Tag>
-        <small>{t(`sec_${id}_hint`)}</small>
-      </h3>
-      <ul className={s.rows}>
-        {shown.filter((r) => r.section === id).map((r) => <Row key={r.key} row={r} slide={`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`} canEdit={canEdit} />)}
-      </ul>
-    </section>
-  );
+  for (const r of vm.rows) perColour.set(r.item.id, (perColour.get(r.item.id) ?? 0) + 1);
+  if (!vm.rows.length) return <Placeholder art="done" testId="ordering-empty" title={t("orderEmpty")} hint={t("orderEmptyHint")} />;
+  const section = (id: "todo" | "way", count: number) => {
+    const rows = vm.rows.filter((r) => r.section === id);
+    return (
+      <Group title={t(`sec_${id}`)} count={count} icon={id === "todo" ? "cart" : "truck"} hint={t(`sec_${id}_hint`)} testId={`order-${id}`}
+        open={!closed.isClosed(id)} onToggle={(open) => closed.setClosed(id, !open)}>
+        <ul className={rowStyles.list}>
+          {rows.map((r) => <Row key={r.key} row={r} canEdit={canEdit} moveAs={`order-${perColour.get(r.item.id)! > 1 ? r.key : r.item.id}`} />)}
+        </ul>
+      </Group>
+    );
+  };
   return (
     <div className={cx(s.ordering, motion.fadeIn)} data-testid="ordering">
+      <Moving by={vm.rows.map((r) => `${r.section} ${r.key}`).join()}>
       {section("todo", vm.todo)}
       {section("way", vm.way)}
-      <div className={s.foot}>
-        <b>{vm.footTodo}</b>
-        <span>{vm.footWay}</span>
-        <Button size="sm" onClick={vm.copy} disabled={!vm.todo} testId="copy-list">{t("copyList")}</Button>
-      </div>
+      </Moving>
+      <Card block>
+        <div className={s.foot} data-testid="order-foot">
+          <Icon name="cart" />
+          <span className={s.sum}><b>{vm.footTodo}</b> <small>{vm.footWay}</small></span>
+          <Button icon="copy" onClick={vm.copy} disabled={!vm.todo} testId="copy-list">{t("copyList")}</Button>
+        </div>
+      </Card>
       {vm.change && (
-        <Modal narrow title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
-          <label className={fieldClass}>
-            {vm.change.unit}
-            <NumberField autoFocus size="md" value={vm.change.value} onChange={vm.change.onValue} testId="change-amount" />
-          </label>
+        <Modal narrow icon="truck" title={vm.change.title} onClose={vm.change.close} buttons={[{ label: tc("cancel") }, { label: tc("save"), primary: true, disabled: !vm.change.ok, onClick: vm.change.save }]}>
+          <Field label={vm.change.unit}>
+            <NumberField autoFocus value={vm.change.value} onChange={vm.change.onValue} testId="change-amount" />
+          </Field>
         </Modal>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { catalogueFabric, lookHex } from "../fabrics/fabrics";
 import { progressId, type ProgressEntry } from "./progress";
 import { newProject, type Project } from "./projects";
 import { monthStats, yearStats } from "./stats";
@@ -21,6 +22,16 @@ describe("my stats (SPEC §15.75)", () => {
     expect(y.months.map((m) => [m.month, m.byProject.get(a.id) ?? 0, m.byProject.get(b.id) ?? 0, m.finished])).toEqual([["2026-01", 3000, 0, 1], ["2026-02", 0, 1200, 0]]);
     expect(yearStats([a, b], days, 2025, "2026-12-31").crosses).toBe(2000);
     expect(yearStats([a, b], days, null, "2026-12-31").crosses).toBe(6200);
+  });
+
+  it("a fabric used comes with its colour (redesign L11): the catalogue's, one's own by the page's lookup; none while it isn't known", () => {
+    const done = (id: string, fabric: { name: string; ref?: string }) => ({ ...newProject(undefined, id, at("2026-01-01")), id: `project:${id}`, status: "done" as const, finished: at("2026-02-01"), needs: { ...needs, fabric: { ...needs.fabric, ref: undefined, ...fabric } } });
+    const white = "fabric:dmc-aida-14/White", list = [done("a", { name: "Old Aida" }), done("b", { name: "White Aida", ref: white }), done("c", { name: "White Aida" }), done("d", { name: "My linen", ref: "ownfabric:1" })];
+    const hex = lookHex(catalogueFabric(white)!.look);
+    expect(hex).toMatch(/^#/);
+    expect(yearStats(list, new Map(), 2026, "2026-12-31").fabrics).toEqual([{ name: "White Aida", n: 2, hex }, { name: "Old Aida", n: 1 }, { name: "My linen", n: 1 }]);
+    const own = yearStats(list, new Map(), 2026, "2026-12-31", (ref) => (ref === "ownfabric:1" ? "#EADFC0" : null));
+    expect(own.fabrics.find((f) => f.name === "My linen")).toEqual({ name: "My linen", n: 1, hex: "#EADFC0" });
   });
 
   it("a project added already finished, with nothing logged, counts its crosses on its finish day", () => {

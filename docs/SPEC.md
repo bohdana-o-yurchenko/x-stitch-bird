@@ -111,7 +111,7 @@ Every library/custom/blend/combo colour is normalised to:
   order, series?, dmc?, isBlend?, parts?, isCombo?, thread?, bead? }
 ```
 
-Colour maths (must be reproduced exactly; used by blending, image import, blend finder):
+Colour maths (must be reproduced exactly; used by blending, image import):
 - sRGB ↔ linear with the standard 0.04045 / 0.0031308 piecewise curves.
 - Linear → XYZ (sRGB matrix, D65 white 0.95047 / 1 / 1.08883) → CIE L\*a\*b\* (ε = 0.008856, κ-linear 7.787·t + 16/116).
 - Distance = squared Euclidean ΔE76 (`dE2`); displayed as `sqrt`.
@@ -441,7 +441,7 @@ Order of drawing:
 ### 6.2 Tools
 
 All painting requires an active key entry; otherwise toast:
-"Add something to your key first — click “+ Add to key”" (empty key) or "Pick an entry in the key first".
+"Add something to your key first — click “+ Add”" (empty key) or "Pick an entry in the key first".
 
 | Tool | Key | Behaviour |
 |------|-----|-----------|
@@ -561,8 +561,8 @@ One row per non-null `P.pal` entry in index order:
 - Title (with shortcut badge `1`…`9` for the first nine rows) and subtitle (§3.4).
 - Usage count (`—` if 0) with unit `stitch`/`stitches`, `beads`, or `lines` (backstitch segments).
 - Edit ✎ and delete ✕ buttons; *new app:* also **Duplicate** ⧉ (opens the form with a copy of the entry).
-- Click → set active; double-click / ✎ → edit dialog. Active row is highlighted.
-- Empty state: "Your key is empty." + explanation + **+ Add to key** button.
+- Click → set active; ✎ → edit form (no double click, no hint, redesign 4b). Active row is highlighted.
+- Empty state: "Your key is empty." + explanation + **+ Add** button.
 
 **Delete entry**: if used, confirm modal "Delete <title>?" — "It’s used N times on the chart. Deleting the
 entry removes those stitches too." Deletion clears all its cells / segments, sets `P.pal[i] = null`,
@@ -628,9 +628,7 @@ Wide modal titled **Add to key** / **Edit key entry**.
   - Single: **thread pick list** (§8.1).
   - Blend editor: 2–3 rows, each a text input with datalist of all DMC + custom threads (`"310 — Black"`;
     parsing uses the part before ` — `, case-insensitive), a strands select (1–3), and remove button (only
-    when 3 rows). "+ Third colour" adds a row. **Find a blend for a colour**: colour input + Find → the 6
-    best **pairs** of DMC threads whose 50/50 linear-RGB mix is closest (ΔE76) to the target, each shown with
-    target swatch, blend swatch, codes and `ΔE x.x`; clicking one sets the two slots (1 strand each).
+    when 3 rows). "+ Third colour" adds a row.
 - Bead: **bead pick list**.
 - Floss + bead: thread pick list ("Floss") and bead pick list ("Mill Hill bead") side by side (shorter lists).
 
@@ -665,13 +663,16 @@ Defaults for a new entry: Cross stitch, single DMC 310, blend slots DMC 310 + DM
 bead MH 00557, strands = `P.strands` (2), full cross.
 
 *New app:* the types are **Cross · Back · Special · Knot · Floss+bead · Bead**; a special stitch entry also has
-**Which** (§15.58), a bead entry **Placement** (in a cell / between cells, §15.14), a knot **wraps**. **Find a blend for a
-colour** is still there (`key-entry/BlendFinder.tsx`, worked out off the main thread).
+**Which** (§15.58), a bead entry **Placement** (in a cell / between cells, §15.14), a knot **wraps**. The blend
+finder went with the redesign (2026-12-26).
 
 ### 8.1 Pick list (`pickList`, `index.html:1774`)
 *New app:* one tab per brand of the pattern (§15.28, §15.30) or the numbered organizer (§15.52); **+ Brand**; **+** on
 the search row adds a colour of your own (brand, code, name, colour — §15.28), ✎ changes one, ⧉ duplicates any colour
-into one of your own. Sort by number or **by colour** (§15.57). The rest of this section is the old app.
+into one of your own. *Since the redesign (2026-12-30)* one button beside the search has the brand and its series ("DMC", "DMC · Étoile"): its
+list is the tree of the Floss and Beads pages — a brand takes all of it, a series only that, and both close the list (opened again, the brand’s
+series are under it); the brand again takes the series off; ✕ for a brand the key doesn't use, a field to add one. One brand in the design: the button has only its series, and
+isn't there when it has none. Always by number. The rest of this section is the old app.
 - Search box. Matching (case-insensitive): code **starts with** query, or name **contains** query, or (beads)
   `"dmc " + dmcEquivalent` starts with query, or series contains query.
 - Threads: sort toggle **By number** (DMC first in file order, then customs) / **By colour** (`hue` key).
@@ -711,7 +712,7 @@ and `patternMeta` (id → name, size, date, designer — what My patterns lists 
 
 *New app — localStorage keys in use (2026-11-30):* `stitchwork.current` (draft copy), `stitchwork.editedPattern`
 (§15.25), `stitchwork.guideSeen`, `stitchwork.tipSeen.<tour>`, `stitchwork.seenVersion` (§9.8–9.9),
-`stitchwork.theme` (§15.18), `stitchwork.toolbar` (§15.25), `stitchwork.sideWidth` (§4.2), `stitchwork.panelSections`,
+`stitchwork.theme`, now `xbird.look` (§15.18), `stitchwork.toolbar` (§15.25), `stitchwork.sideWidth` (§4.2), `stitchwork.panelSections`,
 `stitchwork.openSection`, `stitchwork.sectionHeight` (§15.32), `stitchwork.keyView` (§7.1), `stitchwork.checks`
 (§15.4), `stitchwork.autofillView` (§15.11), `stitchwork.printOptions` (§15.10c), `stitchwork.patternsView`
 (§15.36), `stitchwork.largePhotoOk` (§15.33), `stitchwork.pictureSync`, `stitchwork.accountRevs` (§15.33–15.34),
@@ -733,7 +734,7 @@ edit loses nothing.
    and an unused DMC 3865 entry.
 3. Set up canvas observer, fit, select pencil.
 
-*New app — the demo is a chickadee (2026-11-23):* see §15.53. The old app's heart stays in `index.html`.
+*New app — the demo is a great tit (2026-11-23), then a stork (2026-12-29):* see §15.53. The old app's heart stays in `index.html`.
 
 *New app — automatic saving:* the open pattern is written as a draft 0.6 s after each change (as before), and into
 the saved patterns — and the account, signed in — **5 s after editing stops, at least every 30 s** while it goes on
@@ -797,7 +798,7 @@ too (2026-12-23), so it doesn't open again on another device.
   step counter, a title, **2–4 short bullet points**, sometimes a tip, and Skip / Back / Next. Names of buttons and
   options are **highlighted** in the text. Keys: → or Enter next, ← back, Esc closes (and closes the menu).
 - Steps (messages `guide.*`): welcome · 1 New pattern — Pattern ▾ ▸ New ▸ Blank pattern, the size, the fabric (tip:
-  From a PDF chart / From an .oxs file) · 2 the key — + Add to key (tip: the paper key in References ▸ Open in a
+  From a PDF chart / From an .oxs file) · 2 the key — + Add (tip: the paper key in References ▸ Open in a
   window…) · 3 chart behind the stitches — References ▸ Put behind the chart…, 4 corners, trace; a scan beats a photo
   (tip: the edit-image button / U and its frame) · **4 Autofill** — stitch a few cells of each symbol, Autofill
   (Shift+F), click the lined-up block, Accept or Decline (tip: only what it's sure about; check the result) · 5 Colour /
@@ -1394,6 +1395,8 @@ right. The file is **planned** after each change (a moment after the last one): 
 nothing drawn — a 1000 × 1000 chart plans in about a third of a second. Only the page looked at is **made**, as a
 PDF of its own, and drawn by pdf.js, so the preview is what prints. ‹ › and "page 3 of 14" step through it; the
 page count is big. Opening a chart in the list turns the preview to its first page.
+*Since 2026-12-30:* while the preview is made again the old page stays in its place, paler from the change on, a wheel over it after 0.5 s; after a
+setting the count of pages is paler too, till it is known.
 
 **Presets** on top fill everything below (changing anything by hand leaves no preset highlighted — nothing is added
 or moves; paper and orientation are kept):
@@ -1778,22 +1781,20 @@ like highlighting: not saved, not in exports or undo; works together with highli
   page never asks "leave with unsaved changes?" over it, and closing the page doesn't rush it up (a save still on its
   way would keep the window as the editor — §15.34). Reopened, the draft brings it back.
 
-### 15.18 Colour themes (implemented 2026-11-15)
+### 15.18 Colour themes (implemented 2026-11-15; ten looks since 2026-12-26)
 
-- **☰ ▸ Theme**: a row of five two-tone dots (accent on the theme's shade) — Terracotta (default, warm beige),
-  Olive (sage), Royal blue (cool grey-blue), Rose (blush) — all light, each with its own tinted background, panels,
-  lines and stage — and Dark (bluish, after the Dracula colour scheme). Picking one applies at once and keeps the
-  menu open.
-- **Named after DMC floss** (2026-11-16, a small easter egg): each dot's tooltip is just the floss number, the same
-  in both languages — stitchers know them: 3830 (Terra Cotta), 937 (Avocado Green Medium), 797 (Royal Blue), 3350
-  (Dusty Rose Ultra Dark), 550 (Violet Very Dark, the dark one) — the flosses nearest each theme's colour (Royal
-  Blue for its name). The theme ids stay `terracotta`, `olive`, `royal`, `rose`, `dark`, so saved choices keep working.
-- **310** (DMC Black; `black`, 2026-11-16): a sixth, true black theme — black background and stage, near-black
-  panels, white text and a white accent, monochrome. The chart's own marks (hover square, frames, Autofill) can't be
-  white on the fabric, so the theme sets `--canvas-accent` (near-black) for the canvas.
-- Remembered per browser (`localStorage` `stitchwork.theme`), applied before the first paint so nothing flashes.
-- Only the interface is themed: panels, menus, buttons, the stage around the fabric and the rulers. The chart itself
-  — fabric colour, floss and bead colours, symbols, grid — stays exactly the same, so what you see is what you stitch.
+- **☰ ▸ Theme** is two choices: light or dark, named by two flosses (B5200 Snow White, 310 Black), and one of five
+  colours, each named by its floss number in both languages: 937 (green), 797 (blue), 550 (violet), 3350 (rose),
+  900 (orange). Changing one keeps the other. Picking applies at once and keeps the menu open. Nothing chosen: 937, light.
+- A look is only its colours (`src/app/globals.css`); words are at least 4.5 : 1 on every ground and the edges of
+  controls 3 : 1, in all ten (`src/ui/theme/looks.test.ts`).
+- Remembered per browser (`xbird.look`: `937-light` … `900-dark`), applied before the first paint so nothing flashes.
+- **The themes before** (`xbird.theme`) are read while there is no `look`: `terracotta` → 900 light, `olive` → 937 light,
+  `royal` → 797 light, `rose` → 3350 light, `dark` → 550 dark, `black` → 797 dark. The old key is never written: a tab
+  of the old version still open saves `terracotta` over any value it doesn't know, so the choice has a key of its own.
+- Only the interface is themed: panels, menus, buttons, the stage around the fabric, the rulers and the marks. The chart
+  itself — fabric colour, floss and bead colours, symbols, grid — stays exactly the same, so what you see is what you
+  stitch; only a transparent cloth (§15.69) takes the look's tone. Its letters and signs keep their own font (DM Sans, `--font-chart`), as in the PDF; the interface is in Fixel.
 - Exported PNGs don't depend on the theme.
 
 ### 15.19 Intended fabric: name, type, count — the base and count are built (§15.67); real fabrics: BACKLOG
@@ -1943,15 +1944,15 @@ one), your threads and beads as swatches on the right; **+ Thread**, **+ Bead**,
 deletes it (asks). Signed out the page explains and invites to sign in. In the editor, signed in, the picker lists
 the inventory's threads in their brand's tab, its brands under **+ Brand**; a picked one is copied into the pattern.
 **Duplicate** (2026-11-23): any thread or bead in the picker — built-in (DMC, Anchor, Mill Hill, Preciosa …) or your
-own — has ⧉ on its row (shown while pointing at it); on the Threads / Beads pages each of yours has ⧉ in its corner and
-**Duplicate** in its dialog. It opens the add form for one of your own with the same brand, name and colour and an
+own — has ⧉ on its row (shown while pointing at it); on the Threads / Beads pages the panel's ⋯ has it, and
+its dialog (**Duplicate**). It opens the add form for one of your own with the same brand, name and colour and an
 empty code to type (in a numbered organizer: the next free number); nothing is added until it's saved.
 
 ### 15.29 Free software: AGPL-3.0-or-later (2026-11-17)
 пташечка is licensed under the GNU Affero General Public License, version 3 or later (`LICENSE`; copyright Bohdana
 Yurchenko). Third-party fonts, colour data and libraries with their licences: `NOTICE.md`. As the licence asks of a
-program used over a network (§13), the app links to its source: ☰ ▸ **Source code** ("Free software · AGPL-3.0") and
-the main pages' footer. A paid subscription for the account (storage, sync) later is compatible: the code stays
+program used over a network (§13), the app links to its source: ☰ ▸ **Source code** (AGPL-3.0) and
+the landing page's footer. A paid subscription for the account (storage, sync) later is compatible: the code stays
 free, the hosted service is what's paid for. Outside contributions: decide on a contributor agreement first if the
 code might ever be offered under other terms too.
 
@@ -1975,8 +1976,8 @@ the pattern: `brands`, `onlyBrand`, `beadBrands`, `onlyBeadBrand`, `noBeads` (al
 brand**, **Several brands**, **Numbered organizer** (§15.52), for beads also **No beads** — then the brands as chips.
 (The first form, 2026-11-17 — *Start from*, a summary line with *Change ▾*, checkboxes in `MaterialsForm.tsx` — is
 gone.)
-- **Threads**: one brand (`onlyBrand`) → the key form shows no brand tabs, and your own threads go into that brand (the
-  form shows the brand, not a choice). Several → tabs, + Brand, × (removing only while unused), your own threads in
+- **Threads**: one brand (`onlyBrand`) → the key form shows no brand tabs, and your own threads (**+ Custom** or a copy)
+  go into that brand (the form shows the brand, not a choice). Several → tabs, + Brand, × (removing only while unused), your own threads in
   any brand, new brands.
 - **Beads**: **No beads** → the key form has no Bead and no Floss + bead tab (until 2026-11-30 Bead stayed there,
   greyed). Beads can't be turned off while the key has some.
@@ -2043,7 +2044,9 @@ replaced unseen by another.
   a few seconds (while another window follows, the editing one saves to the account about a second after each change;
   windows check in every 2 s with others around, every 6 s alone, not at all while hidden). It can look around (move,
   zoom, the picker, photo windows, printing), but changing the pattern only makes the bar wave: "Being edited in another
-  window. Its changes show here as they're made. [Edit here]". **Edit here** takes over: the window that was editing
+  window. Its changes show here as they're made. [Edit here]"; the toolbar's tools that change it are off (`disabled`)
+  and the bar says why (2026-12-26, `editor/tools/waiting.ts`; all of them while the image behind the chart is edited).
+  **Edit here** takes over: the window that was editing
   saves its last changes first ("Taking over…"), then follows in turn. A window that's gone (closed, asleep, offline)
   is not waited for; when nobody edits, the first window to check in does.
 - **A window says when it goes**: leaving the editor for another page in the tab (My patterns, Account), it stops
@@ -2103,8 +2106,8 @@ limit nothing is lost — the work stays in the browser, and the app says what t
 ### 15.36 The patterns page: Open leads there; gallery and list (2026-11-18)
 - **Pattern ▾ ▸ Open…** goes to the patterns page (My patterns) instead of a dialog; the editor's changes are saved
   first. The Open dialog is gone.
-- **The footer** of the Patterns, Threads and Beads pages stays at the bottom of the window (the page scrolls above
-  it), half as tall as before.
+- **No footer** on the working pages (redesign 3.7a): its links — the source, support, privacy — are in ☰. Only the
+  landing page has one.
 - **Gallery | List**, remembered in this browser:
   - *Gallery* — as before: the picture, the name, when it was changed.
   - *List* — one row per pattern: the picture; the name, designer and where it's kept; **Size** (stitches, and cm on
@@ -2400,11 +2403,12 @@ chart whose picture can't be loaded is drawn again once, not over and over.
 ### 15.50 Installing пташечка as an app, on laptops (2026-11-18)
 - **Manifest per language**: `/[locale]/manifest.webmanifest` (`src/ui/install/manifest.ts`), linked from the
   layout's metadata. One app (`id: "/"`) whichever it was installed from; it opens in that language (`start_url`
-  `/uk` or `/en` — `/` would always be Ukrainian). Own window (`standalone`), the terracotta background, icons
+  `/uk` or `/en` — `/` would always be Ukrainian). Own window (`standalone`), the default theme's background, icons
   192 / 512 and a maskable 512 (the bird smaller, on the background — the plain one's beak and tail reach the edges),
-  `src/app/apple-icon.png` for Safari; drawn from `src/app/icon.svg` by `scripts/app-icons.mjs`. Shortcuts on the
+  `src/app/apple-icon.png` for Safari. The 192 / 512 are the logo's large drawing on nothing, by `scripts/app-icons.mjs`
+  (2026-12-30); the maskable one and Safari's need a ground and still show the blue tit. Shortcuts on the
   app icon: New pattern (`?new=1`), My patterns.
-- **Title bar follows the theme**: `applyTheme` sets `<meta name="theme-color">` to the theme's `--bg`.
+- **Title bar follows the theme**: `applyLook` sets `<meta name="theme-color">` to the look's `--bg`.
 - **☰ ▸ Install the app…** (editor and the other pages), only on laptops (fine pointer, hover, ≥ 1024 px wide) and
   not in the app's own window: Chrome / Edge with their prompt kept (an inline head script catches it — it comes once,
   maybe before ☰ exists) — the dialog's **Install** shows it; without it (used already), the dialog points at the
@@ -2487,34 +2491,43 @@ to name. Its colours belong to one project only.
 
 ### 15.53 Landing page (2026-11-23)
 `/uk` and `/en` are a **landing page** for newcomers; the **editor moved to `/uk/editor`, `/en/editor`**.
-- **Two ways in**, at the top and the same size: **Open the editor** (filled) and **Test .oxs in your app** (outlined,
-  to the check page, §15.51) — in the bar (short labels on phones: *Editor*, *Test .oxs*), under the heading, and again at
-  the end.
-- **Layout** (`src/ui/landing/`): the bar (logo, languages, the two ways in); a big heading, one line on what the app
-  is, the two big buttons, "Nothing to install · No sign-up needed"; the demo pattern in a small copy of the editor.
-  Then nine features, a heading, two lines and a picture each, text and picture swapping sides: nothing to install,
-  references, straighten and the edit-image button, Autofill, built-in floss and bead brands and your own, chart
-  checks, versions, files in and out, and *Not sure your app reads .oxs? Check it*. Then the buttons again and the
-  footer (free software, source, support, privacy).
-- **No reader app is named** but Pattern Keeper: the others are "your favourite embroidery app".
+- *Redesigned 2026-12-29* (the canvas's `S7-landing-web`): it speaks to **designers and stitchers**. The headline is *From
+  paper to fabric*; always light, in the colour of the theme this browser has stored (550 dark shows 550 light), else the default.
+- **Two ways in**, at the top and at the end: **Open the editor** (no sign-up) and **Start a project**
+  (`/start?sign-in=1&for=project`: the sign-in in the words of a project, then Projects, or home for who lacks that role). A
+  phone, and a tablet once its screens are released, has only *Start a project*, with "The editor is on the laptop", and other
+  words in parts 3 and 4. **The stitcher role isn't given by itself yet**: until who gets it is decided, a new account
+  coming this way ends on My designs, so the page isn't to be released before that (redesign-build-plan.md, B5 and L20).
+- **Seven parts** on one red thread: a crooked photo, Autofill, the editor, files (with the link to the check of one's app,
+  §15.51), the stash and what to buy, crosses a day, a month in pictures. Then the two ways again and the footer.
+- **One stork's crosses build every picture** (2,975 in four colours; all counts on the page are the design's own): held in place
+  while the texts pass, they fly to the next picture as the page is scrolled, and only then. The thread sews itself as far as
+  one has scrolled. The paper on the first screen is pulled back by the red button, by hand or with ← →; the page
+  opens with that once, about 2 s. Less motion asked for: every part has its finished picture, nothing moves.
+- **Every width**: the first screen always fits the window, headline to buttons; wider than the page, paper and lake go to the
+  edges; under 1000 px and on an upright tablet one column, the picture held at the top; a phone on its side has the text
+  beside a still picture.
+- **No reader app is named** but Pattern Keeper: the others are "your embroidery app".
 - **The logo** leads here when signed out — in the editor and on the check page (before, it led nowhere signed out,
   §15.39); signed in it leads to My patterns, as before.
-- **Pictures** are drawn, not screenshots (`art.tsx`): copies of the editor's parts in SVG and HTML, in the visitor's
-  theme and language. Floss colours are fixed DMC colours, as in the editor.
-- **Static**: the page uses no account and no storage. Texts are in `landing` in the messages.
+- **Code** (`src/ui/landing/`): the words are the server's (`Landing.tsx`, `beside.tsx`); `firstScreen.ts` sizes the first screen
+  before the first paint; `scene/` draws (`flock` the crosses, `scenes` where they stand, `flight` between two, `painter`,
+  `thread`, `layout`, `page`); the editor's window is made of the editor's own parts, loaded apart (`EditorParts.tsx`).
+- **Static**: the page uses no account, and of the storage only the theme's colour (`look.ts`). Texts are in `landing` in the messages.
 - **Who skips it** (`src/proxy.ts`): a request with the sign-in session cookie (only its presence is checked), and the
   editor's old links `/uk?open=…`, `/uk?new=1`, `/uk?new=pdf` go on to the editor, keeping the query. The installed app
   starts at `/<locale>/editor` (manifest `start_url` and the *New pattern* shortcut); one installed earlier, still
   opening on `/<locale>`, is sent on by a line of script when it runs standalone.
-- **The demo pattern** (`src/core/pattern/demo.ts`, what a first visit opens) is the picture in the hero, drawn from
-  the pattern itself; the other pictures use its bird. A great tit (синичка, the bird of the app's icon) on a branch,
-  in a frame, 60 × 60, 13 entries — so its key opens grouped, with search (10 entries and more):
-  - the bird in full crosses: DMC 939 cap, B5200 cheek, 798 back (also the frame's ring), 820 wing and tail,
-    972 breast, 3799 beak; its eye is floss + bead (939 + MH 00479), as are the frame's four corners;
-  - the branch is a blend (433 + 801), leaves are half crosses (DMC 989), berries are beads (MH 00968);
-  - the legs are backstitch (DMC 3799); gold beads (MH 02011) ring the frame; a line of **Kreinik 002 Gold**
-    backstitch runs inside it. Kreinik is a thread of the pattern's own (`DEMO_KREINIK`): like an organizer colour it
-    stays in the pattern and never joins a signed-in account's threads (`editor/threads/inventory.ts`).
+- **The start design** (`src/core/pattern/demo.ts`, its chart `stork.ts`; since 2026-12-29) is what a first visit opens:
+  "Лелека" ("Stork" in English), the stork by a lake with a heart on a thread in its beak, 112 × 126, 11 entries. It has
+  every kind of stitch: full crosses (DMC 310, 321, 3846), half crosses (3846, the water's lower rows), a blend (739 +
+  3821, the sun), ¾ and ¼ stitches (the sun's edge) and petite ones (the reeds' tips), backstitch (310 the leaves, 321
+  the thread), French knots (310, the reeds), beads (MH 02097, drops), floss + bead (310 + MH 02014, the eye) and a
+  special stitch (the Rhodes heart, 321). A design begun from an earlier start design stays what it is.
+- **The great tit** (`tests/support/chickadee.ts`), the start design till then, is what the e2e tests open the editor on
+  (`openEditor`). A синичка on a branch, in a frame, 60 × 60, 13 entries. Its **Kreinik 002 Gold** (`DEMO_KREINIK`) is a thread of the pattern's own: in the designs
+  begun from it, like an organizer colour, it stays in the pattern and never joins a signed-in account's threads
+  (`editor/threads/inventory.ts`).
 - **Links into the editor** use `EDITOR` (`src/i18n/navigation.ts`): My patterns (Continue, Open, New), Account,
   Does your app read it?, privacy and support's *back*, and signed-out visits to signed-in pages (§15.39).
 
@@ -2597,14 +2610,14 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   families** as one pill of dots, the chosen one named in it (reds … whites, greys & blacks —
   `core/catalog/colourInfo.ts` `familyOf`). On Beads the chosen brand's **series** (Mill Hill's series, Preciosa's
   glass) are a branch under it in the brands (a choice beside the search on a phone). Sorts: by code, name, **colour** (by family
-  round the wheel, then light to dark within each — also the key form's By colour), **light to dark**. Views: gallery and compact (the large list is gone).
+  round the wheel, then light to dark within each), **light to dark**. Views: gallery and compact (the large list is gone).
 - **Tools**: the title (brand · series) with how many, the view and + Floss / + Bead; under it search, families, sort.
 - **Scrolling**: from 720 px the page itself doesn't scroll — the brands, the list and the panel each scroll on
   their own, so nothing beside the list moves while it scrolls.
-- **Any colour can be duplicated** (⧉, or in its panel) into one of your own; your own are changed or deleted.
+- **Any colour can be duplicated** into one of your own; your own are changed or deleted: all in the **⋯** of its panel.
 - **A colour's panel**: from 1100 px wide a column of its own beside the list, always there and not closable (the
   page is wider then) — nothing covers the list or moves; it shows the colour looked at last (kept in this browser),
-  else the list's first; another colour fades in. Narrower, a sheet from the bottom that closes (✕, Esc). The arrow
+  else the list's first; another colour fades in. Narrower, it slides in over the list at the right and closes (✕, Esc); on touch a sheet from the bottom. The arrow
   keys move the pick round the grid: swatch, brand and number, name,
   hex (click copies), family, series and pack size, RGB · **In other brands** (floss: one per brand; beads: DMC floss
   and the other bead brand) — from the maker's conversion chart (the catalogues' DMC equivalents) marked *chart*, else
@@ -2690,9 +2703,9 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   Your patterns · Floss and beads · The app (`/uk/help/draw`). Each page is **questions as a stitcher asks them**
   ("Replacing one colour with another — only in an area"), grouped under a few headings, each answered in 2–5 short
   bullets: names of buttons and menu items highlighted, keys as keys, links to other questions. The index has a search
-  over every question and answer, then every page with its questions. Static, no account; the same bar and footer as
+  over every question and answer, then every page with its questions. Static, no account; the same bar as
   the other pages, the pages listed on the left (a row on top on a phone), "Next: …" at the bottom. From 760 px the
-  window doesn't scroll: the pages, the text and its contents each scroll on their own between the bar and the footer
+  window doesn't scroll: the pages, the text and its contents each scroll on their own under the bar
   (as Floss and Beads); on a phone the window scrolls as a whole.
 - **Questions are anchors** (`/uk/help/draw#replace-in-selection`) and their ids **never change once released**: the
   app's "?" links point at them, and a future *tip of the day* will too (docs/archive/HELP-PLAN.md). The texts are
@@ -2706,6 +2719,9 @@ Pattern Maker for Cross Stitch (HobbyWare, v4) saves `.xsd`: binary, no publishe
   tab. On: the "Drawing with" card, the key's header, the key form, each side-panel section's header, the selection
   bar, Autofill's bars, the ⌨ panel, the Straighten dialog and the editor's dialogs (`Modal`'s `help`).
   15 px by titles; 18 px in the thin bars over the chart (selection, Autofill), where it sits among buttons.
+  *Since 2026-12-26 every main page and every dialog with a question of its own has one* — the question about the open
+  view (`listHelp`), a project's by its progress, materials, diary and files; the map: redesign-decisions.md. None on a
+  phone. `help.test.ts` checks that every address written in the app is in the help.
 - **On this page** (a help page, from 1180 px wide): its questions on the right, under their headings; the one being
   read is marked — the last question whose top has scrolled above a line just under the bar (at the very bottom of the
   page, the last one). A long list keeps the marked one in view.
@@ -2876,9 +2892,10 @@ Design and its reasoning: `docs/archive/backlog/totals-calculator.md`. Code: `co
   Plastic · Wood), the count, a colour swatch — so presets keep them (§15.64). Another base keeps the count when it
   offers it among its own (any count on fabric), else 14. The New dialog's left column no longer has the fabric; its
   finished size says "on N ct".
-- **Fabric & size** ▸ *Fabric*: Base, Count, **Thickness** (mm), Colour. ▸ *Size*: the **design** in cm (and inches);
-  on fabric **Margins** (cm each side, `margin`, default 5, 0–30) and **Cut** = design + 2 × margins; on a blank
-  instead "A blank of at least (w + 1) × (h + 1) holes" (no margins). A number field left empty puts back the default.
+- *Fabric*: Base, Count, **Thickness** (mm), Colour. *Grid & size*: the **design** in cm (and inches) first; on fabric a
+  group **Cut** = design + 2 × margins, with **Margins** (cm each side, `margin`, default 5, 0–30); on a blank instead
+  "A blank of at least (w + 1) × (h + 1) holes" (no margins). Thickness, margins, ease and tails are each a stepper:
+  − and + (0.1 mm, 0.5 cm, 5 %) or typed, kept on Enter or leaving; left empty, the default is back.
 - **Floss**, per key entry, one strand (`stitchPaths.ts`): every stitch worked on its own — front + back in cells ×
   one cell (25.4 / count mm) + holes × thickness: full cross 2√2 + 2 cells, 4 holes; half √2 + 1, 2; three-quarter
   1.5 (√2 + 1), 3; quarter and petite (√2 + 1) / 2, 2; a line (backstitch, each line of a special stitch) 2 × its
@@ -2914,7 +2931,9 @@ Design and its reasoning: `docs/archive/backlog/totals-calculator.md`. Code: `co
 ### 15.68 Who may use what: plans and roles (2026-12-01; roles only since 2026-12-02)
 Design: `docs/archive/backlog/fabrics-stash-projects.md` (A). Code: `core/access` (the rules), `server/access.ts` + `gate.ts`.
 - **Roles** (§15.79), one line each in `ROLES` (`core/access/access.ts`): `design`, `stitch`, each with what it gives without Pro (`free`).
-  Given by hand on the admin page. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
+  *Since 2026-12-29* everyone has both: an account nothing was ever said about stitching for is given it as a row the
+  first time it is seen (`whoIs`), accounts from before too. An admin gives and takes them on the Access page; stitching
+  taken away stays as an ended row (until 1970), so it isn't given back. `rolesOf(who)`: the ones given; none given — designing; an admin with none given —
   both (an admin given some has just those, as anyone — so an admin can try one role on themselves).
 - **The features that were** (*My stash*, *Projects*, given by hand before the roles) are gone: the stash, projects
   and their progress are the **stitching** role's. A grant of anything that is no role is ignored (and dropped the next
@@ -2980,6 +2999,15 @@ Design: `docs/archive/backlog/fabrics-stash-projects.md` (B). Code: `core/fabric
   no "Aida" in the names: "14 ct", "28 ct over 1"); switching the base keeps the count. 7 and 10 ct are no longer
   offered (a pattern or file with them keeps its count). Fabric has its own icon (a piece of cloth with a cross); the
   Generic / From the catalogue switch is a tray (`look="pill"`).
+- **A transparent cloth (2026-12-30, redesign G8)**: a new design has no real fabric, so its cloth has no colour of its own:
+  on the screen it takes the look's tone (`--chart-cloth`, one per look, light in the dark ones too). Optional field
+  **`clearCloth`** in `.xbird`, the account's copy and `xbird_fabric` of `.oxs`, only ever `true`; `fabric` beside it holds
+  `#F7F4EC`, which older apps show. No format, schema or migration for it. Turned on by what begins a design (New with any
+  preset or like this one, the start design, a photo, a PDF chart, another app's file that says no cloth colour), never by
+  `createPattern`: a file without the field keeps its colour in every look. It counts only while there is no `fabricRef`
+  and `fabric` is that cream (`isClear`, `core/pattern/cloth`): an app that doesn't know it may have given another. Set in
+  the side panel ▸ Fabric ▸ Generic, *Transparent* by *Colour*; a colour by hand or a real fabric turns it off. Shown in the
+  editor's chart and the key's icons; PDF, PNG, `.oxs`, shared and saved pictures are cream: they can't depend on a look.
 
 ### 15.70 My stash (2026-12-01)
 Design: `docs/archive/backlog/fabrics-stash-projects.md` (C). Code: `core/stash`, `editor/stash.ts`, `ui/stash`. The
@@ -3006,15 +3034,11 @@ stitching role's (§15.68, §15.79).
 Designs: `docs/archive/backlog/fabrics-stash-projects.md` (D), `docs/archive/backlog/projects-redesign.md`. Code: `core/projects`,
 `editor/projects.ts`, `ui/projects`. The stitching role's (§15.68, §15.79). Laid out like My patterns. What a project is
 stitched on: §15.88 (one field, `fabric.from` says where it comes from); what else it has to get: §15.104.
-- **Projects page** (`/projects`, tab *Projects* after Patterns): the project being stitched as the big card
-  (*Stitching now*, its picture, facts, *Open the project →*, ⋯); when something is missing, one line — *Your 2 open
-  projects lack 3 colours* — with *Shopping list →*; then *All projects*: a status filter (*All · Planned ·
-  Stitching · Paused · Finished*), *Gallery | List*, **+ New project ▾** (*From my patterns… · Without a pattern
-  here…*). Each project as My patterns' card (its picture, name, status chip, *N missing* / *everything's there*, ⋯)
-  or row (also its facts: size, colours, kit, started). Empty: a title, a line, *+ New project*.
+- **Projects page** (`/projects`): the statuses at the left (in another order, what narrows the list), every project in the middle, the ones in focus at the right (§15.77,
+  the layout §15.83; since 2026-12-30). Each project as My designs' card or row. Empty: a title, a line, *+ Project*, no panels.
 - **Its picture**: its pattern's preview; a project without a pattern, its own photo (the kit's — fills the box).
 - **⋯** (card, row, its page): *Rename…*, *Kit…*, without a pattern *Add / Change the photo…*, *Make the pattern
-  from its photo…* (the editor's From a photo start with it), *Link a pattern…* (one of my patterns: its needs from
+  from its photo…* (the editor's From a photo start with it), *Link a design…* (one of my designs, picked as in New project — searched, those in the stash first: its needs from
   then on); *Finish…*; *Delete…*.
 - **New project**, a dialog in steps: *From my patterns* (their cards, search, recent first; a double click goes on)
   or *Not in пташечка* (a kit or a paper chart: its photo, name, kit, fabric — count, *Real fabric…*, size — and the
@@ -3047,7 +3071,7 @@ stitched on: §15.88 (one field, `fabric.from` says where it comes from); what e
   account, counted in the photo room and kept while a project names it).
 - **Look** (2026-12-02, after the print dialog and New pattern): every block is one **card** (`ui/projects/Card.tsx`)
   — a head with its name in small capitals, a short summary, actions on the right — then its body; tables edge to
-  edge. The Projects page has a title with *Statistics* and *+ New project* on the right; the big card shows the bar
+  edge. The Projects page has a title with *Statistics* and *+ Project* on the right; the big card shows the bar
   and how far; *What to buy*, *How the queue works* and each queue group (*Stitching · Next · Want to stitch ·
   Finished*, folded) are cards; ★ *Starred* is a toggle button. **A project's page** is two columns, like the print
   dialog: on the left its picture, name, facts, **Open the pattern** ★ ⋯, then labelled groups — *Status* (the path
@@ -3074,9 +3098,7 @@ Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (
 - **Supply** of a colour = in the stash + **on its way** (ordered). **The queue**: those being stitched always first,
   then planned and paused as arranged (`rank`), each taking what it still wants — after what was **ordered for** it
   (pins). Each project's place (*№ 2*) shows on its cards, rows and page (*№ 2 у черзі · Заплановано*).
-- **Projects page ▸ Черга** (the default view; *Галерея*, *Список* keep its order): groups *Вишиваю* (always first),
-  *Далі в черзі* (drag, or ↑ ↓), *Хочу вишити* (*Запланувати*), *Завершено* (folded). Dragging into another group
-  changes the status (into the queue: planned, at that place; out of it: wished-for).
+- **Projects page**: the groups are the statuses, in the queue's order; dragging and ⋯ — §15.77.
 - **A colour's state** (project tables): *✓ є* · *🚚 в дорозі 4 м* · *📌 для цього* · *бракує 3 м* — and, when an
   earlier project has it, *є, але для «Маки» (№1)* (a link). ⋯ *Відкріпити* (a pin off: the queue decides).
 - **Ordering** (every shopping list): *Замовлено…* opens in the row — the amount preset to what's to buy, − / +,
@@ -3085,7 +3107,7 @@ Designs: `docs/archive/backlog/queue-and-orders.md` (the logic), `queue-ux.md` (
   list, what it lacked is pinned to it (📌 *«Ялинка»*); from the all-projects list, the queue decides.
 - **Every change says what it did**, in a toast with *Скасувати* (8 s): *«Маки» — № 1 у черзі · DMC 310 тепер для
   «Маки» (було для «Ялинка»)*, *Замовлено 1 моток DMC 310*, *DMC 310 — у запасах*; the rows that changed flash once;
-  where the browser can, rows slide to their new places (view transitions; not with reduced motion).
+  rows go to their new places, the one that passes others over them (not with reduced motion).
 - **The stash panel** (Floss, Beads): who each colour is for — *📌 4 м для «Ялинка»*, *6 м для «Маки»*, *вільно 4 м*,
   *в дорозі 1 моток*.
 - First visit after this: a card *Як працює черга* (four lines with the marks), *Зрозуміло* (once; signed in,
@@ -3119,41 +3141,65 @@ Design: `docs/archive/backlog/projects-progress.md`. Code: `core/projects/progre
   `Needs.stitches`.
 
 ### 15.75 My stats (2026-12-01)
-- **Статистика** (a link on the Projects page; `/projects/stats`, `/projects/stats/2025`, `/projects/stats/all`): a
-  year switch (years that have something; *Увесь час*), kept in the address.
-- Headline figures: crosses, finished, days stitched, the longest run of days, crosses a day on average, crosses an
-  hour (only days with time logged). *Хрестиків за місяць*: bars stacked by project (a project keeps its colour across
-  years; legend). *Вишиваю зараз* (this year and all time): each stitching project's percent. *Завершено*: their
-  cards; the fastest (crosses a day). The colours used most (finished projects' floss: swatches, skeins in all), the
-  fabrics used.
-- **What belongs to a year**: crosses by the day logged; started / finished by their dates; colours, skeins, fabrics
-  by the finish date. **Додати завершений проєкт…** (here, and *Завершений колись…* in *+ Новий проєкт ▾*): a name,
-  crosses, start and finish dates, a photo — its crosses count on its finish day (not as a day of stitching).
+- **Статистика** (a page of its own in the bar; `/projects/stats`, `/projects/stats/2025`, `/projects/stats/2025-11`,
+  `/projects/stats/all`): **a month, a year and all time are one page** (since 2026-12-30), the period kept in the address.
+- **The panel at the left**: *Місяць | Рік | Увесь час*, the period with ‹ ›, and seven numbers, always in this order: crosses,
+  finished, days stitched, the longest run of days, crosses a day on average, the best day, crosses an hour (only days with
+  time logged). All time has no ‹ ›, but the line keeps its place: another period moves nothing. In a window under 920 the
+  panel stands on top, the numbers three in a row.
+- **The graph**: *Хрестиків за день* in a month, *Хрестиків за місяць* in a year and in all time. A bar is stacked by project,
+  its number over it (where they would touch, only over what is pointed at), ✓ where something was finished; the weekends of a
+  month on a soft band. A month of the year leads to that month, a day to the project stitched most.
+- **Проєкти місяця / року / Проєкти**: every project with crosses in the period, most first — its colour, crosses and days; one
+  being stitched its percent, only in a period with today in it; one being stitched without a cross there stands last, without a
+  colour. *Завершено*: what was finished, with the fastest (crosses a day) from two on. Then the colours used most (finished
+  projects' floss: swatches, skeins in all) and the fabrics, when something was finished.
+- **Pointing**: at a project of the period (not at one in *Завершено*: the graph is out of sight there) — its part of every bar stands on the line, with its number, the rest pale; at a bar
+  — what was stitched then, the other projects pale. The same by keyboard: the bars are one stop, ← → between them; Esc gives it back.
+- **A project's colour**: the first of eight that no earlier project stitched in the same year has, so it is one colour in a
+  month, its year and all time; two projects of different years may share one; grey only for a ninth in one year.
+- **What belongs to a period**: crosses by the day logged; started / finished by their dates; colours, skeins, fabrics by the
+  finish date. A project finished long ago is added with *+ Проєкт* and the status *Завершено* — its crosses count on its finish
+  day (not as a day of stitching).
+- Nothing logged: the numbers and a line of words, no graph. Can't be read: only that, with *Спробувати ще раз*.
 
 ### 15.76 Pictures to share (2026-12-01)
 - *Поділитися…* on My stats (**Мій 2026 у вишивці**: the crosses big, finished, days, the run, the pace, the finished
   projects' pictures, the colours used most) and on a project (its picture, *7 300 з 410 000 хрестиків*, the percent
   and a bar, *≈ буде готово …*; finished: **Завершено!**, its crosses, the days it took).
 - Story (1080 × 1920) or square (1080 × 1080); each part can be left out; light, in the app's colours and fonts,
-  *пташечка · x-stitch-bird.app* small at the bottom. **Зберегти картинку** (PNG) and, where the device can,
+  *пташечка*, the day and *x-stitch-bird.app* small at the bottom. **Зберегти картинку** (PNG) and, where the device can,
   **Поділитися** (the share sheet). Nothing is published; only the picture leaves the app.
+- A year and all time (2026-12-29): one thing under another — the numbers, the months as bars with their letters (all time: the
+  last two years), up to three finished pictures, the colours as dots; little to show yet: the stork in the free place. A
+  month: its numbers and its calendar, beside each other in a square; a day has up to four pictures (more: three and "+N").
+  What doesn't fit a size is off and says so. The picture fills once as the dialog opens; what is saved is always whole.
 
 ### 15.77 Projects the way stitchers use them (2026-12-02)
 Design: `docs/archive/backlog/projects-v3.md`.
 - **Clickable cards**: a card or a row (My patterns and Projects) opens what it shows from anywhere on it — its name
-  stretched over it, the border darker on hover; no *Відкрити* button. ⋯, ↑ ↓ and the handle stay on top.
+  stretched over it, the border darker on hover; no *Відкрити* button. ⋯ stays on top.
 - **Statuses**: *Хочу вишити → Зібрано → Заплановано → Вишиваю ⇄ На паузі → Завершено*. *Зібрано* (gathered) sets
   materials aside like *Заплановано*. Who gets the stash first is fixed by status — stitching, paused, planned,
   gathered — and inside one, as arranged; a project that changes status goes to the end of its new one. Each status
   has a hint (neutral voice), shown under the current step of a project's status path and in the New project dialog.
 - **In focus (★)**: only a project being stitched, at most three (a fourth asks which one leaves); pausing or finishing
-  takes the star off. On top of Projects as big cards — picture, name, manufacturer, bar, pace, forecast and
-  **+ сьогодні** (today's crosses typed there, added to the day's). None starred: the stitching ones last logged.
-- **Projects list**: groups are the statuses, always (finished folded), as *Список | Галерея*; a project is dragged or
-  moved with ↑ ↓ within its group. Dragged out of it: nothing on the page moves — the other groups fade with
-  *→ <status>* (0.15 s). Above the groups a bar of every status with its count stays in view while scrolling (a
-  click goes to the group); dragging, its chips are targets too (an empty status is only there); dropped, the project takes that status at the end of its group, with
-  Undo (onto *Завершено*: the Finish dialog). *Групувати: за станом | за виробником* (by manufacturer: nothing moves).
+  takes the star off (★ on its page and in ⋯). At the right of Projects as cards — picture, name, what is missing and the days left, bar and
+  **Додати хрестики** (opens today's crosses, §15.82, in a small panel; added to the day's). None starred: the stitching ones last logged;
+  none being stitched: a line says what will stand there.
+- **Projects list** (since 2026-12-30): *Групувати: за статусом | за готовністю | за виробником*, as *Список | Галерея*; groups fold (finished
+  folded, until opened — kept in this browser, `closedGroups`); a group with nothing in it isn't drawn.
+  - **By status, the statuses at the left**: all seven with their hints and how many of all the projects each has (a search doesn't change that). A press
+    opens the group, brings it to the top of the list and tints the name at once; a status
+    with nothing in the list: nothing happens. The one being read is tinted as the list scrolls; none with nothing found, while loading.
+  - **By manufacturer or readiness, filters at the left** (since 2026-12-31), as on Floss: the statuses as switches, one at a time, under them the tree of that
+    order, *Усі виробники* / *Усі проєкти* first. One pressed: only its projects, without a group's name, which is the page's title. A status and a manufacturer
+    work together, each counted within the other (a search doesn't change that); a 0 stays in its place. Another order keeps the status and drops the other; back to *За статусом*
+    nothing is narrowed and the list goes to that status. A long tree scrolls by itself, the statuses stay. *Скинути фільтри* clears the search and both. Not kept after the page is left.
+  - **Dragging**, only by status: onto a status at the left, or onto the rows of its group: the project takes that status at the end
+    of its group, with Undo (onto *Завершено*: finished, then the congratulations). Between two rows of its own group, above one or under it: its
+    place in the queue (⋯ *Вище / Нижче в черзі* do the same). Nothing moves meanwhile: the others' groups pale, only the name it would go to is tinted.
+    Held at the list's upper or lower edge, the list scrolls (`useEdgeScroll`; by our own hand, as Safari scrolls only the page).
 - **A project's page**: the name, the manufacturer and (no pattern) the crosses are edited where they are; ⋯ keeps
   the photo, linking a pattern, Delete. *набір | запаси* is in each material card's head. Not started: materials and
   what to buy; started (stitching, paused, finished): its progress first (bar, + сьогодні, Share), then the chart,
@@ -3197,15 +3243,15 @@ Design: `docs/archive/backlog/projects-v3.md`.
 ### 15.79 Design or stitch (2026-12-02)
 Two people use the app: one designs patterns, one stitches them. The switch is part of the app's name on the pages'
 bar: **пташечка-дизайнерка** / **пташечка-вишивальниця** (EN *пташечка designer / stitcher*) — the role in the logo's
-font and the accent colour, ⇅ beside it; a click rolls the word over to the other, the page and the tabs fading out
+font and the accent colour, ⇅ beside it, one button of the two; a click rolls the word over to the other, the page and the tabs fading out
 and back in around the change (nothing jumps; the tabs always in the middle of the bar on a wide screen) (kept in this browser; drawn right from the first paint — `<html data-mode>` / `data-modes`, like
-the account's guess). Who has which is the account's **roles**, given on the admin Access page (*Ролі: Дизайн,
-Вишивка* — grants `design`, `stitch`): one role — only its tabs, no switch; both (and an admin given none) — the
+the account's guess). Who has which is the account's **roles** (grants `design`, `stitch`): everyone has both
+(§15.68), an admin can take one away on the Access page (*Ролі: Дизайн, Вишивка*): one role — only its tabs, no switch; both (and an admin given none) — the
 switch; none — design, as the app always was. The stitching role is also checked by the server: the stash, projects
 and their progress are its (§15.68). A page of the other role reached by a link says whose it is (§15.85).
 - **Дизайн**: tabs *Схеми · Муліне · Бісер · Тканини · Стібки · Перевірка застосунку*; the logo leads to My patterns.
-  Floss / Beads: *Лише мої*, *У моїх схемах*; a colour's card shows the patterns using it, and the stash only as one
-  line (*У запасах: 3 мотки · відкладено 16 м · вільно 8 м*; none — nothing). Fabrics likewise.
+  Floss / Beads: *Лише мої*, *У моїх схемах*;
+  a colour's card shows the patterns using it and nothing of the stash (redesign 4b). Fabrics likewise.
 - **Вишивка**: tabs *Проєкти · Муліне · Бісер · Тканини*; the logo leads to Projects. Floss / Beads / Fabrics: the
   stash's filters; a colour's card shows *Мої запаси* (amounts, the set aside | free bar) and *У проєктах* — drawn as
   the designer's *У ваших схемах*: a row each (picture, name, status · need, its chips), → opens the project; no patterns.
@@ -3249,7 +3295,7 @@ New project has three ways in — **my designs** (the designing role only, §15.
   Neither holds the chart's colours or total — those are the pattern's (a design or a file), or typed. An empty name
   and manufacturer are filled from it; the status becomes *Вишиваю*.
 - **Стан**: any of the six — *Завершено* too: a project finished before the app is just a new project, finished (the
-  separate "finished before" dialog is gone; My stats' button opens New project with it chosen). Started without a
+  separate "finished before" dialog is gone). Started without a
   progress file: *Почато* (and *Завершено* — finished, today by default) dates.
 - Made: started the first day stitched (paused / finished the last), and one logged day per day stitched.
 **On a project** — ⋯ and the *По днях* card: *Прогрес з файлу…* replaces its progress entirely by the file's (as often
@@ -3261,7 +3307,8 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - **A project's page**: its column (with *← Проєкти* on top) stays in view while the rest scrolls (wide screens).
   *Прогрес з файлу…* is in the *Вишито* card's head (and ⋯). The forecast is a line of its own, **Прогноз**, said even
   when there's none: paused, no crosses in all yet, no days yet, too few. Today's crosses: *хрест.* or **%** — the
-  percent it's at now (today's crosses are what takes it there); the field, the switch and *Додати* one height.
+  percent it's at now (today's crosses are what takes it there); **+10, +100, +500** add to
+  the amount, only *Додати* (or Enter) saves; another unit starts it anew. One control everywhere (`LogToday`).
   The materials, once started, fold to one line (*▸ Матеріали · усе є*) that opens in place (kept in this browser).
 - **Finishing**: one page, read when it opens (nothing on it changes while it finishes — no flicker): each colour the
   stash gave — *Було · Пішло · Залишиться*, either of the last two changed, the other follows; the kit's floss
@@ -3270,16 +3317,25 @@ as wanted), with Undo; a project not started yet is being stitched from the file
 - English: *Зібрано* is **Kitted**.
 
 ### 15.83 My designs and Projects, one layout (2026-12-02)
-- **On top**: one card (`TopCard`) — the picture on the left, the name, a line under it, what's said of it, a row of
-  what's done with it at the bottom; all of it opens it. My designs: the one to continue (*Продовжити →*, ⋯); Projects:
-  those in focus (★, + today). A third of the width each.
+- **The page** (`ListPage`, since 2026-12-30), as Floss: at the left the statuses (`GroupNav`) or what narrows the list (`Tree`: designers, manufacturers, readiness), the list under its
+  head, three cards at the right. The list alone scrolls. Under 1240 px the three lie in a row over the list, their place kept while it loads;
+  under 920 the statuses are a strip that stays at the top, four in a row, a tree is behind a filter button by the search, and the whole page scrolls.
+  Loading: the head, the names and the panels are in their places, the counts come with the list. Empty, or it can't be read: only that is said.
+- **The three** (`TopCard`): a picture of 76, the name (two lines at most, all of it in the hint), what's said of it; under them its
+  button and ⋯; a short line between two; all of it opens it. The first one's button is filled. My designs, *Останні*: the three last worked on —
+  the one open in the editor first, then the latest changed (size, when changed; *Продовжити*, ⋯). Projects, *У фокусі*:
+  §15.77. The list holds them too, and a search doesn't touch them.
+- **The designers** (My designs; since 2026-12-31 the tree of Floss): *Усі дизайнери* first, *Без дизайнера* last, with how many designs each has. A press shows only
+  theirs, the name is the page's title; the order never changes the panel or what is chosen. A search changes the numbers, not the names. The page opens *За дизайнером*; an order chosen before is kept.
 - **Notices**: one look — a card-like row with its action on the right.
-- **The list's head**, the same order on both: the title and **how many** · **search** (past 8: a design's name and
-  designer; a project's name, manufacturer and pattern's name — status groups with nothing found go) · the order
-  (My designs: recent / by name / **by designer** — a card per designer; Projects: by status / by manufacturer) ·
-  *Галерея | Список* · *+ New* (the storage and Stats moved to the bar, §15.99).
-- **List view** is compact rows on both — the picture, the name, one line of what it is (a design: its designer,
-  size, colours and crosses, when changed), ⋯; all of the row opens it.
+- **The list's head**, the same on both: the title, **how many** and "?" · *Галерея | Список* · *+ New*; under them **search** (a design's name and
+  designer; a project's name, manufacturer and pattern's name — groups with nothing found go) and the order at the right
+  (My designs: **by designer** / recent / by name; Projects: by status / readiness / manufacturer). "Only in this browser" and "Read only" are a line under it.
+- **List view** is rows on both, on the page itself with a short line between them — the picture, the name, what it is, ⋯;
+  all of the row opens it. In a wide list (its own width) the facts stand in columns, in a narrow one in a line. A project
+  (from 700 px): what is missing with the days under it (from 920 a column of their own) · percent · bar; its place in the queue before the picture. A design (from 820): size · colours · crosses · changed.
+- **Gallery**: square pictures; under them how much is stitched, the name and a line (a design: its size and when it was
+  changed). On a phone the last of an odd number takes the whole row.
 - **⋯** in the same order: open first (a project: its pattern, designing only), what's done with it, Delete last.
 - **Empty**: the bird, a title, a line, the way to start.
 
@@ -3372,6 +3428,7 @@ The map and the plan: `docs/archive/backlog/navigation.md`.
   account's pictures (no migration), counted in their room, gone with the project. It's read for its crosses and colours.
   The page has it as a card: *Download* (the very file); with the designing role *Open and edit*, which only then makes a
   pattern of one's own (not when the account is full). That pattern has a card beside it: Edit, .oxs, PDF.
+- **The account is full** (*2026-12-29*): said as soon as the file is read; the project is made without the file, its colours still counted from it.
 
 ### 15.89 In focus: starred ones pinned (2026-12-03)
 The top cards are always up to three: the starred ones first, the places left to other projects being stitched, last
@@ -3409,9 +3466,13 @@ chart not in the app) is one page, laid out as the project's own:
 - **+ Several days…** (the diary's head): from, to (today), crosses **each day** or **in all** (spread evenly, the odd
   ones first, `daysRun`); days already logged stay as they are, at most 550 days at once. A project not being
   stitched yet is from then on, and its start moves back to the first of the days. One Undo takes all of it back.
-- **Finished**: once finishing has saved (§15.107), a card over the page — the picture, *Готово!*, its crosses, days
-  stitched, from when to when, hours (when logged) — with confetti (drawn by the app, no library; none with reduced
-  motion); *Поділитися…* opens the share card, *Ура!* closes it. The facts under the name say when it was finished.
+- **Finished**: once finishing has saved (§15.107), a dialog over the project — on touch a sheet. The picture the project
+  shows (the kit's photo or the design) is stitched once more in 2.3 s: cut into 28 × 35 squares, the cloth found by its
+  colour, the rest in up to five threads, in the days of the diary (a big day longer; no diary: one even pace), its
+  crosses, days and hours counting with it (`core/projects/stitchOnce`; never the pattern). Then a seal with its tick and
+  a rain of paper (drawn by the app, no library). A press anywhere goes to the end; with reduced motion it is finished at
+  once, with no rain; with no picture there is only the seal. *Поділитися…* opens the share card, *Ура!*, Esc or a press
+  beside it closes. The facts under the name say when it was finished.
 - Statuses: any can be picked for any project (Kitting too, for a kit whose fabric comes from the stash); kit | stash
   is per category on the page and in the New project dialog (§15.90).
 
@@ -3517,7 +3578,7 @@ part replaced: `docs/archive/b64-audit.md`.
 - **Placeholders**: an empty page, nothing found, a page that isn't, a page of another role and "couldn't reach the
   server" share one look (the bird, the words, the ways on); in a panel or a list, a small one without the bird.
 - **Toasts**: the editor's and the pages' look the same (the pages' keep Undo and ✕).
-- **Motion tokens** (`--dur-*`, `--ease-*`, none under *reduce motion*) are defined; animations everywhere are B65.
+- **Motion tokens** (`--dur-*`, `--ease-*`) are defined; animations everywhere are B65, their set today is in §15.98.
 
 ### 15.98 Never shifts, always the same (2026-12-08; BACKLOG B65)
 Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.ts` + `motion.module.css`,
@@ -3529,9 +3590,13 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   Try again** (it asks again). My designs that can't be listed say so (before: an empty page).
 - **Changes**: the button waits while it runs; a toast says what happened (Undo where it can be undone); a change that
   couldn't be saved says so — own floss, beads and fabrics too (before: nothing).
-- **Motion, one set** (tokens `--dur-*`, `--ease-*`; nothing under *reduce motion*): menus, popovers and lists pop in
-  and out; dialogs and toasts rise in and sink out; folds and new content fade in; a changed row flashes once; the key
-  form's views slide; "can't yet" nudges. Nothing animates the layout — only opacity and movement over it.
+- **Motion, one set** (redesign, 2026-12-29; tokens `--dur-*`, `--ease-*`; DESIGN.md, Motion): things say where they came from and leave
+  faster than they arrive, the ground first, then what is in it. Menus and popovers grow from the corner by their button (230 ms, back 150);
+  a dialog flies out of its button and back into it (380, 262), without one it rises by 36 px, as toasts do; sheets and side panels come from their
+  edge and go back into it (380, 230); a step deeper slides by 64 px, the old one leaves too; rows go to their places, the one that passes others
+  over them; the chosen tint and the line of the top bar are pulled at the press; numbers roll; "can't yet" nudges by 7 px. What
+  leaves can't be pressed: the page is free at once. On the chart what is drawn, erased or
+  changed is there at once. *Reduce motion*: nothing travels, what comes and goes fades (80 ms in, 60 out).
 - **Esc** closes a menu or popover first, then the top dialog only.
 
 ### 15.99 My designs and Projects, aligned again (2026-12-08; B65)
@@ -3540,7 +3605,7 @@ Code: `ui/kit/Async.tsx` (`AsyncView`), `ui/kit/Skeletons.tsx`, `ui/kit/motion.t
   until the list comes) — no more "search past 8": nothing pops in. Projects' order is a dropdown as My designs'
   (*By status* / *By manufacturer*). Shopping's Copy and CSV are always there (disabled with nothing to buy).
 - **One row** (`common/ListRow`) for a design and a project in List view.
-- **Stats** is a tab of its own, between Projects and Floss (it was a button by *+ New project*).
+- **Stats** is a tab of its own, between Projects and Floss (it was a button by *+ Project*).
 - **Account storage** is in the pages' bar, by 👤 (the bar and the percent; what it is on hover) — on every main page,
   since designs, references and a project's files all fill it. Its place is kept from the first paint; on a narrow
   screen it's left to 👤's menu. One reading of the usage for the meter and 👤.
@@ -3634,7 +3699,8 @@ alone (§15.88). Not amounts: nothing is shared between projects, so nothing is 
 - **The page**: a *To get* card after the materials — the one-off base first, then the items, then the add row (Enter
   adds); the text is changed where it is, ⋯ has *Not ordered* and *Remove*. A finished project's stays as it was.
   **Shopping** lists every item not got under its project (a wished-for project's only on its own list), ticked from
-  there too; the project's *lacks N* counts them.
+  there too. They count with the materials: the readiness strip, *All*, *To buy* (where the ones got are left out) and the
+  project's *N missing* — one ordered is on its way, not missing.
 - **Two devices** changing different items both keep theirs: the changes are named and by item id —
   `project.checklistAdd` (at the end, or in place for an Undo), `project.checklistSet`, `project.checklistRemove` —
   never a patch of the whole array. Code: `core/projects/extras.ts`, `core/changes/projects.ts`, `editor/projects.ts`
@@ -3692,12 +3758,13 @@ A row's **⋯** shows on hover / focus at the right edge, its place always kept;
 colour the Gallery lists, no default filter — the meter with its words, then − amount + (fabric: its pieces, a set-aside
 one locked), ⋯ (add to / take off the shopping list, remove all). *Ordering*: **To order** (short, or listed by hand) and
 **On its way** only, skeins / packs / pieces, no prices; the amount's stepper, **Ordered**, **Received**; totals and *Copy
-list*.
+list*. A code pressed here, and in a project's *All* and *To buy*, is copied with its brand (a fabric's: the article; 2026-12-26).
 
 **A project's materials.** A **readiness strip** ("9 of 23 ready · 6 on its way · 8 short", the bar, chips **All** / **To
 buy**), one table per kind (Colour · Needs · From · State) and the **fabric as a card**. **From** is a chip with a menu:
 Kit · Stash · Replace with another colour… (the fabric's: Kit · Stash / To buy · got separately). **State** holds what to
-do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. *To buy* filters the same tables (column 2
+do: Bought / Ordered, the order's stepper, Received; Cancel the order is in ⋯. In *To buy* every floss and bead row has the stepper
+in the amount's column, before it is ordered or bought too (what is lacking to begin with; more can be got to be sure), what is needed under it. *To buy* filters the same tables (column 2
 says what to buy, "Together ≈ N skeins", Copy / CSV). The project that got a short colour shows "also needed by «Fox»
 (№3)". Planning folds the ready colours into "▸ N ready colours"; stitching shows only what's still open under a compact
 strip. Once started, the materials sit under the progress, open while something is still to get (until closed by

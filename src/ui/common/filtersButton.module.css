@@ -1,0 +1,10 @@
+/* the button of a list's filters (FiltersButton.tsx): only where their panel isn't */
+.button.button {
+  display: none;
+}
+@media (max-width: 919px) {
+  .button.button {
+    display: inline-flex;
+    max-width: 45%;
+  }
+}

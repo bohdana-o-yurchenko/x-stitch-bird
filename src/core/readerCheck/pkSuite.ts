@@ -63,7 +63,7 @@ export function pkSuite(): CheckSuite {
     { id: "knots", group: out, tags: ["leftOut"], absent: true, what: t("a French knot and a bead between cells", "французький вузлик і бісер між клітинками"), how: missing, put: (x, y) => { point(x + 2, y + 2, knot("dmc:310")); point(x + 4, y + 3, bead("bead:00557", "point")); } },
     { id: "threadList", group: file, tags: ["key"], what: t("the thread list: every colour by brand and number (DMC, Anchor, Madeira, Kreinik), blends as both flosses", "список ниток: кожен колір із брендом і номером (DMC, Anchor, Madeira, Kreinik), бленди — обома нитками"), put: null },
     { id: "counts", group: file, tags: ["key"], what: t("stitch counts per colour as in пташечка's key (the numbers' DMC 3799 too)", "кількість хрестиків кожного кольору — як у ключі пташечки (і DMC 3799 номерів)"), put: null },
-    { id: "pages", group: file, tags: ["pages"], what: t("two pages joined into one chart: the fourth column of boxes runs over the page edge (columns 60 | 61)", "дві сторінки — одна схема: четвертий стовпець рамок перетинає край сторінки (стовпці 60 | 61)"), put: null },
+    { id: "pages", group: file, tags: ["pages"], what: t("two pages joined into one chart: the fourth column of boxes runs over the page edge (columns 60 | 61)", "дві сторінки — один дизайн: четвертий стовпець рамок перетинає край сторінки (стовпці 60 | 61)"), put: null },
     { id: "notes", group: file, tags: ["info"], what: t("the name \"Pattern Keeper check\"; the notes page lists what was left out", "назва «Pattern Keeper check»; сторінка приміток перелічує, що не ввійшло"), put: null },
   ];
   const label = thread("dmc:3799");

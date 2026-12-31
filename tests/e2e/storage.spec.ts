@@ -18,7 +18,7 @@ test("keys saved under the old name are moved on load: the theme and mode from t
     }, { once: true });
   });
   await page.goto("/en/stitches");
-  expect(await page.evaluate(() => (window as unknown as { firstLook: object }).firstLook)).toEqual({ theme: "dark", mode: "stitch" });
+  expect(await page.evaluate(() => (window as unknown as { firstLook: object }).firstLook)).toEqual({ theme: "550-dark", mode: "stitch" });
   await expect(page.getByText("Old one").first()).toBeVisible();
   const keys = await page.evaluate(() => Object.keys(localStorage));
   expect(keys.filter((k) => k.startsWith("stitchwork."))).toEqual([]);

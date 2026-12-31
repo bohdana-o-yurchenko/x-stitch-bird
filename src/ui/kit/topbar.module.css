@@ -1,32 +1,73 @@
-/* The phone's bar (mobile plan 2.4). */
+/* A page's head on touch (TopBar.tsx). */
 .bar {
   position: sticky;
   top: 0;
   z-index: 20;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-touch);
-  min-height: calc(var(--control-lg) + 8px + var(--safe-top));
-  padding: calc(4px + var(--safe-top)) calc(8px + var(--safe-right)) 4px calc(8px + var(--safe-left));
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  min-height: calc(56px + var(--safe-top));
+  padding: var(--safe-top) calc(8px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+  /* the touch area of its last button may reach past the screen: the page doesn't get wider for it */
+  overflow-x: clip;
+  transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base);
+}
+/* a filled button has an edge of its own: it stands on the page's margin */
+.bar:has([data-main]) {
+  padding-right: calc(16px + var(--safe-right));
+}
+.pushed {
+  padding-left: calc(4px + var(--safe-left));
 }
 .title {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 600;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* what sits at the bar's right (the sync badge) keeps one height whatever it says: nothing in the bar moves */
+.pushed .title {
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
+}
+.switch {
+  overflow: visible;
+}
+.views {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: var(--control-lg);
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-float);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.views > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.views:is(:hover, [aria-expanded="true"]) {
+  background: var(--fill);
+}
+/* the sync sign keeps one height whatever it says: nothing in the bar moves */
 .trailing {
   display: inline-flex;
   align-items: center;
-}
-.trailing > * {
   min-height: 24px;
+}
+/* reached by the keyboard, it is back */
+.hidden:not(:focus-within) {
+  transform: translateY(-100%);
+  visibility: hidden;
 }

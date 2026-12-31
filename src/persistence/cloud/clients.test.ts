@@ -53,6 +53,14 @@ describe("saving a pattern to the account", () => {
     expect(accountRevs.get("p")?.pending).toBe(true);
   });
 
+  it("…with the time it was saved, when the server says it (redesign L10); an older server doesn't, and nothing else differs", async () => {
+    accountRevs.set("p", { rev: 3 });
+    fetchMock.mockImplementation(async () => json({ rev: 9, doc: doc("p"), updatedAt: 1234 }, 409));
+    expect(await accountPatternApi.save(doc("p"))).toEqual({ ok: false, conflict: { rev: 9, doc: doc("p"), updatedAt: 1234 } });
+    fetchMock.mockImplementation(async () => json({ rev: 9, doc: doc("p"), updatedAt: "yesterday" }, 409));
+    expect(await accountPatternApi.save(doc("p"))).toEqual({ ok: false, conflict: { rev: 9, doc: doc("p") } });
+  });
+
   it("deleted on another device since: the change wins — saved over the delete, and said (B69 H3, D2)", async () => {
     const said: unknown[] = [];
     const off = patternEvents.subscribe((e) => said.push(e.type));
@@ -98,6 +106,8 @@ describe("reading from the account", () => {
     expect(await accountPatternApi.get("p")).toEqual({ doc: doc("p"), rev: 7 });
     expect(await accountPatternApi.load("p")).toEqual(doc("p"));
     expect(accountRevs.get("p")).toEqual({ rev: 7 });
+    fetchMock.mockImplementation(async () => json(doc("p"), 200, { "x-rev": "7", "x-updated-at": "1234" }));
+    expect(await accountPatternApi.get("p")).toEqual({ doc: doc("p"), rev: 7, updatedAt: 1234 });
   });
 
   it("a pattern it doesn't have, or an unreachable account, is null", async () => {

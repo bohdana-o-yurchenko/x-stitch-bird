@@ -1,0 +1,34 @@
+/* Smaller, how much, larger · the whole (Zoom.tsx) */
+.zoom {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.steps {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 1px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-btn-sm);
+}
+.step.step {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+.percent {
+  flex: 1;
+  min-width: 48px;
+  color: var(--muted);
+  font: var(--type-note);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.fit.fit {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-btn-sm);
+}

@@ -3,12 +3,11 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
-import { PatternPicker } from "../common/PatternPicker";
-import { Icon } from "../common/Icon";
-import { Modal, cx, ui } from "../common/widgets";
-import { Checkbox, Choices } from "../kit";
+import { Modal, cx } from "../common/widgets";
+import { Choices } from "../kit";
+import { DesignPickView } from "./DesignPickView";
 import type { NewProjectStep, NewProjectVM } from "./useNewProject";
-import s from "./projects.module.css";
+import s from "./newProject.module.css";
 
 type Props = NewProjectVM & {
   lib: Library;
@@ -17,7 +16,7 @@ type Props = NewProjectVM & {
   about: ReactNode;
 };
 
-export function NewProjectView({ lib, onClose, about, step, setStep, patterns, given, picked, query, setQuery, fromStash, setFromStash, coverage, shown, reading, attached, fromFile, fromDesigns, name, manual, create, datesOk, startFromDesigns, startWithout, choosePattern, openPattern }: Props) {
+export function NewProjectView({ lib, onClose, about, step, setStep, patterns, patternsFailed, onRetryPatterns, given, picked, pick, reading, attached, fromFile, fromDesigns, name, manual, create, datesOk, startFromDesigns, startWithout, choosePattern, openPattern }: Props) {
   const t = useTranslations("projectsPage");
   /** A button that moves to another step (the dialog stays open). */
   const go = (to: NewProjectStep) => () => {
@@ -25,39 +24,33 @@ export function NewProjectView({ lib, onClose, about, step, setStep, patterns, g
     return false;
   };
   const back = (to: NewProjectStep) => ({ label: t("back"), onClick: go(to) });
+  const none = !patternsFailed && patterns?.length === 0;
   const buttons =
     step === "how" ? [{ label: t("cancel") }]
     : step === "pattern" ? [back("how"), { label: t("next"), primary: true, disabled: !picked, onClick: go("about") }]
     : [...(given ? [{ label: t("cancel") }] : [back(manual || attached ? "how" : "pattern")]), { label: t("create"), primary: true, disabled: (manual && !name.trim()) || !datesOk || reading, onClick: create }];
 
   return (
-    <Modal title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} wide={step !== "how"} locked={reading} onClose={onClose} buttons={buttons}>
+    <Modal icon={step === "pattern" ? "grid" : step === "about" ? "info" : "plus"} title={t(step === "pattern" ? "pickPattern" : step === "about" ? "aboutProject" : "newTitle")} help="projects#new-project" wide={step !== "how"} locked={reading} onClose={onClose} buttons={buttons}>
       <div key={step} className={cx(s.wizard, step === "how" && s.wizardHow)} data-testid={`new-project-${step}`}>
         {step === "how" && (
           <Choices label={t("newTitle")} items={[
             ...(fromDesigns ? [{
-              key: "pattern", testId: "new-from-pattern", icon: <Icon name="grid" />, title: t("fromPattern"),
-              hint: patterns.length ? t("fromPatternHint") : t("noPatterns"), disabled: !patterns.length,
+              key: "pattern", testId: "new-from-pattern", icon: "grid" as const, title: t("fromPattern"),
+              // still coming, or unreadable: the next step waits for them, or says so
+              hint: none ? t("noPatterns") : t("fromPatternHint"), disabled: none,
               onClick: startFromDesigns,
             }] : []),
-            { key: "file", testId: "new-from-file", icon: <Icon name="file" />, title: t("fromFile"), hint: t("fromFileHint"), busy: reading, onClick: () => void fromFile() },
+            { key: "file", testId: "new-from-file", icon: "file" as const, title: t("fromFile"), hint: t("fromFileHint"), busy: reading, onClick: () => void fromFile() },
             {
-              key: "none", testId: "new-without-pattern", icon: <Icon name="box" />, title: t("withoutPattern"), hint: t("withoutPatternHint"),
+              key: "none", testId: "new-without-pattern", icon: "box" as const, title: t("withoutPattern"), hint: t("withoutPatternHint"),
               onClick: startWithout,
             },
           ]} />
         )}
 
         {step === "pattern" && (
-          <PatternPicker lib={lib} items={shown} query={query} onQuery={setQuery} coverage={coverage} picked={picked} testId="pick-patterns"
-            tools={coverage && (
-              <Checkbox onChange={(v) => setFromStash(v)} checked={fromStash} testId="pick-from-stash">
-                {t("sortFromStash")}
-              </Checkbox>
-            )}
-            onPick={choosePattern}
-            onOpen={openPattern}
-            empty={<p className={ui.hint}>{t("noMatch")}</p>} />
+          <DesignPickView lib={lib} pick={pick} loading={!patterns} failed={patternsFailed} onRetry={onRetryPatterns} picked={picked} onPick={choosePattern} onOpen={openPattern} />
         )}
 
         {step === "about" && about}

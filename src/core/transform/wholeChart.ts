@@ -44,9 +44,17 @@ export function reframe(p: Pattern, to: Size, offset: Point): void {
   p.h = to.h;
 }
 
-export function resizePattern(p: Pattern, w: number, h: number, anchor: "centre" | "topLeft"): void {
-  const offset = anchor === "centre" ? { x: Math.floor((w - p.w) / 2), y: Math.floor((h - p.h) / 2) } : { x: 0, y: 0 };
-  reframe(p, { w, h }, offset);
+export type ResizeAnchor = "centre" | "topLeft";
+
+const resizeOffset = (p: Size, w: number, h: number, anchor: ResizeAnchor): Point =>
+  anchor === "centre" ? { x: Math.floor((w - p.w) / 2), y: Math.floor((h - p.h) / 2) } : { x: 0, y: 0 };
+
+export const resizePattern = (p: Pattern, w: number, h: number, anchor: ResizeAnchor): void => reframe(p, { w, h }, resizeOffset(p, w, h, anchor));
+
+/** Would a new size cut something off? The dialog says so before it does. */
+export function resizeCuts(p: Pattern, w: number, h: number, anchor: ResizeAnchor): boolean {
+  const b = contentBounds(p), at = resizeOffset(p, w, h, anchor);
+  return !!b && (b.x + at.x < 0 || b.y + at.y < 0 || b.x + b.w + at.x > w || b.y + b.h + at.y > h);
 }
 
 export interface Margins {

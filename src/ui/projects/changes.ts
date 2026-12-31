@@ -1,17 +1,16 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import type { Plan } from "@/core/projects/plan";
 import { planNow } from "@/editor/projects";
 import type { Undo } from "@/editor/orders";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 
 /*
  * Every change that moves the supply says what it moved (SPEC §15.73): the plan before and after are compared; who
- * gained which colours from whom is said in one line with Undo, and the rows that changed flash once. Where the
- * browser can, the page moves to its new state smoothly (rows sliding to their new places).
+ * gained which colours from whom is said in one line with Undo, and the rows that changed flash once. The rows go to their
+ * new places by themselves (the kit's `Moving`).
  */
 
 // ——— the rows that changed, for a moment ———
@@ -79,44 +78,32 @@ function useDescribe() {
   };
 }
 
-/** Runs a change smoothly (the browser's view transitions, where there are any); done once the change has run. */
-async function smoothly(change: () => void): Promise<void> {
-  const doc = document as Document & { startViewTransition?: (f: () => void) => { updateCallbackDone: Promise<void> } };
-  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
-  // the browser runs the change a moment later (after taking the picture of the page as it was)
-  await doc.startViewTransition(change).updateCallbackDone.catch(() => {});
-}
-
 /**
  * A change of projects or the stash, said and undoable: `act` makes it and gives its Undo (null: it didn't happen);
- * `say` words it when the plan's comparison wouldn't (an order: what was ordered for whom).
+ * `say` words it when the plan's comparison wouldn't (an order: what was ordered for whom). Not saved: said in red with
+ * "Try again", which makes the same change once more — but not where the field or the dialog it was started from stays open for
+ * that and waits for the answer (`stays`).
  */
 export function useChange() {
   const describe = useDescribe();
-  const t = useTranslations("projectsPage");
-  return async (act: () => Promise<Undo | null>, say?: (after: Plan | null) => string | null, o: { smooth?: boolean } = {}) => {
+  const t = useTranslations("projectsPage"), tc = useTranslations("common");
+  return async function run(act: () => Promise<Undo | null>, say?: (after: Plan | null) => string | null, o: { stays?: boolean } = {}): Promise<boolean> {
     const before = planNow();
-    // the stores change at once (the save follows): inside a view transition the rows slide to their new places
-    let pending: Promise<Undo | null> = Promise.resolve(null);
-    const start = () => flushSync(() => {
-      pending = act();
-    });
-    if (o.smooth) await smoothly(start);
-    else start();
+    // the stores change at once, the save follows
+    const pending = act();
     // said at once, as it's shown; the save follows
     const after = planNow();
     const d = before && after ? describe(before, after) : { text: null, keys: new Set<string>() };
     flash(d.keys);
     const text = [say?.(after), d.text].filter(Boolean).join(" · ") || null;
-    const saved = pending;
     if (text) showToast(text, async () => {
       const b = planNow();
-      await (await saved)?.();
+      await (await pending)?.();
       const a = planNow();
       if (b && a) flash(describe(b, a).keys);
     });
-    if (!(await saved)) {
-      showToast(t("notSaved"));
+    if (!(await pending)) {
+      showError(t("notSaved"), o.stays ? undefined : () => run(act, say, o), tc("tryAgain"));
       return false;
     }
     return true;

@@ -29,6 +29,7 @@ export function scene(st: EditorState, handles: UnderlayHandles): ChartScene {
     eraseHighlight: (st.momentaryTool ?? st.tool) === "eraser" ? st.overlay.eraseHighlight : null,
     eraseKnots: (st.momentaryTool ?? st.tool) === "eraser" ? st.overlay.eraseKnots : null,
     flash: st.flash,
+    glide: st.glide,
     underlay: st.underlay && st.underlay.visible && st.underlayImage
       ? { image: st.underlayImage, crop: st.underlay.crop, rect: st.underlay.rect, opacity: st.underlay.opacity, rotation: st.underlay.rotation ?? 0, editing: !st.underlay.behind }
       : null,

@@ -63,7 +63,19 @@ for (const path of ["/en", "/en/start", "/en/editor", "/en/stitches", "/en/help"
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
-for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/projects", "/en/projects/stats", "/en/projects/stats/2026-01", "/en/account", "/en/receive", "/en/stats", "/en/access"])
+// the landing's first screen has its size before the first paint, however wide the window
+for (const [width, height] of [[1920, 1080], [1280, 590], [720, 900], [390, 844]] as const)
+  test(`the landing at ${width} × ${height} doesn't shift while it loads`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "sizes of its own");
+    await page.setViewportSize({ width, height });
+    await watchShifts(page);
+    await page.goto("/uk");
+    await settle(page);
+    const r = await shifts(page);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
+for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "/en/projects", "/en/projects/stats", "/en/projects/stats/2026-01", "/en/account", "/en/receive", "/en/stats", "/en/access", "/en/editor"])
   test(`signed in, ${path} doesn't shift while it loads`, async ({ page }) => {
     await watchShifts(page);
     await signedIn(page);
@@ -76,19 +88,37 @@ for (const path of ["/en/patterns", "/en/threads", "/en/beads", "/en/fabrics", "
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
+test("signed in, /en/account in a narrow window (the panel on top) doesn't shift while it loads", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "phones and tablets have screens of their own");
+  await page.setViewportSize({ width: 720, height: 900 });
+  await watchShifts(page);
+  await signedIn(page);
+  await page.goto("/en/account");
+  await settle(page);
+  await expect(page.getByTestId("account-panel")).toBeVisible();
+  await expect(page.getByTestId("account-space")).toBeVisible();
+  const r = await shifts(page);
+  expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+});
+
 // with something in the lists, so their heads show: nothing in a head moves while the list, the storage and the
-// account come in (the storage meter, search and the order are there from the first paint)
+// account come in (search and the order are there from the first paint; the storage comes in beside them)
 const day = Date.parse("2026-11-01");
 const designs = [1, 2, 3].map((i) => ({ id: `p${i}`, name: `Design ${i}`, w: 40, h: 40, updatedAt: day + i, designer: "Studio" }));
 const projects = [1, 2, 3].map((i) => ({ id: `project:x${i}`, name: `Project ${i}`, status: i === 1 ? "active" : "wish", fabric: { from: "kit" }, sources: { floss: "kit", beads: "kit" }, overrides: {}, extra: {}, needs: null, created: day + i }));
-for (const path of ["/en/patterns", "/en/projects"])
-  test(`signed in, ${path}: nothing in the list's head moves`, async ({ page }, info) => {
+// (three panels; the right one in a row over the list; the left one a strip over it all)
+for (const path of ["/en/patterns", "/en/projects"]) for (const width of [1440, 1100, 800])
+  test(`signed in, ${path} at ${width}: nothing in the list's head moves`, async ({ page }, info) => {
+    test.skip(width !== 1440 && info.project.name !== "desktop", "a touch screen has its own size");
+    if (info.project.name === "desktop") await page.setViewportSize({ width, height: 860 });
     // Patterns is only on a laptop: a phone or tablet says so instead (mobile plan 2.2)
     test.skip(path === "/en/patterns" && info.project.name !== "desktop", "laptop only");
     await watchShifts(page);
     await signedIn(page);
     const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
     await page.route("**/api/patterns", async (r) => r.fulfill(await later(designs)));
+    // nearly full (over 75 %): only then the storage is in the bar, and it comes in without moving anything
+    await page.route("**/api/usage", async (r) => r.fulfill(await later({ patterns: 3, maxPatterns: 500, photos: 1717986918, maxPhotos: 2147483648, plan: "pro" })));
     const pull = pullPage({ project: projects });
     await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
     await page.goto(path);
@@ -96,10 +126,30 @@ for (const path of ["/en/patterns", "/en/projects"])
     // a phone or tablet has no list head: its Projects screen starts with the search (mobile plan 3.2)
     if (info.project.name === "desktop") {
       await expect(page.locator("[data-list-head]")).toBeVisible();
-      await expect(page.getByTestId("home-usage")).toContainText("%");
+      // in a narrow bar there is no room for it
+      if (width > 919) await expect(page.getByTestId("home-usage")).toHaveAccessibleName(/80%/);
     } else await expect(page.getByTestId("projects-search")).toBeVisible();
     const r = await shifts(page);
     expect(r.head, r.head.join("\n")).toEqual([]);
+    expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
+// My stats with days logged: the panel and the title are there at once; a month, a year and all time (step 4b.6)
+for (const period of ["2026-11", "2026", "all"]) for (const width of [1440, 800])
+  test(`signed in, My stats ${period} at ${width} with crosses doesn't shift while it loads`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "phones and tablets have screens of their own");
+    await page.setViewportSize({ width, height: 900 });
+    await watchShifts(page);
+    await signedIn(page);
+    const later = <T,>(body: T) => new Promise<{ json: T }>((r) => setTimeout(() => r({ json: body }), 900));
+    const pull = pullPage({ project: [...projects, { ...projects[1]!, id: "project:x9", status: "done", stitches: 900, started: day, finished: Date.parse("2026-11-20") }],
+      progress: ["2026-11-07", "2026-11-08", "2026-11-19"].map((d, i) => ({ id: `progress:x1:${d}`, project: "project:x1", day: d, stitches: 100 + i * 40 })) });
+    await page.route("**/api/sync/pull*", async (r) => r.fulfill(await later(pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)))));
+    await page.goto(`/en/projects/stats/${period}`);
+    await expect(page.getByTestId("stats-panel")).toBeVisible();
+    await expect(page.getByTestId("stats-graph")).toBeVisible();
+    await settle(page);
+    const r = await shifts(page);
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
   });
 
@@ -140,12 +190,12 @@ test("signed in, a project's materials: All / To buy and the ready colours don't
   await settle(page);
   const strip = page.getByTestId("readiness");
   const at = await strip.boundingBox();
-  await page.getByTestId("ready-floss").click();
-  await expect(page.getByTestId("row-floss")).toHaveCount(2);
+  await page.getByTestId("project-floss").getByRole("button", { name: /ready colour/ }).click();
+  await expect(page.getByTestId("project-floss").locator("li[data-row]")).toHaveCount(2);
   await page.getByTestId("filter-buy").click();
   await expect(page.getByTestId("together")).toBeVisible();
   await page.getByTestId("filter-all").click();
-  await expect(page.getByTestId("ready-floss")).toBeVisible();
+  await expect(page.getByTestId("project-floss").getByRole("button", { name: /ready colour/ })).toBeVisible();
   expect(await strip.boundingBox()).toEqual(at);
   const r = await shifts(page);
   expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
@@ -157,9 +207,9 @@ test("a menu and a dialog open and close over the page without moving it", async
   await openEditor(page);
   await settle(page);
   const before = (await shifts(page)).cls;
-  await page.getByRole("button", { name: "Pattern" }).first().click();
+  await page.getByRole("button", { name: "Design" }).first().click();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   await page.waitForTimeout(400);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(400);
@@ -239,4 +289,40 @@ for (const view of ["compact", "shopping"])
     const r = await shifts(page);
     expect(r.head, r.head.join("\n")).toEqual([]);
     expect(r.cls, r.list.join("\n")).toBeLessThanOrEqual(MAX);
+  });
+
+// one frame for the bar and every page (redesign 4b, G1): to the window's edges with its margins, at most 2560 wide, then all of it in the middle
+for (const width of [1920, 3000])
+  test(`at ${width}: the bar and every page stand on the same lines`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "a laptop's pages");
+    test.slow(); // ten pages
+    await page.setViewportSize({ width, height: 1000 });
+    await signedIn(page);
+    const pull = pullPage({ project: projects });
+    await page.route("**/api/sync/pull*", async (r) => r.fulfill({ json: pull(Number(new URL(r.request().url()).searchParams.get("since") ?? 0)) }));
+    await page.route("**/api/patterns", (r) => r.fulfill({ json: designs }));
+    const left = Math.max(0, (width - 2560) / 2), right = width - left;
+    for (const path of ["/en/projects", "/en/patterns", "/en/stats", "/en/access", "/en/threads", "/en/projects/x1", "/en/projects/stats", "/en/check", "/en/account", "/en/help"]) {
+      await page.goto(path);
+      await settle(page);
+      const at = await page.evaluate(() => {
+        const box = (el: Element | null | undefined) => el?.getBoundingClientRect();
+        const bar = document.querySelector("header")!, main = document.querySelector("main")!, frame = document.querySelector("[data-page-scroller] > *")!;
+        const words = [...bar.querySelectorAll("a, button")].map((el) => box(el)!).filter((b) => b.width);
+        const css = getComputedStyle(main);
+        const panels = [...document.querySelectorAll("[data-page-scroller] aside")].map((el) => box(el)!).filter((b) => b.width);
+        return {
+          logo: Math.min(...words.map((b) => b.left)), last: Math.max(...words.map((b) => b.right)), frame: [box(frame)!.left, box(frame)!.right],
+          // where nothing stands at the side, the page's own margins (what only says something stands in the middle)
+          own: panels.length || main.querySelector("section[data-kind]") ? null : [box(main)!.left + parseFloat(css.paddingLeft), box(main)!.right - parseFloat(css.paddingRight)],
+          panel: panels.length ? Math.min(...panels.map((b) => b.left)) : null,
+        };
+      });
+      const say = `${path} ${JSON.stringify(at)}`;
+      expect(at.frame, say).toEqual([left, right]);
+      expect(Math.abs(at.logo - (left + 48)), say).toBeLessThanOrEqual(8);
+      expect(Math.abs(at.last - (right - 48)), say).toBeLessThanOrEqual(8);
+      if (at.own) expect(at.own, say).toEqual([left + 48, right - 48]);
+      if (at.panel !== null) expect(at.panel, say).toBe(left);
+    }
   });

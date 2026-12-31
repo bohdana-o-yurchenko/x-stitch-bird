@@ -1,9 +1,8 @@
 .win {
   position: fixed;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-  box-shadow: 0 12px 40px rgba(40, 25, 10, 0.28);
+  background: var(--float);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -12,116 +11,86 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 6px 5px 10px;
+  padding: 6px 6px 0 10px;
   cursor: move;
-  background: var(--surface2);
   user-select: none;
   touch-action: none;
-  border-bottom: 1px solid var(--line);
+}
+.head > svg {
+  flex: none;
+  color: var(--muted);
 }
 .title {
   flex: 1;
-  font-weight: 600;
-  font-size: 13px;
+  min-width: 30px;
+  font: var(--type-name);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 30px;
 }
 .titleInput {
   flex: 1;
   min-width: 30px;
-  font-size: 13px;
-  border: 1px solid var(--line2);
-  border-radius: 5px;
-  padding: 1px 5px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  outline: none;
+  font: var(--type-name);
 }
 .opacity {
   width: 64px;
   accent-color: var(--accent);
-}
-.hbtn {
-  border: 0;
-  background: transparent;
-  border-radius: 6px;
-  width: 24px;
-  height: 22px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.hbtn:hover {
-  background: var(--line);
-  color: var(--ink);
 }
 /* a PDF's pages (SPEC §15.41): ‹ Page 3 of 12 › */
 .pages {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 3px 5px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-}
-.pages button:disabled {
-  opacity: 0.35;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) 0;
 }
 .pageSelect {
-  height: 24px;
-  border: 1px solid var(--line2);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 12.5px;
-  padding: 0 6px;
+  width: auto;
 }
 .bar {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px 5px;
-  border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
+  padding: var(--space-1) var(--space-1) 6px;
 }
-.bar button {
-  border: 0;
-  background: transparent;
-  border-radius: 6px;
+.bar > button {
   width: 28px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
+  height: 28px;
 }
-.bar button:hover {
-  background: var(--sel);
-}
-.bar button.on {
-  background: var(--chosen);
-  color: var(--on-chosen);
+.gap {
+  flex: 1;
 }
 .colour {
-  width: 26px;
-  height: 24px;
-  border: 1px solid var(--line2);
-  border-radius: 5px;
-  padding: 1px;
-  background: var(--surface);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  cursor: pointer;
+}
+.colour::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.colour::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+.colour::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--radius-pill);
 }
 .size {
-  font-size: 12px;
-  border: 1px solid var(--line2);
-  border-radius: 5px;
-  padding: 2px;
-  background: var(--surface);
-  margin-left: 2px;
-}
-.sep {
-  width: 1px;
-  height: 18px;
-  background: var(--line2);
-  margin: 0 4px;
+  width: 76px;
 }
 .body {
   flex: 1;
@@ -136,24 +105,39 @@
   height: 100%;
   touch-action: none;
 }
+/* while the photo comes, or when it can't be read */
+.cover {
+  --placeholder-top: 32px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: var(--float);
+}
+.waiting {
+  height: 100%;
+}
 .info {
   position: absolute;
   left: 6px;
-  bottom: 5px;
-  font-size: 11px;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  padding: 1px 6px;
-  border-radius: 6px;
+  bottom: 6px;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--float);
+  font: var(--type-caption);
   pointer-events: none;
 }
 .grip {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 18px;
-  height: 18px;
+  right: 3px;
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
   cursor: nwse-resize;
   touch-action: none;
   z-index: 2;
-  background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--ink) 35%, transparent) 50%, color-mix(in srgb, var(--ink) 35%, transparent) 58%, transparent 58%, transparent 70%, color-mix(in srgb, var(--ink) 35%, transparent) 70%, color-mix(in srgb, var(--ink) 35%, transparent) 78%, transparent 78%);
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  border-bottom-right-radius: var(--radius-sm);
 }

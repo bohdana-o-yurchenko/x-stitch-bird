@@ -1,5 +1,7 @@
 import { applyMaterials, NEW_MATERIALS, type Materials } from "@/core/pattern/brands";
-import { clampSize, createPattern } from "@/core/pattern/createPattern";
+import { isClear, startClear } from "@/core/pattern/cloth";
+import { clampSize, createPattern, DEFAULT_FABRIC } from "@/core/pattern/createPattern";
+import { demoPattern } from "@/core/pattern/demo";
 import { cleanMeta } from "@/core/pattern/meta";
 import { invalidateColors } from "@/core/pattern/resolve";
 import type { BaseId, FabricRef, GridNumbering, Pattern, PatternMeta, Point, Size } from "@/core/pattern/types";
@@ -70,6 +72,7 @@ export function newPattern(ed: Editor, o: NewPatternOptions) {
   p.count = o.count;
   p.strands = old.strands;
   if (o.fabric) p.fabric = o.fabric;
+  startClear(p);
   if (o.base && o.base !== "fabric") p.base = o.base;
 
   if (o.keepKey) {
@@ -109,8 +112,10 @@ export function resize(ed: Editor, w: number, h: number, anchor: "centre" | "top
 /** The base, its thickness, the margins, the calculator's ease and tails (SPEC §15.67): null puts back the default. */
 export type CalcPatch = { base?: BaseId } & { [K in SettingId]?: number | null };
 
-export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" | "count" | "fabric" | "brands">> & CalcPatch & { meta?: PatternMeta; grid?: GridNumbering; materials?: Materials; fabricRef?: FabricRef | null }) {
+export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" | "count" | "fabric" | "brands">> & CalcPatch & { meta?: PatternMeta; grid?: GridNumbering; materials?: Materials; fabricRef?: FabricRef | null; clearCloth?: boolean }) {
   const p = ed.doc;
+  // transparent again: back on the cream older apps show; not: the cream is its own
+  if (s.clearCloth) s = { ...s, fabric: DEFAULT_FABRIC, fabricRef: null };
   if (s.name !== undefined) p.name = s.name.trim() || "Untitled pattern";
   // the real fabric (SPEC §15.69) comes with its count and colour; changing either by hand, it no longer holds
   const fabricChanged = (s.count !== undefined && s.count !== p.count) || (s.fabric !== undefined && s.fabric.toLowerCase() !== p.fabric.toLowerCase()) || (s.base !== undefined && s.base !== "fabric");
@@ -118,6 +123,8 @@ export function setPatternSettings(ed: Editor, s: Partial<Pick<Pattern, "name" |
   else if (s.fabricRef === null || fabricChanged) delete p.fabricRef;
   if (s.count !== undefined) p.count = s.count;
   if (s.fabric !== undefined) p.fabric = s.fabric;
+  if (s.clearCloth) p.clearCloth = true;
+  else if (s.clearCloth === false || !isClear(p)) delete p.clearCloth;
   applyCalc(p, s);
   if (s.meta) p.meta = cleanMeta(s.meta);
   if (s.grid) p.grid = s.grid;
@@ -173,10 +180,10 @@ export function setBack(ed: Editor, on: boolean) {
 
 /** Nothing in it — no key, no stitches: what's shown while a new pattern is being started (SPEC §15.37). */
 export function emptyPattern(): Pattern {
-  const p = createPattern(60, 60, "Untitled pattern");
+  const p = startClear(createPattern(60, 60, "Untitled pattern"));
   applyMaterials(p, NEW_MATERIALS);
   return p;
 }
 
-/** The demo pattern lives in core: the landing page draws it too (SPEC §15.53). */
-export { demoPattern } from "@/core/pattern/demo";
+/** The start design, named in the person's language (SPEC §15.53). */
+export const startDesign = (ed: Editor): Pattern => startClear(demoPattern(ed.state.symbols, ed.t("app.startDesign")));

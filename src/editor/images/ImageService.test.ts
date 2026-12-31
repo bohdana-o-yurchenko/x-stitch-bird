@@ -75,6 +75,16 @@ describe("pictures travelling in a .xbird as data URLs", () => {
     expect(back).not.toHaveProperty("src");
   });
 
+  it("a hidden window stays hidden through a file; one from before has no such field and opens shown (L15)", async () => {
+    blobs.set("img:a", new Blob(["a"], { type: "image/png" }));
+    const [file] = await svc.refsToFile([{ ...win("img:a", null), hidden: true }]);
+    expect(file).toHaveProperty("hidden", true);
+    expect((await svc.refsFromFile([file]))[0]).toHaveProperty("hidden", true);
+    const [old] = await svc.refsToFile([win("img:a", null)]);
+    expect(old).not.toHaveProperty("hidden");
+    expect((await svc.refsFromFile([old]))[0]).not.toHaveProperty("hidden");
+  });
+
   it("a window whose photo is no longer in the store is left out of the file, one whose marks are gone has none", async () => {
     blobs.set("img:a", new Blob(["a"], { type: "image/png" }));
     const out = await svc.refsToFile([win("img:gone"), win("img:a", "img:gone")]);

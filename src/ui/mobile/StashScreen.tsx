@@ -2,17 +2,20 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FAMILIES, FAMILY_HEX } from "@/core/catalog/colourInfo";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { shopCount } from "@/core/stash/shop";
 import { wantUnitOf } from "@/core/stash/wants";
 import type { BeadStash, StashItem, ThreadStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
 import { BuyButtons } from "../common/BuyButtons";
+import { OrderButton } from "../common/OrderButton";
+import { HuePicker } from "../common/HuePicker";
+import { QuickFilters } from "../common/QuickFilters";
+import { StateCell } from "../common/StateCell";
 import { ColourCell } from "../common/ColourCell";
-import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
-import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
+import { Button, Modal, Placeholder, Select, Stepper, Tabs, Tag } from "../kit";
+import { SearchField } from "../common/SearchField";
 import { STASH_FILTERS } from "@/core/stash/filters";
 import { stepOf, useGetColour, useReceive, useStashStep } from "../stash/useShopActions";
 import { useColourPanel } from "../threads/useColourPanel";
@@ -57,13 +60,13 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
     <section className={s.screen} data-testid={`stash-page-${kind}`}>
       <SearchField size="lg" label={tc(kind === "thread" ? "searchFor.floss" : "searchFor.beads")} value={query} onChange={setQuery} testId="thread-search" />
       <div className={s.viewRow}>
-        <ButtonGroup size="lg" label={t("view")} value={shownView} testId="stash-view"
+        <Tabs size="lg" label={t("view")} value={shownView} testId="stash-view"
           onChange={(v: "gallery" | "compact" | "shopping") => { setView(v); if (v === "shopping" && !stashFilter) setStashFilter("buy"); else if (v !== "shopping" && stashFilter === "buy") setStashFilter(null); }}
           options={views.map((v) => ({ value: v, label: tm(v === "gallery" ? "view_gallery" : v === "compact" ? "view_stash" : "view_shopping") }))} />
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>
-      <Async data={threads || failed ? shown : null} failed={false} skeleton={<RowsSkeleton rows={8} thumb={26} height={64} lines={1} />}
-        isEmpty={(l) => !l.length} empty={<EmptyState testId="list-empty" title={t("noMatch")} hint={t("noMatchHint")}><Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button></EmptyState>}>
+      <Async data={threads || failed ? shown : null} failed={false}
+        isEmpty={(l) => !l.length} empty={<Placeholder art="noMatch" testId="list-empty" title={t("noMatch")} hint={t("noMatchHint")}><Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button></Placeholder>}>
         {(items) => (
           <>
             <ul className={s.stashRows} data-testid="thread-list">
@@ -74,7 +77,7 @@ export function StashScreen({ kind }: { kind: "thread" | "bead" }) {
         )}
       </Async>
       {failed && <Button size="lg" onClick={reload}>{tc("tryAgain")}</Button>}
-      {!tablet && filters && <Sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Sheet>}
+      {!tablet && filters && <Modal sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Modal>}
     </section>
   );
   if (!tablet) return list;
@@ -101,15 +104,13 @@ function Filters({ inv, stitching }: { inv: Inv; stitching: boolean }) {
         <Select size="lg" label={t("series")} value={inv.inSeries ?? ""} onChange={(v: string) => inv.setSeries(v || null)}
           options={[{ value: "", label: t("allSeries") }, ...inv.branches.map(([x, c]) => ({ value: x, label: `${x} (${c})` }))]} />
       )}
-      <div className={s.chips} role="group" aria-label={t("families")}>
-        {FAMILIES.map((f) => <Chip key={f} size="lg" pressed={inv.family === f} onClick={() => inv.setFamily(inv.family === f ? null : f)} aria-label={t(`family_${f}`)}><i className={s.dot} style={{ background: FAMILY_HEX[f] }} />{t(`family_${f}`)}</Chip>)}
-      </div>
+      <HuePicker size="lg" value={inv.family} onPick={inv.setFamily} />
       {stitching && (
-        <div className={s.chips} role="group" aria-label={ts("filtersTitle")}>
-          {STASH_FILTERS.filter((f) => f === "in" || inv.stash.level !== "none").map((f) => <Chip key={f} size="lg" pressed={inv.stashFilter === f} onClick={() => inv.setStashFilter(inv.stashFilter === f ? null : f)} testId={`stash-${f}`}>{ts(`filter_${f}`)}</Chip>)}
-        </div>
+        <QuickFilters look="chips" size="lg" label={ts("filtersTitle")} items={STASH_FILTERS.filter((f) => f === "in" || inv.stash.level !== "none").map((f) => ({
+          id: `stash-${f}`, label: ts(`filter_${f}`), on: inv.stashFilter === f, set: (on) => inv.setStashFilter(on ? f : null), count: inv.stash.items ? inv.stashSets[f].size : "…",
+        }))} />
       )}
-      <Button size="lg" variant="ghost" onClick={inv.clearFilters}>{t("clearFilters")}</Button>
+      <Button size="lg" onClick={inv.clearFilters}>{t("clearFilters")}</Button>
     </div>
   );
 }
@@ -131,7 +132,7 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
     return (
       <li className={s.stashRow} data-colour={entry.id} data-testid="stash-row">
         {cell}
-        <Stepper value={st.value} step={st.by} min={0} locale={locale} disabled={!canEdit} onStep={(d) => void step(entry, kind, item, d > 0 ? 1 : -1)} label={label}
+        <Stepper size="lg" value={st.value} step={st.by} locale={locale} disabled={!canEdit} onStep={(d) => void step(entry, kind, item, d > 0 ? 1 : -1)} label={label}
           labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${entry.id}`} />
       </li>
     );
@@ -145,11 +146,11 @@ function Row({ kind, entry, view, inv }: { kind: "thread" | "bead"; entry: Color
       <li className={s.shopRow} data-colour={entry.id} data-testid="shop-row">
         {cell}
         {coming ? (
-          <span className={s.shopActions}><Tag tone="accent">{tm("coming")}</Tag>{canEdit && <Button size="lg" onClick={() => void receive([coming.id])} testId="received">{tp("received")}</Button>}</span>
+          <span className={s.shopActions}><StateCell kind="way">{tm("coming")}</StateCell>{canEdit && <OrderButton step="got" size="lg" what={label} onPress={() => void receive([coming.id])} />}</span>
         ) : need > 0 && canEdit ? (
           <span className={s.shopActions}>
             <small className={s.toBuy}>{tm("toBuyN", { n: tp(`unit_${unit}`, { n: need }) })}</small>
-            <BuyButtons look="touch" onOrdered={() => void get("order", entry, kind, need)} onBought={() => void get("buy", entry, kind, need)} />
+            <BuyButtons size="lg" wide what={label} onOrdered={() => void get("order", entry, kind, need)} onBought={() => void get("buy", entry, kind, need)} />
           </span>
         ) : null}
       </li>

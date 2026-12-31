@@ -1,13 +1,37 @@
-.get {
+.buy {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.bought {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+.wide {
+  display: flex;
 }
-.bought:hover:not(:disabled) {
-  background: var(--accent2, var(--accent));
+.lead {
+  flex: none;
+}
+.under {
+  gap: 12px;
+}
+.under .lead {
+  width: 42px;
+  text-align: center;
+}
+/* one shape in two halves */
+.pair {
+  display: flex;
+  gap: 2px;
+}
+.wide .pair {
+  flex: 1;
+}
+.wide .pair > * {
+  flex: 1 1 auto;
+}
+.pair > :first-child {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+.pair > :last-child {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
 }

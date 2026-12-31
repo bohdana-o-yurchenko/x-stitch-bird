@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import type { OfflineCopy } from "../install/offline";
-import { Icon } from "./Icon";
 import { Modal } from "./widgets";
-import { IconButton, Popover, Progress, cx } from "../kit";
+import { Button, cx, IconButton, type IconName, Meter, Popover } from "../kit";
 import { downloading, loadingLabel, saving } from "./syncWords";
 import s from "./sync.module.css";
 
@@ -16,10 +15,10 @@ export function SaveBarView({ copy, down, loading }: { copy: OfflineCopy; down: 
   const t = useTranslations("sync");
   if (saving(copy)) {
     const label = t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total });
-    return <Progress size="sm" value={copy.done} max={copy.total} label={label} className={s.under} testId="app-save-bar" />;
+    return <Meter progress size="thin" value={copy.done} max={copy.total} label={label} className={s.under} testId="app-save-bar" />;
   }
-  if (loading) return <Progress size="sm" value={loading.done} max={loading.total ?? 0} label={loadingLabel(t, loading)} className={s.under} testId="loading-bar" />;
-  if (down && downloading(down)) return <Progress size="sm" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />;
+  if (loading) return <Meter progress size="thin" value={loading.done} max={loading.total ?? 0} label={loadingLabel(t, loading)} className={s.under} testId="loading-bar" />;
+  if (down && downloading(down)) return <Meter progress size="thin" value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} className={s.under} testId="backfill-bar" />;
   return null;
 }
 
@@ -32,7 +31,7 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
   /** Signed out, or the engine isn't open yet. */
   guest: boolean;
   state: string;
-  icon: string;
+  icon: IconName;
   word: string | null;
   label: string;
   slow: boolean;
@@ -52,20 +51,21 @@ export function SyncBadgeView({ compact, guest, state, icon, word, label, slow, 
     return (
       <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state="guest">
         {notice}
-        <IconButton kind={compact ? "icon" : "badge"} label={label} testId="sync-button" disabled={disabled}>
-          <Icon name="device" size={14} />
-        </IconButton>
+        <IconButton icon="device" variant="quiet" size={compact ? "sm" : "md"} label={label} testId="sync-button" disabled={disabled} />
         {saveBar}
       </span>
     );
   }
+  // the same button to a hand and a screen reader, whether it has a word or only its sign
+  const button = { ref: anchor, size: compact ? "sm" : "md", testId: "sync-button", "aria-expanded": open, onClick: onToggle } as const;
   return (
     <span className={cx(s.slot, compact && s.compact)} data-testid="sync-status" data-state={state}>
       {notice}
-      <IconButton ref={anchor} kind={compact && !word ? "icon" : "badge"} label={label}
-        tone={word ? (state === "attention" ? "danger" : "accent") : undefined} word={word ? <span data-testid="sync-word">{word}</span> : undefined} testId="sync-button" aria-expanded={open} className={cx(slow && s.syncing)} onClick={onToggle}>
-        <Icon name={icon} size={14} />
-      </IconButton>
+      {word ? (
+        <Button {...button} icon={icon} variant={state === "attention" || state === "notSynced" ? "dangerText" : "soft"} title={label} aria-label={label}><span data-testid="sync-word">{word}</span></Button>
+      ) : (
+        <IconButton {...button} icon={icon} turning={slow} variant="quiet" label={label} />
+      )}
       {saveBar}
       <Popover anchor={anchor} open={open} onClose={onClosePanel} label={t("title")} testId="sync-panel">
         {panel}
@@ -81,7 +81,7 @@ export function DbNoticeView({ db }: { db: "ok" | "blocked" | "outdated" }) {
   if (db === "ok") return null;
   const outdated = db === "outdated";
   return (
-    <Modal title={t(outdated ? "outdatedTitle" : "blockedTitle")} narrow locked onClose={() => {}} testId={`db-${db}`}
+    <Modal title={t(outdated ? "outdatedTitle" : "blockedTitle")} narrow icon="window" tone="warn" still onClose={() => {}} testId={`db-${db}`}
       buttons={outdated ? [{ label: t("reload"), primary: true, onClick: () => window.location.reload() }] : []}>
       <p>{t(outdated ? "outdatedBody" : "blockedBody")}</p>
     </Modal>

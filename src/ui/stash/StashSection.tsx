@@ -4,13 +4,15 @@ import { useState } from "react";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import type { FabricLine, Line, Plan, ProjectPlan } from "@/core/projects/plan";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
-import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, type BeadStash, type FabricStash, type PreciosaSize, type ThreadStash } from "@/core/stash/stash";
+import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, type BeadStash, type FabricStash, type PreciosaSize, type StashItem, type ThreadStash } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { useProjectPicture } from "../projects/useProjectPicture";
 import { BuyActions } from "./StashManager";
 import { FabricToBuy } from "./ShopControls";
-import { BookedView, ColourProjectsView, FabricPiecesView, FabricProjectsView, FabricProjectUseView, PreciosaSizesView, ProjectUseView, NoteFieldView, StashNoteView, StashSectionView, StepsView } from "./StashSectionView";
+import { ColourProjectsView, FabricPiecesView, FabricProjectsView, FabricProjectUseView, ProjectUseView, NoteFieldView, StashSectionView } from "./StashSectionView";
+import { ColourStockView, PreciosaStockView, type NeedMeter } from "./ColourStockView";
+import { useNeedMeter } from "./useNeedMeter";
 import { useItemNote, useNotes } from "./useNotes";
 import { useColourSteps, useFabricPieces, usePreciosaSteps, useStashPlan, useStashSection } from "./useStashSection";
 
@@ -23,25 +25,29 @@ export { useStashShort } from "./useStashSection";
 export function StashSection({ refId, entry, kind, label = "" }: { refId: string; entry?: ColorEntry; kind: "thread" | "bead" | "fabric"; /** A fabric's name, for the toasts. */ label?: string }) {
   // (changes that haven't reached the account yet are the sync status's to say — B68 §13.2)
   const st = useStashSection(refId);
-  if (st.level === "none") return null;
-  const { canEdit, mine, plan } = st;
-  return <StashSectionView canEdit={canEdit} items={st.items} failed={st.failed} onRetry={st.reload}
+  const { waiting, mine, plan } = st;
+  if (st.level === "none" && !waiting) return null;
+  const canEdit = st.canEdit || waiting;
+  return <StashSectionView waiting={waiting} canEdit={canEdit} items={st.items} failed={st.failed} onRetry={st.reload} titled={kind === "fabric"}
     body={kind === "fabric" ? <FabricPieces refId={refId} label={label} pieces={mine as FabricStash[]} canEdit={canEdit} plan={plan} />
-      : kind === "bead" && entry && beadUnit(entry) === "weight" ? <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} canEdit={canEdit} />
-      : <Steps item={(mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId))} entry={entry} canEdit={canEdit} amount={st.amount} />}
+      : <ColourAmounts refId={refId} kind={kind} entry={entry} mine={mine} plan={plan} canEdit={canEdit} amount={st.amount} />}
     note={<NoteField what={kind} refId={refId} canEdit={canEdit} />}
-    booked={kind !== "fabric" && <Booked refId={refId} kind={kind} />}
     buy={kind !== "fabric" && canEdit && entry && <BuyActions entry={entry} kind={kind} />} />;
 }
 
-function Steps({ item, entry, canEdit, amount, label }: { item: ThreadStash | BeadStash; entry?: ColorEntry; canEdit: boolean; amount: (i: ThreadStash | BeadStash) => string; label?: string }) {
+/** How much of a colour or bead there is, and what the projects need of it. */
+function ColourAmounts({ refId, kind, entry, mine, plan, canEdit, amount }: { refId: string; kind: "thread" | "bead"; entry?: ColorEntry; mine: StashItem[]; plan: Plan | null; canEdit: boolean; amount: (i: ThreadStash | BeadStash) => string }) {
+  const meter = useNeedMeter(kind, entry, mine, plan);
+  if (kind === "bead" && entry && beadUnit(entry) === "weight") return <PreciosaSizes refId={refId} entry={entry} entries={mine as BeadStash[]} meter={meter} canEdit={canEdit} amount={amount} />;
+  const item = (mine[0] as ThreadStash | BeadStash | undefined) ?? (kind === "thread" ? emptyThread(refId) : emptyBead(refId));
+  return <Steps item={item} entry={entry} meter={meter} canEdit={canEdit} amount={amount} />;
+}
+
+function Steps({ item, entry, meter, canEdit, amount, label }: { item: ThreadStash | BeadStash; entry?: ColorEntry; meter: NeedMeter | null; canEdit: boolean; amount: (i: ThreadStash | BeadStash) => string; label?: string }) {
   const st = useColourSteps(entry, item);
   const some = amountParts(item).length > 0;
-  return (
-    <>
-      <StepsView some={some} said={amount(item)} label={label} canEdit={canEdit} take={st.take} add={st.add} onRemoveAll={st.removeAll} />
-    </>
-  );
+  // the biggest first, taking as adding
+  return <ColourStockView label={label} said={some ? amount(item) : ""} some={some} meter={meter} canEdit={canEdit} take={[...st.take].reverse()} add={st.add} onRemoveAll={st.removeAll} />;
 }
 
 /** The colour's or fabric's note: the thing as a whole, in the stash or not. */
@@ -50,34 +56,18 @@ function NoteField({ what, refId, canEdit }: { what: "thread" | "bead" | "fabric
   return <NoteFieldView note={n.note} ready={n.ready} canEdit={canEdit} onSave={n.save} />;
 }
 
-function PreciosaSizes({ refId, entry, entries, canEdit }: { refId: string; entry: ColorEntry; entries: BeadStash[]; canEdit: boolean }) {
-  const st = useStashSection(refId);
+function PreciosaSizes({ refId, entry, entries, meter, canEdit, amount }: { refId: string; entry: ColorEntry; entries: BeadStash[]; meter: NeedMeter | null; canEdit: boolean; amount: (i: ThreadStash | BeadStash) => string }) {
   const steps = usePreciosaSteps(entry);
   const [size, setSize] = useState<PreciosaSize>(DEFAULT_PRECIOSA_SIZE);
   const adding = entries.find((e) => e.size === size) ?? emptyBead(refId, size);
-  return <PreciosaSizesView entries={entries} size={size} onSize={setSize} canEdit={canEdit} add={steps(adding).add}
-    renderSteps={(e) => <Steps key={e.id} item={e} entry={entry} canEdit={canEdit} amount={st.amount} label={e.size} />} />;
+  return <PreciosaStockView entries={entries} size={size} onSize={setSize} canEdit={canEdit} meter={meter} add={steps(adding).add}
+    renderEntry={(e, label, first) => <Steps key={e.id} item={e} entry={entry} meter={first} canEdit={canEdit} amount={amount} label={label} />} />;
 }
 
 function FabricPieces({ refId, label, pieces, canEdit, plan }: { refId: string; label: string; pieces: FabricStash[]; canEdit: boolean; plan: Plan | null }) {
   const f = useFabricPieces(refId, plan);
-  return <FabricPiecesView pieces={pieces} canEdit={canEdit} plan={plan} f={f} toBuy={<FabricToBuy refId={refId} label={label} canEdit={canEdit} />}
+  return <FabricPiecesView pieces={pieces} canEdit={canEdit} plan={plan} f={f} toBuy={<FabricToBuy refId={refId} label={label} canEdit={canEdit} stacked />}
  />;
-}
-
-/** The stash in a line, for designing (SPEC §15.79): "у запасах: 3 мотки · відкладено 16 м · вільно 8 м". */
-export function StashNote({ refId, kind }: { refId: string; kind: "thread" | "bead" | "fabric" }) {
-  const st = useStashSection(refId);
-  const notes = useNotes();
-  const { mine } = st;
-  if (st.level === "none" || !st.items) return null;
-  if (!mine.some((i) => i.what !== "fabric" || !i.ordered)) return null;
-  return <StashNoteView refId={refId} kind={kind} mine={mine} plan={st.plan} amount={st.amount} note={notes.byRef.get(refId) ?? ""} />;
-}
-
-function Booked({ refId, kind }: { refId: string; kind: "thread" | "bead" }) {
-  const st = useStashPlan();
-  return <BookedView refId={refId} kind={kind} plan={st.plan} />;
 }
 
 /** The projects a colour is in (SPEC §15.78), stitching (§15.79). */

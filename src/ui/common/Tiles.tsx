@@ -1,54 +1,61 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { Link } from "@/i18n/navigation";
-import { cx } from "./widgets";
+import { cx, Meter, Roll } from "../kit";
+import { ItemPicture, type PictureSrc } from "./ItemPicture";
+import { percent } from "./progressFormat";
 import s from "./tiles.module.css";
 
 type Href = React.ComponentProps<typeof Link>["href"];
 
-/*
- * The pictures-first cards of the main pages (SPEC §15.36): My patterns' cards and its Continue card, the Projects
- * page's, the pattern picker's. A chart is shown whole and crisp; a photo (a kit's) whole and centred too.
- */
-
-/** A pattern's picture: the account's, or drawn here from this browser's copy. */
-export function usePreview(lib: Library, p: PatternSummary | null | undefined) {
-  const [src, setSrc] = useState<string | null>(null);
+/** A pattern's picture: the account's, or drawn here from this browser's copy; undefined while it comes. */
+export function usePreview(lib: Library, p: PatternSummary | null | undefined): PictureSrc {
+  const [got, setGot] = useState<{ of: string; src: string | null } | null>(null);
   useEffect(() => {
     if (!p) return;
     let live = true;
-    void lib.previewUrl(p).then((u) => live && setSrc(u));
+    void lib.previewUrl(p).then((src) => live && setGot({ of: p.id, src }));
     return () => {
       live = false;
     };
   }, [lib, p]);
-  return p ? src : null;
+  return !p ? null : got?.of === p.id ? got.src : undefined;
 }
 
-function Picture({ src, photo }: { src: string | null; photo?: boolean }) {
-  // a picture drawn here (data: URL) or a short-lived signed link: nothing for the image optimiser
-  // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" loading="lazy" className={cx(photo && s.photo)} /> : null;
-}
-
-/** A card: its picture (opens it), a name, a line under it, a menu. `onPick` instead of a link: a choice (a picker). */
-export function Tile({ href, onOpen, onPick, picked, src, photo, overlay, bar, barLabel, title, sub, menu, label, testId, noDrag }: {
+/**
+ * A tile: the picture, how much is stitched, the name, a line under it; ⋯ beside the name. All of it opens it, or with
+ * `onPick` chooses it. They stand in `Tiles`: on a phone two in a row, and the last of an odd number takes the row.
+ * Beside a graph (My stats): `mark` its colour there, with `square` before the name too; `onPoint` says it is pointed at, by the mouse or the
+ * keyboard; `pointed` how it looks then; `stitched` a bar with its percent under the words.
+ */
+export function Tile({ href, onOpen, onPick, picked, disabled, src, photo, share, stitched, mark, square, pointed, onPoint, hint, title, sub, menu, label, testId, noDrag }: {
   href?: Href;
   /** Clicked on its link: may stop the opening (`preventDefault`) and open it later, or not at all. */
   onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onPick?: () => void;
   picked?: boolean;
-  src: string | null;
+  disabled?: boolean;
+  src: PictureSrc;
   photo?: boolean;
-  /** Shown over the picture while pointing at it (the size). */
-  overlay?: ReactNode;
-  /** How far (0–1), as a thin bar along the picture's foot; none: no bar. */
-  bar?: number | null;
-  barLabel?: string;
+  /** How far (0–1): a thin bar under the picture, only its place at 0; undefined: none in this list. */
+  share?: number | null;
+  /** How far (0–1), under the words with its percent; null, undefined: none. */
+  stitched?: number | null;
+  /** Its colour in the graph (a CSS colour). */
+  mark?: string;
+  square?: boolean;
+  /** With the graph: `ring` this one is pointed at, `pale` another one is. */
+  pointed?: "ring" | "pale";
+  /** True: it is pointed at; false: the keyboard has left it (the mouse leaves all of them: `Tiles`' `onLeave`). */
+  onPoint?: (on: boolean) => void;
+  /** Said when the picture is pointed at. */
+  hint?: string;
   title: string;
+  /** The second line: words, or a `ProjectLine`. */
   sub?: ReactNode;
   menu?: ReactNode;
   /** What opening it says (screen readers). */
@@ -57,67 +64,104 @@ export function Tile({ href, onOpen, onPick, picked, src, photo, overlay, bar, b
   /** In something dragged itself: its links aren't. */
   noDrag?: boolean;
 }) {
-  const picture = (
-    <>
-      <Picture src={src} photo={photo} />
-      {overlay && <span className={s.size}>{overlay}</span>}
-      {bar != null && <span className={s.bar} title={barLabel} data-testid="tile-bar"><span style={{ transform: `scaleX(${Math.min(1, Math.max(0, bar))})` }} /></span>}
-    </>
-  );
+  const t = useTranslations("projectsPage");
+  const locale = useLocale();
   return (
-    <div className={cx(s.card, picked && s.picked, href && s.linkCard)} data-testid={testId}>
-      {href ? (
-        <Link href={href} className={s.preview} tabIndex={-1} aria-hidden draggable={noDrag ? false : undefined} onClick={onOpen}>{picture}</Link>
-      ) : (
-        <button type="button" className={s.preview} aria-label={label} aria-pressed={picked} onClick={onPick}>{picture}</button>
-      )}
-      <div className={s.cardFoot}>
-        <div className={s.cardText}>
-          {href ? <Link href={href} className={s.name} aria-label={label} draggable={noDrag ? false : undefined} onClick={onOpen}>{title}</Link> : <button type="button" className={cx(s.name, s.nameButton)} onClick={onPick}>{title}</button>}
-          {sub && <span className={s.cardSub}>{sub}</span>}
+    <div className={cx(s.tile, picked && s.picked, disabled && s.off, square && s.marked, pointed && s[pointed])} style={mark ? ({ "--mark": mark } as React.CSSProperties) : undefined} data-pointed={pointed} data-testid={testId}
+      onPointerEnter={onPoint && ((e) => { if (e.pointerType === "mouse") onPoint(true); })} onFocus={onPoint && ((e) => { if (e.target.matches(":focus-visible")) onPoint(true); })} onBlur={onPoint && (() => onPoint(false))}>
+      <ItemPicture src={src} photo={photo} className={s.picture} />
+      {share != null && (<>
+        <span className={s.bar}>{share > 0 && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} testId="tile-bar" />}</span>
+        <span className={cx(s.percent, !share && s.none)} aria-hidden><Roll text={percent(share, locale)} /></span>
+      </>)}
+      <div className={s.about}>
+        <div>
+          {href
+            ? <Link href={href} className={s.name} aria-label={label} title={hint} draggable={noDrag ? false : undefined} onClick={onOpen}>{title}</Link>
+            : <button type="button" className={s.name} aria-label={label} aria-pressed={picked} title={hint} disabled={disabled} onClick={onPick}>{title}</button>}
+          {sub && <span className={s.sub}>{sub}</span>}
+          {stitched != null && <span className={s.stitched}><Meter size="thin" label={t("progressTitle")} value={Math.round(stitched * 100)} testId="tile-stitched" /><b>{percent(stitched, locale)}</b></span>}
         </div>
-        {menu}
+        {menu && <span className={s.menu}>{menu}</span>}
       </div>
     </div>
   );
 }
 
 /**
- * The card on top of My designs and Projects (SPEC §15.83), one look for both: the picture on the left (all of the card
- * opens it — its name stretched over it), the name, a line under it, what's said of it; something in the corner (★);
- * a row of what's done with it at the bottom (Continue, + today). `TopCards` lays them out, a third of the width each.
+ * Where tiles stand: four or five in a row on the laptop, two on a phone (how wide their place is decides). `close`: beside a graph
+ * they stand for (My stats), closer to one another; `onLeave`: the mouse has left all of them.
  */
-export function TopCard({ href, src, photo, title, label, sub, corner, children, foot, testId }: {
+export function Tiles({ children, close, onLeave, className, testId }: { children: ReactNode; close?: boolean; onLeave?: () => void; className?: string; testId?: string }) {
+  return <div className={s.holder}><div className={cx(s.tiles, close && s.close, className)} onPointerLeave={onLeave && ((e) => { if (e.pointerType === "mouse") onLeave(); })} data-testid={testId}>{children}</div></div>;
+}
+
+/**
+ * The card on top of My designs and Projects, one look for both; the picture is its only object. A project: `line` (what
+ * is missing, the days left) and how much is stitched; a design: its `facts` one under another. At the bottom what is
+ * done with it (`action`) and ⋯, so a long name never moves them.
+ * On the laptop it stands in the panel at the right (208 wide): a small picture beside the words, under them the bar, then the
+ * button and ⋯. `size` lg, on touch: a big picture beside them and ★ (`corner`); `tall`: the picture on top (three on a tablet).
+ */
+export function TopCard({ href, onOpen, src, photo, title, label, line, facts, share, done, corner, action, menu, tall, size, testId }: {
   href: Href;
-  src: string | null;
+  /** Clicked on its name or picture: may stop the opening, as a `Tile`'s. */
+  onOpen?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  src: PictureSrc;
   photo?: boolean;
   title: string;
   label: string;
-  sub?: ReactNode;
+  line?: ReactNode;
+  facts?: readonly (string | null | undefined | false)[];
+  /** How much is stitched (0–1; null: not known) and in crosses ("3 900 of 4 100"). */
+  share?: number | null;
+  done?: ReactNode;
+  /** ★, on touch. */
   corner?: ReactNode;
-  children?: ReactNode;
-  foot?: ReactNode;
+  action?: ReactNode;
+  menu?: ReactNode;
+  tall?: boolean;
+  size?: "md" | "lg";
   testId?: string;
 }) {
-  return (
-    <article className={s.topCard} data-testid={testId}>
-      <span className={s.topPicture}><Picture src={src} photo={photo} /></span>
-      <div className={s.topBody}>
-        <div className={s.topHead}>
-          <span className={s.topTitle}>
-            <Link href={href} className={s.topName} aria-label={label}>{title}</Link>
-            {sub && <span className={s.topSub}>{sub}</span>}
-          </span>
-          {corner}
+  const t = useTranslations("projectsPage");
+  const locale = useLocale();
+  const [number, sign] = share != null ? percent(share, locale).split(" %") : [""];
+  const stitched = (share !== undefined || done) && (
+    <div className={cx(s.progress, !share && s.none)}>
+      <div><span>{done}</span>{share != null && <b><Roll text={number!} /><small>{sign === undefined ? "" : " %"}</small></b>}</div>
+      <span className={s.bar}>{!!share && <Meter size="thin" label={t("progressTitle")} value={Math.round(share * 100)} />}</span>
+    </div>
+  );
+  if (size !== "lg")
+    return (
+      <article className={s.slim} data-testid={testId}>
+        <div className={s.slimAbout}>
+          <ItemPicture src={src} photo={photo} small className={s.slimPicture} />
+          <div>
+            <h3><Link href={href} className={s.title} aria-label={label} title={title} onClick={onOpen}>{title}</Link></h3>
+            {facts?.map((f) => f && <p key={f} className={s.fact}>{f}</p>)}
+            {line}
+          </div>
         </div>
-        {children}
+        {stitched}
+        {(action || menu) && <div className={s.slimFoot}>{action}{menu}</div>}
+      </article>
+    );
+  return (
+    <article className={cx(s.top, tall && s.tall)} data-testid={testId}>
+      <div className={s.card}>
+        <ItemPicture src={src} photo={photo} className={s.cardPicture} />
+        <div className={s.words}>
+          <div className={s.head}>
+            <h2><Link href={href} className={s.title} aria-label={label} title={title} onClick={onOpen}>{title}</Link></h2>
+            {corner && <span className={s.corner}>{corner}</span>}
+          </div>
+          {line}
+          {stitched}
+          {(action || menu) && <div className={s.foot}>{action}{menu}</div>}
+        </div>
       </div>
-      {foot && <div className={s.topFoot}>{foot}</div>}
     </article>
   );
 }
-
-export function TopCards({ children, testId }: { children: ReactNode; testId?: string }) {
-  return <section className={s.topCards} data-testid={testId}>{children}</section>;
-}
-

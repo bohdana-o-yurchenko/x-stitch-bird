@@ -7,7 +7,7 @@ import { lacksOf, type ProjectPlan } from "@/core/projects/plan";
 import { isOpen, isStarted, type Project, type Status } from "@/core/projects/projects";
 import { projectsStore } from "@/editor/projects";
 import { changeStatus } from "@/editor/queue";
-import { showToast } from "../common/PageToast";
+import { showError, showToast } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
 import { useChoice } from "../hooks/useChoice";
 import { useChange } from "./changes";
@@ -46,7 +46,7 @@ export function useProjectPage(id: string) {
     const before = p.image;
     const image = await keepProjectPhoto(file, setNotice, t);
     if (!image) return;
-    if (!(await projectsStore.update(p.id, { image }))) return showToast(tc("notSaved"));
+    if (!(await projectsStore.update(p.id, { image }))) return showError(tc("notSaved"));
     showToast(t(before ? "photoChanged" : "photoAdded"), () => projectsStore.update(p.id, { image: before }));
   }, { on: !!p && canEdit && !p.patternId && !p.file });
 
@@ -57,7 +57,7 @@ export function useProjectPage(id: string) {
   /** Finished: at once, then the congratulations; any other status is a change with Undo. */
   const setStatus = (st: Status) => void (st === "done"
     ? finish(p!, pp, stashList).then((ok) => ok && setCelebrating({ plan: pp }))
-    : run(() => changeStatus(p!.id, st), undefined, { smooth: true }));
+    : run(() => changeStatus(p!.id, st)));
   /** A kit's photo picked and kept (the person says why not). */
   const photo = async () => {
     const image = await pickProjectPhoto(setNotice, t);
@@ -66,7 +66,7 @@ export function useProjectPage(id: string) {
   const buyCount = pp ? lacksOf(pp) : 0;
   const edit = canEdit && open;
   // something still to get: missing, or on its way
-  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered);
+  const toGet = !!pp && open && (lacksOf(pp) > 0 || [...pp.threads, ...pp.beads].some((l) => l.coming > 0) || !!pp.fabric?.piece?.ordered || pp.extras.some((e) => e.state === "ordered"));
   // decided once, as the project's plan arrives: getting the last thing mustn't fold the table under the hand
   const [first, setFirst] = useState<{ id: string; toGet: boolean } | null>(null);
   if (pp && first?.id !== pp.project.id) setFirst({ id: pp.project.id, toGet });

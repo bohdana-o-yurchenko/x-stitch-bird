@@ -1,0 +1,146 @@
+/* A thing to get (GetRow.tsx); the row's tint and line: materialRow.module.css */
+.buy,
+.all,
+.order {
+  display: grid;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 60px;
+  padding: 10px 12px;
+}
+.buy {
+  --te: 12px;
+  grid-template-columns: minmax(0, 1fr) 176px 276px;
+}
+/* how much, to be changed, and under it what is needed */
+.count {
+  display: grid;
+  gap: 3px;
+}
+.all {
+  grid-template-columns: 40px minmax(0, 1fr) 100px 140px minmax(0, 1.15fr) 40px;
+}
+.order {
+  --tx: 64px;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.6fr) 112px 160px 40px;
+  gap: 0 12px;
+  min-height: 72px;
+  padding: 10px 8px 10px 12px;
+}
+.order[data-cloth] {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.6fr) 132px 160px 40px;
+}
+.name {
+  grid-column: 2 / 5;
+}
+.name,
+.grow > b {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+/* what was pressed, in the buttons' place and as high */
+.answer {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-md);
+}
+.answer.lg {
+  min-height: var(--control-lg);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.touch {
+  --tx: 54px;
+  --te: 0px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-height: 72px;
+  padding: 12px 0;
+}
+.touch.all {
+  flex-wrap: nowrap;
+  min-height: 64px;
+  padding: 10px 0;
+}
+.touch.order {
+  --tx: 0px;
+  display: block;
+  padding: 12px 0 16px;
+}
+.touch .line {
+  gap: 12px;
+}
+.under {
+  display: block;
+  margin-top: 4px;
+}
+.need {
+  display: block;
+}
+.need b {
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 600;
+}
+.whole {
+  flex: 0 0 100%;
+}
+.said {
+  padding: 6px 0 0 36px;
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+}
+.next > * {
+  flex: 1 1 160px;
+}
+/* narrow (a laptop's window made small, a panel beside): what is done goes under the words. The list is what is measured. */
+:is(ul, ol):has(> .buy, > .all, > .order) {
+  container-type: inline-size;
+}
+@container (max-width: 720px) {
+  .buy {
+    grid-template-columns: minmax(0, 1fr) 176px;
+  }
+  .buy > .end {
+    grid-column: 1 / -1;
+  }
+  .buy > .end:not(:empty) {
+    padding-top: var(--space-2);
+  }
+  .all {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+  .all > .name {
+    grid-column: 2;
+  }
+  .order,
+  .order[data-cloth] {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 40px;
+    row-gap: var(--space-2);
+  }
+  .order > .many {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+  .order > .end {
+    grid-area: 2 / 3;
+    justify-content: flex-start;
+  }
+}

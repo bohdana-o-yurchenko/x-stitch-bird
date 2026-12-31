@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { downloadFile } from "@/platform/files";
-import { drawShare } from "@/render/share/drawShare";
-import { shareColours } from "@/render/share/palette";
-import type { Pic, ShareParts, ShareSize } from "@/render/share/types";
+import { drawShare, fillEnd } from "@/render/share/drawShare";
+import { shareColours, storkColours } from "@/render/share/palette";
+import { FILL } from "@/render/share/sheet";
+import type { Pic, ShareLook, ShareParts, ShareSize } from "@/render/share/types";
+import { BIRDS } from "../kit/birds";
+import { calm } from "../kit/motion";
 import type { ShareData } from "./Share";
 import { partsOf } from "./shareParts";
 import { sharePictures } from "./sharePictures";
@@ -13,12 +16,14 @@ import { shareTexts } from "./shareTexts";
 
 export type ShareVM = ReturnType<typeof useShare>;
 
-/** What the picture takes from the page's CSS: a light theme's colours, and the fonts. */
-function pageLook() {
-  const root = document.documentElement, style = getComputedStyle(root), body = getComputedStyle(document.body);
+/** What the picture takes from the page's CSS: a light theme's colours, and the font. */
+function pageLook(): ShareLook {
+  const root = document.documentElement, style = getComputedStyle(root);
+  const read = (name: string) => style.getPropertyValue(name);
   return {
-    colours: shareColours(root.dataset.theme, (name) => style.getPropertyValue(name)),
-    fonts: { sans: body.fontFamily || "system-ui, sans-serif", serif: body.getPropertyValue("--font-serif").trim() || "Georgia, serif" },
+    colours: shareColours(root.dataset.theme, read),
+    fonts: { sans: getComputedStyle(document.body).fontFamily || "system-ui, sans-serif" },
+    stork: { rows: BIRDS.md.empty, colours: storkColours(root.dataset.theme, read) },
   };
 }
 
@@ -35,25 +40,53 @@ export function useShare(props: ShareData & { onClose: () => void }) {
   /** Parts asked for that didn't fit this size. */
   const [dropped, setDropped] = useState<string[]>([]);
   const [pictures, setPictures] = useState<Pic[] | null>(null);
+  /** They couldn't be read: said on the stage, with Try again. */
+  const [failed, setFailed] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [canShare, setCanShare] = useState(false);
-  // the pictures (and the fonts), once
+  /** The pictures (and the fonts), being read: once. */
+  const reading = useRef<Promise<Pic[]> | null>(null);
+  const read = () => (reading.current ??= Promise.all([sharePictures(props), document.fonts?.ready]).then(([list]) => list));
+  const live = useRef(false);
+  const load = () => void read().then((list) => live.current && setPictures(list), () => {
+    reading.current = null;
+    if (live.current) setFailed(true);
+  });
+  const retry = () => {
+    setFailed(false);
+    load();
+  };
   useEffect(() => {
-    let live = true;
-    void Promise.all([sharePictures(props), document.fonts?.ready]).then(([list]) => live && setPictures(list));
+    live.current = true;
+    load();
     return () => {
-      live = false;
+      live.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const draw = useCallback((c: HTMLCanvasElement, list: Pic[], elapsed?: number) => drawShare(c, size, props, JSON.parse(partsKey) as ShareParts, list, shareTexts(props, t, locale), pageLook(), elapsed),
+    [size, partsKey, props, t, locale]);
+
+  /** When the picture was first drawn: it fills from then, once — another size or tick goes on from where it is. */
+  const began = useRef<number | null>(null);
+  /** How far into its fill the picture is now. */
+  const elapsedNow = useCallback(() => (calm() || began.current === null ? Infinity : performance.now() - began.current - FILL.delay), []);
+  const end = fillEnd(props);
   useEffect(() => {
     const c = canvas.current;
     if (!c || !pictures) return;
-    const tx = shareTexts(props, t, locale);
-    const out = drawShare(c, size, props, JSON.parse(partsKey) as ShareParts, pictures, tx, locale, pageLook());
-    setDropped((was) => (was.join() === out.join() ? was : out));
-  }, [size, partsKey, pictures, props, t, locale]);
+    began.current ??= performance.now();
+    let frame = 0;
+    const paint = () => {
+      const elapsed = elapsedNow();
+      const out = draw(c, pictures, elapsed);
+      setDropped((was) => (was.join() === out.join() ? was : out));
+      if (elapsed < end) frame = requestAnimationFrame(paint);
+    };
+    paint();
+    return () => cancelAnimationFrame(frame);
+  }, [draw, pictures, elapsedNow, end]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -61,7 +94,19 @@ export function useShare(props: ShareData & { onClose: () => void }) {
   }, []);
 
   const name = props.kind === "year" ? (props.year === null ? t("shareFileAll") : t("shareFileYear", { year: props.year })) : props.kind === "month" ? t("shareFileMonth", { month: props.stats.month }) : props.project.name;
-  const blob = () => new Promise<Blob | null>((done) => canvas.current?.toBlob(done, "image/png"));
+  /**
+   * The whole picture: never what has filled so far, nor before its pictures are read. Drawn on the page's own canvas
+   * (words are smoothed as they are seen), which is put back before anyone sees it: toBlob takes its copy at once.
+   */
+  const blob = async () => {
+    const list = await read();
+    const c = canvas.current ?? document.createElement("canvas");
+    draw(c, list, Infinity);
+    const whole = new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
+    const elapsed = elapsedNow();
+    if (elapsed < end) draw(c, list, elapsed);
+    return whole;
+  };
   const save = async () => {
     const b = await blob();
     if (b) downloadFile(`${name}.png`, b);
@@ -76,5 +121,5 @@ export function useShare(props: ShareData & { onClose: () => void }) {
     return false;
   };
 
-  return { t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, canvas, canShare, save, share };
+  return { t, size, setSize, keys, missing, asked, setParts, parts, dropped, pictures, failed, retry, canvas, canShare, save, share };
 }

@@ -114,11 +114,8 @@ export function useReaderCheck() {
     update({ marks });
     // the last one marked: the results
     if (was > 0 && marksLeft(items, marks) === 0) setResultsOpen(true);
-    // "all good": on to the next one not marked yet
-    if (m?.v === "ok") {
-      const next = nextUnmarked(items, id, marks);
-      if (next) setSelected(next.id);
-    }
+    // "all good": on to the next one not marked yet; after the last its card only folds
+    if (m?.v === "ok") setSelected(nextUnmarked(items, id, marks)?.id ?? null);
   };
 
   const startNew = () => {

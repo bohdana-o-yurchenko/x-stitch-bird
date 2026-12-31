@@ -1,0 +1,71 @@
+/* Today's crosses (LogToday.tsx), the button that opens them (LogButton.tsx) */
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.word {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.word > svg {
+  color: var(--accent);
+}
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.field {
+  flex: 1;
+  min-width: 0;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.6fr;
+  gap: 8px;
+  align-items: center;
+}
+.buttons > button {
+  padding: 0;
+}
+.says {
+  grid-column: 1 / 4;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.row {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.row .amount {
+  gap: 16px;
+}
+.row .field {
+  flex: none;
+  width: 150px;
+}
+.row .buttons {
+  display: flex;
+}
+.row .buttons > button {
+  padding: 0 14px;
+}
+.row .buttons > button:last-child {
+  margin-left: 8px;
+}
+@media (max-width: 760px) {
+  .row,
+  .row .amount {
+    gap: 10px;
+  }
+  .row .field {
+    width: 108px;
+  }
+}

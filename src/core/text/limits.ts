@@ -1,7 +1,7 @@
 /*
  * How long a text a person types may be (B68 §12, decided 2026-12-09): three sizes, in one place.
  *
- * - In the field: the kit's TextField and Combobox take NAME by default; every other text input says its own (I9).
+ * - In the field: the kit's TextField and PickField take NAME by default; every other text input says its own (I9).
  * - When stored: a cleaner cuts a **new write** to the same size. A value already stored, unchanged, is kept as it is
  *   (an older, longer one is never cut — RELEASING.md), and reading never cuts below a generous bound.
  * - Read from a file (.oxs, .xsd, a PDF): a name over NAME is cut, the full one kept in the pattern's notes.

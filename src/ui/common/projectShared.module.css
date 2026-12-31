@@ -1,0 +1,112 @@
+/* Looks two of a project's surfaces share (the list, its page, materials, diary, new project, stats) */
+
+/* a row, a chip that changed: one soft flash */
+.flash {
+  composes: flash from "../kit/motion.module.css";
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+  }
+}
+/* progress (SPEC §15.74): a thin bar, the figures, the forecast */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  max-width: 460px;
+}
+.progressText {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.today {
+  color: var(--accent);
+}
+.progress button {
+  align-self: flex-start;
+}
+[data-card-flush] td:first-child [aria-hidden] {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.rows li:first-child {
+  border-top: 0;
+}
+.rows li small {
+  margin-left: auto;
+}
+/* ——— SPEC §15.77 ——— */
+/* a started project's progress, first */
+.progressBig {
+  max-width: none;
+  margin-top: 0;
+}
+.progressBig .progressText {
+  font-size: 16px;
+}
+.replaceList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.replaceList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* the quick log: one height for all; crosses or percent */
+.npPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.npPair > :only-child {
+  grid-column: 1 / -1;
+}
+.npCards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* colours typed by hand: a table as every table of materials, then + Add colour and the typed line */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rowsUnit {
+  display: flex;
+  justify-content: flex-end;
+}
+.rowsAdd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.typed {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}

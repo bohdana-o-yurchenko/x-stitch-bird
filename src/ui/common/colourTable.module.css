@@ -1,0 +1,104 @@
+/* What a project needs (ColourTable.tsx); the row's tint and line: materialRow.module.css */
+.list {
+  margin: 0 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 100px 140px minmax(0, 1.15fr) 40px;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 60px;
+  padding: 8px 12px;
+}
+.two {
+  grid-column: 4 / 6;
+}
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.source,
+.states {
+  min-width: 0;
+}
+/* the piece to buy: its name small over it */
+.source label {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.tools {
+  justify-self: end;
+}
+.back {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.more {
+  padding: 4px 20px;
+}
+.stacked {
+  --tx: 0px;
+  --te: 0px;
+  padding: 12px 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.line > :nth-child(2) {
+  flex: 1;
+}
+.right {
+  text-align: right;
+}
+.beside {
+  flex: 1;
+  min-width: 0;
+}
+.cutBeside {
+  flex: none;
+  width: 272px;
+}
+.below {
+  padding: 6px 0 0 36px;
+}
+.cut {
+  padding-top: 12px;
+}
+.cutBox {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.cutBox small {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.why {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font: var(--type-note);
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .more {
+  padding: 4px 0;
+  border-top: 1px solid var(--l1);
+}
+/* a finger's place around the words that can be pressed */
+:global(html:is([data-form="phone"], [data-form="tablet"])) .back {
+  position: relative;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .back::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}

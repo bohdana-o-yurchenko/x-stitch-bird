@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { cx } from "../common/widgets";
+import { useSidePane } from "../kit";
 import s from "./layout.module.css";
 import { local } from "@/core/storageKey";
 
-const SIDE_DEFAULT = 360, SIDE_MIN = 280, SIDE_KEY = "sideWidth";
+const SIDE_DEFAULT = 368, SIDE_MIN = 280, SIDE_KEY = "sideWidth";
 const sideMax = () => Math.max(SIDE_MIN, Math.min(720, window.innerWidth * 0.6));
 const clampSide = (w: number) => Math.round(Math.max(SIDE_MIN, Math.min(sideMax(), w)));
 
@@ -54,11 +55,13 @@ function SideResizer({ onResize }: { onResize: (w: number) => void }) {
 /** The screen's slots (ARCHITECTURE §6.3). Rearranging panels only touches this file and its CSS. */
 export function EditorLayout(props: { collapsed: boolean; header: ReactNode; stage: ReactNode; side: ReactNode; status: ReactNode; overlays: ReactNode }) {
   const [side, setSide] = useState(readSide);
+  const page = useRef<HTMLDivElement>(null), panel = useRef<HTMLElement>(null);
+  useSidePane(page, panel, !props.collapsed);
   return (
-    <div className={cx(s.app, props.collapsed && s.collapsed)} style={{ "--side-w": `${side}px` } as CSSProperties}>
+    <div ref={page} className={cx(s.app, props.collapsed && s.collapsed)} data-editor style={{ "--side-w": `${side}px` } as CSSProperties}>
       <div className={s.header}>{props.header}</div>
       <main className={s.stage}>{props.stage}</main>
-      <aside className={s.side}>{props.side}</aside>
+      <aside ref={panel} className={s.side}>{props.side}</aside>
       {!props.collapsed && <SideResizer onResize={setSide} />}
       <div className={s.status}>{props.status}</div>
       {props.overlays}

@@ -1,243 +1,178 @@
-/* Buttons (B64): every button of the app is one of these. */
+/*
+ * The one button (Button.tsx): a soft shape that recedes, and one that doesn't. --b is its ground; under the pointer ink is
+ * mixed into it, 9 %, pressed 17 %. A soft ground under it gives another tone, --on-ground,
+ * and --red-ink: how much ink red words take there.
+ */
 .btn {
-  border: 1px solid var(--line2);
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 6px 10px;
+  --b: var(--on-ground, var(--surface2));
+  position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-md);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--b);
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 550;
   white-space: nowrap;
-  line-height: 1.1;
-}
-/* a link that looks like a button: coloured like a button (they inherit), no underline; .primary still wins */
-.btn:where(a) {
-  color: inherit;
   text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), scale calc(var(--dur-press) * 1.6) var(--ease-press);
 }
 .btn:hover {
-  background: var(--sel);
+  background: color-mix(in srgb, var(--ink) 9%, var(--b));
+}
+.btn:active {
+  background: color-mix(in srgb, var(--ink) 17%, var(--b));
+  scale: var(--press);
+  transition: scale 60ms var(--ease-out);
 }
 .btn:disabled {
+  background: var(--b);
+  scale: none;
   opacity: 0.45;
   cursor: default;
 }
+.sm {
+  height: var(--control-sm);
+  padding: 0 11px;
+  border-radius: var(--radius-btn-sm);
+  font: var(--type-control);
+}
+.lg {
+  height: var(--control-lg);
+  padding: 0 18px;
+  border-radius: var(--radius-ground);
+  font-size: 16px;
+}
+.wide {
+  width: 100%;
+}
 .primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  --b: var(--accent);
   color: var(--on-accent);
 }
-.primary:hover {
-  background: var(--accent);
-  filter: brightness(1.07);
-}
-.ghost {
-  border-color: transparent;
-  background: transparent;
-}
-.sm {
-  padding: 3px 8px;
-  font-size: 12.5px;
-  border-radius: var(--radius-sm);
-}
-/* quietly tinted: what was on its way has come */
-.soft,
-.soft:hover {
-  background: color-mix(in srgb, var(--accent2) 14%, var(--surface));
-  border-color: transparent;
-  color: var(--accent2);
-}
-.soft:hover {
-  filter: brightness(0.96);
-}
-/* the confirming button of a delete */
-.danger,
-.danger:hover {
-  background: var(--danger);
-  border-color: var(--danger);
+.danger {
+  --b: var(--danger);
   color: var(--on-danger);
 }
-.danger:hover {
-  filter: brightness(1.08);
+/* red words on a ground that darkens take ink too: they stay 4.5 : 1 */
+.bad {
+  color: var(--danger);
 }
-/* a text button that deletes: red text and bin, red tint on hover */
 .dangerText {
-  color: var(--danger);
-  gap: 5px;
+  color: color-mix(in srgb, var(--ink) var(--red-ink, 0%), var(--danger));
 }
-.dangerText:hover {
-  background: var(--danger-bg);
+.dangerText:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) calc(15% + 3 * var(--red-ink, 0%)), var(--danger));
 }
-/* "on" (a toggle that is pressed) */
-.btn.on {
-  background: var(--chosen);
-  border-color: var(--chosen);
-  color: var(--on-chosen);
+.dangerText:active:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) calc(45% + 3 * var(--red-ink, 0%)), var(--danger));
 }
-.busy {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.bad:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) 15%, var(--danger));
+}
+.bad:active:not(:disabled) {
+  color: color-mix(in srgb, var(--ink) 45%, var(--danger));
+}
+/* an answer: on the page's colour, the one given in its own tint and line */
+.good,
+.bad {
+  --b: var(--bg);
+}
+.good {
+  color: var(--success);
+}
+.good[aria-pressed="true"] {
+  --b: color-mix(in srgb, var(--success) 16%, var(--bg));
+  box-shadow: inset 0 0 0 1.5px var(--success);
+}
+.bad[aria-pressed="true"] {
+  --b: color-mix(in srgb, var(--danger) 14%, var(--bg));
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+.tight {
+  padding: 0 12px 0 10px;
+}
+.tight.lg {
+  padding: 0 14px 0 12px;
+}
+.tight .label {
+  gap: 6px;
+}
+.outline {
+  --b: transparent;
+  box-shadow: inset 0 0 0 1px var(--mid);
+}
+.outline:hover:not(:disabled) {
+  background: var(--soft);
+}
+.bare {
+  --b: transparent;
+}
+/* a toggle that is on; a menu that is open */
+.btn[aria-pressed="true"]:not(.good, .bad) {
+  --b: var(--sel);
+}
+.btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--ink) 9%, var(--b));
 }
 
-/* —— icon buttons —— */
-
-/* a quiet square: muted, tinted on hover (rename, edit, the bin) */
-.icon {
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  padding: 3px 5px;
-  color: var(--muted);
-}
-.icon:hover {
-  background: var(--sel2);
-  color: var(--ink);
-}
-.icon.dangerIcon {
-  color: var(--danger);
-  display: inline-grid;
-  place-items: center;
-}
-.icon.dangerIcon:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-/* a round one in a bar, the same height, line and look as the bar's pills (the storage meter beside it) */
-.badge {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  box-sizing: border-box;
-  padding: 0;
-  border: 1px solid var(--line2);
-  border-radius: 99px;
-  background: var(--panel);
-  color: var(--muted);
-  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-}
-.badge:hover,
-.badge[aria-expanded="true"] {
-  color: var(--ink);
-  border-color: var(--ink);
-}
-.badge:disabled {
-  color: var(--muted);
-  border-color: var(--line2);
-}
-.badge:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-/* a badge with a word (the sync status: Offline, 2 problems): the same height, grown into a pill */
-.badge.badgeWide {
+.label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  width: auto;
-  padding: 0 9px 0 7px;
-  font-size: 12px;
-  white-space: nowrap;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
 }
-.badgeWord {
-  font-variant-numeric: tabular-nums;
+.busy:disabled {
+  opacity: 1;
 }
-.badge.badgeAccent,
-.badge.badgeAccent:hover,
-.badge.badgeAccent[aria-expanded="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
+.busy .label {
+  opacity: 0;
 }
-.badge.badgeDanger,
-.badge.badgeDanger:hover,
-.badge.badgeDanger[aria-expanded="true"] {
-  color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
-  background: var(--danger-bg);
-}
-.badge.badgeAccent:hover,
-.badge.badgeAccent[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
-}
-/* the editor's toolbar */
-.tool {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  background: transparent;
+.wait {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  color: var(--ink);
-}
-.tool:hover {
-  background: var(--sel);
-}
-.tool.on {
-  background: var(--chosen);
-  color: var(--on-chosen);
-}
-.tool:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-/* ‹ › between a PDF's pages: one size everywhere (Print, the PDF beside the key, behind the chart, reference
-   windows) */
-.pager {
-  flex: none;
-  width: 34px;
-  height: var(--control-sm);
-  display: inline-grid;
-  place-items: center;
-  padding: 0 0 2px;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 20px;
-  line-height: 1;
-}
-.pager:hover:not(:disabled) {
-  background: var(--sel2);
-}
-.pager:disabled {
-  opacity: 0.35;
-}
-/* a pager that is a link (the stats' years and months): no underline */
-.pager:where(a) {
-  text-decoration: none;
-}
-/* ⋯ that opens a card's or a row's menu */
-.more {
-  flex: none;
-  width: var(--control-sm);
-  height: var(--control-sm);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-.more:hover,
-.more[aria-expanded="true"] {
-  background: var(--surface);
-  color: var(--ink);
 }
 
-/* lg: a touch target — 48 px (phones and tablets) */
-.lg {
-  min-height: var(--control-lg);
-  padding: 0 20px;
-  font-size: 16px;
-  justify-content: center;
+/* on touch a smaller one is still pressed within 48 px */
+:global(html:is([data-form="phone"], [data-form="tablet"])) .btn:not(.lg)::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
-.lgIcon {
-  min-width: var(--control-lg);
-  min-height: var(--control-lg);
-  width: var(--control-lg);
-  height: var(--control-lg);
-  font-size: 22px;
+:global(html:is([data-form="phone"], [data-form="tablet"])) .btn.sm::before {
+  inset: -9px;
+}
+
+/* a dropdown's frame (field.module.css): what is chosen, ⌄ at its end */
+.field {
+  position: relative;
+  cursor: pointer;
+}
+.field .label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field .label > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field .label > svg {
+  flex: none;
+  color: var(--muted);
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+.field[aria-expanded="true"] .label > svg {
+  rotate: 180deg;
 }

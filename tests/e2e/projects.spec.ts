@@ -7,7 +7,7 @@ import { parsePattern } from "../../src/core/formats/json/parse";
 import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
 import { SyncServer } from "../support/syncServer";
 import { asInstalled, patternRoutes, seed, signedInAccount } from "./account";
-import { fixture } from "./helpers";
+import { fixture, choose, expectChosen, withOptions } from "./helpers";
 
 const { pattern } = parsePattern(JSON.parse(readFileSync(fixture("1.json"), "utf8")), ALL_SYMBOLS);
 const BIRD = { ...serializePattern(pattern), id: "bird", name: "Bird" };
@@ -42,11 +42,11 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   const { server } = await account(context);
   await page.goto(URL);
   await expect(page.getByTestId("project-fabric")).toBeVisible();
-  await page.getByTestId("project-fabric-menu").click();
+  await page.getByTestId("project-fabric-table").getByRole("button", { name: /^More for/ }).click();
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();
-  await dialog.getByTestId("fabric-count").selectOption("16");
+  await choose(dialog.getByTestId("fabric-count"), "16");
   await expect(dialog.getByTestId("base-thickness")).toHaveValue("3");
   await dialog.getByTestId("base-own").click();
   await dialog.getByTestId("base-label").fill("heart blank");
@@ -67,13 +67,13 @@ test("a wooden base for this project alone: to get → ordered → got it, liste
   await expect(fabric).toContainText("Wood, 16 ct");
   await expect(rows(page)).toHaveCount(0);
   await fabric.getByTestId("order").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
+  await expect(page.getByTestId("on-the-way")).toContainText("heart blank");
   await expect(fabric.getByRole("checkbox")).toHaveCount(0);
-  await fabric.getByTestId("extra-received").click();
+  await page.getByTestId("on-the-way").getByTestId("received").click();
   // got it: nothing left to buy
   await expect(page.getByTestId("nothing-to-buy")).toBeVisible();
   await page.getByTestId("filter-all").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
+  await expect(page.getByTestId("fabric-state")).toHaveText("Bought");
   // nothing went to the stash or to Fabrics
   expect(server.items("fabric").size).toBe(0);
   expect([...server.items("stash").keys()]).toEqual([]);
@@ -93,22 +93,22 @@ test("a piece of the project's fabric: picked by its size; Undo goes back", asyn
   await account(context, { projects: [project({ fabric: { from: "stash", ref: aida14, name: "DMC Aida 14 ct · White" } })], stash: [piece("a14~1", aida14, 70, 70), piece("a18~1", "fabric:dmc-aida-18/White", 70, 70)] });
   await page.goto(URL);
   const pick = page.getByTestId("project-piece");
-  await expect(pick.locator("option")).toHaveText(["Buy a new piece", "70 × 70 cm"]);
-  await pick.selectOption("stash:a14~1");
+  await withOptions(pick, (all) => expect(all).toHaveText(["Buy a new piece", "70 × 70 cm"]));
+  await choose(pick, "stash:a14~1");
   await expect(toast(page)).toContainText("Now on");
-  await expect(pick).toHaveValue("stash:a14~1");
+  await expectChosen(pick, "stash:a14~1");
   await undo(page);
-  await expect(pick).toHaveValue("");
+  await expectChosen(pick, "");
 });
 
 test("linen over two: any 18 ct fabric takes a 36 count piece, which asks, and over two it's stitched on 18", async ({ page, context }) => {
   await account(context, { projects: [project({ fabric: { from: "stash", count: 18 }, sources: KIT })], stash: [piece("l36~1", "fabric:zweigart-3217/52", 80, 80)] });
   await page.goto(URL);
-  await page.getByTestId("project-piece").selectOption("stash:l36~1");
+  await choose(page.getByTestId("project-piece"), "stash:l36~1");
   await expect(page.getByTestId("over-dialog")).toBeVisible();
   await page.getByTestId("over-two").click();
   await expect(page.getByTestId("project-fabric")).toContainText("18 ct");
-  await expect(page.getByTestId("project-piece")).toHaveValue("stash:l36~1");
+  await expectChosen(page.getByTestId("project-piece"), "stash:l36~1");
 });
 
 test("a checklist: add two (Enter), tick one, order the other, change its text, remove it — Undo puts it back; as left after a reload", async ({ page, context }) => {
@@ -123,12 +123,15 @@ test("a checklist: add two (Enter), tick one, order the other, change its text, 
   await input.press("Enter");
   await expect(rows(page)).toHaveCount(2);
   await expect(input).toHaveValue("");
-  await rows(page).nth(0).getByTestId("extra-got").click();
-  await expect(rows(page).nth(0)).toHaveAttribute("data-state", "got");
-  // ordered in its row
-  await rows(page).nth(1).getByTestId("order").click();
-  await expect(rows(page).nth(1).getByTestId("extra-ordered-tag")).toBeVisible();
-  await rows(page).nth(1).getByTestId("extra-text").click();
+  await rows(page).nth(0).getByTitle(/More for/).click();
+  await page.getByTestId("extra-got").click();
+  await expect(rows(page).nth(0).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+  // ordered and renamed by its ⋯
+  await rows(page).nth(1).getByTitle(/More for/).click();
+  await page.getByTestId("extra-order").click();
+  await expect(rows(page).nth(1).getByTestId("extra-state")).toHaveText("on its way");
+  await rows(page).nth(1).getByTitle(/More for/).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
   await rows(page).nth(1).getByTestId("extra-text-input").fill("charm 12203 ×2");
   await rows(page).nth(1).getByTestId("extra-text-input").press("Enter");
   await expect(rows(page).nth(1)).toContainText("charm 12203 ×2");
@@ -138,12 +141,12 @@ test("a checklist: add two (Enter), tick one, order the other, change its text, 
   await undo(page);
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).nth(1)).toContainText("charm 12203 ×2");
-  await expect(rows(page).nth(1)).toHaveAttribute("data-state", "ordered");
+  await expect(rows(page).nth(1).getByTestId("extra-state")).toHaveAttribute("data-state", "ordered");
   await expect.poll(() => (server.items("project").get(ID) as unknown as { checklist?: unknown[] }).checklist?.length).toBe(2);
   await page.reload();
   await expect(rows(page)).toHaveCount(2);
-  await expect(rows(page).nth(0)).toHaveAttribute("data-state", "got");
-  await expect(rows(page).nth(1)).toHaveAttribute("data-state", "ordered");
+  await expect(rows(page).nth(0).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+  await expect(rows(page).nth(1).getByTestId("extra-state")).toHaveAttribute("data-state", "ordered");
 });
 
 test("a blank and a thing to get have Bought / Ordered — ordered, then received, ticked in place", async ({ page, context }) => {
@@ -151,13 +154,16 @@ test("a blank and a thing to get have Bought / Ordered — ordered, then receive
   await page.goto(URL);
   const item = rows(page);
   await expect(item).toContainText("frame 20 × 25");
+  await page.getByTestId("filter-buy").click();
   await item.getByTestId("bought").click();
-  await expect(item).toHaveAttribute("data-state", "got");
+  await page.getByTestId("filter-all").click();
+  await expect(item.getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+  await page.getByTestId("filter-buy").click();
   const blank = page.getByTestId("project-fabric-table");
   await blank.getByTestId("order").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
-  await blank.getByTestId("extra-received").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Got it");
+  await blank.getByTestId("received").click();
+  await page.getByTestId("filter-all").click();
+  await expect(page.getByTestId("fabric-state")).toHaveText("Bought");
 });
 
 test("the manufacturer is picked from the list, as in the new project dialog, or typed new", async ({ page, context }) => {
@@ -186,7 +192,7 @@ test("Want to stitch: To buy lists the blank and the fabric to find, as Kitting 
   await expect(page.getByTestId("project-extras")).toContainText("frame 20 × 25");
   await expect(page.getByTestId("project-extras")).not.toContainText("heart blank");
   await blank.getByTestId("order").click();
-  await expect(page.getByTestId("fabric-state")).toHaveText("Ordered");
+  await expect(page.getByTestId("on-the-way")).toContainText("heart blank");
 });
 
 test("a kit typed in by hand: another base changes the base line, never the floss — and says so", async ({ page, context }) => {
@@ -198,7 +204,7 @@ test("a kit typed in by hand: another base changes the base line, never the flos
   await page.goto(URL);
   // from the kit nothing is asked of the fabric: Other base is reached from the stash side
   await page.getByTestId("source-fabric-stash").click();
-  await page.getByTestId("project-fabric-menu").click();
+  await page.getByTestId("project-fabric-table").getByRole("button", { name: /^More for/ }).click();
   await page.getByTestId("project-base").click();
   const dialog = page.getByTestId("base-dialog");
   await dialog.locator("[data-base=wood]").click();
@@ -224,8 +230,10 @@ test("two devices tick different items offline: both ticks stay on both", async 
   await expect(rows(b.page)).toHaveCount(2);
   await a.context.setOffline(true);
   await b.context.setOffline(true);
-  await rows(a.page).nth(0).getByTestId("extra-got").click();
-  await rows(b.page).nth(1).getByTestId("extra-got").click();
+  await rows(a.page).nth(0).getByTitle(/More for/).click();
+  await a.page.getByTestId("extra-got").click();
+  await rows(b.page).nth(1).getByTitle(/More for/).click();
+  await b.page.getByTestId("extra-got").click();
   for (const d of [a, b]) {
     await d.context.setOffline(false);
     await d.page.evaluate(() => window.dispatchEvent(new Event("online")));
@@ -233,8 +241,8 @@ test("two devices tick different items offline: both ticks stay on both", async 
   await expect.poll(() => (server.items("project").get(ID) as unknown as { checklist: { done?: boolean }[] }).checklist.map((i) => !!i.done), { timeout: 15_000 }).toEqual([true, true]);
   for (const d of [a, b]) {
     await d.page.reload();
-    await expect(rows(d.page).nth(0)).toHaveAttribute("data-state", "got");
-    await expect(rows(d.page).nth(1)).toHaveAttribute("data-state", "got");
+    await expect(rows(d.page).nth(0).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
+    await expect(rows(d.page).nth(1).getByTestId("extra-state")).toHaveAttribute("data-state", "got");
     await d.context.close();
   }
 });
@@ -293,8 +301,9 @@ test("finishing: at once, the set-aside leaves the stash, the piece is used up; 
   await page.getByTestId("celebrate-leftovers").click();
   const dialog = page.getByTestId("leftovers-dialog");
   // only the kit's colour is asked; nothing left yet: nothing to add
-  await expect(dialog.locator("tbody tr")).toHaveCount(1);
-  const kit = dialog.locator("tbody tr").filter({ hasText: "DMC 310" });
+  const kit = dialog.getByTestId("leftovers-rows").locator("> *");
+  await expect(kit).toHaveCount(1);
+  await expect(kit).toContainText("DMC 310");
   await expect(page.getByTestId("leftovers-save")).toBeDisabled();
   await kit.getByTestId("leftovers-left-inc").click();
   await kit.getByTestId("leftovers-left-inc").click();
@@ -305,6 +314,85 @@ test("finishing: at once, the set-aside leaves the stash, the piece is used up; 
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ metres: 1 });
 });
 
+const DIARY = [
+  { id: "progress:wood0001:2026-12-01", project: ID, day: "2026-12-01", stitches: 120 },
+  { id: "progress:wood0001:2026-12-02", project: ID, day: "2026-12-02", stitches: 80 },
+];
+/** A kit's photo of the project's own: two blocks on plain cloth. Added offline, so it is on this device only. */
+async function addPhoto(page: Page, context: BrowserContext) {
+  await context.route("**/api/pictures/**", (r) => r.abort());
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas"), g = c.getContext("2d")!;
+    [c.width, c.height] = [280, 350];
+    g.fillStyle = "#f0ebe1";
+    g.fillRect(0, 0, 280, 350);
+    g.fillStyle = "#141414";
+    g.fillRect(40, 40, 120, 120);
+    g.fillStyle = "#c81e32";
+    g.fillRect(160, 220, 70, 70);
+    return c.toDataURL().split(",")[1]!;
+  });
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTitle("More for “Bird”").click();
+  await page.getByRole("menuitem", { name: "Add a photo" }).click();
+  await (await chooser).setFiles({ name: "kit.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(page.locator("img[src^='blob:']").first()).toBeVisible({ timeout: 15_000 });
+}
+async function finish(page: Page) {
+  await page.getByTestId("project-status").click();
+  await page.getByRole("menuitemradio", { name: "Finished" }).click();
+  await expect(page.getByTestId("celebration")).toBeVisible();
+}
+
+test("congratulations: the picture is sewn once more, a press goes to the end — the seal and the rain; then a press beside it closes", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [project({ status: "active", patternId: undefined })] });
+  seed(server, "progress", DIARY);
+  await page.goto(URL);
+  await expect(page.getByTestId("progress-card")).toContainText("200");
+  await addPhoto(page, context);
+  await finish(page);
+  const dialog = page.getByTestId("celebration");
+  await expect(dialog.getByTestId("celebrate-cloth")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-seal")).toBeHidden();
+  await dialog.getByRole("heading").click();
+  await expect(dialog.getByTestId("celebrate-cloth")).toBeHidden();
+  await expect(dialog.getByTestId("celebrate-seal")).toBeVisible();
+  await expect(page.getByTestId("celebrate-rain")).toBeVisible();
+  // the figures say what they end with
+  await expect(dialog.getByTestId("celebrate-facts")).toContainText("2days");
+  await page.mouse.click(5, 300);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId("celebrate-rain")).toHaveCount(0);
+});
+
+test("congratulations: by itself it ends at the seal; with no picture there is only the seal; Escape closes", async ({ page, context }) => {
+  await account(context, { projects: [project({ status: "active", patternId: undefined })] });
+  await page.goto(URL);
+  await finish(page);
+  const dialog = page.getByTestId("celebration");
+  await expect(dialog.getByTestId("celebrate-seal")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-picture")).toHaveCount(0);
+  await expect(page.getByTestId("celebrate-rain")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("congratulations with less motion: the finished picture at once, no rain", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await account(context, { projects: [project({ status: "active", patternId: undefined })] });
+  await page.goto(URL);
+  await expect(page.getByTestId("progress-card")).toBeVisible();
+  await addPhoto(page, context);
+  await finish(page);
+  const dialog = page.getByTestId("celebration");
+  await expect(dialog.getByTestId("celebrate-picture").locator("img")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-seal")).toBeVisible();
+  await expect(dialog.getByTestId("celebrate-cloth")).toBeHidden();
+  await expect(page.getByTestId("celebrate-rain")).toHaveCount(0);
+});
+
 test("replacing a colour: its figures, the closest the stash has first, a filtered list, one button — the same swap, with Undo", async ({ page, context }) => {
   const th = { ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 12 };
   const { server } = await account(context, {
@@ -312,7 +400,7 @@ test("replacing a colour: its figures, the closest the stash has first, a filter
     stash: [{ id: "stash:anchor:403", what: "thread", ref: "anchor:403", skeins: 0, metres: 4 }],
   });
   await page.goto(URL);
-  await page.getByTestId("row-floss").getByTestId("from").click();
+  await page.getByTestId("project-floss").locator("li[data-row]").getByTestId("from").click();
   await page.getByRole("menuitem", { name: "Replace with another colour…" }).click();
   await expect(page.getByTestId("sub-replaced")).toContainText("needs 12 m · 2 skeins · in my stash 0 m · short 12 m");
   const closest = page.getByTestId("sub-pick");
@@ -331,16 +419,16 @@ test("replacing a colour: its figures, the closest the stash has first, a filter
   await expect.poll(() => (server.items("project").get(ID) as { subs?: object })?.subs ?? null).toBeNull();
 });
 
-test("being stitched: the materials are open while something is to get (P3), and stay closed once closed", async ({ page, context }) => {
+test("being stitched: its progress first; the materials and the diary are tabs beside it", async ({ page, context }) => {
   const th = { ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 6 };
   await account(context, { projects: [project({ patternId: undefined, status: "active", sources: { floss: "stash", beads: "stash" }, needs: { threads: [th], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } })] });
   await page.goto(URL);
-  const fold = page.getByTestId("show-materials");
-  await expect(fold).toHaveAttribute("aria-expanded", "true");
-  await fold.click();
-  await expect(fold).toHaveAttribute("aria-expanded", "false");
-  await page.reload();
-  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByTestId("progress-card")).toBeVisible();
+  await page.getByTestId("tab-materials").click();
+  await expect(page.getByTestId("project-floss").locator("li[data-row]")).toHaveCount(1);
+  await expect(page.getByTestId("progress-card")).toHaveCount(0);
+  await page.getByTestId("tab-diary").click();
+  await expect(page.getByTestId("diary-event").first()).toBeVisible();
 });
 
 test("deleting a project asks first, says so in a toast, and Undo brings it back with every day of its progress", async ({ page, context }) => {
@@ -363,4 +451,41 @@ test("deleting a project asks first, says so in a toast, and Undo brings it back
   await expect.poll(() => server.items("project").has(ID)).toBe(true);
   await expect.poll(() => [...server.items("progress").values()].map((e) => (e as unknown as { stitches?: number; note?: string }).stitches).sort()).toEqual([120, 80].sort());
   expect((server.items("progress").get("progress:wood0001:2026-12-02") as unknown as { note?: string }).note).toBe("evening");
+});
+
+test("what to get counts with the materials: ordered is on its way, got is ready and off To buy", async ({ page, context }) => {
+  const checklist = [{ id: "chk:aaaaaaaa", text: "frame 30 × 40" }, { id: "chk:bbbbbbbb", text: "charm", ordered: true }, { id: "chk:cccccccc", text: "stand", done: true }];
+  const needs = { threads: [{ ref: "dmc:310", brand: "DMC", code: "310", name: "Black", hex: "#000000", metres: 10 }], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true };
+  await account(context, { projects: [project({ patternId: undefined, name: "Kit", sources: KIT, fabric: { from: "kit" }, needs, checklist })] });
+  await page.goto(URL);
+  const strip = page.getByTestId("readiness");
+  // the kit's floss and fabric, and the stand
+  await expect(strip).toContainText("3 of 5 ready");
+  await expect(strip).toContainText("1 on its way, 1 short");
+  await page.getByTestId("filter-buy").click();
+  const way = page.getByTestId("on-the-way").getByTestId("extra-row");
+  await expect(way).toHaveText(/charm/);
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).getByTestId("bought").click();
+  await expect(rows(page)).toHaveCount(0);
+  await way.getByTestId("received").click();
+  await expect(page.getByTestId("nothing-to-buy")).toBeVisible();
+  await page.getByTestId("filter-all").click();
+  await expect(strip).toContainText("All 5 ready");
+  await undo(page);
+  await page.getByTestId("filter-buy").click();
+  await expect(way).toHaveText(/charm/);
+});
+
+test("kit or stash for all of the floss is said, and Undo brings back a colour's own source", async ({ page, context }) => {
+  const threads = [["310", "Black", "#000000"], ["321", "Red", "#C72B3B"]].map(([code, name, hex]) => ({ ref: `dmc:${code}`, brand: "DMC", code, name, hex, metres: 10 }));
+  const { server } = await account(context, { projects: [project({ patternId: undefined, name: "Kit", sources: KIT, fabric: { from: "kit" }, overrides: { "dmc:321": "stash" }, needs: { threads, beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } })] });
+  const kept = () => server.items("project").get(ID) as unknown as { sources: { floss: string }; overrides: Record<string, string> };
+  await page.goto(URL);
+  await page.getByTestId("source-floss-stash").click();
+  await expect(toast(page)).toContainText("Floss: from my stash");
+  await expect.poll(() => [kept().sources.floss, kept().overrides]).toEqual(["stash", {}]);
+  await undo(page);
+  await expect(page.getByTestId("source-floss-kit")).toHaveAttribute("aria-checked", "true");
+  await expect.poll(() => [kept().sources.floss, kept().overrides]).toEqual(["kit", { "dmc:321": "stash" }]);
 });

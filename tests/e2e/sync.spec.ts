@@ -39,7 +39,7 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await page.getByTestId("stash-section").getByTestId("add-skein").click();
-  await expect(page.getByTestId("sync-word")).toContainText("Offline · 1 waiting");
+  await expect(page.getByTestId("sync-word")).toHaveText("1 waiting");
   expect(account.server.items("stash").has("stash:dmc:310")).toBe(false);
   // days later: the network is back, the session is over
   const signedOut = (r: Route) => r.fulfill({ json: null });
@@ -51,6 +51,8 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   const overlay = page.getByTestId("sign-in-dialog");
   await expect(overlay).toBeVisible();
   await expect(overlay).toContainText("Your session ended");
+  // who it was is already in the field (redesign D2)
+  await expect(overlay.getByTestId("sign-in-email")).toHaveValue("e2e@example.com");
   // still the person's own data, not a guest's: the change is there and waits
   await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
   await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
@@ -61,6 +63,48 @@ test("changed offline, back online with the session ended: kept, a sign-in overl
   await context.unroute("**/api/sync/pull*", refused);
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect.poll(() => account.server.items("stash").get("stash:dmc:310"), { timeout: 20_000 }).toMatchObject({ skeins: 1 });
+});
+
+test("the session ended: it is said once, not by two messages one over the other (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await openBlack(page);
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-word")).toHaveText("1 waiting");
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
+  let refused = 0;
+  await context.route("**/api/sync/pull*", (r) => {
+    refused++;
+    return r.fulfill({ status: 401, json: { error: "session" } });
+  });
+  // every message that ever comes to the page, counted as it is put there
+  await context.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { __said: string[] }).__said = said;
+    new MutationObserver((list) => {
+      for (const m of list) {
+        for (const n of m.addedNodes) {
+          if (!(n instanceof HTMLElement)) continue;
+          const toasts = n.matches("[data-testid=page-toast]") ? [n] : [...n.querySelectorAll("[data-testid=page-toast]")];
+          for (const t of toasts) said.push(t.textContent ?? "");
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await context.setOffline(false);
+  await page.reload();
+  await page.getByTestId("sign-in-dialog").getByRole("button", { name: /close/i }).click();
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  // another page of the app, and the tab looked at again: still the same session, nothing new to say
+  await page.getByRole("link", { name: "Beads" }).click();
+  await expect(page).toHaveURL(/\/beads/);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByTestId("sync-word")).toContainText("Sign in again to sync");
+  await page.waitForLoadState("networkidle");
+  const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said.filter((t) => t.includes("Sign in again to sync")));
+  expect(said, `the account refused ${refused} reads`).toHaveLength(1);
 });
 
 test("the editor says the sync's moments too: offline, as a toast (mobile 1.5)", async ({ page, context }) => {
@@ -110,7 +154,8 @@ test("a change the account refuses is set aside in Problems — toast, word, and
   await expect(page.getByTestId("page-toast")).toContainText("too large to save");
   await expect(page.getByTestId("sync-word")).toContainText("1 problem");
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).not.toContainText("1 skein");
-  await page.getByTestId("sync-button").click();
+  // the message leads to its answers
+  await page.getByTestId("page-toast").getByRole("button", { name: "Details" }).click();
   await expect(page.getByTestId("sync-problems")).toContainText("DMC 310");
 });
 
@@ -137,28 +182,40 @@ test("two devices type a different amount of the same colour: the second keeps i
     const page = await context.newPage();
     await page.goto("/en/threads");
     await page.getByTestId("thread-search").fill("310");
-    await expect(page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toBeVisible();
+    await expect(page.locator("[data-colour='dmc:310'] [data-testid=row-amount]")).toBeVisible();
     return { context, page };
   }));
   const [one, two] = devices as [typeof devices[0], typeof devices[0]];
   await two.context.setOffline(true);
   const type = async (page: Page, v: string) => {
-    const field = page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first();
-    await field.click();
-    await field.fill(v);
-    await field.press("Enter");
+    // typed on the row's amount (redesign C2)
+    await page.locator("[data-colour='dmc:310'] [data-testid=row-amount]").focus();
+    await page.keyboard.type(v);
+    await page.keyboard.press("Enter");
   };
   await type(one.page, "3");
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
   await type(two.page, "5");
   await two.context.setOffline(false);
   await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+ · .+ — kept yours/, { timeout: 15_000 });
+  await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310 was also changed on .+, .+ — kept yours/, { timeout: 15_000 });
   // kept yours: this device's amount stays (and goes up)
-  await expect(two.page.locator("[data-ref='dmc:310'][data-testid=row-amount]").first()).toHaveValue(/^5\b/);
-  // Keep theirs (while the toast is there): the other device's amount comes back
-  await two.page.getByTestId("page-toast").getByRole("button", { name: "Keep theirs" }).click();
+  await expect(two.page.locator("[data-colour='dmc:310'] [data-testid=row-amount]")).toContainText("5 skeins");
+  // Take theirs (while the toast is there; it names the device and the time): the other device's amount comes back
+  await two.page.getByTestId("page-toast").getByRole("button", { name: /^Take the one from \w+, \d\d:\d\d$/ }).click();
   await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
+  // Undo: this device's again, and the question with it — answered from the panel this time (redesign L9)
+  await expect(two.page.getByTestId("page-toast")).toContainText(/DMC 310: took the version from \w+/);
+  await two.page.getByTestId("page-toast").getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
+  await two.page.getByTestId("sync-button").click();
+  const problems = two.page.getByTestId("sync-problems");
+  await expect(problems).toContainText("DMC 310 was changed on two devices. Now it’s this one’s version.");
+  await expect(problems.getByRole("button", { name: /^Take the one from \w+, \d\d:\d\d$/ })).toBeVisible();
+  await problems.getByRole("button", { name: /^Keep this device's, \d\d:\d\d$/ }).click();
+  await expect(two.page.getByTestId("page-toast")).toContainText("DMC 310: kept this device's version");
+  await expect(two.page.getByTestId("sync-problems")).toHaveCount(0);
+  expect(server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 5 });
   for (const d of devices) await d.context.close();
 });
 
@@ -204,6 +261,9 @@ test("signing out with changes not in the account yet asks first", async ({ page
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page.getByRole("dialog")).toContainText("1 change hasn't reached your account yet");
   await expect(page.getByRole("button", { name: "Sign out anyway" })).toBeVisible();
+  // both ways are plain buttons: neither is pushed (redesign D3)
+  const way = (name: string) => page.getByRole("dialog").getByRole("button", { name }).getAttribute("class");
+  expect(await way("Sign out anyway")).toBe(await way("Wait for sync"));
 });
 
 test("a warm open never waits for the server: with every answer held, the stash shows from this device (I12)", async ({ page, context }) => {
@@ -259,13 +319,13 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   await expect(a.page.getByTestId("sync-word")).toContainText("1 problem", { timeout: 15_000 });
   await expect(a.page.getByTestId("page-toast").filter({ hasText: "was removed" })).toHaveCount(0);
   await a.page.evaluate(() => (window as unknown as { show: () => void }).show());
-  await expect(a.page.getByTestId("page-toast")).toContainText("White storks was removed");
+  await expect(a.page.getByTestId("page-toast")).toContainText("“White storks” was removed");
   // …and it's still there after the toast is gone and the page opened again
   await a.page.reload();
+  await expect(a.page.getByTestId("sync-word")).toContainText("1 problem");
   await a.page.getByTestId("sync-button").click();
-  await expect(a.page.getByTestId("sync-problems")).toContainText("White storks was removed");
-  await a.page.getByTestId("sync-problems").getByRole("button", { name: "⋯" }).click();
-  await a.page.getByRole("menuitem", { name: "Restore it" }).click({ timeout: 5000 });
+  await expect(a.page.getByTestId("sync-problems")).toContainText("“White storks” was removed");
+  await a.page.getByTestId("sync-problems").getByRole("button", { name: "Restore it" }).click({ timeout: 5000 });
   await expect.poll(() => server.items("project").get(storks.id)).toMatchObject({ name: "White storks" });
   await expect(a.page.getByTestId("sync-word")).toHaveCount(0);
   await b.page.reload();
@@ -273,7 +333,7 @@ test("a project deleted on another device while changed here, in a hidden tab: k
   for (const d of [a, b]) await d.context.close();
 });
 
-test("Keep theirs on a colour to buy brings back the other device's amount — of the shopping list, not the stash", async ({ browser }) => {
+test("Taking theirs on a colour to buy brings back the other device's amount — of the shopping list, not the stash", async ({ browser }) => {
   const server = new SyncServer();
   const want = { id: "want:dmc:310", what: "thread", ref: "dmc:310", unit: "skeins", n: 1, at: 1 };
   seed(server, "want", [want]);
@@ -287,7 +347,7 @@ test("Keep theirs on a colour to buy brings back the other device's amount — o
   await n.press("Enter");
   server.push("want", want.id, { ...want, n: 3 }, server.rows.get(`want/${want.id}`)!.rev, ["b-3"], "c-other");
   await backOnline(a);
-  await a.page.getByTestId("page-toast").getByRole("button", { name: "Keep theirs" }).click({ timeout: 15_000 });
+  await a.page.getByTestId("page-toast").getByRole("button", { name: /^Take the one from / }).click({ timeout: 15_000 });
   await expect.poll(() => server.items("want").get(want.id)).toMatchObject({ n: 3 });
   await expect(n).toHaveValue("3");
   expect(server.items("stash").size).toBe(0);
@@ -351,7 +411,7 @@ test("Sync now is there when all is synced, and brings the other device's change
   await expect(page.getByTestId("stash-section").getByTestId("stash-amount")).toContainText("4 skeins");
 });
 
-test("what was seen on one device doesn't come again on the next: the guide, What's new, how the queue works (C5)", async ({ browser }) => {
+test("what was seen on one device doesn't come again on the next: the guide, What's new (C5)", async ({ browser }) => {
   test.setTimeout(60_000);
   const server = new SyncServer();
   const shown = () => (server.items("tips").get("tips") as unknown as { shown: Record<string, number> } | undefined)?.shown ?? {};
@@ -360,18 +420,53 @@ test("what was seen on one device doesn't come again on the next: the guide, Wha
   await a.page.goto("/en/editor");
   await expect(a.page.getByTestId("guide")).toBeVisible({ timeout: 15_000 });
   await a.page.getByTestId("guide").getByRole("button", { name: "Skip" }).click();
-  await a.page.goto("/en/projects");
-  await a.page.getByTestId("queue-intro").getByRole("button", { name: "Got it" }).click();
-  await expect(a.page.getByTestId("queue-intro")).toHaveCount(0);
-  await expect.poll(shown, { timeout: 15_000 }).toMatchObject({ "seen-guide": expect.any(Number), "seen-queue-intro": expect.any(Number), "seen-version": expect.any(Number) });
+  await expect.poll(shown, { timeout: 15_000 }).toMatchObject({ "seen-guide": expect.any(Number), "seen-version": expect.any(Number) });
   // another device, nothing stored in it: none of it comes
   await b.page.goto("/en/editor");
   await b.page.waitForFunction(() => window.__xbird?.state.ready === true);
   await b.page.waitForTimeout(6_000);
   await expect(b.page.getByTestId("guide")).toHaveCount(0);
   await expect(b.page.getByRole("dialog", { name: /What.s new/ })).toHaveCount(0);
-  await b.page.goto("/en/projects");
-  await expect(b.page.getByTestId("projects-empty")).toBeVisible();
-  await expect(b.page.getByTestId("queue-intro")).toHaveCount(0);
   for (const d of [a, b]) await d.context.close();
+});
+
+// redesign D3, board S5-sync-web-parts
+test("while sync works nothing is said: only the cloud, no word beside it (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  await signedInAccount(context);
+  await openBlack(page);
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await expect(page.getByTestId("sync-word")).toHaveCount(0);
+  await expect(page.getByTestId("sync-button")).toHaveAttribute("aria-label", /^Synced, \d\d:\d\d$/);
+});
+
+test("the panel: Copy the details last among a problem's buttons, Reset under this device with its why, the other devices with when and what waits (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  const server = Object.assign(new SyncServer(), { devices: { phone: "Android · Chrome" }, seen: { phone: { at: Date.now() - 864e5, pending: 2 } } });
+  const account = await signedInAccount(context, { server });
+  await openBlack(page);
+  account.answer(413, { error: "too_large" });
+  await page.getByTestId("stash-section").getByTestId("add-skein").click();
+  await expect(page.getByTestId("sync-word")).toContainText("1 problem");
+  await page.getByTestId("sync-button").click();
+  const buttons = page.getByTestId("sync-problems").getByRole("button");
+  await expect(buttons).toHaveCount(3);
+  await expect(buttons.last()).toHaveAccessibleName("Copy the details");
+  await expect(page.getByTestId("sync-reset-hint")).toHaveText("If something here looks wrong: download everything again from your account.");
+  await expect(page.getByTestId("other-devices")).toContainText("Android, Chrome");
+  await expect(page.getByTestId("other-devices")).toContainText("synced yesterday, 2 waiting");
+  const top = async (id: string) => (await page.getByTestId(id).boundingBox())!.y;
+  expect(await top("device-section")).toBeLessThan(await top("sync-reset"));
+  expect(await top("sync-reset")).toBeLessThan(await top("other-devices"));
+});
+
+test("in Ukrainian, another device's waiting changes are said as drawn: «чекають 2» (redesign D3)", async ({ page, context }) => {
+  await prepare(context);
+  const server = Object.assign(new SyncServer(), { devices: { phone: "Android · Chrome" }, seen: { phone: { at: Date.now() - 3 * 864e5, pending: 2 } } });
+  await signedInAccount(context, { server });
+  await page.goto("/uk/threads");
+  await expect(page.getByTestId("sync-status")).toHaveAttribute("data-state", "synced", { timeout: 15_000 });
+  await page.getByTestId("sync-button").click();
+  await expect(page.getByTestId("other-devices")).toContainText("синхронізовано 3 дні тому, чекають 2");
 });

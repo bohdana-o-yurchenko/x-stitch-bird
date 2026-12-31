@@ -1,108 +1,224 @@
 /*
- * The motion set (B65): one set of animations for the whole app, on the tokens (--dur-*, --ease-*; 1 ms under reduce
- * motion). Opacity and transform only — nothing moves the layout. "in" when a thing comes, "out" while it goes.
+ * The motion set: one set of animations for the whole app (DESIGN.md, Motion), on the tokens of globals.css. Like a thread
+ * pulled tight: at once, then it settles. What is small goes a little too far and back (--ease-snap), a ground never.
+ * What opens and closes — menus, pop-ups, dialogs, sheets, panels, toasts — is moved by the kit's scripts (ground.ts), rows by
+ * `Moving`, a step by `Step`, a number by `Roll`; here is what a class is enough for.
+ * - Only opacity and transform. Two heights change: `unfold`, and a ground round what changed (`useGrowing`).
+ * - At rest nothing has a transform (a menu inside would open in the wrong place): "In" never holds its last frame.
+ * - Reduced motion: the tokens turn every way to nothing, so only the fades stay (80 ms in, 60 out).
+ * Nothing here is for the chart: what is drawn, erased or changed on it is there at once.
  */
+
+/* a small thing that comes by itself next to what it speaks of (a tip): from the corner given in --from ("100% 0": the top
+   right one). What a button opens is `Menu`, `Popover` */
 .popIn {
-  animation: pop var(--dur-fast) var(--ease-out) both;
+  transform-origin: var(--from, 0 0);
+  animation: popIn var(--dur-in) var(--ease-out) backwards;
 }
-.popOut {
-  animation: pop var(--dur-fast) var(--ease-in-out) reverse both;
-  pointer-events: none;
-}
-@keyframes pop {
+/* whole after a third of the way: what is under it never shows through its lines */
+@keyframes popIn {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: scale(var(--pop-x), var(--pop-y));
+  }
+  30% {
+    opacity: 1;
   }
 }
 
+/* a card that comes by itself, from below (the tip of the day) */
 .riseIn {
-  animation: rise var(--dur-base) var(--ease-out) both;
+  animation: riseIn var(--dur-in-slow) var(--ease-out) backwards;
 }
-.riseOut {
-  animation: rise var(--dur-fast) var(--ease-in-out) reverse both;
-  pointer-events: none;
-}
-@keyframes rise {
+@keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--rise-by));
+  }
+  40% {
+    opacity: 1;
   }
 }
 
+/* in the same place, from just below: what has loaded, a word that became another (on a changed `key`) */
 .fadeIn {
-  animation: fade var(--dur-base) var(--ease-out) both;
+  animation: fadeIn var(--dur-in) var(--ease-out) backwards;
 }
-.fadeOut {
-  animation: fade var(--dur-fast) var(--ease-in-out) reverse both;
-  pointer-events: none;
-}
-@keyframes fade {
+@keyframes fadeIn {
   from {
     opacity: 0;
+    translate: 0 var(--come-by);
   }
 }
 
-/* a row, a chip that changed: one soft tint, then back */
-.flash {
-  animation: flash var(--dur-slow) var(--ease-out) 2 alternate;
+/* a small sign that became another (on a changed `key`) */
+.signIn {
+  animation: signIn var(--dur-in) var(--ease-snap) backwards;
 }
-@keyframes flash {
-  to {
-    background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+@keyframes signIn {
+  from {
+    opacity: 0;
+    scale: var(--sign-from);
   }
 }
 
-/* one view sliding in over another (the key form ↔ the special stitches) */
+/* ✓ is drawn, from its short end to the long one (on what has just been done, not on what was done long ago) */
+.draw path {
+  stroke-dasharray: 1 2;
+  animation: draw calc(var(--dur-in-slow) * 0.8) var(--ease-out) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+/* a part that only this kind has: from the side of the one pressed. A whole step is `Step` */
 .slideIn {
-  animation: slideIn var(--dur-base) var(--ease-out) both;
+  animation: slideIn var(--dur-in-slow) var(--ease-out) backwards;
 }
 .slideBack {
-  animation: slideBack var(--dur-base) var(--ease-out) both;
+  animation: slideBack var(--dur-in-slow) var(--ease-out) backwards;
 }
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(var(--slide-by));
   }
 }
 @keyframes slideBack {
   from {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(calc(-1 * var(--slide-by)));
   }
 }
 
-/* a gentle call to look here (the guide's target, a tip's button) */
-.pulse {
-  animation: pulse 1.6s var(--ease-in-out) infinite;
+/* phones and tablets: a part that stands at the bottom edge */
+.sheetIn {
+  animation: sheetIn var(--dur-in-slow) var(--ease-out) backwards;
 }
-@keyframes pulse {
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pulse {
-    animation: none;
+@keyframes sheetIn {
+  from {
+    opacity: var(--edge-opacity);
+    transform: translateY(var(--edge-by));
   }
 }
 
-/* "no": a short shake sideways (a bar that can't do what was asked yet). `translate`, so a centring transform stays */
+/* a fold: `unfold` round one child, with `unfolded` while it is open, and `useUnfold` for its lines. What is under it moves
+   away while it opens; closing, its lines are gone before the place is; closed, its content can't be reached */
+.unfold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-base) var(--ease-in-out);
+}
+/* cut only over and under: a row's tint goes past the words at its sides */
+.unfold > * {
+  min-height: 0;
+  overflow: visible clip;
+  visibility: hidden;
+  opacity: 0;
+  transition: visibility var(--dur-base), opacity calc(var(--dur-base) * 0.7) linear;
+}
+.unfolded {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--dur-slow) var(--ease-out);
+}
+/* open, it cuts nothing: a row on its way to another group goes over its edge */
+.unfolded > * {
+  visibility: visible;
+  opacity: 1;
+  overflow: visible;
+  transition: overflow 0s var(--dur-slow) allow-discrete;
+}
+
+/* one of several: `glide` on the group, `tint` on each of them, `useGlide` pulls the tint to the one chosen. The tint is
+   the item's ::after, under every word of the group; its colour, corners and inset are the part's own.
+   Not for the tools: the one in hand is lit at once */
+.glide {
+  position: relative;
+  isolation: isolate;
+}
+.tint {
+  position: relative;
+}
+.tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.tint:is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"]))::after {
+  opacity: 1;
+}
+
+/* a row, a chip that changed: a soft tint runs along it from its sample, stays a moment, goes */
+.flash {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) var(--flash), transparent) 70%, transparent) 0 / 0 100% no-repeat;
+  animation: flash calc(var(--dur-slow) * 2) linear;
+}
+@keyframes flash {
+  0% {
+    --flash: 18%;
+    background-size: 0 100%;
+    animation-timing-function: var(--ease-out);
+  }
+  45% {
+    --flash: 18%;
+    background-size: 145% 100%;
+    animation-timing-function: var(--ease-in-out);
+  }
+  100% {
+    --flash: 0%;
+    background-size: 145% 100%;
+  }
+}
+
+/* "no": it swings and dies down, as a thread let go, when the mistake is new; the reason is written. `translate`, so a
+   centring transform stays */
 .nudge {
-  animation: nudge 0.45s var(--ease-in-out);
+  animation: nudge calc(var(--dur-base) * 2) linear;
 }
 @keyframes nudge {
-  25% {
-    translate: -8px 0;
+  0% {
+    translate: 0;
+    animation-timing-function: var(--ease-out);
   }
-  75% {
-    translate: 8px 0;
+  14% {
+    translate: calc(-1 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  36% {
+    translate: calc(0.7 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  58% {
+    translate: calc(-0.43 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  80% {
+    translate: calc(0.14 * var(--nudge-by)) 0;
+    animation-timing-function: var(--ease-in-out);
+  }
+  100% {
+    translate: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nudge {
-    animation: none;
+
+/* a gentle call to look here (the guide's target, a tip's button): a ring leaves it and is gone before the next one */
+.pulse {
+  animation: pulse 1.6s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 
@@ -125,8 +241,23 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .done {
+  .pulse,
+  .flash,
+  .draw path {
     animation: none;
-    opacity: 0;
   }
+  /* there, then gone */
+  .done {
+    animation-timing-function: step-end;
+  }
+}
+
+/* one thing takes the place of another: beside an "In" class, the new one waits till the old one is nearly gone, so
+   two texts are never on each other. Last here: an `animation` after it would take the wait away */
+.after {
+  animation-delay: calc(var(--dur-out) * 0.6);
+}
+/* a spinner in a kept place: a wait shorter than a second (`--late`) shows nothing */
+.late {
+  animation-delay: var(--late, 1s);
 }

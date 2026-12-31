@@ -1,0 +1,9 @@
+/* where the app's hint stands: by what it names (Tooltips.tsx) */
+.place {
+  position: fixed;
+  z-index: 90;
+  visibility: hidden;
+  width: max-content;
+  pointer-events: none;
+  animation-duration: var(--dur-fast);
+}

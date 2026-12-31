@@ -2,20 +2,20 @@
 
 import { RoomDialogHost } from "../common/RoomDialog";
 import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { pageAt, PAGE_IDS, PAGES, staysAfterSignIn } from "@/core/nav/pages";
-import { useLocale } from "next-intl";
+import { hrefOf, pageAt, PAGE_IDS, PAGES, type PageId } from "@/core/nav/pages";
 import { sharedLibrary } from "@/editor/library";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { useSession } from "../account/useSession";
 import { PageGuard } from "../nav/PageGuard";
-import { HomeHeader, type Section } from "./HomeHeader";
+import { useAfterSignIn } from "../nav/useAfterSignIn";
+import { PagesBar } from "./PagesBar";
 import { PageToast } from "../common/PageToast";
 import { PhoneGate } from "../mobile/MobileSoon";
 import { useWarmAccount } from "./useWarmAccount";
 import { frame } from "../common/pageFrame";
 
 /** The page of a menu a path is in: itself ("/projects/stats" → My stats), else its first part ("/projects/x" → projects). */
-function sectionOf(path: string): Section | null {
+function sectionOf(path: string): PageId | null {
   const own = pageAt(path);
   if (own && PAGES[own].in) return own;
   const first = `/${path.split("/")[1] ?? ""}`;
@@ -32,10 +32,8 @@ export const useOpenSignIn = () => useContext(OpenSignIn);
  */
 export function PagesShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const router = useRouter();
-  const locale = useLocale();
   const at = pageAt(path);
-  const leave = at !== "start" && !staysAfterSignIn(at);
+  const next = useAfterSignIn();
   const { data: session, isPending } = useSession();
   const u = session?.user;
   const user = u ? { email: u.email, ...(u.name ? { name: u.name } : {}) } : null;
@@ -62,24 +60,25 @@ export function PagesShell({ children }: { children: React.ReactNode }) {
     if (!window.location.hash) scroller.current?.scrollTo(0, 0);
   }, [path]);
 
+  const section = sectionOf(path);
   // the privacy policy and support open on a phone too (the "mobile is coming" placeholder links to them)
   const Gate = at === "privacy" || at === "support" ? Fragment : PhoneGate;
   return (
     <Gate>
     <OpenSignIn value={openSignIn}>
       <div className={frame.shell}>
-        <HomeHeader
-          section={sectionOf(path)}
+        <PagesBar
+          section={section}
+          own={!!section && path === hrefOf(section)}
           user={user}
           pending={isPending}
           signInOpen={signInOpen}
           setSignInOpen={setSignInOpen}
           // the account's patterns leave this browser (it may be a shared computer)
           beforeSignOut={() => sharedLibrary().forgetAccountHere()}
-          onSignedOut={() => router.refresh()}
-          // from a page that isn't worked on (help, privacy…): on to the main page
-          onSignedIn={leave ? () => router.push("/start?sign-in=1") : undefined}
-          returnTo={leave ? `/${locale}/start?sign-in=1` : undefined}
+          // home from a page that isn't worked on (help, privacy…) or that their role lacks
+          onSignedIn={next.onSignedIn}
+          returnTo={next.returnTo}
         />
         <div ref={scroller} className={frame.scroller} data-page-scroller>
           <PageGuard onSignIn={openSignIn}>{children}</PageGuard>

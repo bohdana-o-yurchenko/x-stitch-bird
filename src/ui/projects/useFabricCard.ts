@@ -8,7 +8,8 @@ import { bigEnough, type Plan, type ProjectPlan } from "@/core/projects/plan";
 import { cutsFor } from "@/core/stash/shop";
 import type { FabricStash, StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
-import type { DotKind, MenuItem } from "../kit";
+import type { DotKind } from "@/core/stash/coverage";
+import type { MenuItem } from "../kit";
 import { useConfirmFirst, type RowButton } from "../stash/useConfirmFirst";
 import { useOrders } from "../stash/useOrders";
 import { projectHref } from "./projectHref";
@@ -24,6 +25,8 @@ interface FabricCardVM {
   hex?: string;
   blank: boolean;
   name: string;
+  /** What a press on the name copies, to order by; none: any fabric, a blank, a name of one's own. */
+  code?: string;
   detail: string;
   hint: string | null;
   menuName: string;
@@ -86,7 +89,7 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
   let sub: FabricCardVM["sub"], note: Note | undefined;
   const toBuy = state.is === "buy" || state.is === "small";
   if (state.is === "own") {
-    lines.push({ key: "own", dot: state.state === "got" ? "ok" : state.state === "ordered" ? "way" : "miss", text: t(state.state === "got" ? "checkGot" : state.state === "ordered" ? "checkOrdered" : "toGetTitle") });
+    lines.push({ key: "own", dot: state.state === "got" ? "ok" : state.state === "ordered" ? "way" : "miss", text: t(state.state === "got" ? "boughtState" : state.state === "ordered" ? "checkOrdered" : "toGetTitle") });
     sub = undefined;
   } else if (state.is === "piece" && chosen) {
     lines.push({ key: "ok", dot: "ok", text: t("stateInStash") });
@@ -105,10 +108,10 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
   }
 
   const menu: MenuItem[] = !canEdit || mode === "done" ? [] : ([
-    { label: t(n.ref ? "changeFabricItem" : "chooseFabric"), onClick: () => setPicking(true), testId: "project-fabric-pick" },
-    { label: t("otherBaseItem"), onClick: () => setBasing(true), testId: "project-base" },
-    ...(state.is === "coming" && chosen ? [{ label: t("cancelOrder"), onClick: () => void orders.cancel(chosen.id, () => t("cancelledToast", { colour: name })) }] : []),
-    ...(changed ? ["-" as const, { label: t("fabricAsPattern"), onClick: () => void line.reset(), testId: "project-fabric-reset" }] : []),
+    { label: t(n.ref ? "changeFabricItem" : "chooseFabric"), icon: "replace", onClick: () => setPicking(true), testId: "project-fabric-pick" },
+    { label: t("otherBaseItem"), icon: "layers", onClick: () => setBasing(true), testId: "project-base" },
+    ...(state.is === "coming" && chosen ? [{ label: t("cancelOrder"), icon: "x" as const, onClick: () => void orders.cancel(chosen.id, () => t("cancelledToast", { colour: name })) }] : []),
+    ...(changed ? ["-" as const, { label: t("fabricAsPattern"), icon: "undo" as const, onClick: () => void line.reset(), testId: "project-fabric-reset" }] : []),
   ] as MenuItem[]).map((x) => (typeof x === "object" && "onClick" in x ? { ...x, disabled: busy } : x));
 
   const cuts = toBuy && n.ref && n.w > 0 && !blank ? cutsFor(n.w, n.h) : [];
@@ -122,6 +125,7 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
     hex: (known && lookHex(known.look)) ?? undefined,
     blank,
     name,
+    code: known && !p.fabric.label ? name : undefined,
     detail: [colour, blank ? null : t("fabricCount", { count: n.count })].filter(Boolean).join(" · "),
     hint: p.needs?.manual && changed ? t("notRecounted") : p.fabric.count !== undefined && patternCount !== undefined && p.fabric.count !== patternCount ? t("patternStrands") : null,
     menuName: name,
@@ -137,8 +141,8 @@ export function useFabricCard({ lib, pp, all, stash, canEdit, mode, onNotice, pa
       options: pieces.map((x) => ({ id: x.id, label: mine && x.ref === mine ? cm(x.w, x.h) : pieceLabel(x) })),
     } : undefined,
     cut: act && cutSize ? { value: cutSize, choices: cuts, onChange: setCut } : undefined,
-    bought: act && cutSize ? button("buy", get("buy"), true) : undefined,
-    order: act && cutSize ? button("order", get("order"), true) : undefined,
+    bought: act && cutSize ? button("buy", get("buy")) : undefined,
+    order: act && cutSize ? button("order", get("order")) : undefined,
     receive: act && state.is === "coming" && chosen ? button("receive", () => orders.receive([chosen.id], () => t("receivedToast", { colour: name }))) : undefined,
     ownBlank: state.is === "own",
     menu,

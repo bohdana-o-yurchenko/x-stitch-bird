@@ -1,6 +1,6 @@
 /*
- * The top bar of every page — the editor, My patterns, Threads, Beads (SPEC §15.37): the same height, padding,
- * colour and logo, so going from one page to another nothing moves.
+ * The editor's top bar, and its place while the code comes (EditorFrame): the same height and padding, so nothing moves.
+ * The other pages' is PageBar.
  */
 .bar {
   box-sizing: border-box;
@@ -10,28 +10,5 @@
   gap: 6px;
   padding: 6px 12px;
   border-bottom: 1px solid var(--line);
-  background: var(--panel);
-}
-.brand {
-  flex: none;
-  color: var(--ink);
-  text-decoration: none;
-  font-family: var(--font-brand), var(--font-heading);
-  font-weight: 800;
-  font-size: 21px;
-  line-height: 1;
-  /* the bar's first row is this tall everywhere (54 less the padding and border), however the rest wraps: the logo never moves */
-  height: 41px;
-  letter-spacing: 0;
-  margin-right: 6px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-@media (max-width: 760px) {
-  /* the editor's bar is full: the bird alone */
-  .compact .brandText {
-    display: none;
-  }
+  background: var(--bar, var(--panel));
 }

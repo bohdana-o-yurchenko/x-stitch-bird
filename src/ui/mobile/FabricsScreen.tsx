@@ -5,15 +5,17 @@ import { useTranslations } from "next-intl";
 import { cutChoices } from "@/core/stash/shop";
 import type { FabricStash } from "@/core/stash/stash";
 import { Async } from "../common/Async";
-import { BuyButtons } from "../common/BuyButtons";
+import { OrderButton } from "../common/OrderButton";
+import { QuickFilters } from "../common/QuickFilters";
+import { StateCell } from "../common/StateCell";
 import { ColourCell } from "../common/ColourCell";
-import { EmptyState } from "../common/EmptyState";
 import { useFormFactor } from "../hooks/useFormFactor";
 import { useFabricList, type FabricItem } from "../fabrics/useFabricList";
 import { useFabricPanel } from "../fabrics/useFabricPanel";
 import { useOwnFabricEdits, type FabricsPage } from "../fabrics/useOwnFabricEdits";
-import { Button, ButtonGroup, Chip, RowsSkeleton, SearchField, Select, Sheet, Stepper, Tag } from "../kit";
-import { STASH_FILTERS } from "@/core/stash/filters";
+import { Button, Modal, Placeholder, Select, Stepper, Tabs, Tag } from "../kit";
+import { SearchField } from "../common/SearchField";
+import { FABRIC_FILTERS } from "@/core/stash/filters";
 import { useFabricPieceStep, useOrderPiece, useReceive } from "../stash/useShopActions";
 import s from "./mobile.module.css";
 import { colourLabel } from "@/core/labels/colourLabel";
@@ -57,29 +59,27 @@ export function FabricsScreen() {
           options={[{ value: "", label: tt("allSeries") }, ...f.articlesOf(f.maker).map(([x, c]) => ({ value: x, label: `${x} (${c})` }))]} />
       )}
       {!f.stitching && (
-        <div className={s.chips}>
-          <Chip size="lg" pressed={f.inPatterns} onClick={() => f.setInPatterns(!f.inPatterns)} testId="in-patterns">{tt("inMyPatterns")}{f.usedCount != null && ` (${f.usedCount})`}</Chip>
-        </div>
+        <QuickFilters look="chips" size="lg" label={tt("quickFilters")} items={[{ id: "in-patterns", label: tt("inMyPatterns"), on: f.inPatterns, set: f.setInPatterns, count: f.usedCount ?? "" }]} />
       )}
       {f.stitching && (
-        <div className={s.chips} role="group">
-          {STASH_FILTERS.filter((x) => x !== "usedUp").map((x) => <Chip key={x} size="lg" pressed={f.stashFilter === x} onClick={() => f.setStashFilter(f.stashFilter === x ? null : (x as never))}>{ts(`filter_${x}`)}</Chip>)}
-        </div>
+        <QuickFilters look="chips" size="lg" label={ts("filtersTitle")} items={FABRIC_FILTERS.map((x) => ({
+          id: `stash-${x}`, label: ts(`filter_${x}`), on: f.stashFilter === x, set: (on) => f.setStashFilter(on ? x : null), count: f.stash.items ? f.stashSets[x].size : "…",
+        }))} />
       )}
-      <Button size="lg" variant="ghost" onClick={f.clearFilters}>{tt("clearFilters")}</Button>
+      <Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button>
     </div>
   );
   const list = (
     <section className={s.screen} data-testid="fabrics-page">
       <SearchField size="lg" label={tc("searchFor.fabrics")} value={f.query} onChange={f.setQuery} testId="thread-search" />
       <div className={s.viewRow}>
-        <ButtonGroup size="lg" label={tt("view")} value={f.shownView} testId="stash-view"
+        <Tabs size="lg" label={tt("view")} value={f.shownView} testId="stash-view"
           onChange={(v: "gallery" | "compact" | "shopping") => { f.setView(v); if (v === "shopping" && !f.stashFilter) f.setStashFilter("buy"); else if (v !== "shopping" && f.stashFilter === "buy") f.setStashFilter(null); }}
           options={views.map((v) => ({ value: v, label: tm(v === "gallery" ? "view_gallery" : v === "compact" ? "view_stash" : "view_shopping") }))} />
         {!tablet && <Button size="lg" onClick={() => setFilters(true)} testId="stash-filters">{tm("filters")}{active > 0 && <Tag>{active}</Tag>}</Button>}
       </div>
-      <Async data={f.own || f.failed ? f.shown : null} failed={false} skeleton={<RowsSkeleton rows={8} thumb={26} height={64} lines={1} />}
-        isEmpty={(l) => !l.length} empty={<EmptyState testId="list-empty" title={tt("noMatch")} hint={tt("noMatchHint")}><Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button></EmptyState>}>
+      <Async data={f.own || f.failed ? f.shown : null} failed={false}
+        isEmpty={(l) => !l.length} empty={<Placeholder art="noMatch" testId="list-empty" title={tt("noMatch")} hint={tt("noMatchHint")}><Button size="lg" onClick={f.clearFilters}>{tt("clearFilters")}</Button></Placeholder>}>
         {(items) => (
           <>
             <ul className={s.stashRows} data-testid="thread-list">{items.slice(0, limit).map((i) => <Row key={i.entry.id} item={i} f={f} />)}</ul>
@@ -87,7 +87,7 @@ export function FabricsScreen() {
           </>
         )}
       </Async>
-      {!tablet && filters && <Sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Sheet>}
+      {!tablet && filters && <Modal sheet title={tm("filtersTitle")} onClose={() => setFilters(false)} buttons={[{ label: tm("filtersDone"), primary: true }]}>{panel}</Modal>}
       <span hidden>{t("title")}</span>
     </section>
   );
@@ -104,9 +104,7 @@ type F = FabricsPage;
 
 function Row({ item, f }: { item: FabricItem; f: F }) {
   const tm = useTranslations("mobile");
-  const tp = useTranslations("projectsPage");
   const ts = useTranslations("stash");
-  const tt = useTranslations("threadsPage");
   const receive = useReceive();
   const step = useFabricPieceStep();
   const orderPiece = useOrderPiece();
@@ -122,14 +120,14 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
     return (
       <li className={s.stashRow} data-colour={ref} data-testid="stash-row">
         {cell}
-        <Stepper value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : free[0] && void step.take(free[0], label))} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
+        <Stepper size="lg" value={pieces.length} min={pieces.length - free.length} disabled={!canEdit} onStep={(d) => (d > 0 ? setAdding(true) : free[0] && void step.take(free[0], label))} label={label} labels={{ dec: ts("takeFrom", { code: label, what: "" }).trim(), inc: ts("addTo", { code: label, what: "" }).trim() }} testId={`stepper-${ref}`} />
         {adding && (
-          <Sheet title={`${tm("addPiece")} — ${label}`} onClose={() => setAdding(false)} buttons={[{ label: tt("close") }]}>
+          <Modal sheet title={`${tm("addPiece")} — ${label}`} onClose={() => setAdding(false)}>
             <div className={s.chips}>{cutChoices().map((c) => {
               const [w, h] = c.split("x").map(Number) as [number, number];
               return <Button key={c} size="lg" onClick={() => { void step.add(ref, label, w, h); setAdding(false); }} testId={`cut-${c}`}>{w}×{h}</Button>;
             })}</div>
-          </Sheet>
+          </Modal>
         )}
       </li>
     );
@@ -141,11 +139,11 @@ function Row({ item, f }: { item: FabricItem; f: F }) {
       <li className={s.shopRow} data-colour={ref} data-testid="shop-row">
         {cell}
         {b?.coming.length ? (
-          <span className={s.shopActions}><Tag tone="accent">{tm("coming")}</Tag>{canEdit && <Button size="lg" onClick={() => void receive(b.coming.map((x) => x.id))} testId="received">{tp("received")}</Button>}</span>
+          <span className={s.shopActions}><StateCell kind="way">{tm("coming")}</StateCell>{canEdit && <OrderButton step="got" size="lg" what={label} onPress={() => void receive(b.coming.map((x) => x.id))} />}</span>
         ) : first && canEdit ? (
           <span className={s.shopActions}>
             <small className={s.toBuy}>{first.name} · {first.w}×{first.h}</small>
-            <BuyButtons look="touch" onOrdered={() => void orderPiece(ref, label, first)} />
+            <OrderButton size="lg" wide what={label} onPress={() => void orderPiece(ref, label, first)} />
           </span>
         ) : null}
       </li>

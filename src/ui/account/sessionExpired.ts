@@ -6,6 +6,8 @@ import { useSyncExternalStore } from "react";
 let expired = false;
 const listeners = new Set<() => void>();
 
+export const sessionExpired = () => expired;
+
 export function setSessionExpired(on: boolean) {
   if (on === expired) return;
   expired = on;

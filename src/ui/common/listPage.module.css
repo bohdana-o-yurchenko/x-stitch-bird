@@ -1,0 +1,101 @@
+/* A page with panels at its sides (ListPage.tsx; the materials' pages, threads/MaterialsPage.tsx): places only */
+.main {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: var(--space-4) var(--side) 0;
+  --side: calc(var(--space-4) + var(--space-5));
+}
+@media (max-width: 1399px) {
+  .list {
+    --side: var(--space-5);
+  }
+}
+/* the page itself doesn't scroll: the columns do */
+@media (min-width: 720px) {
+  .page.page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .page > .main {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+
+/* ListPage: the names, the list, the few at the right */
+.middle {
+  container-type: inline-size;
+}
+/* as wide as the head over it, whether a scroll bar stands beside it or not; what rows have at their left isn't cut */
+.scroller {
+  margin: 8px calc(-1 * var(--side)) 0 -16px;
+  padding: 0 0 48px 16px;
+}
+.inner {
+  width: 100cqw;
+}
+@media (min-width: 920px) {
+  .own.own {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .own > .main {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .scroller {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1239px) {
+  .three {
+    display: grid;
+    grid-template-columns: 276px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .names {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .aside {
+    grid-area: 1 / 2;
+    box-sizing: border-box;
+    min-height: var(--aside);
+  }
+  .middle {
+    grid-area: 2 / 2;
+  }
+}
+@media (max-width: 919px) {
+  .three {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: start;
+  }
+  .names {
+    grid-area: 1 / 1;
+  }
+  .filters.filters {
+    display: none;
+  }
+  .aside {
+    grid-area: 2 / 1;
+  }
+  .middle {
+    grid-area: 3 / 1;
+  }
+}

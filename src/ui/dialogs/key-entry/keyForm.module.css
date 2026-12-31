@@ -1,0 +1,356 @@
+/* The key form, docked in the side panel (SPEC §8): the head, what scrolls, the preview and buttons always in view. */
+.form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2) var(--panel-pad);
+}
+.head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
+}
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 2px var(--panel-pad) var(--space-3);
+}
+.body > * {
+  flex-shrink: 0;
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 var(--panel-pad);
+  padding: var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--l1);
+}
+/* the form for one's own takes the whole of the key form: the rest waits, unseen */
+.body:has(> [data-own-view]) > :not([data-own-view]) {
+  display: none;
+}
+.body:has(> [data-own-view]) + .foot {
+  display: none;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* a name over its quiet line, or under its quiet label */
+.two {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.two small {
+  font: var(--type-note);
+  color: var(--muted);
+}
+.quiet {
+  color: var(--muted);
+}
+.groupName {
+  font-weight: 600;
+}
+
+/* the choices drawn as they are: the chosen one tinted and ringed, the ring goes from one to another */
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--control-md);
+  height: var(--control-md);
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: none;
+  color: var(--ink);
+  font: var(--type-control);
+  cursor: pointer;
+}
+.opt::after {
+  background: var(--sel);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.opt[aria-disabled="true"],
+.faded > * {
+  opacity: 0.4;
+}
+.opt[aria-disabled="true"] {
+  cursor: default;
+}
+.word {
+  padding-right: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kinds {
+  gap: 2px;
+}
+
+.specialNow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* the colour lines: a floss, each floss of a blend, a combo's floss and bead — each with its own strands */
+.colour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.colourHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-btn);
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  cursor: pointer;
+}
+.lineOn {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.lineValue {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.lineName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.addFloss {
+  align-self: flex-start;
+}
+
+/* the picker fills what is left; its list scrolls in itself */
+.picker {
+  flex: 1 0 196px !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 196px;
+}
+.picker[data-own-view] {
+  flex: 1 0 auto !important;
+}
+/* one's own takes the panel to its foot */
+.body:has(> [data-own-view]) {
+  padding-bottom: 0;
+}
+.own {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.search {
+  flex: 1 1 0;
+  min-width: 100px;
+}
+.brandButton {
+  flex: 0 1 142px;
+  min-width: 0;
+}
+.seriesButton {
+  flex-basis: 146px;
+}
+.rows {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* nothing found: the bird, its words and the button in the middle of the list's place */
+.rows:not(:has([role="option"])) {
+  display: grid;
+  align-content: safe center;
+}
+.noneAdd {
+  display: flex;
+  margin: var(--space-2) auto 0;
+}
+.back {
+  align-self: flex-start;
+}
+
+/* the settings: one ground (Card block), each a line with its name on the left */
+.set {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+.set > :first-child {
+  flex: 0 0 84px;
+}
+.short {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.chosenName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--type-note);
+  color: var(--muted);
+}
+.ink {
+  min-width: 28px;
+  padding: 0;
+}
+.dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+}
+
+/* all symbols, all lines: the signs have no ground of their own, the grid keeps its height so the tabs don't jump */
+.symPop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(328px, calc(100vw - 16px));
+  padding: var(--space-4);
+}
+.all {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-content: start;
+  gap: 2px;
+  height: 214px;
+  overflow-y: auto;
+}
+.all > button {
+  min-width: 0;
+}
+.allLines {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 142px;
+}
+.popNote {
+  margin: 0;
+  font: var(--type-note);
+  color: var(--muted);
+}
+/* the brands scroll, adding one stands under them */
+.brandPop {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.brandList {
+  position: relative;
+}
+.brandPop .brandList {
+  min-height: 0;
+  max-height: 320px;
+  padding: 6px 18px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.brandList > .popNote {
+  padding: 6px 0 4px;
+}
+.brandAdd {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--l1);
+}
+.brandPop .brandAdd {
+  margin: 0 18px;
+  padding-bottom: 16px;
+}
+
+/* which special stitch: its drawing, name and size */
+.specials {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.tiles .tile {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  height: auto;
+  padding: var(--space-2) var(--space-1);
+  background: var(--fill);
+  text-align: center;
+}
+.tile small {
+  font: var(--type-caption);
+  color: var(--muted);
+}
+/* one's own and the tile that adds one, in one grid */
+.tiles > .flat {
+  display: contents;
+}
+.tiles > .drawTile {
+  height: auto;
+  min-height: 96px;
+  padding: var(--space-3) var(--space-1);
+  white-space: normal;
+  text-align: center;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}

@@ -1,8 +1,7 @@
 {
  "logic": {
   "common/DeviceSection.tsx": 1,
-  "common/EditorToasts.tsx": 1,
-  "common/KeyIcon.tsx": 5,
+  "common/KeyIcon.tsx": 4,
   "common/PageToast.tsx": 1,
   "common/RoomDialog.tsx": 1,
   "common/TimeSpent.tsx": 4,
@@ -28,14 +27,37 @@
   "tips/useTipOfTheDay.ts": 5
  },
  "foreignCss": {
-  "header/HeaderView.tsx": 1,
-  "home/HomeHeader.tsx": 1,
-  "layout/EditorShellSkeleton.tsx": 1,
-  "support/SupportPage.tsx": 1
+  "header/HeaderView.tsx": 1
+ },
+ "rawButtons": {
+  "common/AmountRow.tsx": 1,
+  "common/ColourTable.tsx": 1,
+  "common/CopyCode.tsx": 1,
+  "common/Group.tsx": 1,
+  "common/HuePicker.tsx": 1,
+  "common/InlineText.tsx": 2,
+  "common/KeyRow.tsx": 1,
+  "common/LinkRow.tsx": 1,
+  "common/MaterialTile.tsx": 1,
+  "common/Tiles.tsx": 1,
+  "dialogs/PdfPageView.tsx": 1,
+  "dialogs/PrintView.tsx": 1,
+  "dialogs/key-entry/KeyOpts.tsx": 1,
+  "dialogs/pdf-chart/KeyStep.tsx": 1,
+  "dialogs/pdf-chart/ThreadSearch.tsx": 1,
+  "projects/NewProjectDialog.tsx": 1,
+  "readerCheck/CheckChart.tsx": 1,
+  "readerCheck/CheckList.tsx": 1,
+  "readerCheck/CheckView.tsx": 1,
+  "side/ChecksPanelView.tsx": 1,
+  "side/KeyPanelView.tsx": 1,
+  "stash/AmountKnob.tsx": 1,
+  "stash/StockRow.tsx": 2,
+  "stash/StockRowView.tsx": 1,
+  "threads/ColourPanelView.tsx": 1,
+  "threads/ThreadListView.tsx": 2
  },
  "disables": {
-  "common/ListRow.tsx": 1,
-  "common/Tiles.tsx": 1,
   "dialogs/PdfPageView.tsx": 1,
   "dialogs/PdfViewer.tsx": 2,
   "dialogs/PrintView.tsx": 1,
@@ -48,15 +70,8 @@
   "help/HelpPages.tsx": 1,
   "help/HelpToc.tsx": 1,
   "home/useHomePage.ts": 2,
-  "landing/Landing.tsx": 1,
-  "landing/art.tsx": 1,
-  "projects/CelebrationView.tsx": 1,
-  "projects/NewProjectDialog.tsx": 3,
-  "projects/ProjectFilesView.tsx": 1,
-  "projects/ProjectHeadView.tsx": 1,
   "projects/useColourPick.ts": 1,
   "projects/useNewProject.ts": 1,
-  "projects/usePatternPicker.ts": 1,
   "projects/useProjectsList.ts": 1,
   "projects/useShare.ts": 2,
   "readerCheck/useReaderCheck.ts": 1,
@@ -64,13 +79,11 @@
   "side/useListScroll.ts": 1,
   "side/useUsage.ts": 1,
   "stage/useGroupsToggle.ts": 1,
-  "stash/StashSectionView.tsx": 1,
   "threads/useOwnColours.ts": 1,
   "tips/useTipOfTheDay.ts": 1
  },
  "long": {
-  "common/useSync.ts": 307,
-  "dialogs/key-entry/SpecialEditor.tsx": 282,
-  "stash/StashSectionView.tsx": 300
+  "common/useSync.ts": 257,
+  "dialogs/key-entry/SpecialEditor.tsx": 256
  }
 }

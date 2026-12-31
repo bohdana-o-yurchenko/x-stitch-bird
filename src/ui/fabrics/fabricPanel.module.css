@@ -1,0 +1,6 @@
+/* the DMC a fabric looks like: one, or a blend's two */
+.looks {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0;
+}

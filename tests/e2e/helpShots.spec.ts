@@ -34,12 +34,12 @@ async function account(context: BrowserContext, lang: string, mode = "stitch", s
   const n = (en: string, uk: string) => (lang === "uk" ? uk : en);
   seed(server, "project", [
     project("bird0001", name, "planned", { patternId: "bird", sources: { floss: "stash", beads: "stash" }, fabric: { from: "stash" }, maker: n("Bohdana", "Богдана"), rank: 1 }),
-    project("storks01", n("Storks over the lake", "Лелеки над озером"), "active", { stitches: 41000, maker: "Panna", starred: true, started: Date.now() - 40 * DAY,
+    project("storks01", n("Storks over the lake", "Лелеки над озером"), "active", { stitches: 41000, maker: "VDV", starred: true, started: Date.now() - 40 * DAY,
       checklist: [{ id: "chk:frame001", text: n("Frame 30 × 40", "Рамка 30 × 40"), got: false }] }),
     project("owls0001", n("Winter owls", "Зимові сови"), "active", { stitches: 18600, maker: "Dimensions", started: Date.now() - 20 * DAY }),
     project("wreath01", n("Christmas wreath", "Різдвяний вінок"), "kitting", { stitches: 8100, maker: n("Bohdana", "Богдана"), rank: 2 }),
     project("sampler1", n("Alphabet sampler", "Абетка-семплер"), "wish", { stitches: 15400, maker: "Lanarte" }),
-    project("fox00001", n("Fox in the snow", "Лис у снігу"), "done", { stitches: 9800, maker: "Riolis", started: Date.now() - 120 * DAY, finished: Date.now() - 5 * DAY }),
+    project("fox00001", n("Fox in the snow", "Лис у снігу"), "done", { stitches: 9800, maker: "VDV", started: Date.now() - 120 * DAY, finished: Date.now() - 5 * DAY }),
   ]);
   const per = [900, 600, 1200, 0, 400, 800, 1100, 700, 950, 300, 1250, 640, 0, 880, 760, 1020, 500, 930, 610, 1150];
   seed(server, "progress", [...days("storks01", per.filter(Boolean)), ...days("owls0001", [300, 500, 450, 600, 380, 520])]);
@@ -110,7 +110,7 @@ const SHOTS: Record<string, { path: string; mode?: string; run: (page: Page) => 
     await how.waitFor();
     return [[page.getByRole("dialog")]];
   } },
-  queue: { path: "/projects", run: async (page) => [[page.getByTestId("status-rail"), page.getByTestId("queue")], { maxHeight: 520, pad: 14 }] },
+  queue: { path: "/projects", run: async (page) => [[page.getByTestId("status-nav"), page.getByTestId("queue")], { maxHeight: 520, pad: 14 }] },
   readiness: { path: "/projects/bird0001", run: async (page) => [[page.getByTestId("readiness"), page.locator('[data-testid^="ready-"]')]] },
   "log-crosses": { path: "/projects/storks01", run: async (page) => [[page.getByTestId("progress-card")]] },
   "stash-where": { path: "/threads", run: async (page) => {
@@ -209,7 +209,7 @@ for (const lang of ["en", "uk"]) {
       await type(two.page, "5");
       await two.context.setOffline(false);
       await two.page.evaluate(() => window.dispatchEvent(new Event("online")));
-      const toast = two.page.getByTestId("page-toast").filter({ has: two.page.getByRole("button", { name: lang === "uk" ? "Узяти їхнє" : "Keep theirs" }) });
+      const toast = two.page.getByTestId("page-toast").filter({ has: two.page.getByRole("button", { name: lang === "uk" ? /^Узяти з / : /^Take the one from / }) });
       await toast.waitFor({ timeout: 15_000 });
       await shot(two.page, lang, "conflicts", [toast]);
       for (const d of devices) await d.context.close();

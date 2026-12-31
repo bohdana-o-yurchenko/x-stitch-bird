@@ -3,28 +3,25 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Bars } from "../charts/Charts";
-import { Card, CardSkeleton, Select, Skeleton, TileGridSkeleton, formatDate, formatNumber } from "../kit";
-import { useStatsPage } from "../projects/useStatsPage";
+import { Card, formatDate, formatNumber, Select, Waiting } from "../kit";
+import { useYearStats } from "../projects/useYearStats";
 import s from "./mobile.module.css";
 
 /**
  * My stats on a phone or tablet (mobile plan 3.2): a year of stitching, or all of it, one chart per row at full width — the
  * numbers, then the crosses a month by project; a tap on a bar shows its hint. The same figures as the laptop's page
- * (`useStatsPage`); a month's address shows its year.
+ * (`useYearStats`); a month's address shows its year.
  */
 export function StatsScreen({ year: param }: { year: string | null }) {
   const t = useTranslations("projectsPage");
   const locale = useLocale();
   const router = useRouter();
-  const st = useStatsPage(param);
+  const st = useYearStats(param);
   if (!st.allowed) return null;
   if (!st.ready)
     return (
       <section className={s.screen} aria-busy="true" data-testid="stats-loading">
-        <Skeleton shape="line" width="40%" height={32} />
-        <CardSkeleton height={120} />
-        <CardSkeleton height={260} />
-        <TileGridSkeleton count={4} />
+        <Waiting />
       </section>
     );
   const { y, years, used, year } = st;

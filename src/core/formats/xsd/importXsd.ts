@@ -1,4 +1,5 @@
 import { libraryColor } from "../../catalog/catalog";
+import { startClear } from "../../pattern/cloth";
 import { createPattern, importedCount, MAX_SIZE, shortId } from "../../pattern/createPattern";
 import { keyFor } from "../../pattern/keyEntries";
 import { canPlacePartial } from "../../pattern/occupancy";
@@ -33,6 +34,7 @@ export function importXsd(data: Uint8Array, symbols: readonly string[], opts: Ox
   if (x.info.title || opts.name) nameImported(p, x.info.title || opts.name!);
   p.count = importedCount(x.count);
   if (/^[0-9A-F]{6}$/.test(x.fabric.color)) p.fabric = "#" + x.fabric.color;
+  else startClear(p);
   const meta = p.meta;
   if (x.info.author) meta.designer = x.info.author;
   if (x.info.company) meta.publisher = x.info.company;

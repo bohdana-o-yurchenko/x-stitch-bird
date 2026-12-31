@@ -1,75 +1,53 @@
-/* a special stitch as a sewing chart (SPEC §15.58): on white, as a printed chart, in every theme */
+/* A special stitch as a sewing chart (SpecialDiagram.tsx): on the page, in the theme's own colours */
 .diagram {
   display: block;
-  background: #fff;
-  color: #1d1a16;
-  /* the sewing order's gradient, from the interface's accent: the first stitch deep, the last a light tint that still
-     reads on the paper; a picked stitch in ink */
-  --diagram-first: color-mix(in oklab, var(--accent) 66%, #000);
-  --diagram-last: color-mix(in oklab, var(--accent) 58%, #fff);
-  --diagram-lit: #1d1a16;
+  max-width: 100%;
+  height: auto;
+  --diagram-first: color-mix(in oklab, var(--accent) 80%, var(--ink));
+  --diagram-last: color-mix(in oklab, var(--accent) 55%, var(--bg));
 }
-/* DMC 310 · Black: its accent is white, which would fade into the paper — the gradient goes from near-black to a mid
-   grey instead, monochrome like the theme */
-:global(:root[data-theme="black"]) .diagram {
-  --diagram-first: #141414;
-  --diagram-last: #8a8a8a;
-}
-line.rule {
-  stroke: #ece5d9;
+.rule {
+  stroke: var(--line2);
   stroke-width: 1;
-  stroke-dasharray: 2 3;
 }
-line.rule.ruleCell {
-  stroke: #c9bda9;
-  stroke-dasharray: none;
+.half {
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
 }
 .hole {
-  fill: #b8ab95;
+  fill: var(--outline);
 }
-.stitch {
+.stitch,
+.draft {
   pointer-events: none;
-  transition: opacity var(--dur-fast);
 }
 .thread {
   stroke: currentColor;
   stroke-linecap: round;
 }
-.sheen {
-  stroke: #fff;
-  stroke-linecap: round;
-  opacity: 0.32;
-}
 .head {
   fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1;
-  stroke-linejoin: round;
 }
 .up {
-  fill: #fff;
+  fill: var(--bg);
   stroke: currentColor;
-}
-/* something picked or pointed at: the rest steps back */
-.stitch.dim {
-  opacity: 0.28;
 }
 .num circle {
-  fill: #fff;
-  stroke: currentColor;
-  stroke-width: 1.2;
+  fill: var(--bg);
+  stroke: var(--line2);
 }
 .num text {
-  font-size: 11px;
-  font-weight: 700;
-  fill: #1d1a16;
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ink);
 }
-.stitch.small .num text {
+.small text {
   font-size: 9px;
 }
-.stitch.on .num circle {
-  fill: #1d1a16;
+.draft {
+  fill: var(--bg);
+  stroke: var(--accent);
 }
-.stitch.on .num text {
-  fill: #fff;
+.draft line {
+  stroke-linecap: round;
 }

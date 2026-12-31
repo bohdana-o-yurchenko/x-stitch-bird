@@ -9,27 +9,31 @@ import type { ImportedProgress } from "@/core/projects/progressFiles";
 import { emptyNeeds, isStarted, type BeadNeed, type Category, type Needs, type Project, type Source, type Status, type ThreadNeed } from "@/core/projects/projects";
 import { mbUp } from "@/core/text/bytes";
 import type { Library } from "@/editor/library";
-import { uploadProjectFile, uploadProjectPhoto } from "@/editor/projects";
+import { projectFileFull, uploadProjectFile, uploadProjectPhoto, type Full } from "@/editor/projects";
 import type { PatternSummary } from "@/editor/types";
 import { pickFile } from "@/platform/files";
 import { useRoles } from "../account/mode";
-import { showToast } from "../common/PageToast";
+import { showError } from "../common/PageToast";
 import { usePastedImage } from "../hooks/usePastedImage";
 import { keepProjectPhoto, pickProjectPhoto } from "./projectPhoto";
 import { pickProgress } from "./progressFile";
 import { useOwnColours } from "./useOwnColours";
 import { usePatternPicker } from "./usePatternPicker";
 
+const NONE: PatternSummary[] = [];
 type FileRead = NonNullable<Awaited<ReturnType<Library["readFile"]>>>;
 export type NewProjectStep = "how" | "pattern" | "about";
 
 export interface NewProjectProps {
   lib: Library;
-  patterns: PatternSummary[];
+  /** null while they're coming. */
+  patterns: PatternSummary[] | null;
+  /** They couldn't be read: the picker says so. */
+  patternsFailed?: boolean;
+  onRetryPatterns?: () => void;
   /** The manufacturer field's choices (`makerChoices`). */
   makers: readonly string[];
   pattern?: PatternSummary;
-  status?: Status;
   /** A pattern file already in hand (shared to the app, mobile plan 3.5): read and attached as if picked. */
   file?: File;
   /** Another app's progress already read (shared to the app): its days logged with the project. */
@@ -39,23 +43,25 @@ export interface NewProjectProps {
 }
 
 /** The new project's answers, step by step, and the making of it. */
-export function useNewProject({ lib, patterns, pattern: given, status: givenStatus, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
+export function useNewProject({ lib, patterns, patternsFailed, onRetryPatterns, pattern: given, file: givenFile, progress: givenProgress, onCreate }: NewProjectProps) {
   const t = useTranslations("projectsPage");
-  const td = useTranslations("dialogs");
   const [step, setStep] = useState<NewProjectStep>(given || givenProgress ? "about" : "how");
   const [picked, setPicked] = useState<PatternSummary | null>(given ?? null);
-  const { query, setQuery, fromStash, setFromStash, coverage, shown } = usePatternPicker(lib, patterns);
+  const pick = usePatternPicker(lib, patterns ?? NONE);
   const [reading, setReading] = useState(false);
   // a pattern file (SPEC §15.88): read to count it, kept with the project as it came — not one of one's patterns
   const [attached, setAttached] = useState<{ file: File; read: FileRead; src: string | null } | null>(null);
+  const noRoom = (key: "newNoRoom" | "newWithoutFile", f: Full, size: number) => t(key, { used: mbUp(f.used), max: mbUp(f.max), size: mbUp(f.size ?? size) });
   const attach = async (file: File) => {
     setReading(true);
-    const read = await lib.readFile(file, file.name);
+    const read = await lib.readFile(file, file.name), full = read && (await projectFileFull(file));
     setReading(false);
-    if (!read) return showToast(t("fileFailed"));
+    if (!read) return showError(t("fileFailed"));
     setPicked(null);
     setAttached({ file, read, src: read.preview ? URL.createObjectURL(read.preview) : null });
     setMaker(read.designer ?? "");
+    // the account is full: said here, before it is made — the project is made without the file, its colours are counted
+    setNotice(full ? noRoom("newNoRoom", full, file.size) : null);
     setStep("about");
   };
   const fromFile = async () => {
@@ -67,7 +73,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const addProgress = async () => {
     const p = await pickProgress();
     if (!p) return;
-    if (p === "failed") return showToast(t("progressFailed"));
+    if (p === "failed") return showError(t("progressFailed"));
     setImported(p);
     if (!name.trim() && !picked && !attached) setName(p.name);
     if (!maker.trim() && p.author) setMaker(p.author);
@@ -85,7 +91,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   // where each comes from, as the project page's cards: the kit or my stash
   const [sources, setSources] = useState<Record<Category, Source>>({ fabric: "kit", floss: "kit", beads: "kit" });
   const own = useOwnColours(lib);
-  const [status, setStatus] = useState<Status>(givenStatus ?? (givenProgress ? "active" : "wish"));
+  const [status, setStatus] = useState<Status>(givenProgress ? "active" : "wish");
   // started without a progress file: when (finished: the day it was, today by default)
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(today());
@@ -109,23 +115,26 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const create = async () => {
     const p = projectFrom({ patternId: picked?.id, name, fallbackName: picked?.name || attached?.read.name, sources, status, maker, manual, image, stitches, from, to, imported });
     if (!p.name) return false;
+    let without: string | null = null;
     if (attached) {
-      // the file first: without room for it there's no project from it
+      // the file first; without room for it the project is made all the same, and says so
       setReading(true);
       const kept = await uploadProjectFile(attached.file);
-      if (!kept || !("id" in kept)) {
+      if (!kept) {
         setReading(false);
-        // no room (QW5): the room dialog's words, said in this dialog (not a dialog over a dialog)
-        setNotice(kept ? td("roomSpaceBody", { used: mbUp(kept.used), max: mbUp(kept.max), size: mbUp(kept.size ?? attached.file.size) }) : t("fileNotSaved"));
+        setNotice(t("fileNotSaved"));
         return false;
       }
-      p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };
+      if ("id" in kept) p.file = { id: kept.id, name: attached.file.name, size: attached.file.size, w: attached.read.w, h: attached.read.h };
+      else without = noRoom("newWithoutFile", kept, attached.file.size);
       const picture = attached.read.preview && (await uploadProjectPhoto(attached.read.preview));
       if (picture && "id" in picture) p.image = picture.id;
       setReading(false);
     }
     // without a pattern: what's typed, of what comes from the stash
-    return (await onCreate(p, attached ? attached.read.needs : manual ? typedNeeds(needs, sources, imported?.count) : null, imported?.days)) ? undefined : false;
+    const made = await onCreate(p, attached ? attached.read.needs : manual ? typedNeeds(needs, sources, imported?.count) : null, imported?.days);
+    if (made && without) showError(without);
+    return made ? undefined : false;
   };
 
   const datesOk = datesHold(status, !!imported, from, to);
@@ -160,7 +169,7 @@ export function useNewProject({ lib, patterns, pattern: given, status: givenStat
   const setSource = (c: Category, v: Source) => setSources({ ...sources, [c]: v });
 
   return {
-    step, setStep, patterns, given: !!given, picked, query, setQuery, fromStash, setFromStash, coverage, shown, reading, attached, fromFile,
+    step, setStep, patterns, patternsFailed, onRetryPatterns, given: !!given, picked, pick, reading, attached, fromFile,
     imported, setImported, addProgress, fromDesigns, name, setName, maker, setMaker, image, needs, picking, setPicking, notice, sources,
     setSource, own, status, setStatus, from, setFrom, to, setTo, stitches, setStitches, manual, create, datesOk, startFromDesigns,
     startWithout, choosePattern, openPattern, pickPhoto, pickCount, setSize, pickFabric, setThreads, setBeads,

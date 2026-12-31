@@ -1,33 +1,46 @@
-/* The sheet a picture to share is drawn on (SPEC §15.76): words, cards, pictures, and how the parts are stacked. */
+/*
+ * The sheet a picture to share is drawn on (SPEC §15.76): a plain ground, words, numbers, pictures, the foot. It is laid out
+ * in the units of the canvas's ShareCard (300 × 533 a story, 420 × 420 a square) and scaled to the picture's size.
+ */
 
-import type { Block, Pic, ShareColours, ShareFonts, ShareParts, ShareTexts } from "./types";
+import { SIZES, type Block, type Pic, type ShareLook, type ShareParts, type ShareSize, type ShareTexts } from "./types";
+
+/** How a picture fills once as it is shown (redesign-style.md), ms: it waits, then … */
+export const FILL = {
+  delay: 260,
+  /** … a project's line is drawn, each dot comes when the line gets to it, the ground under it fades in; */
+  line: 640, dot: 200, ground: 320, groundFrom: 0.6,
+  /** a year's months grow, January first; */
+  month: 280, monthStep: 38,
+  /** a month's days with crosses come, from the 1st. */
+  day: 240, dayStep: 70,
+} as const;
+
+export const between = (v: number) => Math.min(1, Math.max(0, v));
+export const ease = (v: number) => 1 - (1 - between(v)) ** 4;
 
 export interface SheetInput {
   g: CanvasRenderingContext2D;
-  P: ShareColours;
-  f: ShareFonts;
-  story: boolean;
-  locale: string;
-  W: number;
-  H: number;
+  look: ShareLook;
+  size: ShareSize;
   tx: ShareTexts;
   parts: ShareParts;
   pictures: Pic[];
+  /** How far into its fill the picture is, ms (`Infinity`: whole). */
+  elapsed: number;
 }
 
-export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures }: SheetInput) {
+export function createSheet({ g, look, size, tx, parts, pictures, elapsed }: SheetInput) {
+  const P = look.colours, story = size === "story";
+  const W = story ? 300 : 420, k = SIZES[size][0] / W, H = SIZES[size][1] / k;
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.textBaseline = "alphabetic";
+  g.fillStyle = P.paper;
+  g.fillRect(0, 0, W, H);
   /** The parts asked for but left out for want of room. */
   const dropped: string[] = [];
-  const n = tx.n;
-  const M = story ? 96 : 80;
-  const CW = W - 2 * M;
-  // the title at the top, the bird and the app's name at the bottom
-  const top = M + (story ? 40 : 12);
-  const footH = story ? 64 : 52;
-  const footY = H - M - footH + (story ? 0 : 6);
-  g.textBaseline = "alphabetic";
 
-  const font = (px: number, o: { serif?: boolean; weight?: number } = {}) => `${o.weight ?? 400} ${px}px ${o.serif ? f.serif : f.sans}`;
+  const font = (px: number, o: { weight?: number } = {}) => `${o.weight ?? 400} ${px}px ${look.fonts.sans}`;
   /** Words wrapped to a width, at most `max` lines (the last one cut with …). */
   const wrap = (str: string, width: number, max = 9): string[] => {
     const out: string[] = [];
@@ -49,14 +62,14 @@ export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures 
     return out;
   };
   /** The largest size up to `px` at which one line fits the width. */
-  const fit = (str: string, px: number, width: number, o: { serif?: boolean; weight?: number } = {}) => {
+  const fit = (str: string, px: number, width: number, o: { weight?: number } = {}) => {
     let sz = px;
     g.font = font(sz, o);
     while (sz > 20 && g.measureText(str).width > width) g.font = font((sz -= 4), o);
     return sz;
   };
   /** Lines of text as a block (line height 1.18 × size). */
-  const lines = (str: string, px: number, x: number, width: number, o: { serif?: boolean; weight?: number; color?: string; max?: number; align?: CanvasTextAlign; spacing?: number } = {}): Block => {
+  const lines = (str: string, px: number, x: number, width: number, o: { weight?: number; color?: string; max?: number } = {}): Block => {
     g.font = font(px, o);
     const ls = wrap(str, width, o.max);
     const lh = Math.round(px * 1.18);
@@ -65,17 +78,10 @@ export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures 
       draw: (y) => {
         g.font = font(px, o);
         g.fillStyle = o.color ?? P.ink;
-        g.textAlign = o.align ?? "left";
-        if (o.spacing) g.letterSpacing = `${o.spacing}px`;
-        const ax = o.align === "center" ? x + width / 2 : x;
-        ls.forEach((l, i) => g.fillText(l, ax, y + i * lh + px * 0.92));
-        g.letterSpacing = "0px";
-        g.textAlign = "left";
+        ls.forEach((l, i) => g.fillText(l, x, y + i * lh + px * 0.92));
       },
     };
   };
-  /** A small spaced-out heading over a part. */
-  const eyebrow = (str: string, x: number, width: number, color = P.muted) => lines(str.toLocaleUpperCase(locale), story ? 28 : 24, x, width, { color, weight: 600, spacing: 3, max: 1 });
   /** Blocks one under another, `gap` between them. */
   const stack = (bs: Block[], gap: number): Block => ({
     h: bs.reduce((a, b) => a + b.h, 0) + gap * Math.max(0, bs.length - 1),
@@ -86,6 +92,36 @@ export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures 
       }
     },
   });
+  /** The picture's title: its letters a little closer, as the app's titles. */
+  const title = (str: string, x: number, width: number, max: number): Block => {
+    const close = <T,>(f: () => T): T => {
+      g.letterSpacing = "-0.23px";
+      const out = f();
+      g.letterSpacing = "0px";
+      return out;
+    };
+    const b = close(() => lines(str, 19, x, width, { weight: 600, max }));
+    return { h: b.h, draw: (y) => close(() => b.draw(y)) };
+  };
+  /** The number the picture is about, in the accent. */
+  const number = (str: string, x: number, width: number): Block => {
+    const px = fit(str, 32, width, { weight: 600 });
+    return { h: 37, draw: (y) => { g.font = font(px, { weight: 600 }); g.fillStyle = P.accent; g.fillText(str, x, y + 30); } };
+  };
+  /** Numbers in columns, each with its words under it. */
+  const figures = (items: { value: string; label: string }[], x: number, width: number, cols: number): Block => {
+    const gap = 12, w = (width - gap * (cols - 1)) / cols;
+    const cells = items.map((it, i) => {
+      const cx = x + (i % cols) * (w + gap);
+      return stack([lines(it.value, 16, cx, w, { weight: 600, max: 1 }), lines(it.label, 13, cx, w, { color: P.muted, max: 2 })], 0);
+    });
+    const rows: Block[] = [];
+    for (let i = 0; i < cells.length; i += cols) {
+      const row = cells.slice(i, i + cols);
+      rows.push({ h: Math.max(...row.map((c) => c.h)), draw: (y) => row.forEach((c) => c.draw(y)) });
+    }
+    return stack(rows, 8);
+  };
   const card = (x: number, y: number, w: number, h: number, r: number) => {
     g.save();
     g.shadowColor = "rgba(60, 40, 20, 0.10)";
@@ -111,113 +147,22 @@ export function createSheet({ g, P, f, story, locale, W, H, tx, parts, pictures 
     g.drawImage(p.b, x + (box - w) / 2, y + (box - h) / 2, w, h);
     g.restore();
   };
-  /** Numbers on white cards, side by side, each with its words under it. */
-  const tiles = (items: { value: string; label: string }[], x: number, width: number): Block => {
-    const gap = story ? 24 : 18, k = items.length, w = (width - gap * (k - 1)) / k;
-    const pad = story ? 28 : 22, numPx = Math.min(story ? 76 : 58, ...items.map((it) => fit(it.value, story ? 76 : 58, w - 2 * pad, { serif: true })));
-    const labPx = story ? 28 : 22;
-    const labs = items.map((it) => lines(it.label, labPx, 0, w - 2 * pad, { color: P.muted, max: 2 }));
-    const h = pad * 2 + numPx * 1.1 + 10 + Math.max(...labs.map((l) => l.h));
-    return {
-      h,
-      draw: (y) => {
-        items.forEach((it, i) => {
-          const cx0 = x + i * (w + gap);
-          card(cx0, y, w, h, story ? 28 : 22);
-          g.font = font(numPx, { serif: true });
-          g.fillStyle = P.ink;
-          g.fillText(it.value, cx0 + pad, y + pad + numPx * 0.92);
-          g.save();
-          g.translate(cx0 + pad, 0);
-          labs[i]?.draw(y + pad + numPx * 1.1 + 10);
-          g.restore();
-        });
-      },
-    };
-  };
-  /** The share as a bar: a rounded track, filled to the share. */
-  const bar = (share: number, x: number, width: number): Block => {
-    const h = story ? 22 : 18;
-    return {
-      h,
-      draw: (y) => {
-        g.fillStyle = P.line;
-        g.beginPath();
-        g.roundRect(x, y, width, h, h / 2);
-        g.fill();
-        g.fillStyle = P.accent;
-        g.beginPath();
-        g.roundRect(x, y, Math.max(h, width * Math.min(1, share)), h, h / 2);
-        g.fill();
-      },
-    };
+  /** The foot: the app's name, and the day over the address. Returns its top. */
+  const foot = (pad: number): number => {
+    const h = parts.date ? 32 : 16, y = H - pad - h;
+    g.font = font(13, { weight: 600 });
+    g.fillStyle = P.ink;
+    g.fillText(tx.brand, pad, y + h - 4);
+    g.font = font(13);
+    g.fillStyle = P.muted;
+    g.textAlign = "right";
+    if (parts.date) g.fillText(tx.date, W - pad, y + 12);
+    g.fillText(tx.footer, W - pad, y + h - 4);
+    g.textAlign = "left";
+    return y;
   };
 
-  /** Between the title and the bird: the blocks that fit (in order), spaced evenly, the stack centred. */
-  const middle = (from: number, to: number, bs: Block[], x?: { minGap: number; maxGap: number }) => {
-    const minGap = x?.minGap ?? (story ? 48 : 32), maxGap = x?.maxGap ?? (story ? 120 : 64);
-    const room = to - from;
-    /** The blocks that fit, in order, and the parts left out. */
-    const pack = (list: Block[]) => {
-      const kept: Block[] = [], out: string[] = [];
-      let used = 0;
-      for (const b of list) {
-        if (used + b.h + (kept.length ? minGap : 0) <= room) {
-          used += b.h + (kept.length ? minGap : 0);
-          kept.push(b);
-        } else if (b.part) out.push(b.part);
-      }
-      return { kept, out };
-    };
-    // the big versions when everything fits; else the smaller ones, if that leaves less out
-    let { kept, out } = pack(bs);
-    if (out.length && bs.some((b) => b.alt)) {
-      const small = pack(bs.map((b) => (b.alt ? { ...b.alt, part: b.part } : b)));
-      if (small.out.length < out.length) ({ kept, out } = small);
-    }
-    dropped.push(...out);
-    if (!kept.length) return;
-    const total = kept.reduce((a, b) => a + b.h, 0);
-    const gap = kept.length > 1 ? Math.min(maxGap, (room - total) / (kept.length - 1)) : 0;
-    let y = from + (room - total - gap * (kept.length - 1)) / 2;
-    for (const b of kept) {
-      b.draw(y);
-      y += b.h + gap;
-    }
-  };
-
-  return { g, P, story, locale, W, H, M, CW, top, footH, footY, tx, parts, pictures, dropped, n, font, fit, lines, eyebrow, stack, card, framed, tiles, bar, middle };
+  return { g, P, look, story, W, H, tx, parts, pictures, elapsed, dropped, n: tx.n, font, fit, lines, title, stack, number, figures, framed, foot };
 }
 
 export type Sheet = ReturnType<typeof createSheet>;
-
-/** The paper, with a faint aida weave and a running stitch around it. */
-export function drawPaper(g: CanvasRenderingContext2D, P: ShareColours, W: number, H: number) {
-  // the paper, with a faint aida weave …
-  g.fillStyle = P.paper;
-  g.fillRect(0, 0, W, H);
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 14;
-  const tg = tile.getContext("2d")!;
-  tg.fillStyle = P.ink;
-  tg.globalAlpha = 0.05;
-  tg.beginPath();
-  tg.arc(1.5, 1.5, 1.5, 0, Math.PI * 2);
-  tg.fill();
-  const weave = g.createPattern(tile, "repeat");
-  if (weave) {
-    g.fillStyle = weave;
-    g.fillRect(0, 0, W, H);
-  }
-  // … and a running stitch around it
-  g.save();
-  g.strokeStyle = P.accent;
-  g.globalAlpha = 0.4;
-  g.lineWidth = 4;
-  g.lineCap = "round";
-  g.setLineDash([16, 14]);
-  g.beginPath();
-  g.roundRect(36, 36, W - 72, H - 72, 28);
-  g.stroke();
-  g.restore();
-}

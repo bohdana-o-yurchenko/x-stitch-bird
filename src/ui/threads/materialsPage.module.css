@@ -1,0 +1,43 @@
+/* the materials' pages (MaterialsPage.tsx): places only */
+/* over the list, the panel of what is chosen reaches the window's side (this page has no margin of its own around it) */
+@media (max-width: 1239px) {
+  .main > aside:last-child {
+    right: 0;
+  }
+}
+@media (max-width: 919px) {
+  .main > .filters {
+    display: none;
+  }
+}
+
+/* The list's tools, under its head: the search, Go to, the hues, the order at the right. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: var(--space-4);
+}
+.tools > .search {
+  flex: 1 1 160px;
+  min-width: 160px;
+  max-width: 220px;
+}
+.tools > .sort {
+  width: 150px;
+  margin-left: auto;
+}
+/* no room for the hues beside the search: a row of their own */
+@media (min-width: 1240px) and (max-width: 1399px), (max-width: 1080px) {
+  .tools > .hues {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+/* a short head: + without its word */
+@media (min-width: 1240px) and (max-width: 1300px), (max-width: 1000px) {
+  .addWord {
+    display: none;
+  }
+}

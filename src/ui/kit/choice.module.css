@@ -1,0 +1,68 @@
+/* A setting's name left, its options or its field right (Choice.tsx) */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 40px;
+  font: var(--type-body);
+  color: var(--ink);
+}
+.lg {
+  min-height: 48px;
+}
+.choice > svg {
+  color: var(--accent);
+}
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.25;
+}
+.head > .label {
+  font-weight: 600;
+}
+.choice > :last-child {
+  flex: 0 1 auto;
+}
+/* a number to type is short: its column is the same in every line */
+.choice > input:last-child,
+.choice > span:has(> input):last-child {
+  width: 110px;
+}
+
+/* where a material comes from: its name, how much of it there is, the choice; a short line over it */
+.noted {
+  position: relative;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px 0;
+}
+.noted::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 88px;
+  height: 1px;
+  background: var(--line);
+}
+.first::before {
+  content: none;
+}
+.noted:not(.lg) > .label {
+  flex: none;
+  width: 72px;
+}
+.choice small {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.note {
+  flex: 1;
+  min-width: 0;
+}
+.label > small {
+  display: block;
+  margin-top: 2px;
+}

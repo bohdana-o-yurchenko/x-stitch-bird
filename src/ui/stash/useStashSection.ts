@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { amountParts, newPieceId, type StashItem } from "@/core/stash/stash";
@@ -9,6 +8,8 @@ import { usePlan } from "../projects/useProjects";
 import { useStash } from "./useStash";
 import { useStashSteps } from "./useStashSteps";
 import { showToast } from "../common/PageToast";
+import { useAccountUser } from "../account/useAccountUser";
+import { useRoleKnown } from "../account/useRole";
 
 /** An entry taken out of the stash with no question: the toast says so, and Undo puts it back as it was. */
 function useTakeOut() {
@@ -34,11 +35,16 @@ export function useStashShort() {
   return (entries: StashItem[]) => (!entries.length ? null : entries[0]!.what === "fabric" ? piecesHere(entries.filter((i) => !i.ordered).length) : entries.map(amount).join(" · "));
 }
 
-/** What "My stash" in a panel reads: the stash and its plan, what's here of one colour or fabric, whether it may be changed. */
+/**
+ * What "My stash" in a panel reads: the stash and its plan, what's here of one colour or fabric, whether it may be changed.
+ * `waiting`: signed in, the role not known yet — taken as stitching, as the list's head does, so what is under the
+ * section doesn't jump when the answer comes.
+ */
 export function useStashSection(refId: string) {
   const { items, level, failed } = useStash();
   const plan = usePlan();
-  return { items, level, failed, plan, amount: useAmount(), canEdit: level === "use", mine: stashOf(items, refId), reload: stashStore.reload };
+  const user = useAccountUser(), known = useRoleKnown("stitch");
+  return { items, level, failed, waiting: !!user && known === null, plan, amount: useAmount(), canEdit: level === "use", mine: stashOf(items, refId), reload: stashStore.reload };
 }
 
 /** The stash's data read for a note or a "projects" list. */
@@ -64,10 +70,8 @@ export function useFabricPieces(refId: string, plan: ReturnType<typeof usePlan>)
   const nameOf = (id: string) => plan?.projects.find((x) => x.project.id === id)?.project.name;
   // the open projects that want this fabric and have no piece of it (to buy)
   const lacking = (plan?.toBuy.fabrics ?? []).filter((x) => x.need.ref === refId).map((x) => nameOf(x.project)).filter(Boolean) as string[];
-  const [own, setOwn] = useState<{ w: string; h: string } | null>(null);
   const add = (w: number, h: number) => stashStore.put({ id: newPieceId(refId), what: "fabric", ref: refId, w, h });
-  const ok = !!own && Number(own.w) > 0 && Number(own.h) > 0 && Number(own.w) <= 1000 && Number(own.h) <= 1000;
   const takeOut = useTakeOut();
   const { items } = useStash();
-  return { nameOf, lacking, own, setOwn, add, ok, remove: (id: string) => { const piece = items?.get(id); if (piece) takeOut(piece); } };
+  return { nameOf, lacking, add, remove: (id: string) => { const piece = items?.get(id); if (piece) takeOut(piece); } };
 }

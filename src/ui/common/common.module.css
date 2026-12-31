@@ -15,39 +15,7 @@
   line-height: 1.45;
   margin: 0;
 }
-.warn {
-  font-size: 13px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-line);
-  border-radius: 8px;
-  padding: 8px 10px;
-}
 
-
-.helpLink {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  margin-left: 7px;
-  border: 1px solid var(--line2);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  vertical-align: 0.15em;
-}
-.helpLink:hover,
-.helpLink:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
 .option {
   display: flex;
   align-items: center;
@@ -63,22 +31,6 @@
 .option:hover {
   background: var(--sel);
 }
-.tooltip {
-  position: fixed;
-  z-index: 90;
-  visibility: hidden;
-  max-width: 320px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: var(--strong);
-  color: var(--on-strong);
-  font-size: 12px;
-  line-height: 1.35;
-  pointer-events: none;
-  white-space: pre-line;
-  box-shadow: var(--shadow);
-}
-
 /* total time spent on the pattern (SPEC §15.17) */
 .timeSpent {
   display: flex;

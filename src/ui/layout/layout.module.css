@@ -1,34 +1,63 @@
+/* the header's bar and the toolbar's own row (when the bar has no room) are two cells: the row stands over the chart
+   alone, or across the window when the chart is narrower than the tools */
 .app {
   display: grid;
   height: 100vh;
-  grid-template-columns: 1fr var(--side-w, 360px);
-  grid-template-rows: auto 1fr 30px;
-  grid-template-areas: "header header" "stage side" "status side";
+  overflow: clip;
+  grid-template-columns: minmax(0, 1fr) var(--side-w, 368px);
+  grid-template-rows: auto auto minmax(0, 1fr) 30px;
+  grid-template-areas: "header header" "tools side" "stage side" "status side";
+  /* the pages' ground under all of the editor; the side panel is flat above it */
+  background: var(--page-ground);
 }
+.app:has([data-tools="across"]) {
+  grid-template-areas: "header header" "tools tools" "stage side" "status side";
+}
+/* the panel's column has nothing left of it; the panel keeps its width, past the window's edge (useSidePane) */
 .app.collapsed {
-  grid-template-columns: 1fr 0;
-  grid-template-areas: "header header" "stage stage" "status status";
+  grid-template-columns: minmax(0, 1fr) 0;
 }
 .app.collapsed .side {
-  display: none;
+  visibility: hidden;
 }
 .header {
+  display: contents;
+}
+.header > header {
   grid-area: header;
+}
+.header > [data-tools] {
+  grid-area: tools;
+}
+/* the editor's top bar, and its place while the code comes (EditorFrame): the same size, so nothing moves.
+   As high as the pages' bar and with their margins: the logo and the last buttons don't move from one to the other */
+.topBar {
+  grid-area: header;
+  position: relative;
+  box-sizing: border-box;
+  height: 56px;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--page-margin);
 }
 .stage {
   grid-area: stage;
   position: relative;
   overflow: hidden;
-  background: var(--stage);
 }
 .side {
   grid-area: side;
-  min-width: 0;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--side-w, 368px);
   min-height: 0;
   overflow-y: auto;
-  border-left: 1px solid var(--line);
+  border-radius: var(--radius-lg) 0 0 0;
   background: var(--panel);
+  box-shadow: var(--shadow-panel-right);
   display: flex;
   flex-direction: column;
 }
@@ -73,37 +102,33 @@
   color: var(--accent);
 }
 @media (max-width: 900px) {
-  .app {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto 30px;
-    grid-template-areas: "header" "stage" "side" "status";
+  .app,
+  .app.collapsed,
+  .app:has([data-tools="across"]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto 30px;
+    grid-template-areas: "header" "tools" "stage" "side" "status";
   }
   .resizer {
     display: none;
   }
+  .app.collapsed .side {
+    display: none;
+  }
   .side {
+    width: auto;
     max-height: 40vh;
-    border-left: 0;
-    border-top: 1px solid var(--line);
+    border-radius: 0;
   }
 }
 
-/* the editor's frame while its code arrives (EditorShellSkeleton) */
-.shellTools {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
+/* the editor's frame while its code arrives (EditorFrame) */
 .shellChart {
   position: absolute;
-  inset: 12% 22%;
+  inset: 0;
+  height: auto;
 }
 .shellSide {
-  gap: 12px;
-  padding: 14px 12px;
-}
-.shellStatus {
-  border-top: 1px solid var(--line);
-  background: var(--panel);
+  gap: var(--space-3);
+  padding: var(--space-3);
 }

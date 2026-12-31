@@ -5,7 +5,7 @@ import { CODE } from "@/core/text/limits";
 import { BrandField } from "../common/BrandField";
 import { dialogStyles } from "../common/materialsStyles";
 import { Modal } from "../common/widgets";
-import { Button, ButtonGroup, Combobox, Field, ModalClose, ModalFoot, TextField } from "../kit";
+import { Button, Card, IconButton, PickField, Field, ModalClose, ModalFoot, Tabs, TextField } from "../kit";
 import type { FabricDialogVM } from "./useFabricDialog";
 
 const isHex = (v: string) => /^#?[0-9a-f]{6}$/i.test(v);
@@ -19,9 +19,8 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
 }) {
   return (
     <Modal
-      narrow
-      title={editing ? t("editTitle") : t("newTitle")}
-      closeLabel={t("close")}
+      icon="cloth"
+      title={editing ? t("editTitle") : t("newTitle")} help="floss#own-fabric"
       onClose={onClose}
       onSubmit={() => void submit()}
       testId="fabric-dialog"
@@ -36,44 +35,42 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
     >
       <div className={dialogStyles.fields}>
         <div className={dialogStyles.pair}>
-          <Field size="md" label={t("maker")} required error={err("maker")}>
-            {(ids) => <BrandField id={ids.id} invalid={ids.invalid} describedBy={ids.describedBy} required autoFocus value={v.maker} onChange={text("maker")} brands={makers} />}
+          <Field label={t("maker")} required error={err("maker")}>
+            <BrandField required autoFocus value={v.maker} onChange={text("maker")} brands={makers} />
           </Field>
-          <Field size="md" label={t("line")} required error={err("line")}>
-            {(ids) => <BrandField id={ids.id} what="line" invalid={ids.invalid} describedBy={ids.describedBy} required placeholder={t("lineExample")} value={v.line} onChange={pickLine} brands={lines} testId="fabric-line" />}
-          </Field>
-        </div>
-        <Field size="md" group label={t("type")}>
-          {() => (
-            <ButtonGroup label={t("type")} value={v.type} onChange={(type) => set({ ...v, type })} options={FABRIC_TYPES.map((x: FabricType) => ({ value: x, label: t(`type_${x}`) }))} />
-          )}
-        </Field>
-        <div className={dialogStyles.pair}>
-          <Field size="md" label={t("count")} required error={err("count")}>
-            {(ids) => <TextField id={ids.id} error={ids.invalid} aria-describedby={ids.describedBy} inputMode="decimal" value={count} onChange={setCount} />}
+          <Field label={t("line")} required error={err("line")}>
+            <BrandField what="line" required placeholder={t("lineExample")} value={v.line} onChange={pickLine} brands={lines} testId="fabric-line" />
           </Field>
         </div>
         <div className={dialogStyles.pair}>
-          <Field size="md" label={t("colourCode")} optional={t("optional")}>
-            {(ids) => <TextField id={ids.id} autoComplete="off" maxLength={CODE} value={v.code} onChange={text("code")} />}
+          <Field group label={t("type")}>
+            <Tabs label={t("type")} value={v.type} onChange={(type) => set({ ...v, type })} options={FABRIC_TYPES.map((x: FabricType) => ({ value: x, label: t(`type_${x}`) }))} />
           </Field>
-          <Field size="md" label={t("colourName")} optional={t("optional")}>
-            {(ids) => <TextField id={ids.id} autoComplete="off" value={v.colourName} onChange={text("colourName")} />}
+          <Field label={t("count")} required error={err("count")}>
+            <TextField inputMode="decimal" value={count} onChange={setCount} />
           </Field>
         </div>
-        <Field size="md" group label={t("looksLike")} required error={err("look")} hint={t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}>
-          {() => (
+        <div className={dialogStyles.pair}>
+          <Field label={t("colourCode")}>
+            <TextField autoComplete="off" placeholder={t("optional")} maxLength={CODE} value={v.code} onChange={text("code")} />
+          </Field>
+          <Field label={t("colourName")}>
+            <TextField autoComplete="off" placeholder={t("optional")} value={v.colourName} onChange={text("colourName")} />
+          </Field>
+        </div>
+        <Card block icon="cloth" title={t("looksLike")}>
+          <Field group error={err("look")} hint={t(mode === "dmc" ? "lookDmcHelp" : "lookHexHelp")}>
             <>
-              <ButtonGroup label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
+              <Tabs label={t("looksLike")} value={mode} onChange={setMode} options={[{ value: "dmc", label: t("lookDmc") }, { value: "hex", label: t("lookHex") }]} />
               <div className={dialogStyles.colour}>
-                <span className={dialogStyles.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
                 {mode === "dmc" ? (
                   <>
+                    <span className={dialogStyles.chip} style={{ background: preview ?? "transparent" }} aria-hidden />
                     {codes.map((c, i) => (
-                      <Combobox key={i} className={dialogStyles.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
+                      <PickField key={i} className={dialogStyles.hex} options={dmcOptions} label={t("dmcNumber", { n: i + 1 })} placeholder="DMC" value={c} testId={`fabric-dmc-${i}`} onChange={(x) => setCodes(codes.map((y, j) => (j === i ? x : y)))} />
                     ))}
-                    {codes.length < 3 && <Button variant="ghost" size="sm" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
-                    {codes.length > 1 && <Button variant="ghost" size="sm" onClick={() => setCodes(codes.slice(0, -1))} aria-label={t("blendLess")}>−</Button>}
+                    {codes.length < 3 && <Button icon="plus" onClick={() => setCodes([...codes, ""])}>{t("blendMore")}</Button>}
+                    {codes.length > 1 && <IconButton icon="minus" label={t("blendLess")} onClick={() => setCodes(codes.slice(0, -1))} />}
                   </>
                 ) : (
                   <>
@@ -85,8 +82,8 @@ export function FabricDialogView({ makers, editing, onDelete, onClose, t, v, set
                 )}
               </div>
             </>
-          )}
-        </Field>
+          </Field>
+        </Card>
       </div>
     </Modal>
   );

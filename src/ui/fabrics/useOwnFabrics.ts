@@ -6,6 +6,7 @@ import { ownFabrics } from "@/editor/fabrics";
 import { sharedLibrary } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
 import { useSignedInOnly } from "../account/useSignedInOnly";
+import { useUses } from "../common/useUses";
 
 /** One's own fabrics, the designs set to each fabric, and who is signed in. They are read by `useLoadOwnFabrics`. */
 export function useOwnFabrics() {
@@ -15,7 +16,7 @@ export function useOwnFabrics() {
   const [own, setOwn] = useState<Fabric[] | null>(() => ownFabrics.peek() ?? null);
   const [failed, setFailed] = useState(false);
   /** Which designs are set to each fabric (In my designs); null: not read yet. */
-  const [uses, setUses] = useState<Map<string, PatternSummary[]> | null>(() => lib.peekFabricUses() ?? null);
+  const { uses, ...reading } = useUses(lib.fabricUses, lib.peekFabricUses);
   const loadOwn = () => {
     void ownFabrics.list().then((list) => (list ? setOwn(list) : setFailed(true)));
   };
@@ -35,16 +36,16 @@ export function useOwnFabrics() {
     return undefined;
   };
 
-  return { lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, loadOwn, setUses, usedIds, patternOf };
+  return { lib, session, isPending, allowed, u, own, setOwn, failed, setFailed, loadOwn, ...reading, usedIds, patternOf };
 }
 
 /** Reads them once the session is known. Called after the page's stash hooks, as `useLoadOwnColours` is. */
-export function useLoadOwnFabrics({ lib, isPending, u, loadOwn, setUses }: Pick<ReturnType<typeof useOwnFabrics>, "lib" | "isPending" | "u" | "loadOwn" | "setUses">) {
+export function useLoadOwnFabrics({ lib, isPending, u, loadOwn, loadUses }: Pick<ReturnType<typeof useOwnFabrics>, "lib" | "isPending" | "u" | "loadOwn" | "loadUses">) {
   useEffect(() => {
     if (isPending) return;
     if (!u) return;
     loadOwn();
-    void lib.fabricUses().then(setUses);
+    loadUses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, isPending, u?.id]);
 }

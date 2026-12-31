@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import s from "./header.module.css";
+import s from "./appMenu.module.css";
 
 /** "Glory to Ukraine" at the bottom of ☰: just words, not a command. The flag is drawn (Windows has no flag emoji). */
 export function Glory() {

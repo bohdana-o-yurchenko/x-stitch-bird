@@ -7,11 +7,11 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import type { CustomColor } from "@/core/pattern/types";
 import type { BeadNeed, ThreadNeed } from "@/core/projects/projects";
 import { typedBeads, typedThreads } from "@/core/projects/typed";
-import { ColourCell } from "../common/ColourCell";
-import { DeleteButton, cx, ui } from "../common/widgets";
+import { AmountRow } from "../common/AmountRow";
+import { ui } from "../common/widgets";
 import { ColourPickDialog } from "./SubDialog";
-import s from "./projects.module.css";
-import { Button, ButtonGroup, GroupItem, NumberField, Table, controlClass } from "../kit";
+import { projectStyles as shared } from "../common/projectStyles";
+import { Button, Card, Choice, type IconName, Moving, Notice, Tabs, TextField } from "../kit";
 import { NOTE } from "@/core/text/limits";
 import { colourLabel } from "@/core/labels/colourLabel";
 
@@ -31,13 +31,22 @@ const needOf = (e: ColorEntry, kind: "floss" | "beads"): Need =>
  * picker, nearest first); *+ Add colour…* opens the picker; codes can also be typed in a row ("310 2, 3865 …"). The
  * amount is what's needed, as typed: nothing is added on top.
  */
-export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kind: "floss" | "beads"; items: N[]; own: readonly CustomColor[]; onChange: (next: N[]) => void }) {
+export function ColourRows<N extends Need>({ kind, items, own, onChange, named, card }: {
+  kind: "floss" | "beads";
+  items: N[];
+  own: readonly CustomColor[];
+  onChange: (next: N[]) => void;
+  /** In New project: the units' choice is named, its controls are the dialog's size. */
+  named?: boolean;
+  /** A ground of its own, the units on its head's line (Change the colours). */
+  card?: { title: string; icon: IconName };
+}) {
   const t = useTranslations("projectsPage");
   const [unit, setUnit] = useState<Unit>("skeins");
   const [picking, setPicking] = useState<{ swap?: N } | null>(null);
   const [text, setText] = useState("");
   const [unknown, setUnknown] = useState<string[]>([]);
-  const list = useRef<HTMLTableSectionElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const floss = kind === "floss", inSkeins = floss && unit === "skeins";
   const skein = (n: Need) => skeinMetres(n as ThreadNeed);
   const shown = (n: Need) => (inSkeins ? Math.round((amountOf(n) / skein(n)) * 100) / 100 : amountOf(n));
@@ -68,56 +77,49 @@ export function ColourRows<N extends Need>({ kind, items, own, onChange }: { kin
     setText(r.unknown.join(", "));
   };
 
-  return (
-    <div className={s.rows} data-testid={`manual-${kind}`}>
+  const units = (
+    <Tabs size={named ? undefined : "sm"} label={t("amountsIn")} value={unit} onChange={setUnit}
+      options={(["skeins", "metres"] as const).map((u) => ({ value: u, label: t(`amountUnit_${u}`), testId: `manual-unit-${u}` }))} />
+  );
+
+  const unitLine = floss && items.length > 0 && <><span className={ui.hint}>{t("amountsIn")}</span> {units}</>;
+  const body = (
+    <div className={shared.rows} data-testid={`manual-${kind}`}>
       {items.length > 0 && (
-        <Table density="sm" edge="card" className={s.rowsTable} bodyRef={list} columns={[
-          { label: t("colour") },
-          {
-            label: floss ? (
-              <ButtonGroup className={s.unitSeg} label={t("amountsIn")}>
-                {(["skeins", "metres"] as const).map((u) => (
-                  <GroupItem key={u} on={unit === u} onClick={() => setUnit(u)} testId={`manual-unit-${u}`}>{t(`amountUnit_${u}`)}</GroupItem>
-                ))}
-              </ButtonGroup>
-            ) : t("needs"),
-          },
-          {},
-        ]}>
+        <div>
+          {floss && !card && (named ? <Choice group label={t("amountsIn")}>{units}</Choice> : <div className={shared.rowsUnit}>{units}</div>)}
+          <div ref={list}>
+            <Moving by={items.map((n) => n.ref).join()}>
             {items.map((n) => (
-              <tr key={n.ref}>
-                <td>
-                  <button type="button" className={s.swapColour} onClick={() => setPicking({ swap: n })} title={t("swapColour", { colour: `${n.brand} ${n.code}` })}>
-                    <ColourCell {...colourLabel(n)} round={!floss} />
-                  </button>
-                </td>
-                <td>
-                  <span className={s.rowAmount}>
-                    <NumberField className={s.amountInput} min={0} step={inSkeins ? 0.5 : floss ? 0.5 : 10} value={shown(n) || ""} placeholder="—" data-ref={n.ref} label={t(inSkeins ? "skeinsOf" : floss ? "metresOf" : "beadsOf", { code: n.code })} onChange={(v) => put(n.ref, set(n, (Number(v) || 0) * (inSkeins ? skein(n) : 1)))} />
-                    <span className={ui.hint}>{t(inSkeins ? "unitSkeins" : floss ? "unitM" : "unitBeads")}</span>
-                  </span>
-                </td>
-                <td className={s.rowBin}>
-                  <DeleteButton label={t("removeColour", { code: n.code })} size={15} onClick={() => onChange(items.filter((x) => x.ref !== n.ref))} />
-                </td>
-              </tr>
+              <AmountRow key={n.ref} moveAs={n.ref} colour={{ ...colourLabel(n), round: !floss }}
+                onColour={{ label: t("swapColour", { colour: `${n.brand} ${n.code}` }), press: () => setPicking({ swap: n }) }}
+                field={{
+                  min: 0, step: floss ? 0.5 : 10, value: shown(n) || "", placeholder: "—", unit: t(inSkeins ? "unitSkeins" : floss ? "unitM" : "unitBeads"),
+                  label: t(inSkeins ? "skeinsOf" : floss ? "metresOf" : "beadsOf", { code: n.code }), ...{ "data-ref": n.ref },
+                  onChange: (v) => put(n.ref, set(n, (Number(v) || 0) * (inSkeins ? skein(n) : 1))),
+                }}
+                onRemove={{ label: t("removeColour", { code: n.code }), press: () => onChange(items.filter((x) => x.ref !== n.ref)) }} />
             ))}
-        </Table>
+            </Moving>
+          </div>
+        </div>
       )}
-      <div className={s.rowsAdd}>
-        <Button size="sm" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
-        <input className={cx(controlClass(), s.typed)} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
-          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} data-testid={`manual-${kind}-input`} />
-        {text.trim() && <Button size="sm" onClick={addTyped}>{t("addColours")}</Button>}
+      <div className={shared.rowsAdd}>
+        <Button icon="plus" onClick={() => setPicking({})} testId={`add-${kind}`}>{t("addColour")}</Button>
+        <TextField className={shared.typed} maxLength={NOTE} placeholder={t(floss ? (inSkeins ? "typedFlossSkeins" : "typedFloss") : "typedBeads")} aria-label={t("typeCodes")} value={text}
+          onChange={setText} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTyped())} testId={`manual-${kind}-input`} />
+        {text.trim() && <Button onClick={addTyped}>{t("addColours")}</Button>}
       </div>
-      {unknown.length > 0 && <p className={ui.warn}>{t("unknownColours", { list: unknown.join(", ") })}</p>}
+      {unknown.length > 0 && <Notice size="sm" alert>{t("unknownColours", { list: unknown.join(", ") })}</Notice>}
 
       {picking && (
         <ColourPickDialog own={own} kind={floss ? "thread" : "bead"} target={picking.swap}
           title={picking.swap ? t("subTitle", { colour: `${picking.swap.brand} ${picking.swap.code}` }) : t(floss ? "addFlossTitle" : "addBeadsTitle")}
+          help={picking.swap ? "project#replace-colour" : floss ? "stash#amounts" : "stash#bead-amounts"}
           pickLabel={(e) => (e ? t(picking.swap ? "subUse" : "addNamed", { colour: `${e.brand} ${e.code}` }) : "")}
           onPick={picked} onClose={() => setPicking(null)} />
       )}
     </div>
   );
+  return card ? <Card block icon={card.icon} title={card.title} actions={unitLine || undefined}>{body}</Card> : body;
 }

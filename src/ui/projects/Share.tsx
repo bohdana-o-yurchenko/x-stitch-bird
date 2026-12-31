@@ -25,5 +25,5 @@ export type ShareData = ShareDrawData & (
 );
 
 export function ShareDialog(props: ShareData & { onClose: () => void }) {
-  return <ShareView onClose={props.onClose} {...useShare(props)} />;
+  return <ShareView help={props.kind === "project" ? "project#share-project" : "stats#stats-share"} onClose={props.onClose} {...useShare(props)} />;
 }

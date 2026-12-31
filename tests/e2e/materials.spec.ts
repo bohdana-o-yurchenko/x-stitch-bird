@@ -1,50 +1,12 @@
+import { expect, test, type Page } from "@playwright/test";
+import { settled, choose, expectChosen } from "./helpers";
+import { account, AIDA, project, floss, openColour } from "./demoAccount";
+import { seed } from "./account";
+
 // The materials' cards, lists and buying as they are (docs/refactor-plan.md 5.1): Ordering, a fabric to buy, the panels of
-// a colour, a fabric and a stitch, the filters together, the projects' groups, and a design linked to a project.
-import { readFileSync } from "node:fs";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { serializePattern } from "../../src/core/formats/json/serialize";
-import { parsePattern } from "../../src/core/formats/json/parse";
-import { createPattern } from "../../src/core/pattern/createPattern";
-import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
-import { SyncServer } from "../support/syncServer";
-import { patternRoutes, seed, signedInAccount } from "./account";
-import { fixture } from "./helpers";
-
-type Rec = { id: string } & Record<string, unknown>;
-
-/** The demo design, with a Smyrna stitch in its key. */
-function bird() {
-  const { pattern } = parsePattern(JSON.parse(readFileSync(fixture("1.json"), "utf8")), ALL_SYMBOLS);
-  pattern.key.push({ t: "special", src: "dmc:321", n: 2, sym: "line:solid", special: "smyrna2" });
-  pattern.specialsOn = ["smyrna2"];
-  return { ...serializePattern(pattern), id: "bird", name: "Bird", fabricRef: { id: AIDA, name: "DMC Aida 14 ct · White" } };
-}
-
-const AIDA = "fabric:dmc-aida-14/White";
-const th = (code: string, name: string, hex: string, metres: number) => ({ ref: `dmc:${code}`, brand: "DMC", code, name, hex, metres });
-const project = (id: string, o: Record<string, unknown> = {}): Rec => ({ id: `project:${id}`, name: "Storks", status: "active", sources: { floss: "stash", beads: "stash" }, overrides: {}, extra: {}, fabric: { from: "stash" }, created: 1, ...o });
-const floss = (o: Record<string, unknown> = {}) => project("floss001", { needs: { threads: [th("310", "Black", "#000000", 20), th("321", "Red", "#C72B3B", 12)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true }, ...o });
-
-/** The account: a design, its projects and stash, stitching unless said otherwise. */
-async function account(context: BrowserContext, o: { projects?: Rec[]; stash?: Rec[]; mode?: "stitch" | "design" } = {}) {
-  const server = new SyncServer();
-  server.savePattern(bird());
-  seed(server, "project", o.projects ?? []);
-  seed(server, "stash", o.stash ?? []);
-  await context.addInitScript((m) => localStorage.setItem("xbird.mode", m), o.mode ?? "stitch");
-  const a = await signedInAccount(context, { server });
-  await patternRoutes(context, server);
-  return { ...a, server };
-}
+// a colour, a fabric and a stitch, and the filters together.
 
 const toast = (page: Page) => page.getByTestId("page-toast");
-
-async function openColour(page: Page, code = "310") {
-  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
-  await page.getByTestId("thread-search").fill(code);
-  await page.getByTestId("thread-list").locator(`[data-colour="dmc:${code}"]`).click();
-  await expect(page.getByTestId("colour-panel").getByRole("heading", { name: `DMC ${code}` })).toBeVisible();
-}
 
 test("Ordering: a colour to buy is Ordered — it's On its way — and Received into the stash", async ({ page, context }) => {
   const { server } = await account(context, { projects: [floss()] });
@@ -78,16 +40,25 @@ test("Ordering: Copy list puts what's to order on the clipboard, and says so", a
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("310 ×3, 321 ×2");
 });
 
-test("a project's table: Bought puts the colour in the stash, Ordered puts it on its way", async ({ page, context }) => {
-  const { server } = await account(context, { projects: [floss()] });
-  await page.goto("/en/projects/floss001");
-  const row = (code: string) => page.getByTestId("row-floss").filter({ hasText: `DMC ${code}` });
-  await row("310").getByTestId("bought").click();
-  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 3 });
-  await row("321").getByTestId("order").click();
-  await expect.poll(() => server.items("stash").get("stash:dmc:321")).toMatchObject({ ordered: { skeins: 2 } });
-  await row("321").getByTestId("received").click();
-  await expect.poll(() => server.items("stash").get("stash:dmc:321")).toMatchObject({ skeins: 2 });
+test("Ordering: a code pressed is copied with its brand, a fabric's with its article (redesign L19)", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await account(context, { projects: [floss()] });
+  await page.goto("/en/threads");
+  await page.getByTestId("view-shopping").click();
+  await page.getByTestId("order-todo").locator('[data-ref="dmc:310"]').getByTestId("copy-code").click();
+  await expect(toast(page)).toContainText("DMC 310 copied");
+  expect(await clipboard()).toBe("DMC 310");
+  await page.goto("/en/fabrics");
+  await page.getByTestId("thread-list").locator("[data-colour]").first().click();
+  await page.getByTestId("stash-section").getByTestId("fabric-list").click();
+  await page.getByTestId("view-shopping").click();
+  const code = page.getByTestId("order-todo").getByTestId("order-row").getByTestId("copy-code");
+  const name = (await code.textContent())!;
+  await code.click();
+  await expect(toast(page)).toContainText(`${name} copied`);
+  expect(await clipboard()).toBe(name);
+  expect(name).toMatch(/\d+ ct \S+/);
 });
 
 test("a fabric to buy: a cut size picked, put on the list, then ordered and received", async ({ page, context }) => {
@@ -96,15 +67,15 @@ test("a fabric to buy: a cut size picked, put on the list, then ordered and rece
   await page.getByTestId("thread-list").locator("[data-colour]").first().click();
   const section = page.getByTestId("stash-section");
   const size = section.getByTestId("piece-size");
-  await size.selectOption("50x70");
+  await choose(size, "50x70");
   await section.getByTestId("fabric-list").click();
   await expect(toast(page)).toContainText("50 × 70 cm");
   await expect.poll(() => [...server.items("want").values()]).toMatchObject([{ what: "fabric", w: 50, h: 70 }]);
   await page.getByTestId("view-shopping").click();
   const todo = page.getByTestId("order-todo").getByTestId("order-row");
   await expect(todo).toHaveCount(1);
-  await expect(todo.getByTestId("piece-size")).toHaveValue("50x70");
-  await todo.getByTestId("piece-size").selectOption("35x50");
+  await expectChosen(todo.getByTestId("piece-size"), "50x70");
+  await choose(todo.getByTestId("piece-size"), "35x50");
   await todo.getByTestId("order").click();
   const way = page.getByTestId("order-way").getByTestId("order-row");
   await expect(way).toHaveCount(1);
@@ -136,9 +107,11 @@ test("a colour's panel: amounts, a note, the designs and projects it's in; More 
 });
 
 test("a colour's panel, designing: the designs that use it, each a way into the editor", async ({ page, context }) => {
-  await account(context, { mode: "design" });
+  await account(context, { mode: "design", stash: [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 3, metres: 0 }] });
   await page.goto("/en/threads");
   await openColour(page);
+  // the stash is the stitcher's: nothing of it here (redesign 4b, T6)
+  await expect(page.getByTestId("colour-panel")).not.toContainText("In my stash");
   const uses = page.getByTestId("colour-panel").getByTestId("colour-patterns");
   await expect(uses.locator("li")).toContainText("Bird");
   await expect(uses.locator("li a")).toHaveAttribute("href", /\?open=bird/);
@@ -148,7 +121,7 @@ test("a colour's panel, designing: the designs that use it, each a way into the 
 });
 
 test("on a narrow window the colour's panel is a sheet: closed with ✕ or Escape", async ({ page, context }) => {
-  await page.setViewportSize({ width: 900, height: 900 });
+  await page.setViewportSize({ width: 1000, height: 900 });
   await account(context);
   await page.goto("/en/threads");
   await expect(page.getByTestId("colour-panel")).toHaveCount(0);
@@ -184,7 +157,7 @@ test("a fabric's panel, stitching: a piece added and taken out with Undo, its no
   const panel = page.getByTestId("fabric-panel");
   const stash = panel.getByTestId("stash-section");
   await expect(panel.getByTestId("colour-projects")).toContainText("Storks");
-  await stash.getByRole("button", { name: "50×70", exact: false }).first().click();
+  await stash.getByTestId("add-50x70").click();
   await expect(stash.getByTestId("stash-piece")).toHaveCount(1);
   await expect.poll(() => server.items("stash").size).toBe(1);
   await stash.getByTestId("stash-piece").getByRole("button").click();
@@ -244,62 +217,6 @@ test("fabrics' filters together: a maker, a stash filter and a family — and Cl
   await expect.poll(() => list.count()).toBeGreaterThan(1);
 });
 
-test("Projects grouped by status, by manufacturer and by readiness", async ({ page, context }) => {
-  await account(context, {
-    projects: [
-      project("group001", { name: "Owl", maker: "Panna", status: "active", needs: { threads: [th("310", "Black", "#000000", 2)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true }, sources: { floss: "kit", beads: "kit" }, fabric: { from: "kit" } }),
-      project("group002", { name: "Wren", maker: "Lanarte", status: "planned", needs: { threads: [th("321", "Red", "#C72B3B", 12)], beads: [], fabric: { base: "fabric", count: 14, w: 30, h: 30 }, manual: true } }),
-      project("group003", { name: "Tit", maker: "Panna", status: "planned" }),
-    ],
-  });
-  await page.goto("/en/projects");
-  await page.getByTestId("projects-view-gallery").click();
-  const groupBy = page.getByTestId("projects-group-by");
-  const group = (key: string) => page.getByTestId(`group-${key}`);
-  await expect(group("active")).toContainText("Owl");
-  await expect(group("planned")).toContainText("Wren");
-  await expect(group("planned")).toContainText("Tit");
-  await expect(page.getByTestId("status-rail")).toBeVisible();
-  await groupBy.selectOption("maker");
-  await expect(page.getByTestId("queue").locator('[data-testid^="group-"]')).toHaveCount(2);
-  await expect(page.getByTestId("status-rail")).toHaveCount(0);
-  await expect(page.getByTestId("queue").locator('[data-testid^="group-"]').filter({ hasText: "Lanarte" })).toContainText("Wren");
-  await groupBy.selectOption("readiness");
-  await expect(group("all")).toContainText("Owl");
-  await expect(group("missing")).toContainText("Wren");
-  await expect(group("unknown")).toContainText("Tit");
-  await page.reload();
-  await expect(groupBy).toHaveValue("readiness");
-  await groupBy.selectOption("status");
-  await expect(group("active")).toContainText("Owl");
-});
-
-test("a design linked to a project: picked when it's made, and linked to one made by hand", async ({ page, context }) => {
-  const server = (await account(context, { projects: [project("hand0001", { name: "By hand" })] })).server;
-  server.savePattern({ ...serializePattern(createPattern(40, 30, "Wren")), id: "wren", name: "Wren" });
-  const projects = () => [...server.items("project").values()] as unknown as { id: string; name: string; patternId?: string }[];
-  await page.goto("/en/projects/hand0001");
-  await page.getByTitle("More for “By hand”").click();
-  await page.getByRole("menuitem", { name: "Link a pattern…" }).click();
-  const link = page.getByRole("dialog");
-  await expect(link.getByTestId("pick-pattern")).toHaveCount(2);
-  await expect(link.getByRole("button", { name: "Link", exact: true })).toBeDisabled();
-  await link.getByRole("button", { name: "Wren", exact: true }).first().click();
-  await link.getByRole("button", { name: "Link", exact: true }).click();
-  await expect(link).toHaveCount(0);
-  await expect.poll(() => projects().find((p) => p.id === "project:hand0001")?.patternId).toBe("wren");
-
-  await page.goto("/en/projects");
-  await page.getByTestId("project-add").first().click();
-  await page.getByTestId("new-from-pattern").click();
-  const pick = page.getByTestId("pick-patterns");
-  await expect(pick.getByTestId("pick-pattern")).toHaveCount(2);
-  await pick.getByRole("button", { name: "Bird", exact: true }).first().dblclick();
-  await expect(page.getByTestId("new-project-name")).toHaveAttribute("placeholder", "Bird");
-  await page.getByRole("dialog").getByRole("button", { name: /^Create/ }).click();
-  await expect.poll(() => projects().find((p) => p.patternId === "bird")?.name).toBe("Bird");
-});
-
 test("on a narrow window a stitch's panel is a sheet too: closed with ✕ or Escape", async ({ page, context }) => {
   await page.setViewportSize({ width: 900, height: 900 });
   await account(context, { mode: "design" });
@@ -317,31 +234,135 @@ test("on a narrow window a stitch's panel is a sheet too: closed with ✕ or Esc
   await expect(panel).toHaveCount(0);
 });
 
-test("while the session's answer is awaited, the pages show the account of the person here last time (8.8)", async ({ page, context }) => {
-  await account(context, { projects: [floss()], mode: "design" });
-  await page.goto("/en/patterns");
-  await expect(page.getByTestId("home-pattern").filter({ hasText: "Bird" })).toBeVisible();
+// Redesign C1 (S3-floss-web): the page's shape and the colour's panel
 
-  // from now on the answer waits until let go
-  let answer!: () => void;
-  const awaited = new Promise<void>((done) => (answer = done));
-  await context.route("**/api/auth/get-session*", async (r) => {
-    await awaited;
-    await r.fallback();
-  });
-  const pending = () => expect(page.getByTestId("account-skeleton")).toBeVisible();
-  await page.goto("/en/patterns");
-  await expect(page.getByTestId("home-pattern").filter({ hasText: "Bird" })).toBeVisible();
-  await pending();
-  await page.goto("/en/projects");
-  await expect(page.getByText("Storks", { exact: true }).first()).toBeVisible();
-  await pending();
-  // Floss lists its colours once the answer is there (one's own among them): the account's designs are known then too
+test("Floss: brands stand at the window's left side, the chosen colour at its right; Go to is with the search", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await account(context);
   await page.goto("/en/threads");
-  await expect(page.getByTestId("thread-search")).toBeVisible();
-  await pending();
-  answer();
-  await expect(page.getByTestId("account-skeleton")).toHaveCount(0);
+  const side = page.locator("aside", { has: page.getByTestId("thread-brands") });
+  await expect.poll(async () => (await side.boundingBox())?.x).toBe(0);
   await openColour(page);
-  await expect(page.getByTestId("colour-patterns")).toContainText("Bird");
+  const box = (await page.getByTestId("colour-panel").boundingBox())!;
+  expect(box.x + box.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+  await page.getByTestId("view-compact").click();
+  await expect(page.getByTestId("thread-filters").getByTestId("go-to")).toBeVisible();
+});
+
+test("Floss under 1240: the chosen colour's panel lies over the list, ✕ closes it", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1150, height: 900 });
+  await account(context);
+  await page.goto("/en/threads");
+  await openColour(page);
+  await expect(page.getByTestId("panel-empty")).toHaveCount(0);
+  await page.getByTestId("colour-panel").getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByTestId("colour-panel")).toHaveCount(0);
+});
+
+test("Floss under 920: the filters and brands stand behind the list's filter button", async ({ page, context }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await account(context);
+  await page.goto("/en/threads");
+  const filters = page.getByTestId("materials-filters");
+  await expect(filters).toBeVisible();
+  await expect(page.getByTestId("thread-brands")).toBeHidden();
+  await filters.click();
+  await page.getByRole("dialog").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "DMC", exact: true })).toBeVisible();
+  await expect(filters).toContainText("DMC");
+});
+
+test("a colour's panel, stitching: − and + of a skein and metres, the need as a bar, ordered and received", async ({ page, context }) => {
+  const { server } = await account(context, { projects: [floss()] });
+  await page.goto("/en/threads");
+  await openColour(page);
+  const stash = page.getByTestId("colour-panel").getByTestId("stash-section");
+  for (const id of ["take-skein", "take-metre", "take-half"]) await expect(stash.getByTestId(id)).toBeDisabled();
+  await stash.getByTestId("add-skein").click();
+  await expect(stash.getByTestId("take-skein")).toBeEnabled();
+  // of the 20 m needed, a skein is here: the bar's empty part says what lacks
+  await expect(stash.getByRole("meter")).toBeVisible();
+  await expect(stash.getByRole("meter")).toHaveAttribute("aria-valuetext", /missing 12 m/);
+  await stash.getByTestId("ordered-one").click();
+  await expect(stash.getByTestId("buy-actions")).toContainText("1 skein on its way");
+  await expect(stash.getByTestId("ordered-one")).toContainText("Already ordered 1 skein more");
+  await stash.getByTestId("received").click();
+  await expect(stash.getByTestId("stash-amount")).toHaveText("2 skeins");
+  await expect.poll(() => server.items("stash").get("stash:dmc:310")).toMatchObject({ skeins: 2 });
+  // a colour no project needs: no bar
+  await page.getByTestId("thread-search").fill("01");
+  await page.getByTestId("thread-list").locator('[data-colour="dmc:01"]').click();
+  await expect(stash.getByTestId("stash-amount")).toHaveText("none yet");
+  await expect(stash.getByRole("meter")).toHaveCount(0);
+});
+
+for (const mode of ["stitch", "design"] as const) test(`Floss, ${mode}: one's own brand is renamed and deleted from the page's ⋯`, async ({ page, context }) => {
+  const { server } = await account(context, { mode });
+  seed(server, "floss", [{ id: "custom:home1", kind: "thread", brand: "Homemade", code: "7", name: "7", hex: "#5E3A6B" }]);
+  await page.goto("/en/threads");
+  const brands = page.getByTestId("thread-brands");
+  await brands.getByRole("button", { name: /^Homemade\b/ }).click();
+  await expect(brands.getByTestId("brand-more")).toHaveCount(0);
+  await page.locator("[data-list-head]").getByTestId(mode === "stitch" ? "stash-file" : "brand-more").click();
+  await expect(page.getByRole("menuitem", { name: "Delete Homemade" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Rename Homemade" }).click();
+  await page.getByRole("dialog").getByRole("combobox").fill("Market");
+  await page.keyboard.press("Tab");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Market", exact: true })).toBeVisible();
+  await expect.poll(() => [...server.items("floss").values()]).toMatchObject([{ brand: "Market" }]);
+});
+
+test("Floss at 1440: the brand is the page's name, the list 40 px from both panels; a chosen colour's panel as on the board", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await account(context, { projects: [floss()], stash: [{ id: "stash:dmc:310", what: "thread", ref: "dmc:310", skeins: 3, metres: 0 }] });
+  await page.goto("/en/beads");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await page.goto("/en/threads");
+  await openColour(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("DMC");
+  const box = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!;
+  const side = await box(page.locator("aside", { has: page.getByTestId("thread-brands") }));
+  const chosen = await box(page.locator("main > aside").last());
+  const head = await box(page.locator("[data-list-head]"));
+  const bar = await box(page.locator("header").first());
+  expect(Math.round(head.x - (side.x + side.width))).toBe(40);
+  expect(Math.round(chosen.x - (head.x + head.width))).toBe(40);
+  expect(Math.abs(head.y + head.height / 2 - (bar.y + bar.height) - 35)).toBeLessThanOrEqual(1);
+  const panel = page.getByTestId("colour-panel");
+  await expect(panel).toContainText("whites, greys & blacks");
+  // all 20 m the project needs are set aside: said once
+  const use = panel.getByTestId("colour-projects").locator("li");
+  await expect(use).toContainText("set aside 20 m");
+  expect((await use.innerText()).match(/20 m/g)).toHaveLength(1);
+  const stash = panel.getByTestId("stash-section");
+  await settled(panel);
+  const rows = await box(stash.getByTestId("add-skein")), buy = await box(stash.getByTestId("buy-actions")), note = await box(stash.getByTestId("stash-note-input"));
+  expect(Math.round(buy.y - (rows.y + rows.height))).toBe(16);
+  expect(Math.round(note.y - (buy.y + buy.height))).toBe(16);
+});
+
+test("a side panel's line runs along its top too, not cut by the page's edge (redesign 4b, G6)", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await account(context, { projects: [floss()] });
+  await page.goto("/en/threads");
+  await openColour(page);
+  const lines = async (panel: ReturnType<Page["locator"]>) => {
+    const b = (await panel.boundingBox())!;
+    const shot = await page.screenshot({ clip: { x: Math.round(b.x + b.width / 2), y: Math.round(b.y), width: 1, height: 9 } });
+    return page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas"), g = c.getContext("2d")!, k = img.height / 9;
+      [c.width, c.height] = [img.width, img.height];
+      g.drawImage(img, 0, 0);
+      const at = (y: number) => [...g.getImageData(0, Math.floor(y * k), 1, 1).data].slice(0, 3).join();
+      return at(0) !== at(8);
+    }, `data:image/png;base64,${shot.toString("base64")}`);
+  };
+  expect(await lines(page.locator("aside", { has: page.getByTestId("thread-brands") })), "on the left").toBe(true);
+  expect(await lines(page.locator("main > aside").last()), "on the right").toBe(true);
 });

@@ -1,5 +1,5 @@
 import type { PatternFile } from "@/core/formats/json/serialize";
-import type { PatternRepository, PatternSummary, PictureSync, SaveOptions } from "../ports";
+import type { AccountCopy, PatternRepository, PatternSummary, PictureSync, SaveOptions } from "../ports";
 import { patternBooks, patternsReady } from "../local/patternDb";
 import type { PatternHeader } from "@/core/pattern/header";
 import { patternEvents } from "./patternEvents";
@@ -114,7 +114,7 @@ export const accountList = {
   },
 };
 
-export type AccountSave = { ok: true; rev: number } | { ok: false; conflict?: { rev: number; doc: PatternFile }; limit?: number; tooBig?: boolean };
+export type AccountSave = { ok: true; rev: number } | { ok: false; conflict?: AccountCopy; limit?: number; tooBig?: boolean };
 
 /**
  * The biggest pattern sent to the account (B69 M6): a function takes a request body of at most 4.5 MB, and a bigger
@@ -242,6 +242,9 @@ function sameDoc(a: PatternFile, b: PatternFile): boolean {
   return text(a) === text(b);
 }
 
+/** The time an answer says, when it says one (ms): a server from before 26 Dec 2026 doesn't (redesign L10). */
+const savedAt = (v: unknown): { updatedAt?: number } => (typeof v === "number" && Number.isFinite(v) && v > 0 ? { updatedAt: v } : {});
+
 /** Per pattern, the revision a save was refused over: the catch-up doesn't send it over that one again (always refused). */
 const refusedOver = new Map<string, number>();
 
@@ -275,12 +278,12 @@ async function send(doc: PatternFile, o: SaveOptions, before: PatternFile | null
     accountRevs.markPending(doc.id);
     if (res.status === 403) return { ok: false, limit: ((await res.json().catch(() => ({}))) as { max?: number }).max ?? 0 };
     if (res.status !== 409) return { ok: false };
-    const theirs = (await res.json()) as { rev: number; doc: PatternFile; deleted?: boolean };
+    const theirs = (await res.json()) as AccountCopy & { deleted?: boolean };
     if (!theirs.deleted) {
       // this page's own change before this one: over it (the same as this one: the editor settles it, nothing to send)
       if (before && o.base !== theirs.rev && sameDoc(theirs.doc, before) && !sameDoc(theirs.doc, doc)) return await send(doc, { ...o, base: theirs.rev }, null);
       if (base !== null) refusedOver.set(doc.id, base);
-      return { ok: false, conflict: { rev: theirs.rev, doc: theirs.doc } };
+      return { ok: false, conflict: { rev: theirs.rev, doc: theirs.doc, ...savedAt(theirs.updatedAt) } };
     }
     // deleted on another device since this change's revision: the change wins (B69 D2) — saved over the delete
     if (o.base === theirs.rev) return { ok: false };
@@ -302,11 +305,11 @@ export const accountPatternApi = {
     return list && list.map((c) => ({ ...c }));
   },
   /** The account's copy and its revision (which this browser now knows). */
-  async get(id: string): Promise<{ doc: PatternFile; rev: number } | null> {
+  async get(id: string): Promise<AccountCopy | null> {
     const res = await call(`/${encodeURIComponent(id)}`);
     if (!res) return null;
     const doc = (await res.json()) as PatternFile, rev = Number(res.headers.get("x-rev") ?? 0);
-    return { doc, rev };
+    return { doc, rev, ...savedAt(Number(res.headers.get("x-updated-at") ?? 0)) };
   },
   async load(id: string): Promise<PatternFile | null> {
     const got = await this.get(id);

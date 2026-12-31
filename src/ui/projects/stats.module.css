@@ -1,0 +1,172 @@
+/* My stats (SPEC §15.75): the panel at the side, the page beside it. Places only: the looks are the parts' */
+.cols {
+  flex: 1 0 auto;
+  display: flex;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 26px 28px 48px 20px;
+}
+/* the words stand 20 in; a ground reaches to the column's edge, its words level with them */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+  padding: 0 20px;
+}
+.head h1 {
+  margin: 0;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
+}
+/* where a month's name and the button have no room in one line, the title is a step smaller in every period: a second line would move the page */
+@media (min-width: 920px) and (max-width: 1079px), (max-width: 759px) {
+  .head h1 {
+    font: var(--type-chosen);
+    letter-spacing: var(--track-chosen);
+  }
+}
+.main .ground.ground {
+  padding: 14px 20px 16px;
+}
+.main .section {
+  padding: var(--section-before) 20px 0;
+}
+.parts {
+  container-type: inline-size;
+}
+.period {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* the three in one line, the longest words too: a little past the panel's words */
+.period > .tabs {
+  align-self: center;
+  width: max-content;
+  max-width: none;
+}
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-height: var(--control-md);
+}
+.step > b {
+  font: var(--type-control);
+  font-weight: 700;
+}
+.step > :has(> [role="combobox"]) {
+  flex: 1;
+}
+/* the numbers' places while they're read */
+.hold {
+  visibility: hidden;
+}
+.count {
+  color: var(--muted);
+  font: var(--type-body);
+}
+.hint {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.fastest,
+.skeins {
+  font: var(--type-body);
+}
+.fastest b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.skeins b {
+  color: var(--accent);
+  font: var(--type-group);
+}
+.colours,
+.fabrics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.used {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-3);
+  margin-top: var(--section-before);
+}
+/* one of the two alone */
+.used > :only-child {
+  grid-column: 1 / -1;
+}
+.used > .ground.ground {
+  margin-top: 0;
+  padding-block: var(--space-3) 18px;
+}
+.colours {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-2);
+}
+.colours li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  line-height: 1.2;
+}
+.fabrics li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+}
+.fabrics li span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fabrics li b {
+  color: var(--accent);
+  font-weight: 600;
+}
+@container (max-width: 900px) {
+  .used {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 640px) {
+  .colours {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 919px) {
+  .cols {
+    flex-direction: column;
+  }
+  /* on top of the page: three in a row under the first, which has its own; the places of two rows, whatever is in them */
+  .figures.figures {
+    grid-template: auto repeat(2, minmax(45px, auto)) / repeat(3, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+  }
+  .main {
+    padding: 12px 12px 48px;
+  }
+  .head,
+  .main .section,
+  .main .ground.ground {
+    padding-inline: 12px;
+  }
+}
+/* here the longest words under a number take two lines in some periods: their place is kept in all of them */
+@media (max-width: 719px) {
+  .figures.figures {
+    grid-template-rows: auto repeat(2, minmax(62px, auto));
+  }
+}

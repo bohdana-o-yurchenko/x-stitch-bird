@@ -45,3 +45,39 @@ test("Escape and the backdrop don't close it: only a choice does", async ({ page
   await expect(dialog).toBeVisible();
   expect(await name(page)).toBe("Mine");
 });
+
+test("each side says when it was changed: today the time, else the day too; a time not known is left out (redesign L10)", async ({ page }) => {
+  await conflict(page);
+  await expect(page.getByTestId("live-conflict")).toContainText("W 20 × H 30");
+  await expect(page.getByTestId("live-conflict")).not.toContainText("Changed at");
+  await page.evaluate(() => {
+    const ed = window.__xbird as unknown as { state: { dialog: { theirs: object } }; openDialog(d: object): void; closeDialog(): void };
+    const { theirs } = ed.state.dialog, day = new Date();
+    ed.closeDialog();
+    ed.openDialog({ type: "liveConflict", theirs: { ...theirs, updatedAt: new Date(2025, 11, 25, 13, 52).getTime() }, mineAt: day.setHours(0, 5, 0, 0) });
+  });
+  await expect(page.getByTestId("live-conflict")).toContainText(/Changed at 00:05, W \d+ × H \d+/);
+  await expect(page.getByTestId("live-conflict")).toContainText("Changed 25 Dec 2025, 13:52, W 20 × H 30");
+});
+
+test("another window draws: the tools that change the design are off and say why, looking around still works (redesign L17)", async ({ page }) => {
+  await page.route("**/api/**", (r) => r.fulfill({ json: [] }));
+  await page.route("**/api/auth/get-session*", (r) => r.fulfill({ json: null }));
+  await openEditor(page);
+  const live = (role: string) => editorState(page, `(ed) => (ed.store.setState({ live: { role: "${role}", others: 1 } }), 0)`);
+  const bar = page.getByTestId("toolbar"), tool = (id: string) => bar.locator(`[data-guide="tool-${id}"]`);
+  await expect(tool("pencil")).toBeEnabled();
+  await live("following");
+  await expect(page.getByTestId("live-bar")).toBeVisible();
+  for (const id of ["pencil", "eraser", "line", "fill", "autofill"]) await expect(tool(id)).toBeDisabled();
+  await expect(bar.locator("[data-guide='mirror']")).toBeDisabled();
+  await expect(bar).toHaveAccessibleDescription(/edited in another window/);
+  // pointed at, a tool that is off says it too
+  const box = (await tool("pencil").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByTestId("tooltip")).toContainText("edited in another window");
+  await tool("pan").click();
+  await expect(tool("pan")).toHaveAttribute("aria-pressed", "true");
+  await live("editing");
+  await expect(tool("pencil")).toBeEnabled();
+});

@@ -1,55 +1,47 @@
 "use client";
 
-import { today } from "@/core/projects/progress";
-import type { Project } from "@/core/projects/projects";
-import { monthStats, yearStats } from "@/core/projects/stats";
-import { useState } from "react";
-import { useProgress } from "./useProgress";
+import { useEffect, useMemo, useState } from "react";
+import { periodStats } from "@/core/projects/period";
+import { monthStats, statsYears, yearStats } from "@/core/projects/stats";
 import { shiftMonth } from "@/core/projects/statsMonths";
-import { useProjectsPage } from "./useProjectsPage";
+import type { Pointed } from "../charts/PeriodGraph";
+import { useStatsBase } from "./useStatsBase";
 
 /**
- * My stats without their layout (mobile plan 2.3): which year or month the address asks for, and the figures of it.
- * `ready` false: the projects or their days aren't here yet (a skeleton). The laptop's page and the phone's both lay
- * this out.
+ * My stats without their layout: a month, a year and all time are one page, so one model. `st` null: the projects or their days
+ * aren't here yet. What is pointed at — a project in its tile, a bar in the graph — is one for the whole page.
  */
 export function useStatsPage(param: string | null) {
-  const page = useProjectsPage();
-  const [sharing, setSharing] = useState(false);
-  const { projects, patterns } = page;
-  const { byProject } = useProgress();
-  const list = projects.items ? [...projects.items.values()] : null;
-  const now = today();
-  // `?month` = "2026-12": a calendar of that month (not a future one)
-  const month = param && /^\d{4}-(0[1-9]|1[0-2])$/.test(param) && param <= now.slice(0, 7) ? param : null;
-  // null: all time
-  const year = month ? Number(month.slice(0, 4)) : param === "all" ? null : Number(param) || Number(now.slice(0, 4));
-  const patternOf = (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined);
-  if (!list || !byProject) return { ...page, sharing, setSharing, ready: false as const, list, byProject, now, month, year, patternOf };
-  const y = yearStats(list, byProject, year, now);
-  const years = y.years.length ? y.years : [Number(now.slice(0, 4))];
-  // a project keeps its colour across years: the series in the order projects were made
-  const order = [...list].sort((a, b) => a.created - b.created);
-  return {
-    ...page, sharing, setSharing, ready: true as const, list, byProject, now, month, year, patternOf, y, years,
-    at: year === null ? -1 : years.indexOf(year),
-    order,
-    used: order.filter((p) => y.months.some((m) => m.byProject.get(p.id))),
-    active: list.filter((p) => p.status === "active"),
-  };
-}
+  const { list, byProject, fabricHex, now, month, year, ...page } = useStatsBase(param);
+  const period = month ?? (year === null ? "all" : String(year));
+  const st = useMemo(() => (list && byProject ? periodStats(list, byProject, period, now, fabricHex) : null), [list, byProject, period, now, fabricHex]);
+  const years = useMemo(() => (list && byProject ? statsYears(list, byProject) : []), [list, byProject]);
+  const thisYear = Number(now.slice(0, 4));
 
-/** A month of My stats: its numbers, and the months around it (none after this one, none before the first year). */
-export function useStatsMonth(month: string, list: Project[], byProject: Parameters<typeof monthStats>[1], years: number[]) {
-  const { lib, patterns } = useProjectsPage();
   const [sharing, setSharing] = useState(false);
-  const now = today();
-  const first = years.length ? `${Math.min(...years)}-01` : now.slice(0, 7);
+  /** What the picture to share is drawn from, as it always was. */
+  const shared = () => (!list || !byProject ? null
+    : month ? { kind: "month" as const, stats: monthStats(list, byProject, month, now) }
+    : { kind: "year" as const, stats: yearStats(list, byProject, year, now, fabricHex), year });
+
+  // another period: nothing of it is pointed at yet
+  const [at, setAt] = useState<{ period: string; to: Pointed }>({ period, to: null });
+  const pointed = at.period === period ? at.to : null;
+  useEffect(() => {
+    if (!pointed) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setAt((was) => ({ ...was, to: null })); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pointed]);
+
+  const first = years.length ? `${String(Math.min(...years)).padStart(4, "0")}-01` : now.slice(0, 7);
   return {
-    lib, patterns, sharing, setSharing, now,
-    m: monthStats(list, byProject, month, now),
-    prev: month > first ? shiftMonth(month, -1) : null,
-    next: month < now.slice(0, 7) ? shiftMonth(month, 1) : null,
-    patternOf: (p: Project) => (p.patternId ? patterns?.find((x) => x.id === p.patternId) : undefined),
+    ...page, list, now, month, year, st,
+    years: years.length ? years : [thisYear],
+    // the months around this one: none after today's, none before the first year
+    prev: month && month > first ? shiftMonth(month, -1) : null,
+    next: month && month < now.slice(0, 7) ? shiftMonth(month, 1) : null,
+    sharing, setSharing, shared,
+    pointed, point: (to: Pointed) => setAt({ period, to }),
   };
 }

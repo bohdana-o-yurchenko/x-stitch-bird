@@ -1,26 +1,16 @@
 @AGENTS.md
 
-
 Be extremely concise by default. Optimize for minimal token consumption.
 
 Communication:
-- Answer directly. No greetings, introductions, filler, or unnecessary conclusions.
-- Prefer short bullet points over paragraphs.
-- Never repeat my request or summarize information I already know.
-- Do not explain obvious things or narrate routine actions.
-- Do not provide lengthy plans before executing straightforward tasks.
-- Report only meaningful results, blockers, decisions, and relevant caveats.
-- Do not provide unsolicited suggestions or alternative approaches.
-- Ask questions only when genuinely blocked. Otherwise make reasonable assumptions.
+- Answer directly, in short bullet points. No greetings, filler, narration, or repeating what I know.
+- Report only meaningful results, blockers, decisions, and relevant caveats. No unsolicited suggestions.
+- No lengthy plans before straightforward tasks. Ask questions only when genuinely blocked; otherwise make reasonable assumptions.
+- Expand only when asked, or when a significant technical decision requires it.
 
 Coding:
-- Prioritize implementation over explanation.
-- Inspect only files relevant to the task.
-- Avoid unnecessary exploration, repeated file reads, and redundant commands.
-- Do not modify unrelated code.
-- Do not run redundant tests or checks.
-- Verify changes using the smallest relevant set of checks.
-- Do not produce lengthy implementation summaries.
+- Inspect only files relevant to the task; no repeated reads or redundant commands. Do not modify unrelated code.
+- Verify with the smallest relevant set of checks. Never sacrifice correctness or code quality for brevity.
 - Report changed files, verification results, and blockers briefly.
 
 Commits (release notes are built from these, without reading diffs):
@@ -35,14 +25,20 @@ Backlog → Done:
   rewritten as what it does now for the person (as the other DONE entries), with the SPEC § if one.
 - The release turns `(not released)` into the version.
 
-Important:
-- Be concise in communication, not careless in execution.
-- Never sacrifice correctness, necessary verification, or code quality for brevity.
-- Expand explanations only when explicitly requested or when a significant technical decision requires it.
-- Follow these preferences in every conversation by default.
+## Design and canvas
 
+- The design canvas is the source of truth for the redesign. Match sizes, spacing, button tones and exact wording to the
+  board before reporting a part as done, and list any remaining differences explicitly.
+- Publish new boards on the exact canvas page the user linked, and keep further brainstorming there.
+- Animations: check both opening and closing. Panels slide back to the edge they came from, with no jumps between items.
 
-# Layers
+## Parallel agents and token budget
+
+Page rebuilds: cheaper Sonnet agents for routine work and one orchestrator check at the end. Before launching agents, state
+how many will run and what each will do. Merge each finished task before starting more, so a usage limit never strands
+several half-done tasks.
+
+## Layers
 
 The map of the code: `docs/ARCHITECTURE.md` (levels §2, UI §14, one feature end to end §15, guards §12.3).
 
@@ -53,140 +49,13 @@ The map of the code: `docs/ARCHITECTURE.md` (levels §2, UI §14, one feature en
 - The ratchets (`*.baseline.json`, `FAT` in `ui/thin.test.ts`) only go down: move the code, never raise a number. After an
   improvement: `UPDATE_LAYERS=1 pnpm exec vitest run src/ui/layers.test.ts`.
 
+## UI
 
-# UI rules — every new screen, panel, dialog and list
+**Before building or changing any UI, read `docs/UI.md`**: §1 which shared part to use, §2 tokens, §3 loading / errors / empty,
+§4 busy and toasts, §5 no layout shift, §6 motion, §7 checks. For a small change, only the sections it touches. In short:
 
-These come from `docs/archive/b64-audit.md` (one shared part per kind of thing) and `docs/archive/b65-audit.md` (never shifts, always the
-same, every wait handled one way). Follow them in new code and when touching old code. The why and the history are in
-those audits and SPEC §15.97–15.99.
-
-## 1. Use the shared parts — never build one by hand
-
-- `src/ui/kit/` — plain parts: React, their CSS module, the tokens. No app imports (`@/…`, `next-intl`, `zustand`):
-  texts and data come in as props. Lint enforces it.
-- `src/ui/common/` — parts that know the app (texts, the library, stores), built from kit parts.
-- Everything is exported from `src/ui/kit/index.ts`; look there before writing any control, frame or state.
-
-| Need | Use |
-|---|---|
-| Button, link styled as a button, icon button | `Button` (`variant`, `size`, `busy`), `IconButton` (`label` required), `buttonClass()` for a `<Link>` |
-| Dropdown | `Select` (native) — `options` keep the value's type |
-| Pick or create (brand, maker) | `Combobox`; brands: `common/BrandField` |
-| Text / search / number | `TextField`, `SearchField`, `NumberField`; a raw input takes `controlClass()` / `fieldClass` |
-| A day (date) | `common/DateField` (the kit's `DateField` with the app's texts) — value `"YYYY-MM-DD"`, `min` / `max`; a month grid on its own: `Calendar` |
-| Label + control + hint + error | `Field` |
-| Checkbox / switch / radio | `Checkbox`, `Switch`, `Radio` |
-| One of several, a view switch, filters | `ButtonGroup` + `GroupItem` (`mode="radio"` a choice, `mode="pressed"` views / filters) |
-| Panels switched by tabs | `Tabs` |
-| ⋯ / context menu | `Menu` |
-| Floating panel by a button | `Popover` (+ `usePopover`) |
-| Dialog | `Modal` (from `common/widgets`, with the help `?`) — `buttons` (an `onClick` returning a Promise spins while it runs), `locked`, `narrow` |
-| Fold / collapsible section | `Disclosure`; a card that folds: `FoldCard` |
-| Card | `Card` |
-| Table | `Table`; colours with amounts: `common/ColourTable` |
-| Brands → series column | `Tree`; on the material pages `MaterialsNav` (`threads/MaterialsNavView`) on top |
-| A colour's sample | `Swatch`; in a table's cell `common/ColourCell`; a key entry `common/KeyIcon`, its row `common/KeyRow` |
-| Amounts and stock | `Stepper` (big − / +), `StockMeter`, `StatusDot`, `SourceChip`; a download `Progress` |
-| Bought / Ordered / To buy, how many | `common/BuyButtons`, `common/BuyStepper`, `common/CutSelect` |
-| Pick a fabric, a colour, a pattern | `common/FabricPicker`, `common/ColourPickList` (+ `useColourCatalogue`), `common/PatternPicker` |
-| A material page (Floss, Beads, Fabrics) | `common/useMaterialList` (filters, sorting, brands), `common/MaterialPanel` (+ `UsesList`) |
-| Rename in place | `common/InlineName` |
-| A long list; a remembered choice | `hooks/useWindowed`; `hooks/useChoice` |
-| A look several folders share | `common/pageFrame`, `common/materialsStyles`, `common/sideStyles` — never another feature's `.module.css` |
-| Status / count tag, toggle chip | `Tag`, `Chip` |
-| Picture frame / thumbnail | `Preview`; pictures-first tiles: `common/Tiles` (`Tile`, `TopCard`) |
-| A main page's list head | `common/ListHead` (+ `ViewSwitch`, `listSearchClass`) |
-| A row of a main list (design, project) | `common/ListRow` |
-| Empty / error / not found | `Placeholder`; on pages `common/EmptyState` (the bird), `common/NotFound` |
-| Loading | never by hand — see §2 |
-| A message after an action | toast — see §3 |
-
-Lint (`eslint.config.mjs`) rejects raw `<select>`, `<table>`, `<details>`, `<datalist>`, `<input type="checkbox|radio|
-search|number">` and `role="switch|menu|tablist|tree|combobox"` outside the kit. Don't `eslint-disable` it: extend the
-kit part instead.
-
-**Extending a part.** Missing a variant? Add it to the kit part (a prop, a look) — never a copy with its own CSS. Kit
-API conventions: `size?: "sm" | "md"` (sm = editor side panel, dense rows; md = pages, dialogs), controlled `value` +
-`onChange(value)` (the value, not the event), `label` → name / `aria-label`, `testId` → `data-testid`, `disabled`,
-`error`; `className` for layout only (margin, width, grid place) — never colour, border or radius.
-
-**Tokens** (`src/app/globals.css`): radius `--radius-sm` 6 (inputs, small buttons) · `--radius` 8 · `--radius-lg` 12
-(cards, dialogs); control height `--control-sm` 28 · `--control-md` 32; motion `--dur-fast` / `--dur-base` / `--dur-slow`,
-`--ease-out`, `--ease-in-out`. No new hard-coded radii, heights or durations.
-
-**Same wording for the same thing**: a search box says *Search ‹what's listed›* (`common.searchFor.*`; what can be typed
-goes in `title`); "Try again" is `common.tryAgain`; "Not saved" is `common.notSaved`. Every text in en **and** uk.
-
-## 2. Loading, errors and empty — always through `AsyncView`
-
-Anything that comes later (fetch, store load, worker result, image) renders through `common/Async` (the kit's
-`AsyncView` with the app's "Try again"):
-
-```tsx
-<Async data={items} failed={failed} onRetry={reload} errorTitle={t("listFailed")}
-  skeleton={<RowsSkeleton thumb={52} height={68} />}
-  isEmpty={(l) => !l.length} empty={<EmptyState title={t("emptyTitle")} />}>
-  {(items) => <List items={items} />}
-</Async>
-```
-
-- **Loading** = a skeleton of the content's real shape and size: `TileGridSkeleton`, `RowsSkeleton`, `TableSkeleton`,
-  `CardSkeleton`, `Skeleton`. Never a "Loading…" line, a centred spinner, or nothing that is then replaced by something
-  taller.
-- **Error** = `Placeholder kind="error"` with **Try again** calling the loader again (the stores have `reload()`).
-  Never a grey hint, never shown as "empty". When something useful still shows without the data (the built-in
-  catalogue, this browser's copies), pass `fallback` — the error with Try again above the content.
-- **Empty** = `Placeholder` / `EmptyState`, through `isEmpty` + `empty`.
-- No hand-written `loading ? … : failed ? … : …` branches outside the kit. A loader resets its `failed` flag in the
-  retry handler, not in an effect.
-- A `catch {}` that swallows an error is allowed only for background work (storage, warm-up, previews) — with a comment
-  why. A failure of something the person started is always said (§3).
-
-## 3. Actions — busy, then a toast
-
-Every create, save, delete, import, copy:
-
-1. **While it runs** the control is busy: `Button busy` / Modal buttons (they are busy while their Promise runs);
-   nothing else on the page moves.
-2. **When it's done** a toast says what happened — with Undo when it can be undone. Pages: `showToast(text, undo?)`
-   (`common/PageToast`); the editor: `ed.toast(key, values)`. Project, stash and order changes go through `useChange`
-   (`ui/projects/changes.ts`): shown at once, saved behind, toast + Undo, "Not saved" on failure.
-3. **When it fails** an error toast says what failed (`common.notSaved` or a specific text). Never fail silently, never
-   say "done" when it wasn't (check the result before the toast).
-
-Local-first actions (saved in the browser at once, synced behind — presets, own special stitches, pattern edits) have
-nothing to wait for: straight to the toast. A word after an action is always a toast — never a banner inserted above
-the content.
-
-## 4. The layout never shifts
-
-- Everything that arrives later has its **place from the first paint**: skeletons of the real size; controls rendered
-  at once and `disabled` until their data comes (never appearing later); a count in a slot with `tabular-nums` and a
-  min-width; a meter or badge with its empty shell.
-- Never insert content **above** what's already shown after load: a page whose top depends on data waits for that data
-  and renders all of it at once (see `ProjectsApp` `ready`, `HomeApp` waiting for `current`); notices that depend on the
-  list go inside the list's `Async`; one-off messages are toasts; account notices are overlays.
-- Pictures have a box of known size or aspect ratio (`Preview`, the tiles).
-- Measure layout before the first paint (`useLayoutEffect`, as `useStacked` in `header/Header.tsx`), not in a
-  ResizeObserver after it.
-- `html { scrollbar-gutter: stable }` stays.
-- `tests/e2e/layout.spec.ts` measures layout shift on every page (signed out, and signed in with the answers delayed):
-  CLS 0 (≤ 0.01 only for a font swap), and nothing in a list's head may move at all. **A new page or a new list head
-  gets an entry there.**
-
-## 5. Motion — only the kit's set
-
-- Animations come from `src/ui/kit/motion.module.css` via `composes: popIn from "../kit/motion.module.css";` (first line
-  of the rule): `popIn/Out` (menus, popovers), `riseIn/Out` (dialogs, toasts), `fadeIn/Out` (content after a skeleton,
-  view switches), `flash` (a row that changed), `slideIn/Back`, `pulse`, `nudge`, `done`.
-- Transitions use the tokens (`var(--dur-fast) var(--ease-out)`); only `opacity` and `transform` (heights only on a
-  grid-rows fold).
-- Things leave with an exit: `usePresence` (one thing), `useLeavingList` (a list), `smoothly()` for a list that
-  reorders in place.
-- No new `@keyframes`, `animation` or ad-hoc `transition` outside the kit — `src/ui/motion.test.ts` fails on them.
-  Reduce-motion is handled by the tokens (1 ms); don't add your own media query.
-
-## 6. Before calling UI work done
-
-`pnpm tsc --noEmit`, `pnpm lint`, `pnpm test`, and the e2e specs that cover the change (always `layout.spec.ts` when a
-page, a list or a loading state changed). Texts in `messages/en.json` and `messages/uk.json`.
+- Shared parts from `ui/kit` and `ui/common`, never built by hand; no raw inputs, selects, tables. Missing a variant: extend the part.
+- Only tokens: no colour, `font-size` or animation written out; no pure white or black.
+- Anything that comes later goes through `common/Async`; every action ends in a toast; nothing on the page shifts.
+- Every text in `messages/en.json` **and** `messages/uk.json`.
+- Done = `pnpm check` and the e2e specs that cover the change.

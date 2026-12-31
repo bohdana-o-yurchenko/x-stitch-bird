@@ -1,0 +1,14 @@
+/* the error over what still shows: no more room than it needs */
+.above {
+  --placeholder-top: 24px;
+}
+/* What couldn't be read, said in a line (Async.tsx) */
+.line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.line p {
+  margin: 6px 0 0;
+}

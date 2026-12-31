@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
-import { Button, IconButton } from "./Button";
-import type { ControlSize } from "./control";
+import { Button } from "./Button";
+import { IconButton } from "./IconButton";
+import { frameClass, useFieldIds, type ControlSize } from "./control";
 import { cx } from "./cx";
 import { formatDate, formatLocale } from "./format";
+import { Icon } from "./Icon";
 import { Popover } from "./Popover";
-import f from "./field.module.css";
 import s from "./date.module.css";
 
 /** A day as the app keeps it: "YYYY-MM-DD" (local, no time). */
@@ -56,8 +57,8 @@ export function formatDay(iso: IsoDay, locale: string) {
 }
 
 /**
- * A month of days to pick one from (B66): ‹ month › on top, a fixed 6-week grid (it never changes height between
- * months), "Today" under it. Keyboard: ← → a day, ↑ ↓ a week, PageUp / PageDown a month, Home / End the week's ends,
+ * A month of days to pick one from (B66): its name and ‹ › on top, always room for six weeks (it never changes height
+ * between months), "Today" under it. On touch as wide as its place, the days 48 high. Keyboard: ← → a day, ↑ ↓ a week, PageUp / PageDown a month, Home / End the week's ends,
  * Enter or Space picks. Days outside `min`…`max` can't be picked.
  */
 export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, testId }: {
@@ -85,7 +86,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
   const first = weekStart(locale);
   const start = toTime(`${view}-01`);
   const lead = (new Date(start).getUTCDay() - first + 7) % 7;
-  const days = Array.from({ length: 42 }, (_, i) => toIso(start + (i - lead) * DAY));
+  const days = Array.from({ length: new Date(toTime(addMonths(`${view}-01`, 1)) - DAY).getUTCDate() }, (_, i) => toIso(start + i * DAY));
   // 4 Jan 1970 was a Sunday
   const weekdays = Array.from({ length: 7 }, (_, i) => formatDate(toIso((3 + ((first + i) % 7)) * DAY), "weekdayShort", locale));
   const out = (iso: IsoDay) => (!!min && iso < min) || (!!max && iso > max);
@@ -126,19 +127,15 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
   return (
     <div className={s.calendar} data-testid={testId}>
       <div className={s.head}>
-        <IconButton label={texts.prev} className={s.arrow} disabled={prevOff} onClick={() => shift(-1)} testId="calendar-prev">
-          <Chevron left />
-        </IconButton>
         <b className={s.month} aria-live="polite">{cap(formatDate(view, "month", locale))}</b>
-        <IconButton label={texts.next} className={s.arrow} disabled={nextOff} onClick={() => shift(1)} testId="calendar-next">
-          <Chevron />
-        </IconButton>
+        <IconButton icon="back" label={texts.prev} disabled={prevOff} onClick={() => shift(-1)} testId="calendar-prev" />
+        <IconButton icon="right" label={texts.next} disabled={nextOff} onClick={() => shift(1)} testId="calendar-next" />
       </div>
       <div className={s.weekdays} aria-hidden>
         {weekdays.map((w, i) => <span key={i}>{w}</span>)}
       </div>
       <div ref={grid} className={s.days} onKeyDown={onKey}>
-        {days.map((iso) => (
+        {days.map((iso, i) => (
           <button
             key={iso}
             type="button"
@@ -148,7 +145,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
             aria-label={cap(formatDate(iso, "dayFull", locale))}
             aria-pressed={iso === value}
             aria-current={iso === today ? "date" : undefined}
-            data-outside={monthOf(iso) !== view || undefined}
+            style={i ? undefined : { gridColumnStart: lead + 1 }}
             data-day={iso}
             onClick={() => {
               setActive(iso);
@@ -161,7 +158,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
         ))}
       </div>
       <div className={s.foot}>
-        <Button variant="ghost" size="sm" disabled={out(today)} onClick={() => { go(today, false); onChange(today); }} testId="calendar-today">
+        <Button size="sm" disabled={out(today)} onClick={() => { go(today, false); onChange(today); }} testId="calendar-today">
           {texts.today}
         </Button>
       </div>
@@ -175,7 +172,7 @@ export function Calendar({ value, onChange, min, max, locale, texts, autoFocus, 
  * yet: `placeholder` shows). Picking a day closes it and gives the focus back. `defaultOpen` + `onClose`: an in-place
  * edit (a diary row) that opens at once and ends when the calendar closes, picked or not.
  */
-export function DateField({ value, onChange, min, max, locale, texts, placeholder = "", size = "sm", label, defaultOpen, onClose, disabled, error, testId, className, ref }: {
+export function DateField({ value, onChange, min, max, locale, texts, placeholder = "", size, label, defaultOpen, onClose, disabled, error, testId, className, ref }: {
   value: IsoDay | "";
   onChange: (value: IsoDay) => void;
   min?: IsoDay;
@@ -195,6 +192,7 @@ export function DateField({ value, onChange, min, max, locale, texts, placeholde
   className?: string;
   ref?: Ref<HTMLButtonElement>;
 }) {
+  const ids = useFieldIds({ error });
   const anchor = useRef<HTMLButtonElement | null>(null);
   // open from the start: the control's ref is set before the popover places itself by it
   const [open, setOpen] = useState(!!defaultOpen);
@@ -226,19 +224,21 @@ export function DateField({ value, onChange, min, max, locale, texts, placeholde
       <button
         ref={setRef}
         type="button"
-        className={cx(f.control, size !== "sm" && f[size], s.field, className)}
+        className={cx(frameClass(size), s.field, className)}
+        id={ids.id}
+        aria-describedby={ids["aria-describedby"]}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={label ? `${label}: ${shown}` : undefined}
         disabled={disabled}
-        data-invalid={error || undefined}
+        data-invalid={ids["aria-invalid"]}
         data-testid={testId}
         data-value={value || undefined}
         data-empty={!isDay(value) || undefined}
         onClick={() => (open ? close() : setOpen(true))}
       >
+        <Icon name="cal" />
         <span className={s.value}>{shown}</span>
-        <CalendarIcon />
       </button>
       <Popover anchor={anchor} open={open} onClose={dismiss} label={texts.choose} className={s.popover} testId={testId && `${testId}-calendar`}>
         <div onKeyDown={trap}>
@@ -250,22 +250,5 @@ export function DateField({ value, onChange, min, max, locale, texts, placeholde
         </div>
       </Popover>
     </>
-  );
-}
-
-function Chevron({ left }: { left?: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={left ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg className={s.icon} width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden>
-      <rect x="2" y="3" width="12" height="11" rx="2" />
-      <path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4" />
-    </svg>
   );
 }

@@ -1,0 +1,229 @@
+/* A row of the stash (StockRow.tsx); its tint and line: common/materialRow.module.css */
+.row,
+.fabric {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 0 8px 0 12px;
+}
+.row {
+  --tx: 70px;
+  height: 58px;
+}
+.fabric {
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 8px 8px 12px;
+}
+.pick {
+  cursor: pointer;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+  line-height: 1.25;
+}
+.cloth {
+  padding-left: 0;
+}
+.fabric:has(.meter) .cloth {
+  flex: 0 0 150px;
+}
+.code {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: inherit;
+}
+/* the copy sign: on the row pointed at, on touch always */
+.code svg {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.row:hover .code svg,
+.code:focus-visible svg,
+.touch .code svg {
+  opacity: 1;
+}
+.marked {
+  display: flex;
+  align-items: center;
+}
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--muted);
+  font: var(--type-note);
+  word-break: break-all;
+}
+.meter {
+  flex: none;
+  width: 176px;
+}
+.fabric .meter {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  max-width: 176px;
+}
+.unread {
+  color: var(--danger);
+  font: var(--type-note);
+}
+.amount {
+  flex: none;
+}
+.note {
+  flex: none;
+  width: 22px;
+  margin: 0 -8px 0 -4px;
+}
+.said {
+  flex: none;
+  box-sizing: border-box;
+  width: 118px;
+  display: grid;
+  justify-items: center;
+  padding-right: 10px;
+  line-height: 1.05;
+}
+.said b {
+  font-weight: 600;
+}
+.said small {
+  font: var(--type-note);
+  line-height: 1.05;
+}
+.pieces {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.piece {
+  padding-inline: 12px;
+  font-weight: 500;
+}
+.more {
+  color: var(--muted);
+}
+
+/* touch: the meter goes under the words, the amount stands by the first two lines */
+.row.touch {
+  --tx: 52px;
+  --te: 0px;
+  height: 80px;
+  gap: 0;
+  padding: 0;
+}
+.touch .words {
+  padding-left: 10px;
+}
+.touch .code {
+  display: inline-block;
+  margin-right: 6px;
+}
+.touch .name {
+  -webkit-line-clamp: 2;
+  word-break: normal;
+}
+.touch.met .name {
+  -webkit-line-clamp: 1;
+  word-break: break-all;
+}
+.touch.met > *:not(.meter) {
+  transform: translateY(-8px);
+}
+.touch .meter {
+  position: absolute;
+  inset: auto 0 9px 52px;
+  width: auto;
+}
+.touch .amount {
+  margin-left: 12px;
+}
+.touch .said {
+  width: 112px;
+  justify-items: end;
+  padding-right: 4px;
+}
+.fabricTouch {
+  --tx: 54px;
+  --te: 0px;
+  padding: 12px 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.under {
+  margin-top: 2px;
+}
+.fabricTouch .pieces {
+  margin: 10px 12px 0 54px;
+}
+.sheet {
+  composes: sheetIn from "../kit/motion.module.css";
+  position: fixed;
+  inset: auto 0 calc(64px + var(--safe-bottom));
+  /* over the page, under a menu and a dialog */
+  z-index: 19;
+  padding: 0 16px 16px;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--float);
+  box-shadow: var(--shadow-float);
+  clip-path: inset(-60px 0 0);
+  color: var(--ink);
+}
+.inSheet {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.grab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 24px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.grab::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+.grab i {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line2);
+}
+
+/* a size of one's own: width × height cm */
+.ownSize {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ownSize > * {
+  min-width: 0;
+}

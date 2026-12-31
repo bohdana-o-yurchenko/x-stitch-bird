@@ -1,0 +1,54 @@
+/* What a material is used in (UsesList.tsx) */
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: var(--control-md);
+  margin: 0 0 4px;
+  font: var(--type-group);
+}
+.title > svg {
+  flex: none;
+  color: var(--accent);
+}
+.none {
+  margin: 6px 0 0;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.row:hover {
+  background: var(--soft);
+}
+.row:active {
+  background: var(--mid);
+}
+.picture {
+  width: 52px;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--soft);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.text > b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

@@ -1,22 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { libraryColor } from "@/core/catalog/catalog";
 import type { ColorEntry } from "@/core/color/colorEntry";
 import { shopCount, cutsFor } from "@/core/stash/shop";
 import { missingOf, type FabricStock, type Stock } from "@/core/stash/views";
-import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
+import { skeinMetres } from "@/core/calculator/skeins";
+import type { Amount, AmountKind } from "@/core/stash/amount";
+import { amountParts, beadUnit, DEFAULT_PRECIOSA_SIZE, emptyBead, emptyThread, exactly, FABRIC_CUTS, newPieceId, SCRAP_BEADS, stepsFor, canTake, type BeadStash, type FabricStash, type StashItem, type StashStep, type ThreadStash } from "@/core/stash/stash";
 import { WANT_STEP, wantId, wantUnitOf, type Want } from "@/core/stash/wants";
 import { takeOut, unwant, wantColour, wantFabric } from "@/editor/orders";
 import { snapshot } from "@/editor/projects";
 import { stashStore } from "@/editor/stash";
+import { record } from "@/editor/stashSitting";
+import type { IconName } from "../kit";
 import { useChange } from "../projects/changes";
-import { STEP_WORDS, useStashStep } from "./useShopActions";
+import { useStashStep } from "./useShopActions";
 import { useColourMeter, useFabricMeter } from "./useStockWords";
-import { fits } from "@/core/projects/fabric";
 
-/* A row of the Stash view (tables redesign): its meter, its amount and − / +, its ⋯. Layout: StockRowView. */
+/* A row of the Stash view: its meter, its amount (the knob's words and moves), its ⋯. Layout: StockRow. */
 
 export interface StepOption {
   id: string;
@@ -26,87 +28,81 @@ export interface StepOption {
   onClick: () => void;
 }
 
-export interface Hero {
-  n: string;
-  unit: string;
-  extra: string;
-}
-
 export interface RowAction {
   label: string;
+  icon: IconName;
   danger?: boolean;
   disabled?: boolean;
   onClick: () => void;
 }
 
-/** The big number of a stash entry: whole skeins or packs, what's loose under it. */
-function useHero() {
-  const t = useTranslations("stash");
-  return (item: ThreadStash | BeadStash): Hero => {
-    if (item.what === "thread") {
-      const m = (n: number) => `${n} ${t("metreMark")}`;
-      if (item.skeins) return { n: String(item.skeins), unit: t("unitWord_skein", { n: item.skeins }), extra: item.metres ? m(item.metres) : "" };
-      return { n: String(item.metres), unit: item.metres ? t("metreMark") : "", extra: "" };
-    }
-    const loose = item.loose + item.scraps * SCRAP_BEADS, grams = item.grams ?? 0;
-    if (item.grams !== undefined && (grams || !item.packs)) return { n: String(grams), unit: grams ? t("unitWord_gram") : "", extra: loose ? t("amount_bead", { n: loose }) : "" };
-    if (item.packs) return { n: String(item.packs), unit: t("unitWord_pack", { n: item.packs }), extra: loose ? t("amount_bead", { n: loose }) : "" };
-    return { n: String(loose), unit: loose ? t("unitWord_bead", { n: loose }) : "", extra: "" };
+export interface ColourLine {
+  item: ThreadStash | BeadStash;
+  /** A Preciosa size, where the colour has more than one; else "". */
+  size: string;
+  take: StepOption[];
+  add: StepOption[];
+  /** What the row's amount button shows and does; every change is kept for the sitting's undo (BACKLOG B61). */
+  knob: {
+    kind: AmountKind;
+    amount: Amount;
+    pack?: number;
+    metres?: number;
+    ink: string;
+    onSet: (a: Amount) => void;
+    /** A skein (a pack, 5 g); `small`: a metre, a bead, 30 beads. */
+    onStep: (by: 1 | -1, small: boolean) => void;
   };
 }
 
-export interface ColourLine {
-  item: ThreadStash | BeadStash;
-  stored: StashItem | undefined;
-  /** The amount in words (the typed field's). */
-  words: string;
-  size: string;
-  hero: Hero;
-  take: StepOption[];
-  add: StepOption[];
-  empty: boolean;
-}
-
-/** A change just made from the row: the badge that flies to the amount. `n` tells one from the next. */
-function useJust() {
-  const [just, setJust] = useState<{ n: number; key: string; text: string } | null>(null);
-  useEffect(() => {
-    if (!just) return;
-    const timer = setTimeout(() => setJust(null), 1200);
-    return () => clearTimeout(timer);
-  }, [just]);
-  return { just, say: (key: string, text: string) => setJust((j) => ({ n: (j?.n ?? 0) + 1, key, text })) };
-}
+/** Whole skeins (packs, grams) and what is loose beside them (leftovers counted among loose beads). */
+const amountOf = (item: ThreadStash | BeadStash, kind: AmountKind): Amount =>
+  item.what === "thread" ? { whole: item.skeins, part: item.metres } : { whole: kind === "gram" ? (item.grams ?? 0) : item.packs, part: item.loose + item.scraps * SCRAP_BEADS };
 
 export function useColourStockRow({ entry, kind, items, stock, want }: { entry: ColorEntry; kind: "thread" | "bead"; items: readonly StashItem[]; stock: Stock; want: Want | undefined }) {
   const t = useTranslations("stash");
   const run = useChange();
   const step = useStashStep();
   const meter = useColourMeter();
-  const hero = useHero();
-  const { just, say } = useJust();
   const e = libraryColor(entry.id) ?? entry;
   const weighed = kind === "bead" && beadUnit(e) === "weight";
   const own = items.filter((i): i is ThreadStash | BeadStash => i.what === kind);
   const list = own.length ? own : [kind === "thread" ? emptyThread(entry.id) : emptyBead(entry.id, weighed ? DEFAULT_PRECIOSA_SIZE : undefined)];
   const label = `${entry.brand} ${entry.code}`;
+  const knobKind: AmountKind = kind === "thread" ? "thread" : weighed ? "gram" : "bead";
+  const inWords = (i: ThreadStash | BeadStash) => amountParts(i).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none");
   const lines = list.map((item): ColourLine => {
+    const stored = items.find((x) => x.id === item.id);
     const option = (k: StashStep, d: 1 | -1): StepOption => {
-      const [unit, n] = STEP_WORDS[k], what = t(`step_${k}`, { n: SCRAP_BEADS });
-      return {
-        id: k, label: what, title: t(d < 0 ? "takeFrom" : "addTo", { what, code: entry.code }), disabled: d < 0 && !canTake(item, k, entry),
-        onClick: () => {
-          say(item.id, `${d > 0 ? "+" : "−"}${t(`amount_${unit}`, { n })}`);
-          void step(entry, kind, item, d, k);
-        },
-      };
+      const what = t(`step_${k}`, { n: SCRAP_BEADS });
+      return { id: k, label: what, title: t(d < 0 ? "takeFrom" : "addTo", { what, code: entry.code }), disabled: d < 0 && !canTake(item, k, entry), onClick: () => void step(entry, kind, item, d, k) };
     };
-    const order = stepsFor(item, entry), steps = [...order].reverse();
-    const size = item.what === "bead" && item.size && list.length > 1 ? `${item.size}: ` : "";
+    const order = stepsFor(item, entry), size = item.what === "bead" && item.size && list.length > 1 ? item.size : "";
+    const amount = amountOf(item, knobKind);
+    const onSet = (to: Amount) => {
+      if (to.whole === amount.whole && to.part === amount.part) return;
+      // the wholes first (nothing loose), then what is loose beside them; both at once is one change with one Undo
+      const parts: ["whole" | "part", number][] = to.whole === amount.whole ? [["part", to.part]] : !to.part ? [["whole", to.whole]] : [["whole", to.whole], ["part", to.part]];
+      let after: ThreadStash | BeadStash = item;
+      for (const [part, n] of parts) after = exactly(after, part, n, e).item;
+      const what = (size && `${size}: `) + inWords(after);
+      record(item.id, stored);
+      // that number, slid to or typed, whatever another device did meanwhile, which is then said as a conflict (B2, 4b B7)
+      const put = async () => {
+        const undo = snapshot({ stash: [item.id] });
+        return (await stashStore.put(after)) ? undo : null;
+      };
+      void run(put, () => t("exactToast", { colour: label, what }));
+    };
+    const onStep = (by: 1 | -1, small: boolean) => {
+      const k: StashStep = knobKind === "thread" ? (small ? "metre" : "skein") : !small ? (weighed ? "grams5" : "pack") : knobKind === "bead" && beadUnit(e) === "piece" ? "piece" : "scrap";
+      if (by < 0 && !canTake(item, k, entry)) return;
+      record(item.id, stored);
+      void step(entry, kind, item, by, k);
+    };
     return {
-      item, stored: items.find((x) => x.id === item.id), size,
-      words: size + (amountParts(item).map(([k, n]) => t(`amount_${k}`, { n })).join(" · ") || t("none")),
-      hero: hero(item), take: steps.map((k) => option(k, -1)), add: order.map((k) => option(k, 1)), empty: !amountParts(item).length,
+      item, size, take: [...order].reverse().map((k) => option(k, -1)), add: order.map((k) => option(k, 1)),
+      knob: { kind: knobKind, amount, ...(e.pack !== undefined ? { pack: e.pack } : {}), ...(kind === "thread" ? { metres: skeinMetres(e) } : {}), ink: e.ink, onSet, onStep },
     };
   });
   const listed = !!want;
@@ -114,21 +110,11 @@ export function useColourStockRow({ entry, kind, items, stock, want }: { entry: 
   const has = own.some((i) => amountParts(i).length > 0);
   const actions: RowAction[] = [
     listed
-      ? { label: t("removeFromList"), onClick: () => void run(() => unwant(wantId(entry.id)), () => t("unlistedToast", { colour: label })) }
-      : { label: t("addToList"), onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
-    { label: t("removeAll"), danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
+      ? { label: t("removeFromList"), icon: "unlist", onClick: () => void run(() => unwant(wantId(entry.id)), () => t("unlistedToast", { colour: label })) }
+      : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantColour(entry.id, kind, unit, shopCount(unit, missingOf(stock), e) || WANT_STEP[unit]), () => t("listedToast", { colour: label })) },
+    { label: t("removeAll"), icon: "trash", danger: true, disabled: !has, onClick: () => void run(() => takeOut(entry.id), () => t("deletedToast", { what: label })) },
   ];
-  return { label, lines, meter: meter(kind, stock, e), actions, just };
-}
-
-export interface PieceChip {
-  id: string;
-  label: string;
-  title: string;
-  locked: boolean;
-  small: boolean;
-  fresh: boolean;
-  onRemove?: () => void;
+  return { label, lines, meter: meter(kind, stock, e), actions };
 }
 
 export function useFabricStockRow({ refId, label, pieces, stock, booked, names, wanted }: {
@@ -139,23 +125,12 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
   const t = useTranslations("stash");
   const run = useChange();
   const meter = useFabricMeter();
-  const { just, say } = useJust();
-  const enough = (p: FabricStash) => !stock.needs.length || stock.needs.some((n) => fits(n, p));
-  const remove = (p: FabricStash) => void run(async () => {
-    const undo = snapshot({ stash: [p.id] });
-    return (await stashStore.remove(p.id)) ? undo : null;
-  }, () => t("deletedToast", { what: `${label} (${t("piece", { w: p.w, h: p.h })})` }));
-  const chips = pieces.map((p): PieceChip => {
-    const project = booked?.get(p.id), small = !project && !enough(p);
-    return {
-      id: p.id, label: t("piece", { w: p.w, h: p.h }), locked: !!project, small, fresh: just?.key === p.id,
-      title: project ? t("setAsideFor", { name: names.get(project) ?? "" }) : small ? t("tooSmall") : t("freePiece"),
-      ...(project ? {} : { onRemove: () => remove(p) }),
-    };
+  const chips = pieces.map((p) => {
+    const project = booked?.get(p.id);
+    return { id: p.id, size: t("piece", { w: p.w, h: p.h }), kept: !!project, ...(project ? { title: t("setAsideFor", { name: names.get(project) ?? "" }) } : {}) };
   });
   const add = (w: number, h: number) => {
     const id = newPieceId(refId);
-    say(id, `+${w} × ${h}`);
     void run(async () => {
       const undo = snapshot({ stash: [id] });
       return (await stashStore.put({ id, what: "fabric", ref: refId, w, h })) ? undo : null;
@@ -165,9 +140,16 @@ export function useFabricStockRow({ refId, label, pieces, stock, booked, names, 
   const [w, h] = (size ? cutsFor(size.w, size.h)[0]! : FABRIC_CUTS[0]!.join("x")).split("x").map(Number) as [number, number];
   const actions: RowAction[] = [
     wanted.length
-      ? { label: t("removeFromList"), onClick: () => void run(() => unwant(wanted), () => t("unlistedToast", { colour: label })) }
-      : { label: t("addToList"), onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
-    { label: t("removeAll"), danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
+      ? { label: t("removeFromList"), icon: "unlist", onClick: () => void run(() => unwant(wanted), () => t("unlistedToast", { colour: label })) }
+      : { label: t("addToList"), icon: "list", onClick: () => void run(() => wantFabric(refId, w, h), () => t("listedToast", { colour: `${label}, ${w} × ${h} ${t("cm")}` })) },
+    { label: t("removeAll"), icon: "trash", danger: true, disabled: !pieces.length, onClick: () => void run(() => takeOut(refId), () => t("deletedToast", { what: label })) },
   ];
-  return { chips, cuts: FABRIC_CUTS.map(([cw, ch]) => ({ w: cw, h: ch, label: t("piece", { w: cw, h: ch }) })), add, meter: meter(stock), actions, just };
+  const m = meter(stock);
+  // the bar says it when pointed at, with the projects its pieces are set aside for
+  const said = [m.line1, m.line2, ...new Set(chips.flatMap((c) => c.title ?? []))].filter(Boolean).join(" · ");
+  return {
+    pieces: chips, add, actions,
+    cuts: FABRIC_CUTS.map(([cw, ch]) => ({ label: t("piece", { w: cw, h: ch }), onClick: () => add(cw, ch) })),
+    meter: m.parts ? { label: m.line1, parts: m.parts, hints: { value: said, coming: said, missing: said }, word: m.line2 } : null,
+  };
 }

@@ -15,7 +15,7 @@ import { words as t, type CheckSuite } from "./types";
 const MADEIRA_ID = MADEIRA.find((e) => /^\d+$/.test(e.code))!.id;
 
 export function pdfSuite(): CheckSuite {
-  const pt = new Painter("Перевірка PDF-схеми");
+  const pt = new Painter("Перевірка PDF-дизайну");
   const p = pt.p;
   p.count = 14;
   p.meta = { ...p.meta, designer: "пташечка", copyright: "2026" };
@@ -39,7 +39,7 @@ export function pdfSuite(): CheckSuite {
     { id: "blend", group: cross, tags: ["blend", "key"], what: t("blend 1 DMC 310 + 1 DMC White — the key names both", "бленд 1 DMC 310 + 1 DMC White — у ключі обидві нитки"), put: square("blend:b11") },
     { id: "blend3", group: cross, tags: ["blend"], what: t("blend of three: DMC 321 + 3865 + 798", "бленд із трьох: DMC 321 + 3865 + 798"), put: square("blend:b3") },
     { id: "drawnSymbol", group: cross, tags: ["ownSymbol"], what: t("DMC 550 with a hand-drawn symbol — drawn as drawn", "DMC 550 зі своїм намальованим символом — такий самий у PDF"), put: (x, y) => block(x + 1, y + 1, 3, 3, pt.k({ t: "thread", src: "dmc:550", n: 2, st: "full", sym: DRAWN_SYMBOL })) },
-    { id: "mixed", group: cross, tags: ["symbolInks"], what: t("four colours mixed — on the symbol chart some symbols print red, green or blue", "чотири кольори впереміш — на схемі символів частина символів червоні, зелені чи сині"), put: (x, y) => {
+    { id: "mixed", group: cross, tags: ["symbolInks"], what: t("four colours mixed — on the symbol chart some symbols print red, green or blue", "чотири кольори впереміш — у дизайні символами частина символів червоні, зелені чи сині"), put: (x, y) => {
       const ks = [thread("dmc:310"), thread("dmc:321", 3), thread("dmc:3865", 1), thread("dmc:798")];
       for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) cell(x + i, y + j, ks[(i * 3 + j * 2 + ((i * j) % 3)) % 4]!);
     } },
@@ -75,7 +75,7 @@ export function pdfSuite(): CheckSuite {
     { id: "knots", group: lines, tags: ["knot", "knotWraps"], what: t("French knots: DMC 310 (left), a blend (middle), 3 wraps (right)", "французькі вузлики: DMC 310 (ліворуч), бленд (посередині), 3 оберти (праворуч)"), put: (x, y) => { point(x + 1, y + 2, knot("dmc:310")); point(x + 3, y + 2, knot("blend:b11")); point(x + 5, y + 2, knot("dmc:321", 2, 3)); } },
     { id: "smyrnas", group: lines, tags: ["special"], what: t("special stitches: Smyrna cross over 1 cell (left) and over 4 cells (right), DMC 321 — drawn as their lines, named in the key", "особливі стібки: смирнський хрестик на 1 клітинку (ліворуч) і на 4 (праворуч), DMC 321 — лініями, з назвою в ключі"), put: (x, y) => { specialAt(x + 1, y + 2, special("dmc:321", "smyrna1")); specialAt(x + 3, y + 1, special("dmc:321", "smyrna2")); } },
     { id: "rhodesHeart", group: lines, tags: ["special"], what: t("special stitch: Rhodes heart, 5 × 5 cells, DMC 3865", "особливий стібок: серце Родос, 5 × 5 клітинок, DMC 3865"), put: (x, y) => specialAt(x, y, special("dmc:3865", "rhodesHeartLarge")) },
-    { id: "views", group: file, tags: ["views"], what: t("three chart views: symbols; symbols on colour; colour with lines and knots", "три схеми: символи; символи на кольорі; колір із лініями й вузликами"), put: null },
+    { id: "views", group: file, tags: ["views"], what: t("three chart views: symbols; symbols on colour; colour with lines and knots", "три вигляди: символи; символи на кольорі; колір із лініями й вузликами"), put: null },
     { id: "cover", group: file, tags: ["pages"], what: t("the cover: the name, author, size and a map of the pages", "обкладинка: назва, автор, розмір і карта сторінок"), put: null },
     { id: "overlap", group: file, tags: ["pages"], what: t("pages share two rows / columns, shaded grey on both — the third column of boxes runs over the page edge", "сусідні сторінки повторюють два рядки / стовпці, сірі на обох — третій стовпець рамок перетинає край сторінки"), put: null },
     { id: "rulers", group: file, tags: ["pages"], what: t("numbers every 10 along the edges, the same on every page", "номери кожні 10 по краях, однакові на всіх сторінках"), put: null },

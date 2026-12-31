@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { ALL_SYMBOLS } from "../../src/core/symbols/symbols";
+import { chickadeePattern } from "../support/chickadee";
 
 /**
  * The editor as the page exposes it (`window.__xbird`, set in ui/EditorApp.tsx) — typed loosely, for what tests reach
@@ -26,10 +28,41 @@ export const fixture = (name: string) => resolve(process.cwd(), "tests/fixtures"
 export const fixtureText = (name: string) => readFileSync(fixture(name), "utf8");
 export const fixtureDataUrl = (name: string) => `data:image/png;base64,${readFileSync(fixture(name)).toString("base64")}`;
 
-/** Fresh browser storage, editor loaded with the demo pattern (guide and feature tips already seen unless `firstVisit`). */
+/**
+ * The great tit (60 × 60) where the editor would show the start design: the tests' cells, counts and colours are its.
+ * The real start design has a test of its own (startDesign.spec.ts). On every page this tab loads from now on.
+ */
+async function startWithChickadee(page: Page) {
+  const { layers, ...rest } = chickadeePattern(ALL_SYMBOLS);
+  const chart = { stitches: [...layers.stitches], beads: [...layers.beads], segments: layers.segments };
+  await page.addInitScript(([doc, { stitches, beads, segments }]) => {
+    type Doc = { id: string; w: number; h: number; key: ({ src: string } | null)[] };
+    type Store = { setState(s: { doc?: Doc }, ...more: unknown[]): void };
+    const chickadee = (id: string) => structuredClone({
+      ...doc, id, layers: { stitches: Uint16Array.from(stitches), beads: Uint16Array.from(beads), partials: new Map(), segments, knots: [], ambiguous: new Set(), specials: [] },
+    });
+    const isStart = (d?: Doc) => d?.w === 112 && d.h === 126 && d.key.some((e) => e?.src === "combo:eye");
+    let ed: { store: Store } | undefined;
+    // the hook is set before the editor starts up: whatever start design it puts in from then on is the great tit
+    Object.defineProperty(window, "__xbird", {
+      configurable: true,
+      get: () => ed,
+      set: (made: { store: Store }) => {
+        if (made !== ed) {
+          const set = made.store.setState;
+          made.store.setState = (s, ...more) => set(isStart(s?.doc) ? { ...s, doc: chickadee(s.doc!.id) as unknown as Doc } : s, ...more);
+        }
+        ed = made;
+      },
+    });
+  }, [rest, chart] as const);
+}
+
+/** Fresh browser storage, editor loaded with the great tit (guide and feature tips already seen unless `firstVisit`); `startDesign`: with the real start design. */
 const APP_VERSION = (JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as { version: string }).version;
 
-export async function openEditor(page: Page, locale = "en", o: { firstVisit?: boolean } = {}) {
+export async function openEditor(page: Page, locale = "en", o: { firstVisit?: boolean; startDesign?: boolean } = {}) {
+  if (!o.startDesign) await startWithChickadee(page);
   await page.goto(`/${locale}/editor`);
   // started up before storage is cleared: a page still starting would take the clearing for a first visit, open the
   // guide and mark it seen — and the page after the reload wouldn't show it
@@ -64,7 +97,7 @@ export const editorState = <T>(page: Page, fn: string): Promise<T> =>
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const MENU_BUTTONS = { pattern: /^(Pattern|Схема) ▾$/, app: /^(More|Ще)$/ };
+const MENU_BUTTONS = { pattern: /^(Design|Дизайн) ▾$/, app: /^(More|Ще)$/ };
 
 /** Click through a header menu: `menuAction(page, "pattern", "Preview images (PNG)", "Preview image — stitched")`. Items match by label start. */
 export async function menuAction(page: Page, menu: keyof typeof MENU_BUTTONS, ...path: string[]) {
@@ -150,3 +183,75 @@ export async function countToasts(context: BrowserContext, words: string) {
   }, words);
 }
 export const toastsSaid = (page: Page) => page.evaluate(() => (window as Window & { toastsSaid?: number }).toastsSaid);
+
+export const count = (page: Page, expr: string) => editorState<number>(page, `(ed) => ${expr}`);
+export const fulls = (page: Page) => count(page, "ed.doc.layers.stitches.filter(Boolean).length");
+/** + Add → a floss by number → Add. `type`: the stitch type tab, as named in the form. */
+export async function addFloss(page: Page, code: string, type?: string) {
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
+  const form = page.getByTestId("key-form");
+  if (type) await form.getByRole("radio", { name: type }).click();
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill(code);
+  await page.locator(`[data-id='dmc:${code}']`).click();
+  await form.getByRole("button", { name: "Add to key", exact: true }).click();
+  await expect(form).toHaveCount(0);
+}
+export const num = (page: Page, expr: string) => editorState<number>(page, `(ed) => ${expr}`);
+export const stitched = (page: Page) => num(page, "ed.doc.layers.stitches.filter(Boolean).length");
+export const addToKey = async (page: Page) => {
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
+  return page.getByTestId("key-form");
+};
+export const listRows = (page: Page) => page.getByTestId("sub-all").locator("[data-colour]");
+export async function openBlack(page: Page) {
+  await page.goto("/en/threads");
+  await page.getByTestId("thread-brands").getByRole("button", { name: /^DMC\b/ }).click();
+  await page.getByTestId("thread-search").fill("310");
+  await page.getByTestId("thread-list").getByText("310", { exact: true }).first().click();
+  await expect(page.getByTestId("stash-section")).toBeVisible();
+}
+
+/** The key form's brand menu (the design's brands with their series, and adding one), opened from the brand beside the search. */
+export async function openBrands(page: Page) {
+  await page.getByTestId("brand-button").click();
+  const menu = page.getByTestId("brand-menu");
+  await expect(menu).toBeVisible();
+  return menu;
+}
+export async function pickBrand(page: Page, brand: string) {
+  const menu = await openBrands(page);
+  await menu.locator(`[data-brand="${brand}"]`).click();
+  await expect(menu).toHaveCount(0);
+}
+
+/** The dropdown's options, open while `look` runs (kit `Select`). */
+export async function withOptions(select: Locator, look: (options: Locator) => Promise<unknown>) {
+  if (await select.evaluate((el) => el.tagName === "SELECT")) return void (await look(select.locator("option")));
+  await select.click();
+  const list = select.page().locator(`[id="${await select.getAttribute("aria-controls")}"]`);
+  await expect(list).toBeVisible();
+  await look(list.getByRole("option"));
+  // (not by the list: one that has closed is seen a moment longer, and Esc would then close what is under it)
+  if (await select.count() && (await select.getAttribute("aria-expanded")) === "true") await select.page().keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+}
+
+/** One of `withOptions`, by its value. */
+export const optionOf = (options: Locator, value: string) => options.and(options.page().locator(`option[value=${JSON.stringify(value)}], [data-value=${JSON.stringify(value)}]`));
+
+/** Takes an option of a dropdown, by its value or by its words (in place of Playwright's own, which knows only the browser's). */
+export async function choose(select: Locator, option: string | { label: string }) {
+  if (await select.evaluate((el) => el.tagName === "SELECT")) return void (await select.selectOption(option));
+  await withOptions(select, async (options) => {
+    const one = typeof option === "string" ? optionOf(options, option) : options.filter({ hasText: option.label }).first();
+    await one.click();
+  });
+}
+
+/** What a dropdown has chosen, by its value or by its words. */
+export async function expectChosen(select: Locator, option: string | { label: string }) {
+  await expect(select).toBeVisible();
+  const native = await select.evaluate((el) => el.tagName === "SELECT");
+  if (typeof option !== "string") return expect(native ? select.locator("option:checked") : select).toHaveText(option.label);
+  return native ? expect(select).toHaveValue(option) : expect(select).toHaveAttribute("data-value", option);
+}

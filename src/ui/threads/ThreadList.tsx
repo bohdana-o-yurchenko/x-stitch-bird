@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { DotKind } from "../kit";
-import { ThreadListView } from "./ThreadListView";
+import type { DotKind } from "@/core/stash/coverage";
+import { ThreadListView, type RowAt } from "./ThreadListView";
 import type { InventoryView, Item } from "@/core/catalog/inventoryView";
 import { useThreadList } from "./useThreadList";
 
 
 /** Colours in one of two views (gallery, compact list): the behaviour is `useThreadList`, the looks `ThreadListView`. */
-export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, head, controls, copy, note }: {
+export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPick, onOpen, onDuplicate, swatchClass, title, tag, stash, dot, copy, row, lines }: {
   items: readonly I[];
   view: InventoryView;
   picked?: string | null;
@@ -27,15 +27,13 @@ export function ThreadList<I extends Item<unknown>>({ items, view, picked, onPic
   stash?: (i: I) => string | null;
   /** Its status against the projects (stitching); else the stash mark. */
   dot?: (i: I) => { kind: DotKind; label: string } | null;
-  /** A head over the compact list's rows. */
-  head?: ReactNode;
   /** What a click on the code copies (default: brand and code). */
   copy?: (i: I) => string;
-  /** In the list: the item's stash, with its buttons, beside its name. */
-  controls?: (i: I) => ReactNode;
-  /** With controls: the stash's note, a line under the name. */
-  note?: (i: I) => string;
+  /** In the list: a row of its own for the item, in place of the list's (the Stash view's `StockRow`). */
+  row?: (i: I, line: number, at: RowAt) => ReactNode;
+  /** How many of those rows it takes; kept the same between renders. */
+  lines?: (i: I) => number;
 }) {
-  const behaviour = useThreadList({ items, view, withControls: view === "compact" && !!controls, picked, onPick, copy });
-  return <ThreadListView items={items} view={view} picked={picked} onPick={onPick} onOpen={onOpen} onDuplicate={onDuplicate} swatchClass={swatchClass} title={title} tag={tag} stash={stash} dot={dot} head={head} controls={controls} note={note} behaviour={behaviour} />;
+  const behaviour = useThreadList({ items, view, lines: view === "compact" && row ? lines : undefined, picked, onPick, copy });
+  return <ThreadListView items={items} view={view} picked={picked} onPick={onPick} onOpen={onOpen} onDuplicate={onDuplicate} swatchClass={swatchClass} title={title} tag={tag} stash={stash} dot={dot} row={row} behaviour={behaviour} />;
 }

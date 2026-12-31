@@ -1,7 +1,8 @@
 import { visibleOn } from "@/core/color/colorMath";
 import type { PaletteSlot } from "@/core/pattern/palette";
 import { viewStyle, type ChartView } from "./chart";
-import { darkInk, drawBackstitch, drawBeadCell, drawKnot, drawStitchCell, drawSymbol, type CellStyle, type Ctx } from "./primitives/cells";
+import type { PartialStitch } from "@/core/pattern/types";
+import { drawBackstitch, drawBeadCell, drawKnot, drawPartial, drawStitchCell, drawSymbol, type CellStyle, type Ctx } from "./primitives/cells";
 import { strokeLineStyle } from "./primitives/lineStyles";
 import type { CanvasTheme } from "./theme";
 
@@ -9,22 +10,22 @@ import type { CanvasTheme } from "./theme";
  * Small sample of a key entry: a stitch, bead, backstitch line (in its line style) or knot with its symbol.
  * Stitches are drawn on the fabric colour, unless the floss would vanish on it (white on white): then on a
  * contrasting tile, so a half cross still reads as a half cross. Lines, knots and beads carry their own outlines.
+ * `part`: the floss as a part of a cross (it isn't an entry of its own), as the chart draws one.
  */
-export function drawKeyIcon(g: Ctx, slot: PaletteSlot, size: number, view: ChartView, theme: CanvasTheme, fabric: string, symbolInks?: ReadonlyMap<PaletteSlot, string>) {
+export function drawKeyIcon(g: Ctx, slot: PaletteSlot, size: number, view: ChartView, theme: CanvasTheme, fabric: string, symbolInks?: ReadonlyMap<PaletteSlot, string>, part?: PartialStitch) {
   const style = { ...viewStyle(view === "color" ? "both" : view, theme), symbolInks };
   const stitch = slot.t === "thread" || slot.t === "combo";
   g.fillStyle = !style.showColour ? "#fff" : stitch ? visibleOn(fabric, slot.hex, theme.keyIcon) : fabric;
   g.fillRect(0, 0, size, size);
-  if ((slot.t === "bead" || slot.t === "combo") && slot.st === "point") {
+  if (part) drawPartial(g, 0, 0, size, part, slot, style);
+  else if ((slot.t === "bead" || slot.t === "combo") && slot.st === "point") {
     // a bead on a grid point: drawn on the middle of the tile, as on the chart
     drawKnot(g, size * 0.5, size * 0.5, size * 0.9, slot, style);
   } else if (slot.t === "bead") drawBeadCell(g, 0, 0, size, slot, style);
   else if (slot.t === "special") drawSpecialIcon(g, slot, size, viewStyle(view, theme));
   else if (slot.t === "back") drawBackstitch(g, size * 0.12, size * 0.88, size * 0.88, size * 0.12, size * 0.8, slot, viewStyle(view, theme));
-  else if (slot.t === "knot") {
-    drawKnot(g, size * 0.5, size * 0.5, size * 1.4, slot, { ...style, showSymbol: false });
-    if (slot.sym) drawSymbol(g, size * 0.78, size * 0.22, size * 0.5, slot.sym, darkInk(slot, style), 0.7, theme, true);
-  } else if (slot.t === "combo" && slot.bead && view === "color") {
+  else if (slot.t === "knot") drawKnot(g, size * 0.5, size * 0.5, size * 1.4, slot, style);
+  else if (slot.t === "combo" && slot.bead && view === "color") {
     // Colour view draws floss + bead as a bead, so the key adds the symbol to tell entries apart
     drawStitchCell(g, 0, 0, size, slot, { ...style, showSymbol: false });
     drawSymbol(g, size / 2, size / 2, size, slot.sym, slot.bead.ink, theme.symbols.scale.combo, theme);

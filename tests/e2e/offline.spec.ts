@@ -21,6 +21,18 @@ test("never installed: offline, a page says to install the app — not the brows
   await context.setOffline(false);
 });
 
+test("never installed: the offline page has the stork by its candle, on the chosen theme's ground (redesign D1)", async ({ page, context }) => {
+  await page.goto("/en/help");
+  await tinyReady(page);
+  await page.evaluate(() => localStorage.setItem("xbird.look", "550-dark"));
+  await page.reload();
+  await context.setOffline(true);
+  await page.goto("/en/patterns").catch(() => {});
+  await expect(page.getByTestId("offline-page").locator("svg[data-bird=offline]")).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(23, 20, 37)");
+  await context.setOffline(false);
+});
+
 test("never installed: the help is saved and reads offline — its pictures too", async ({ page, context }) => {
   await page.goto("/en/patterns");
   await tinyReady(page);
@@ -140,7 +152,7 @@ test("installed, signed in: every pattern is downloaded on the first open, with 
   await page.goto("/en/patterns");
   await expect(page.getByTestId("backfill-bar")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("backfill-bar")).toBeHidden({ timeout: 60_000 });
-  await expect(page.getByText("The app is saved — it works offline now.")).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText("The app is saved — it works offline now")).toBeVisible({ timeout: 90_000 });
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration("/"))?.active?.scriptURL.endsWith("/sw-app.js")), { timeout: 90_000 }).toBe(true);
   // the app and the designs, both here: said once (C6)
   await page.waitForTimeout(1000);
@@ -169,11 +181,11 @@ test("installed, offline: the editor's key offers one's own floss; one added the
   await context.unrouteAll({ behavior: "ignoreErrors" });
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole("button", { name: "+ Add to key" }).first().click();
+  await page.getByRole("button", { name: "+ Add", exact: true }).first().click();
   const form = page.getByTestId("key-form");
-  await page.getByPlaceholder("Search DMC colours").fill("310-old");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("310-old");
   await expect(form.locator("[data-id='custom:mine']")).toBeVisible();
-  await page.getByPlaceholder("Search DMC colours").fill("");
+  await page.getByRole("searchbox", { name: "Search DMC colours" }).fill("");
   await form.getByRole("button", { name: "+ Custom thread" }).click();
   await form.getByLabel("Code").fill("OFF-1");
   await form.getByRole("button", { name: "Add", exact: true }).click();
@@ -215,6 +227,11 @@ test("going offline is said once — not again on every page after it (quick win
   }
   await page.waitForTimeout(1000);
   expect(await page.evaluate(() => (window as Window & { offlineSaid?: number }).offlineSaid)).toBe(1);
+  // a page never opened here says so under the bar, and the ones that were still open
+  await expect(page.getByTestId("crash")).toContainText("This page can’t be reached");
+  if (process.env.EMPTY_PICTURES) await page.screenshot({ path: `${process.env.EMPTY_PICTURES}/offline-page.png` });
+  await page.getByTestId("tab-projects").click();
+  await expect(page.getByTestId("crash")).toHaveCount(0);
   await context.setOffline(false);
 });
 
@@ -234,7 +251,7 @@ test("installing: saving the app for offline is shown, its end said; the sync pa
     });
   });
   await page.goto("/en/projects");
-  await expect(page.getByTestId("page-toast")).toContainText("The app is saved — it works offline now.", { timeout: 90_000 });
+  await expect(page.getByTestId("page-toast")).toContainText("The app is saved — it works offline now", { timeout: 90_000 });
   expect((await page.evaluate(() => (window as Window & { saving?: number[] }).saving!)).length).toBeGreaterThan(0);
   await page.getByTestId("sync-button").click();
   await expect(page.getByTestId("device-section")).toContainText("Saved here — it opens without the internet.");

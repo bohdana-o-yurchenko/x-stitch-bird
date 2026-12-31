@@ -1,25 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Switch, Tree, TreeFilters, treeFilterClass, type TreeNode } from "../kit";
+import { QuickFilters, type QuickFilter } from "../common/QuickFilters";
+import { Tree, type TreeNode } from "../kit";
 import { listStyles } from "../common/materialsStyles";
-
-/** A quick filter over every brand ("Only mine", "In my patterns", "My stash"). */
-interface QuickFilter {
-  id: string;
-  label: string;
-  on: boolean;
-  set: (on: boolean) => void;
-  /** How many it holds; "" or "…" while unknown. */
-  count: number | string;
-}
 
 /**
  * The left column of the Floss, Beads and Fabrics pages (SPEC §15.57): the quick filters, then the brands (makers)
  * with how many each holds — a brand's series (articles) as branches under it, folded away unless it's the one
- * chosen — with All on top. Your own brands can be renamed or deleted (`tools`).
+ * chosen — with All on top.
  */
-export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, tools, testId = "thread-brands", labelOf, all }: {
+export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, series, onSeries, filtering, testId = "thread-brands", labelOf, all, className = listStyles.brandList }: {
   quick: readonly QuickFilter[];
   /** My stash's filters (SPEC §15.78), one at a time, under their own heading. */
   stash?: { title: string; items: readonly QuickFilter[] };
@@ -33,8 +24,8 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   onSeries: (x: string | null) => void;
   /** A quick filter is on: brands holding none are left out. */
   filtering: boolean;
-  /** Rename / delete for a brand of one's own. */
-  tools?: (b: string) => { rename: () => void; remove: () => void } | null;
+  /** Where it stands on a page without a side panel (the picker's). */
+  className?: string;
   testId?: string;
   /** What a line says (its key otherwise) — the Shopping page's projects, by id. */
   labelOf?: (b: string) => string;
@@ -42,11 +33,7 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
   all?: { label: string; count: number };
 }) {
   const t = useTranslations("threadsPage");
-  const filter = (q: QuickFilter, faded = false) => (
-    <Switch key={q.id} className={treeFilterClass(faded)} labelTestId={q.id} checked={q.on} onChange={q.set} count={q.count}>{q.label}</Switch>
-  );
   const nodes: TreeNode[] = brands.filter(([b, n]) => !filtering || n > 0 || brand === b).map(([b, n]) => {
-    const own = tools?.(b);
     const open = brand === b;
     return {
       key: b,
@@ -58,26 +45,20 @@ export function MaterialsNav({ quick, stash, brands, brand, onBrand, seriesOf, s
       branchesLabel: t("series"),
       branchesTestId: "bead-series",
       branches: (seriesOf?.(b) ?? []).map(([x, c]) => ({ key: x, label: x, count: c, current: open && series === x, onSelect: () => onSeries(x) })),
-      tools: own && (
-        <>
-          <button type="button" title={t("renameBrand", { brand: b })} aria-label={t("renameBrand", { brand: b })} onClick={own.rename}>✎</button>
-          <button type="button" title={t("deleteBrand", { brand: b })} aria-label={t("deleteBrand", { brand: b })} onClick={own.remove}>🗑</button>
-        </>
-      ),
     };
   });
   nodes.unshift({ key: "\u0000all", label: all?.label ?? t("allBrands"), count: all?.count ?? brands.reduce((n, [, c]) => n + c, 0), current: !brand, onSelect: () => onBrand(null) });
   return (
     <Tree
-      className={listStyles.brandList}
+      className={className}
       label={t("brands")}
       testId={testId}
       nodes={nodes}
       filters={
         <>
           {/* across every brand: which colours the brands below hold */}
-          {quick.length > 0 && <TreeFilters>{quick.map((q) => filter(q))}</TreeFilters>}
-          {stash && <TreeFilters title={stash.title} testId="stash-filters">{stash.items.map((q) => filter(q, q.count === 0 && !q.on))}</TreeFilters>}
+          {quick.length > 0 && <QuickFilters title={t("quickFilters")} items={quick} />}
+          {stash && <QuickFilters title={stash.title} icon="spool" items={stash.items} testId="stash-filters" />}
         </>
       }
     />

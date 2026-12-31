@@ -1,0 +1,46 @@
+/* the fields at the left, the picture at the right in a box of its own size */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: var(--space-5);
+  align-items: start;
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.box {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 0.9px, transparent 1.2px) 0 0 / 7px 7px var(--fill);
+  box-shadow: var(--shadow-card);
+}
+.box canvas {
+  position: absolute;
+  inset: var(--space-4);
+  width: calc(100% - 2 * var(--space-4));
+  height: calc(100% - 2 * var(--space-4));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.counting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* its line is there before the words */
+.info {
+  min-height: 1.5em;
+  margin-top: var(--space-2);
+  text-align: center;
+  color: var(--muted);
+  font: var(--type-note);
+}
+@media (max-width: 719px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

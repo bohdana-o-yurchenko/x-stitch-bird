@@ -1,48 +1,49 @@
 /* Another app's PDF chart, read (SPEC §15.48): the grids found, faded cells, the key, then "Pattern read". */
-.warn {
-  margin: 6px 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--sel2);
-  color: var(--ink);
+/* the grids: a card to each page with one */
+.note {
+  margin: var(--space-3) 0;
 }
-.warnText {
-  color: var(--danger, #c62828);
-  font-style: normal;
-}
-
-/* the grids */
 .pages {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-5);
   max-height: min(56vh, 600px);
   overflow-y: auto;
-  padding: 4px 2px 8px;
+  padding: var(--space-1) 2px var(--space-2);
 }
 .page {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
+}
+.card {
+  aspect-ratio: 210 / 260;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  background: #fff; /* paper */
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-btn);
+  overflow: hidden;
 }
 .sheet {
   position: relative;
-  width: 100%;
-  display: grid;
-  place-items: center;
-  background: var(--stage);
-  border-radius: 4px;
-  overflow: hidden;
 }
 .sheet img {
   width: 100%;
   height: 100%;
-  background: #fff;
+}
+.pale img {
+  opacity: 0.35;
+}
+/* the page's picture, or its place while it is drawn (AsyncView) */
+.pageImage {
+  display: contents;
 }
 .box {
   position: absolute;
-  border: 2px solid var(--accent);
+  border: 3px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-radius: 2px;
 }
@@ -51,81 +52,129 @@
   border-color: var(--muted);
   background: none;
 }
-.box.unplaced {
-  border-color: var(--danger, #c62828);
+
+/* the faded cells: the two answers */
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 /* the key */
+/* the window: wider than any of the kit's, for a page beside a list (ED48) */
+.keyModal.keyModal {
+  width: min(1200px, 100%);
+}
+/* a height of its own: rows opening don't move the window (SPEC §15.48) */
 .keyStep {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-@media (max-width: 720px) {
-  .keyStep {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 32px;
+  height: min(600px, calc(90vh - 200px));
 }
 .left {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: var(--space-2);
   min-width: 0;
+  min-height: 0;
+}
+.left > :not(:first-child) {
+  align-self: stretch;
+}
+.chartStage {
+  /* the dotted ground a chart lies on (the canvas's .cloth0) */
+  border-radius: var(--radius-ground);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 0.9px, transparent 1.2px) 0 0 / 7px 7px var(--cloth);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
 }
 .preview {
-  width: 100%;
-  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   image-rendering: pixelated;
-  border: 1px solid var(--line2);
-  border-radius: 4px;
   background: #fff;
+  box-shadow: var(--shadow-float);
 }
 .keyList {
-  max-height: min(66vh, 700px);
+  min-height: 0;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: var(--space-1);
+}
+@media (max-width: 920px) {
+  .keyStep {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+@media (max-width: 720px) {
+  .keyStep {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 46vh auto;
+    height: auto;
+  }
+  .keyList {
+    overflow: visible;
+  }
 }
 .subhead {
-  margin: 14px 0 6px;
-  font-size: 13px;
+  margin: var(--space-4) 0 var(--space-1);
+  padding: 0 10px;
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
 }
 .row {
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  margin-bottom: 6px;
+  position: relative;
+  border-radius: var(--radius-ground);
 }
-.row.unset {
-  border-color: var(--danger, #c62828);
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 58px;
+  right: 10px;
+  border-top: 1px solid var(--l1);
 }
-.row.openRow {
-  border-color: var(--accent);
+.ground {
+  composes: onSoft from "../../kit/ground.module.css";
+  background: var(--fill);
+}
+.row.ground::before,
+.row.ground + .row::before {
+  display: none;
 }
 .rowHead {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   width: 100%;
-  padding: 6px 8px;
+  padding: 10px;
   background: none;
   border: 0;
-  font: inherit;
+  border-radius: var(--radius-ground);
+  font: var(--type-body);
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 .rowHead:hover {
-  background: var(--sel2);
+  background: var(--hover);
 }
 .sample {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   background: #fff;
   border: 1px solid var(--line2);
-  border-radius: 4px;
+  border-radius: var(--radius-btn-sm);
   overflow: hidden;
 }
 .sample img {
@@ -146,35 +195,42 @@
   flex-direction: column;
   gap: 2px;
 }
+.rowText small {
+  font: var(--type-caption);
+  color: var(--muted);
+}
 .chosen {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   white-space: nowrap;
+  overflow: hidden;
+}
+.chosen > :last-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.chosen i {
-  flex: none;
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid rgba(0, 0, 0, 0.25);
+.out {
+  color: var(--muted);
 }
-.change {
+.sign {
+  --icon: 14px;
   flex: none;
-  font-size: 12px;
-  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: var(--on-warn);
+}
+.sign svg {
+  stroke-width: 2.6;
 }
 .rowBody {
-  padding: 4px 8px 10px;
+  padding: var(--space-1) 10px var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
-}
-
-.loading {
-  margin: 40px auto;
 }

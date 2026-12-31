@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { parseCellRef } from "@/core/grid/numbering";
-import { mirrorTargetHasContent, type MirrorFromCentre } from "@/core/transform/wholeChart";
+import { clampSize } from "@/core/pattern/createPattern";
+import { mirrorTargetHasContent, resizeCuts, type MirrorFromCentre } from "@/core/transform/wholeChart";
 import { stopAskingLargePhoto } from "@/editor/images/largePhoto";
 import { copyText, isPdfFile } from "@/platform/files";
 import { useCommand, useEditor, useEditorState } from "../../hooks/editor";
 import { useEntryLabel } from "../../i18n/labels";
 
 /* One small hook for each of the simple dialogs that needs the editor. */
+
+/** The design's fabric, under a sample drawn as the key draws it. */
+export const useFabricColour = () => useEditorState((st) => st.doc.fabric);
 
 export function useDeleteEntry(index: number) {
   const run = useCommand();
@@ -21,7 +25,10 @@ export function useResize() {
   const run = useCommand();
   const p = useEditorState((st) => st.doc);
   const [o, set] = useState({ w: p.w, h: p.h, anchor: "centre" as "centre" | "topLeft" });
-  return { o, set, resize: () => run("pattern.resize", o) };
+  // as it will be made: a number still being typed is held to the smallest and the largest
+  const w = clampSize(o.w), h = clampSize(o.h);
+  const cuts = useMemo(() => resizeCuts(p, w, h, o.anchor), [p, w, h, o.anchor]);
+  return { o, set, cuts, resize: () => run("pattern.resize", o) };
 }
 
 export function useGoToCell() {

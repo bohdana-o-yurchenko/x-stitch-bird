@@ -6,11 +6,11 @@ import type { Problem } from "@/core/sync/store";
 import type { SyncStatus as Status } from "@/editor/sync/engine";
 import type { BackfillState } from "@/editor/sync/backfill";
 import { DeviceRow } from "./DeviceRow";
-import { Icon } from "./Icon";
+import { HelpLink } from "./HelpLink";
 import { Modal } from "./widgets";
-import { Button, Card, Menu, Progress, Tag } from "../kit";
+import { Button, Icon, IconButton, Meter, Tag, useDevice } from "../kit";
 import { useFormat } from "./useFormat";
-import { downloading, loadingLabel } from "./syncWords";
+import { deviceWords, downloading, loadingLabel } from "./syncWords";
 import s from "./sync.module.css";
 import { mb } from "@/core/text/bytes";
 
@@ -19,7 +19,7 @@ export function ResetDialogView({ pending, onClose, onConfirm }: { pending: numb
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   return (
-    <Modal title={t("resetTitle")} narrow onClose={onClose} testId="sync-reset-dialog" buttons={[{ label: tc("cancel") }, { label: t("resetConfirm"), danger: true, onClick: onConfirm }]}>
+    <Modal icon="download" title={t("resetTitle")} narrow onClose={onClose} testId="sync-reset-dialog" buttons={[{ label: tc("cancel") }, { label: t("resetConfirm"), danger: true, onClick: onConfirm }]}>
       <p>{pending ? t("resetBodyWaiting", { n: pending }) : t("resetBody")}</p>
     </Modal>
   );
@@ -30,106 +30,143 @@ export function DiscardDialogView({ onClose, onConfirm }: { onClose: () => void;
   const t = useTranslations("sync");
   const tc = useTranslations("common");
   return (
-    <Modal title={t("discardTitle")} narrow onClose={onClose} buttons={[{ label: tc("cancel") }, { label: t("discardConfirm"), danger: true, onClick: onConfirm }]}>
+    <Modal icon="trash" title={t("discardTitle")} narrow onClose={onClose} buttons={[{ label: tc("cancel") }, { label: t("discardConfirm"), danger: true, onClick: onConfirm }]}>
       <p>{t("discardBody")}</p>
     </Modal>
   );
 }
 
-/** The panel: when it last synced, what's waiting, Sync now (Try again when stuck), the problems with their actions, this device, the others. */
+type PanelLine = { text: string; now?: string; action?: string; keep?: string };
+
+/** What went wrong, with its two ways out: the first keeps what is here, or puts it right. */
+function ProblemRow({ p, size, line, panel, onAsk }: { p: Problem; size: "md" | "lg"; line: PanelLine; panel: PanelActions; onAsk: (key: number) => void }) {
+  const t = useTranslations("sync");
+  const tc = useTranslations("common");
+  const kind = p.notice?.kind;
+  return (
+    <li>
+      <p>{line.now ?? line.text}</p>
+      <div className={s.out}>
+        <div className={s.answers}>
+          {kind === "overridden" ? (
+            <>
+              <Button size={size} onClick={() => panel.keep(p)}>{line.keep}</Button>
+              <Button size={size} onClick={() => panel.answer(p)}>{line.action}</Button>
+            </>
+          ) : (
+            <>
+              {p.notice ? <Button size={size} icon={kind === "deletedElsewhere" ? "undo" : undefined} onClick={() => panel.answer(p)}>{line.action}</Button>
+                : <Button size={size} icon="retry" onClick={() => panel.retry(p.key!)}>{tc("tryAgain")}</Button>}
+              {/* leaving it deleted loses nothing of what's here; a change that wasn't applied (B3) is asked about */}
+              {p.notice && kind !== "deletedElsewhere" ? <Button size={size} onClick={() => panel.discardNow(p.key!)}>{t("keepDeleted")}</Button>
+                : <Button size={size} onClick={() => onAsk(p.key!)}>{t("discard")}</Button>}
+            </>
+          )}
+        </div>
+        <IconButton icon="copy" variant="quiet" size={size} label={t("report")} onClick={() => panel.report(p)} />
+      </div>
+    </li>
+  );
+}
+
+interface PanelActions {
+  answer: (p: Problem) => void; keep: (p: Problem) => void; retry: (key: number) => void; discardNow: (key: number) => void; report: (p: Problem) => void;
+}
+
+/**
+ * The panel of the sync sign: when it last synced and the button for it, what is waiting, the problems with their answers,
+ * what is being fetched, this device and the others. One column, a thin line between its parts; on a phone in a sheet,
+ * which has the name.
+ */
 export function SyncPanelView({ status, down, panel, device, otherDevices, onAsk }: {
   status: Status;
   down: BackfillState;
-  panel: {
+  panel: PanelActions & {
     problems: readonly Problem[]; update: boolean; updating: boolean; reload: () => void; kinds: [string, number | undefined][]; stuck: boolean; wake: () => void;
-    line: (p: Problem) => { text: string; action?: string };
-    answer: (key: number) => void; retry: (key: number) => void; discardNow: (key: number) => void; report: (p: Problem) => void;
+    line: (p: Problem) => PanelLine;
     choosePictures: (how: "now" | "wifi" | "opened") => void; resumeDownload: () => void;
   };
-  /** "This device", with the reset at its foot. */
-  device: (footer: ReactNode) => ReactNode;
+  /** "This device". */
+  device: ReactNode;
   otherDevices: ReactNode;
   onAsk: (what: "reset" | number) => void;
 }) {
   const t = useTranslations("sync");
   const f = useFormat();
   const tc = useTranslations("common");
+  const form = useDevice(), touch = form !== "laptop", size = touch ? "lg" : "md";
   const { problems, update, updating, reload, kinds, stuck } = panel;
+  const fresh = status.stopped === "update_app" || update, offline = status.state === "offline";
   return (
     <div className={s.panel}>
-      <div className={s.row}>
-        <h3>{t("title")}</h3>
-        {!status.stopped && <Button size="sm" testId="sync-now" busy={status.state === "syncing"} onClick={panel.wake}>{stuck ? tc("tryAgain") : t("syncNow")}</Button>}
+      <div className={s.head}>
+        <div>
+          {form !== "phone" && <h3>{t("title")}<HelpLink to="offline#sync" /></h3>}
+          <p className={s.quiet}>{status.lastSynced ? t("lastSynced", { when: f.isToday(status.lastSynced) ? t("todayAt", { time: f.date(status.lastSynced, "time") }) : f.moment(status.lastSynced) }) : t("neverSynced")}</p>
+        </div>
+        {!status.stopped && <Button size={size} icon={stuck ? "retry" : "sync"} testId="sync-now" busy={status.state === "syncing"} onClick={panel.wake}>{stuck ? tc("tryAgain") : t("syncNow")}</Button>}
       </div>
-      <p className={s.muted}>{status.lastSynced ? t("lastSynced", { when: f.date(status.lastSynced, "dateTime") }) : t("neverSynced")}</p>
-      {status.loading && (
-        <div className={s.device} data-testid="sync-loading">
-          <h3>{t("loadingTitle")}</h3>
-          <Progress value={status.loading.done} max={status.loading.total ?? 0} label={loadingLabel(t, status.loading)} />
-          <p className={s.muted}>{status.loading.total ? t("loadingCount", { done: Math.min(status.loading.done, status.loading.total), total: status.loading.total }) : t("loadingStart")}</p>
-        </div>
-      )}
-      {(status.stopped === "update_app" || update) && <Button size="sm" variant="primary" testId="sync-reload" busy={updating} onClick={reload}>{t("reload")}</Button>}
-      {down.asking !== undefined && (
-        <div className={s.device} data-testid="pictures-ask">
-          <p>{t("picturesQuestion", { size: mb(down.asking) })}</p>
-          <div className={s.row}>
-            <Button size="sm" variant="primary" testId="pictures-now" onClick={() => panel.choosePictures("now")}>{t("picturesNow")}</Button>
-            <Button size="sm" testId="pictures-wifi" onClick={() => panel.choosePictures("wifi")}>{t("picturesWifi")}</Button>
-            <Button size="sm" variant="ghost" testId="pictures-opened" onClick={() => panel.choosePictures("opened")}>{t("picturesOpened")}</Button>
-          </div>
-        </div>
-      )}
-      {!!down.noRoom && <p className={s.muted} data-testid="pictures-no-room">{t("noRoom", { n: down.noRoom })}</p>}
-      {down.phase !== "idle" && (
-        <div className={s.device} data-testid="backfill" data-phase={down.phase}>
-          <h3>{t("backfillTitle")}</h3>
-          {downloading(down) && <Progress value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} />}
-          <p className={s.muted}>
-            {down.phase === "running" ? t("backfillRunning", { done: down.done, total: down.total })
-              : down.phase === "paused" ? t("backfillPaused", { done: down.done, total: down.total })
-              : down.phase === "failed" ? t(down.failed ? "backfillFailed" : "backfillFailedAny", { n: down.failed })
-              : t("backfillReady")}
-          </p>
-          {down.phase === "failed" && <Button size="sm" testId="backfill-retry" onClick={panel.resumeDownload}>{tc("tryAgain")}</Button>}
-        </div>
-      )}
       {kinds.length > 0 && (
         <div className={s.kinds} data-testid="sync-waiting">
           {kinds.map(([k, n]) => <Tag key={k}>{t("waitingKind", { kind: t(`kinds.${k}`), n: n! })}</Tag>)}
         </div>
       )}
       {problems.length > 0 && (
-        <>
-          <h3>{t("problems")}</h3>
-          <ul className={s.problems} data-testid="sync-problems">
-            {problems.map((p) => (
-              <li key={p.key} className={s.problem}>
-                <span>{panel.line(p).text}</span>
-                <Menu label="⋯" title={t("problemActions")} items={[
-                  p.notice
-                    ? { label: panel.line(p).action!, onClick: () => panel.answer(p.key!) }
-                    : { label: tc("tryAgain"), onClick: () => panel.retry(p.key!) },
-                  { label: t("report"), onClick: () => panel.report(p) },
-                  // dismissing a B2 or B4 loses nothing of what's here; a change that wasn't applied (B3) is asked about
-                  p.notice && p.notice.kind !== "deletedElsewhere"
-                    ? { label: t(p.notice.kind === "overridden" ? "keepMine" : "keepDeleted"), onClick: () => panel.discardNow(p.key!) }
-                    : { label: t("discard"), onClick: () => onAsk(p.key!) },
-                ]} />
-              </li>
-            ))}
+        <div className={s.problems}>
+          <h4>{t("problems")}</h4>
+          <ul data-testid="sync-problems">
+            {problems.map((p) => <ProblemRow key={p.key} p={p} size={size} line={panel.line(p)} panel={panel} onAsk={onAsk} />)}
           </ul>
-        </>
+        </div>
       )}
-      <Card className={s.card}>
-        {device(
-          <div className={s.reset}>
-            {/* it reads everything again from the account: not while offline */}
-            <Button size="sm" testId="sync-reset" disabled={status.state === "offline"} onClick={() => onAsk("reset")}><Icon name="rotate" size={14} />{t("reset")}</Button>
-            <p className={s.muted} data-testid="sync-reset-hint">{t(status.state === "offline" ? "resetOffline" : "resetHint")}</p>
+      {fresh && (
+        <div className={s.block}>
+          <p>{t("fresh")}.</p>
+          <Button size={size} icon="retry" variant="primary" wide testId="sync-reload" busy={updating} onClick={reload}>{t("reload")}</Button>
+        </div>
+      )}
+      {down.asking !== undefined && (
+        <div className={s.block} data-testid="pictures-ask">
+          <p>{t("picturesQuestion", { size: mb(down.asking) })}</p>
+          <div className={s.ways}>
+            <Button size={size} variant="primary" wide={touch} testId="pictures-now" onClick={() => panel.choosePictures("now")}>{t("picturesNow")}</Button>
+            <Button size={size} wide={touch} testId="pictures-wifi" onClick={() => panel.choosePictures("wifi")}>{t("picturesWifi")}</Button>
+            <Button size={size} wide={touch} testId="pictures-opened" onClick={() => panel.choosePictures("opened")}>{t("picturesOpened")}</Button>
           </div>
-        )}
-      </Card>
+        </div>
+      )}
+      {status.loading && (
+        <div className={s.block} data-testid="sync-loading">
+          <h4>{t("loadingTitle")}</h4>
+          <Meter progress value={status.loading.done} max={status.loading.total ?? 0} label={loadingLabel(t, status.loading)} />
+          <p className={s.quiet}>{status.loading.total ? t("loadingCount", { done: Math.min(status.loading.done, status.loading.total), total: status.loading.total }) : t("loadingStart")}</p>
+        </div>
+      )}
+      {!!down.noRoom && <p className={s.word} data-testid="pictures-no-room">{t("noRoom", { n: down.noRoom })}</p>}
+      {down.phase !== "idle" && (
+        <div className={s.block} data-testid="backfill" data-phase={down.phase}>
+          <h4>{t("backfillTitle")}</h4>
+          {downloading(down) && <Meter progress value={down.done} max={down.total} label={t("downloading", { done: down.done, total: down.total })} />}
+          <div className={s.said}>
+            <p className={s.quiet}>
+              {down.phase === "running" ? t("backfillRunning", { done: down.done, total: down.total })
+                : down.phase === "paused" ? t("backfillPaused", { done: down.done, total: down.total })
+                : down.phase === "failed" ? t(down.failed ? "backfillFailed" : "backfillFailedAny", { n: down.failed })
+                : t(down.noRoom ? "backfillRest" : "backfillReady")}
+            </p>
+            {down.phase === "failed" && <Button size={size} icon="retry" testId="backfill-retry" onClick={panel.resumeDownload}>{tc("tryAgain")}</Button>}
+          </div>
+        </div>
+      )}
+      <div className={s.part}>{device}</div>
+      <div className={s.part}>
+        <div className={s.reset} data-off={offline || undefined}>
+          <span className={s.sign} aria-hidden><Icon name="download" /></span>
+          <p className={s.quiet} data-testid="sync-reset-hint">{t(offline ? "resetOffline" : "resetHint")}</p>
+          {/* it reads everything again from the account: not while offline */}
+          <Button size={size} testId="sync-reset" disabled={offline} onClick={() => onAsk("reset")}>{t("reset")}</Button>
+        </div>
+      </div>
       {otherDevices}
     </div>
   );
@@ -141,15 +178,15 @@ export function OtherDevicesView({ devices, now }: { devices: { id: string; labe
   const f = useFormat();
   if (!devices.length) return null;
   return (
-    <Card title={t("otherDevices")} flush testId="other-devices" className={s.card}>
-      <ul className={s.devices}>
+    <section className={s.part} data-testid="other-devices">
+      <h4>{t("otherDevices")}</h4>
+      <ul>
         {devices.map((d) => (
           <li key={d.id}>
-            <DeviceRow name={d.label} label={d.at ? t("deviceSeen", { when: f.ago(Math.min(d.at, now), now) }) : t("deviceNever")}
-              end={d.pending > 0 ? <Tag tone="accent">{t("deviceWaiting", { n: d.pending })}</Tag> : undefined} />
+            <DeviceRow name={deviceWords(d.label)} note={[d.at ? t("deviceSeen", { when: f.ago(Math.min(d.at, now), now) }) : t("deviceNever"), d.pending > 0 && t("deviceWaiting", { n: d.pending })].filter(Boolean).join(", ")} />
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }

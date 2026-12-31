@@ -21,6 +21,10 @@ export const PREFIX = "xbird.";
 export const OLD_PREFIX = "stitchwork.";
 
 const KEYS = {
+  /** The look chosen: one of the ten (core/looks.ts). */
+  look: "boot",
+  /** The theme of a version before the ten looks: read while `look` isn't there, never written — an open tab of that
+   * version still writes it. */
   theme: "boot",
   mode: "boot",
   modes: "boot",
@@ -53,6 +57,8 @@ const KEYS = {
   beadsSort: "setting",
   projectsView: "setting",
   projectsBy: "setting",
+  /** Which groups are closed, page by page (core/closedGroups). */
+  closedGroups: "setting",
 
   fabricsPicked: "hint",
   threadsPicked: "hint",

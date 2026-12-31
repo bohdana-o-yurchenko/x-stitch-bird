@@ -9,7 +9,7 @@ import { usedColourIds } from "@/core/pattern/brands";
 import { needsFromHeader } from "@/core/pattern/header";
 import { usedSpecials } from "@/core/specials/specials";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
-import type { CustomColor } from "@/core/pattern/types";
+import type { CustomColor, Pattern } from "@/core/pattern/types";
 import { pictureIdsOf } from "@/persistence";
 import { account, accountApi, accountPatternApi, accountUsageApi, createPersistence, versionApi, type AccountUsage, type Persistence, type PatternSummary, accountList, deleteOwnerDb, patternEvents, setPatternOwner } from "@/persistence";
 import { downloadFile } from "@/platform/files";
@@ -43,6 +43,10 @@ export type PatternExport = "pdfChart" | "pdfPk" | "csv" | "oxs" | ImageFormat;
 export type { UsageTotal } from "@/core/usage/featureUsage";
 /** Feature usage totals for the stats page (SPEC §15.55); null when not an admin, or offline. */
 export { fetchUsageTotals as usageTotals } from "@/persistence";
+
+/** What the saved patterns use: a colour's, a fabric's or a special stitch's id → the patterns with it. */
+export type Uses = Map<string, PatternSummary[]>;
+const idsOf = (ref: { id: string } | undefined) => (ref ? [ref.id] : []);
 
 /** What the signed-in account holds against its limits (SPEC §15.35); null signed out or offline. */
 /** The account's usage; `signedIn`: the session says so (read even before a library has been told). */
@@ -121,50 +125,34 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
     return d?.id === id ? d : null;
   }
 
-  /** Which saved patterns use each thread and bead (SPEC §15.57): colour id → patterns, every pattern read once. */
-  async function readColourUses(): Promise<Map<string, PatternSummary[]>> {
-    const uses = new Map<string, PatternSummary[]>();
-    for (const p of await persistence.patterns.list().catch(() => [])) {
-      // the account's header says which colours it uses (B68 §19 W6): no document is read for it
-      if (p.header?.colourIds && p.where !== "browser") {
-        for (const id of p.header.colourIds) uses.set(id, [...(uses.get(id) ?? []), p]);
-        continue;
-      }
-      const doc = await fileOf(p.id);
-      if (!doc) continue;
-      try {
-        for (const id of usedColourIds(parsePattern(doc, ALL_SYMBOLS).pattern)) {
-          const list = uses.get(id) ?? [];
-          list.push(p);
-          uses.set(id, list);
+  /**
+   * What the saved patterns use: id → patterns. `listed`: the ids by the account's header (B68 §19 W6), no document is read
+   * for it; undefined: the document says. Null when it can't be told: the account's list, or every document asked for, is out of reach.
+   */
+  async function readUses(listed: (h: NonNullable<PatternSummary["header"]>) => string[] | undefined, used: (p: Pattern) => Iterable<string>): Promise<Uses | null> {
+    const list = await persistence.patterns.list().catch(() => null);
+    if (!list || (account.signedIn && !accountList.get())) return null;
+    const uses: Uses = new Map();
+    let known = 0;
+    for (const p of list) {
+      let ids: Iterable<string> | undefined = p.header && p.where !== "browser" ? listed(p.header) : undefined;
+      if (!ids) {
+        const doc = await fileOf(p.id);
+        if (!doc) continue;
+        try {
+          ids = used(parsePattern(doc, ALL_SYMBOLS).pattern);
+        } catch {
+          // a pattern that can't be read uses nothing here
+          ids = [];
         }
-      } catch {
-        // a pattern that can't be read uses nothing here
       }
+      known++;
+      for (const id of ids) uses.set(id, [...(uses.get(id) ?? []), p]);
     }
-    return uses;
+    return list.length && !known ? null : uses;
   }
-
-  /** Which saved patterns are set to each real fabric (SPEC §15.69): fabric id → patterns, every pattern read once. */
-  async function readFabricUses(): Promise<Map<string, PatternSummary[]>> {
-    const uses = new Map<string, PatternSummary[]>();
-    const add = (id: string | undefined, p: PatternSummary) => id && uses.set(id, [...(uses.get(id) ?? []), p]);
-    for (const p of await persistence.patterns.list().catch(() => [])) {
-      // the account's header names its fabric: no document is read for it
-      if (p.header && p.where !== "browser") {
-        add(p.header.fabric.fabricRef?.id, p);
-        continue;
-      }
-      const doc = await fileOf(p.id);
-      if (!doc) continue;
-      try {
-        add(parsePattern(doc, ALL_SYMBOLS).pattern.fabricRef?.id, p);
-      } catch {
-        // a pattern that can't be read uses no fabric here
-      }
-    }
-    return uses;
-  }
+  const readColourUses = () => readUses((h) => h.colourIds, usedColourIds);
+  const readFabricUses = () => readUses((h) => idsOf(h.fabric.fabricRef), (p) => idsOf(p.fabricRef));
 
   return {
     /** Tell storage who is signed in (from the session). */
@@ -187,27 +175,15 @@ export function createLibrary(persistence: Persistence = createPersistence()) {
       return removeItem(OWN_COLOURS, id);
     },
     /** Which patterns use each colour, as read last in this tab (undefined: not yet). */
-    peekColourUses: () => peek<Map<string, PatternSummary[]>>("colourUses"),
-    /** Which saved patterns use each thread and bead (SPEC §15.57), kept for this tab and read again on each ask. */
-    colourUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("colourUses", readColourUses).then((m) => m ?? new Map()),
+    peekColourUses: () => peek<Uses>("colourUses"),
+    /** Which saved patterns use each thread and bead (SPEC §15.57), kept for this tab and read again on each ask; null: they can't be read. */
+    colourUses: (): Promise<Uses | null> => fetchCached("colourUses", readColourUses),
     /** Which patterns are set to each fabric, as read last in this tab (undefined: not yet). */
-    peekFabricUses: () => peek<Map<string, PatternSummary[]>>("fabricUses"),
-    /** Which saved patterns are set to each real fabric (SPEC §15.69), kept for this tab and read again on each ask. */
-    fabricUses: (): Promise<Map<string, PatternSummary[]>> => fetchCached("fabricUses", readFabricUses).then((m) => m ?? new Map()),
-    /** Which saved patterns use each special stitch (SPEC §15.62): stitch id → patterns, every pattern read once. */
-    async specialUses(): Promise<Map<string, PatternSummary[]>> {
-      const uses = new Map<string, PatternSummary[]>();
-      for (const p of await persistence.patterns.list().catch(() => [])) {
-        const doc = await fileOf(p.id);
-        if (!doc) continue;
-        try {
-          for (const id of usedSpecials(parsePattern(doc, ALL_SYMBOLS).pattern)) uses.set(id, [...(uses.get(id) ?? []), p]);
-        } catch {
-          // a pattern that can't be read uses nothing here
-        }
-      }
-      return uses;
-    },
+    peekFabricUses: () => peek<Uses>("fabricUses"),
+    /** Which saved patterns are set to each real fabric (SPEC §15.69), kept for this tab and read again on each ask; null: they can't be read. */
+    fabricUses: (): Promise<Uses | null> => fetchCached("fabricUses", readFabricUses),
+    /** Which saved patterns use each special stitch (SPEC §15.62): stitch id → patterns, every pattern read once; null: they can't be read. */
+    specialUses: (): Promise<Uses | null> => readUses(() => undefined, usedSpecials),
     forgetAccountHere: () => forgetAccountHere(persistence),
 
     /**

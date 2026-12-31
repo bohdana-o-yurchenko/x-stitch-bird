@@ -5,22 +5,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { totalOf } from "@/core/projects/progress";
 import type { Project } from "@/core/projects/projects";
 import type { PatternSummary } from "@/editor/types";
-import { cx } from "../common/widgets";
-import { Icon } from "../common/Icon";
 import type { useCost } from "../prices/CostLine";
-import s from "./projects.module.css";
+import s from "./projectPage.module.css";
 import { Button, formatDate, formatMoney, formatNumber } from "../kit";
-import { InlineText } from "./InlineTextView";
-
-/** A label and its value, a row of the list. */
-function Row({ label, testId, children }: { label: string; testId?: string; children: ReactNode }) {
-  return (
-    <>
-      <dt>{label}</dt>
-      <dd data-testid={testId}>{children}</dd>
-    </>
-  );
-}
+import { boldNumbers, Facts } from "../common/Facts";
+import { InlineOpen, InlineText } from "../common/InlineText";
 
 /**
  * Under a project's name: what it is (its pattern's size, colours, kit, stitches), how long it'd take at one's usual
@@ -47,55 +36,43 @@ export function ProjectInfoView({ p, pattern, canEdit, showSums, cost, takes, pr
   const tp = useTranslations("prices");
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale);
-  const day = (ms: number) => formatDate(ms, "day", locale);
+  const day = (ms: number) => formatDate(ms, "dayLong", locale);
   const total = totalOf(p);
   const typed = !p.patternId && !p.file;
   const size = pattern ?? p.file;
+  const costOf = (label: "toBuy" | "all") => cost?.costs.find((x) => x.label === label)?.cost;
   const price = (label: "toBuy" | "all") => {
-    if (!cost) return " ";
-    if (!cost.set) return label === "toBuy" && canEdit ? <Button size="sm" onClick={onOpenPrices} testId="project-prices">{tp("setPrices")}</Button> : <span className={s.factsMuted}>—</span>;
-    const c = cost.costs.find((x) => x.label === label)!.cost;
-    const text = <>≈ {formatMoney(c.total, cost.prices.currency, locale)}{c.unpriced > 0 && <span className={s.factsMuted}> · {tp("unpriced", { n: c.unpriced })}</span>}</>;
-    return canEdit ? <Edit onClick={onOpenPrices} title={tp("open")} testId={label === "toBuy" ? "project-prices" : undefined}>{text}</Edit> : text;
+    if (!cost) return " ";
+    if (!cost.set) return label === "toBuy" && canEdit ? <Button size="sm" onClick={onOpenPrices} testId="project-prices">{tp("setPrices")}</Button> : "—";
+    const text = `≈ ${formatMoney(costOf(label)!.total, cost.prices.currency, locale)}`;
+    return canEdit ? <InlineOpen onClick={onOpenPrices} title={tp("open")} testId={label === "toBuy" ? "project-prices" : undefined}>{text}</InlineOpen> : text;
   };
+  const unpriced = (label: "toBuy" | "all") => (cost?.set && costOf(label)!.unpriced > 0 ? tp("unpriced", { n: costOf(label)!.unpriced }) : undefined);
+  const colours = p.needs && t("coloursN", { n: p.needs.threads.length + p.needs.beads.length });
   return (
-    <>
-      <dl className={s.facts} data-testid="project-facts">
-        <Row label={t("factPattern")}>{size ? th("size", { w: size.w, h: size.h }) : <span className={s.factsMuted}>{t(p.patternId ? "patternGone" : "noPattern")}</span>}</Row>
-        {/* its colours and stitches, one row (the stitches typed where it has no pattern) */}
-        {(p.needs || total || (typed && canEdit)) && (
-          <Row label={t("factAmount")}>
-            {p.needs && t("coloursN", { n: p.needs.threads.length + p.needs.beads.length })}
-            {p.needs && (total || (typed && canEdit)) && " · "}
-            {typed && canEdit ? (
-              <>
-                <InlineText value={p.stitches ? n(p.stitches) : ""} label={t("factStitches")} placeholder={t("addStitchesCount")} after={p.stitches ? t("stitchesWord", { n: p.stitches }) : undefined} numeric canEdit testId="project-stitches"
-                  onSave={onSaveStitches} />
-              </>
-            ) : total ? t("stitchesN", { n: total }) : null}
-          </Row>
-        )}
-        {total ? <Row label={t("factTakes")}>{takes}</Row> : null}
-        {p.started && <Row label={t("factStarted")}>{day(p.started)}</Row>}
-        {p.finished && p.status === "done" && <Row label={t("factFinished")}>{day(p.finished)}</Row>}
-        {showSums && (
-          <>
-            <Row label={tp("toBuyLabel")} testId="cost-toBuy">{price("toBuy")}</Row>
-            <Row label={tp("allLabel")} testId="cost-all">{price("all")}</Row>
-          </>
-        )}
-      </dl>
+    <div className={s.facts}>
+      <Facts testId="project-facts" rows={[
+        { icon: "grid", label: t("factPattern"), value: size ? boldNumbers(th("size", { w: size.w, h: size.h })) : t(p.patternId ? "patternGone" : "noPattern") },
+        // its colours and stitches, one row (the stitches typed where it has no pattern)
+        (!!p.needs || !!total || (typed && canEdit)) && { icon: "stitch", label: t("factAmount"), value: <>
+          {colours && boldNumbers(colours)}
+          {colours && (total || (typed && canEdit)) && ", "}
+          {typed && canEdit ? (
+            <InlineText value={p.stitches ? n(p.stitches) : ""} label={t("factStitches")} placeholder={t("addStitchesCount")} after={p.stitches ? t("stitchesWord", { n: p.stitches }) : undefined} numeric canEdit testId="project-stitches"
+              onSave={onSaveStitches} />
+          ) : total ? boldNumbers(t("stitchesN", { n: total })) : null}
+        </> },
+        total && takes ? { icon: "clock", label: t("factTakes"), value: takes } : null,
+        p.started ? { icon: "cal", label: t("factStarted"), value: <b>{day(p.started)}</b> } : null,
+        p.finished && p.status === "done" ? { icon: "done", label: t("factFinished"), value: <b>{day(p.finished)}</b> } : null,
+      ]} />
+      {showSums && (
+        <Facts sum rows={[
+          { icon: "cart", label: tp("toBuyLabel"), value: price("toBuy"), note: unpriced("toBuy"), testId: "cost-toBuy" },
+          { icon: "spool", label: tp("allLabel"), value: price("all"), note: unpriced("all"), testId: "cost-all" },
+        ]} />
+      )}
       {pricesDialog}
-    </>
-  );
-}
-
-/** A value that opens what changes it (a click), ✎ on hover — as InlineText. */
-function Edit({ onClick, title, testId, children }: { onClick: () => void; title?: string; testId?: string; children: ReactNode }) {
-  return (
-    <button type="button" className={cx(s.inline, s.opens)} title={title} onClick={onClick} data-testid={testId}>
-      <span>{children}</span>
-      <Icon name="pencil" size={13} />
-    </button>
+    </div>
   );
 }

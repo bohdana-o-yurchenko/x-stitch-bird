@@ -4,12 +4,13 @@ import { LINE_STYLES } from "@/core/symbols/lineStyles";
 import { SHAPES, shapeSymbol } from "@/core/symbols/shapes";
 import { fakeCanvas, FakePath2D } from "../../tests/support/fakeCanvas";
 import { buildPalette } from "@/core/pattern/palette";
+import { startClear } from "@/core/pattern/cloth";
 import { createPattern } from "@/core/pattern/createPattern";
 import { addEntry } from "@/core/pattern/keyEntries";
 import { ALL_SYMBOLS } from "@/core/symbols/symbols";
 import { drawCells, drawGrid, drawLines, drawUnderlay, fullFrame, viewStyle } from "./chart";
 import { drawKeyIcon, drawLineStyleSample } from "./keyIcon";
-import { backstitchColour, drawBackstitch, drawStitchCell, drawSymbol, strandFactor } from "./primitives/cells";
+import { backstitchColour, drawBackstitch, drawPartial, drawStitchCell, drawSymbol, strandFactor } from "./primitives/cells";
 import { strokeLineStyle } from "./primitives/lineStyles";
 import { drawShape } from "./primitives/symbolArt";
 import { defaultCanvasTheme as theme } from "./theme";
@@ -39,6 +40,14 @@ describe("key icons", () => {
     expect(tile(slot({ hex: "#FFFFFF" }), "symbols", "#000000")).toBe("#fff");
   });
 
+  it("draw a part of a cross as the chart does, its corner of the cell, not a half stitch (redesign 4b, M7)", () => {
+    const c = fakeCanvas(), chart = fakeCanvas();
+    drawKeyIcon(c.g, slot({ sym: "" }), 30, "color", theme, FABRIC, undefined, { kind: "quarter", corner: 2, k: 0 });
+    drawPartial(chart.g, 0, 0, 30, { kind: "quarter", corner: 2, k: 0 }, slot({ sym: "" }), viewStyle("color", theme));
+    expect(c.calls("lineTo")).toEqual(chart.calls("lineTo"));
+    expect(c.calls("lineTo").length).toBeGreaterThan(0);
+  });
+
   it("draw a bead as a bead and a backstitch entry as a diagonal line", () => {
     const bead = fakeCanvas();
     drawKeyIcon(bead.g, slot({ t: "bead", bead: { hex: "#D4AF37", ink: "#000", shape: {} } }), 30, "both", theme, FABRIC);
@@ -46,6 +55,32 @@ describe("key icons", () => {
     const back = fakeCanvas();
     drawKeyIcon(back.g, slot({ t: "back", sym: "line:solid" }), 30, "both", theme, FABRIC);
     expect(back.calls("rotate")[0]![0]).toBeCloseTo(-Math.PI / 4);
+  });
+
+  it("draw a knot with its symbol in its middle, as on the chart, smaller than a bead's", () => {
+    const drawn = (o: Partial<PaletteSlot>) => {
+      const c = fakeCanvas();
+      drawKeyIcon(c.g, slot({ sym: "×", ...o }), 30, "both", theme, FABRIC);
+      const [[text, x, y]] = c.calls("fillText") as [[string, number, number]];
+      return { text, x, y, size: Number(/(\d+)px/.exec(String(c.values("font").at(-1)))![1]) };
+    };
+    const knot = drawn({ t: "knot" }), bead = drawn({ t: "bead", bead: { hex: "#D4AF37", ink: "#000", shape: {} } });
+    expect(knot.text).toBe("×");
+    expect(knot.x).toBe(15);
+    expect(Math.abs(knot.y - 15)).toBeLessThan(1.5);
+    expect(knot.size).toBeLessThan(bead.size);
+  });
+
+  it("draw a bead sewn on with a half cross over that half cross, on the fabric — never on a solid tile of the floss", () => {
+    for (const [st, from] of [["half", [-1, 31]], ["halfb", [-1, -1]]] as const) {
+      const c = fakeCanvas();
+      drawKeyIcon(c.g, slot({ t: "combo", st, hex: "#8DA675", bead: { hex: "#D4AF37", ink: "#000", shape: {} } }), 30, "color", theme, FABRIC);
+      expect(c.values("fillStyle")[0]).toBe(FABRIC);
+      expect(c.values("fillStyle")).not.toContain("#8DA675");
+      expect(c.values("strokeStyle")).toContain("#8DA675");
+      expect(c.calls("moveTo")[0]).toEqual(from);
+      expect(c.calls("arc").length).toBeGreaterThan(0);
+    }
   });
 
   it("draw line-style samples in the colour they are given (the theme's text colour)", () => {
@@ -234,4 +269,21 @@ describe("the chart", () => {
     expect(straight.calls("rotate")).toEqual([]);
     expect(straight.calls("clip")).toEqual([]);
   });
+});
+
+describe("a cloth without a colour of its own (findings G8)", () => {
+  const first = (p: ReturnType<typeof createPattern>, style: object) => {
+    const c = fakeCanvas();
+    drawCells(c.g, p, [], fullFrame(p, 10, 0, 0), { ...viewStyle("both", theme), ...style });
+    return c.values("fillStyle")[0];
+  };
+  it("takes the tone of the look on the screen; a colour of its own, a real fabric and the Symbols view don't", () => {
+    const clear = startClear(createPattern(5, 5));
+    expect(first(clear, { cloth: "#d8e4f9" })).toBe("#d8e4f9");
+    expect(first(createPattern(5, 5), { cloth: "#d8e4f9" })).toBe(FABRIC);
+    expect(first({ ...clear, fabric: "#112233" }, { cloth: "#d8e4f9" })).toBe("#112233");
+    expect(first({ ...clear, fabricRef: { id: "x", name: "X" } }, { cloth: "#d8e4f9" })).toBe(FABRIC);
+    expect(first(clear, { cloth: "#d8e4f9", ...viewStyle("symbols", theme) })).toBe("#FFFFFF");
+  });
+  it("is cream in what is saved or shared: no look is known there", () => expect(first(startClear(createPattern(5, 5)), {})).toBe(FABRIC));
 });

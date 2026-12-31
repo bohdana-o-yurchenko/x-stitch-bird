@@ -1,5 +1,6 @@
 import { LAYERS, layerHandler } from "../../layers/registry";
 import type { KeyMap } from "../../layers/types";
+import { isClear } from "../../pattern/cloth";
 import { DEFAULT_GRID } from "../../pattern/createPattern";
 import type { CustomColor, KeyEntry, LayerId, Pattern, SpecialDef } from "../../pattern/types";
 import { SETTING_IDS } from "../../calculator/fabric";
@@ -24,6 +25,8 @@ export interface PatternFile {
   base?: Pattern["base"];
   /** The real fabric it's meant for (SPEC §15.69). */
   fabricRef?: Pattern["fabricRef"];
+  /** The cloth is transparent (SPEC §15.69): on the screen it has the look's tone. `fabric` holds the cream older apps show. */
+  clearCloth?: true;
   thickness?: number;
   margin?: number;
   ease?: number;
@@ -90,7 +93,7 @@ export const XBIRD_VERSION = 1;
 /** Every field of a file this app reads (typed so a new one can't be left out); anything else is kept as it came. */
 const KNOWN: Record<keyof PatternFile, true> = {
   app: true, v: true, xbird: true, id: true, name: true, w: true, h: true, count: true, strands: true, fabric: true,
-  base: true, fabricRef: true, thickness: true, margin: true, ease: true, tails: true, pal: true, blends: true,
+  base: true, fabricRef: true, clearCloth: true, thickness: true, margin: true, ease: true, tails: true, pal: true, blends: true,
   combos: true, customs: true, s: true, b: true, back: true, meta: true, brands: true, onlyBrand: true,
   beadBrands: true, onlyBeadBrand: true, noBeads: true, grid: true, part: true, knots: true, amb: true, refs: true,
   underlay: true, spent: true, samples: true, specialStitches: true, specialsOn: true, specialDefs: true,
@@ -146,6 +149,7 @@ export function serializePattern(p: Pattern): PatternFile {
   if (Object.keys(p.meta).length) doc.meta = p.meta;
   if (p.base && p.base !== "fabric") doc.base = p.base;
   if (p.fabricRef) doc.fabricRef = { ...p.fabricRef };
+  if (isClear(p)) doc.clearCloth = true;
   for (const f of SETTING_IDS) if (p[f] !== undefined) doc[f] = p[f];
   if (p.brands?.length && !(p.brands.length === 1 && p.brands[0] === "DMC")) doc.brands = [...p.brands];
   if (p.onlyBrand) doc.onlyBrand = true;

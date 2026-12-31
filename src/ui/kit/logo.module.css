@@ -1,0 +1,7 @@
+.logo {
+  flex: none;
+  display: block;
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-linejoin: round;
+}

@@ -37,19 +37,17 @@ export interface ShareColours {
   accent: string;
 }
 
-export interface ShareFonts {
-  sans: string;
-  serif: string;
+/** What the picture takes from the app: its colours, its font, its stork (rows of letters, a cross each, and the letters' colours). */
+export interface ShareLook {
+  colours: ShareColours;
+  fonts: { sans: string };
+  stork: { rows: readonly string[]; colours: Record<string, string> };
 }
 
 /** A part of the picture: its height at a width, and how to draw it from a top. */
 export interface Block {
   h: number;
   draw: (y: number) => void;
-  /** The part it shows (to tell the dialog when it's left out). */
-  part?: string;
-  /** A smaller version, when this one doesn't fit (one row of pictures instead of two). */
-  alt?: Block;
 }
 
 /** The picture's words, ready to draw. */
@@ -60,21 +58,18 @@ export interface ShareTexts {
   daysLabel: (n: number) => string;
   streakLabel: (n: number) => string;
   paceLabel: string;
-  picturesLabel: string;
-  coloursLabel: string;
   inProgress: string;
   finishedTitle: string;
   crossesWord: (n: number) => string;
-  daysTakenLabel: (n: number) => string;
   doneOf: string;
   forecast: string | null;
-  monthsLabel: string;
-  soFar: string;
-  howItWent: string;
   historyLine: string;
+  /** A finished project: how long it took and from when to when; and its best day, alone. */
+  datesLine: string | null;
+  bestLine: string;
   date: string;
-  /** "Jan" … for a month "2026-01". */
-  month: (m: string) => string;
+  /** "J" … for a month "2026-01". */
+  monthLetter: (m: string) => string;
   bestLabel: string;
   /** Today, "YYYY-MM-DD": the month's days after it are faint. */
   today: string;

@@ -1,252 +1,85 @@
-/* The account page (SPEC §15.38): the sections on the left, the chosen one on the right */
-.layout {
+/* The account page (SPEC §15.38): the panel at the side, the page beside it. Places only: the looks are the parts' */
+.cols {
   flex: 1 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 28px 20px 72px;
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.nav {
-  position: sticky;
-  top: 78px;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
-.navItem {
-  padding: 8px 12px;
-  border-radius: 8px;
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 14px;
-}
-.navItem:hover {
-  background: var(--surface);
-}
-.navItem[aria-current="page"] {
-  background: var(--panel);
-  border: 1px solid var(--line2);
-  font-weight: 600;
-}
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 640px;
-}
-.title {
-  font-family: var(--font-serif), serif;
-  font-size: 28px;
-  margin: 0 0 4px;
-}
-/* an Account card (kit Card): only its words' looks here */
-.card h2 {
-  font-size: 16px;
-  margin: 0;
-}
-.card p {
-  margin: 0;
-}
-
-/* a card's title with a word on its right — when the space was last read, or that it's counted here offline (QW5) */
-.cardHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.checked {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.main {
+  flex: 1;
   min-width: 0;
+  box-sizing: border-box;
+  padding: 26px 28px 48px 20px;
 }
-.facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 18px;
-  margin: 0;
-  font-size: 14px;
-}
-.facts dt {
-  color: var(--muted);
-}
-.facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-/* the account against its limits: teal while there's room, amber from 80 %, red when full */
-.meter {
-  --meter: #2f7d74;
+/* the words stand 20 in; the room's ground reaches to the column's edge, its words level with them */
+.title {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.meter[data-level="high"] {
-  --meter: #d08a12;
-}
-.meter[data-level="full"] {
-  --meter: var(--danger);
-}
-.meterHead {
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
-}
-.meterValue {
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.meter[data-level="high"] .meterValue,
-.meter[data-level="full"] .meterValue {
-  color: var(--meter);
-  font-weight: 600;
-}
-.meterTrack {
-  height: 10px;
-  border-radius: 99px;
-  background: var(--surface);
-  border: 1px solid var(--line2);
-  overflow: hidden;
-}
-.meterFill {
-  height: 100%;
-  border-radius: 99px;
-  background: var(--meter);
-  transition: width var(--dur-slow);
-}
-.meterWarn {
-  color: var(--ink) !important;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-line);
-}
-
-/* what can't be undone */
-.dangerBtn {
-  align-self: flex-start;
-}
-.linkBtn {
-  align-self: flex-start;
-  text-decoration: none;
-}
-@media (max-width: 720px) {
-  .layout {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .nav {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-  }
-}
-
-/* the space as one bar, split by what takes it (BACKLOG B62) */
-.meterSplit {
-  display: flex;
-}
-.meterSplit .meterFill {
-  border-radius: 0;
-}
-.meterFill2 {
-  background: color-mix(in srgb, var(--meter) 50%, var(--surface));
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.legend span {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0 20px;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
 }
-.key {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  background: var(--meter);
+.main .room.room {
+  margin-bottom: 14px;
+  padding: 14px 20px 18px;
 }
-.key2 {
-  background: color-mix(in srgb, var(--meter) 50%, var(--surface));
+.main .section {
+  padding: var(--section-before) 20px 0;
+}
+
+.space {
+  margin-top: 8px;
+}
+.designs {
+  margin-top: 10px;
+}
+.hint,
+.why {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-note);
+}
+.hint {
+  margin-top: 6px;
 }
 .more {
-  color: var(--accent);
-  font-weight: 600;
+  color: inherit;
   white-space: nowrap;
 }
-
-/* Free and Pro (BACKLOG B62) */
 .plans {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin-top: 6px;
 }
-.plan {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  border: 1px solid var(--line2);
-  border-radius: 12px;
-}
-.planOn {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.planHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.planMark {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--sel);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-}
-.planLines {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-.planSoon {
-  color: var(--muted);
-  font-size: 12.5px;
-  font-style: italic;
+.delete {
+  align-self: flex-start;
+  margin-top: 6px;
 }
 
-/* the space and plan cards, one under another (as the page's other cards) */
-.cards {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
+/* the room's and the plan's places while they're read: as tall as they come out (in Ukrainian) */
+.waitRoom { height: 247px; margin-bottom: 14px; }
+.waitPlan { height: 289px; }
+/* a narrow column, beside the panel or under it: the words wrap */
+@media (min-width: 920px) and (max-width: 959px), (max-width: 619px) {
+  .waitRoom { height: 264px; }
+  .waitPlan { height: 329px; }
 }
 
-/* the space and plan cards' skeletons: as tall as the cards are at each width (the text wraps more on a narrow screen) */
-.skelUsage { height: 232px !important; }
-.skelPlan { height: 217px !important; }
-@media (max-width: 899px) {
-  .skelUsage { height: 249px !important; }
-  .skelPlan { height: 260px !important; }
-}
-@media (max-width: 599px) {
-  .skelUsage { height: 286px !important; }
-  .skelPlan { height: 350px !important; }
+@media (max-width: 919px) {
+  .cols {
+    flex-direction: column;
+  }
+  .main {
+    padding: 12px 12px 48px;
+  }
+  .title {
+    padding: 0 12px;
+  }
+  .main .room.room {
+    padding: 14px 12px 18px;
+  }
+  .main .section {
+    padding-inline: 12px;
+  }
 }

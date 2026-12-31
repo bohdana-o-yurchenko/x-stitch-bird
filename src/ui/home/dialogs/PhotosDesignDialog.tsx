@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { mb } from "@/core/text/bytes";
 import { Async } from "../../common/Async";
 import { Modal, ui } from "../../common/widgets";
-import { Button, Preview, RowsSkeleton } from "../../kit";
+import { Button, Placeholder, Preview, Waiting } from "../../kit";
 import { useDesignPhotos, type DesignDialogProps } from "../useDesignDialogs";
 import s from "./photos.module.css";
 
@@ -15,15 +15,15 @@ export function PhotosDesignDialog(props: DesignDialogProps) {
   const { p, onClose } = props;
   return (
     <Modal
-      title={t("photosTitle", { name: p.name })}
+      icon="image" title={t("photosTitle", { name: p.name })}
       onClose={onClose}
       buttons={[
-        ...(list?.length ? [{ label: t("photosRemoveAll", { mb: mb(total) }), danger: true, onClick: async () => { await remove(list.map((x) => x.key)); return false as const; } }] : []),
+        ...(list?.length ? [{ label: t("photosRemoveAll", { mb: mb(total) }), onClick: async () => { await remove(list.map((x) => x.key)); return false as const; } }] : []),
         { label: t("ok"), primary: true },
       ]}
     >
-      <Async data={list} skeleton={<RowsSkeleton rows={3} thumb={56} height={72} />}
-        isEmpty={(l) => !l.length} empty={<p className={ui.hint}>{t("photosNone")}</p>}>
+      <Async data={list} waiting={<Waiting height={216} />}
+        isEmpty={(l) => !l.length} empty={<Placeholder size="sm" title={t("photosNone")} testId="photos-none" />}>
         {(list) => (
         <>
           <p className={ui.hint} style={{ marginTop: 0 }}>{t("photosHint")}</p>
@@ -33,9 +33,9 @@ export function PhotosDesignDialog(props: DesignDialogProps) {
                 <Preview className={s.photoThumb} src={x.url} fit="cover" loading={!x.url} />
                 <span className={s.photoName}>
                   <b>{x.kind === "underlay" ? t("photoUnderlay") : x.name || t("photoWindow")}</b>
-                  <span className={ui.hint}>{mb(x.bytes)} MB</span>
+                  <span className={ui.hint}>{t("photoSize", { mb: mb(x.bytes) })}</span>
                 </span>
-                <Button size="sm" onClick={() => void remove([x.key])}>{t("photoRemove")}</Button>
+                <Button icon="trash" onClick={() => void remove([x.key])}>{t("photoRemove")}</Button>
               </li>
             ))}
           </ul>

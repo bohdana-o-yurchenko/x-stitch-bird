@@ -1,3 +1,4 @@
+import { clothColour } from "@/core/pattern/cloth";
 import type { ChartGroup } from "@/core/pattern/groups";
 import { rulerLabels } from "@/core/grid/numbering";
 import type { Palette } from "@/core/pattern/palette";
@@ -6,6 +7,7 @@ import { ContentTracker } from "./contentTracker";
 import type { MirrorMode } from "@/core/transform/mirror";
 import { partialKind } from "@/core/stitches/partialKinds";
 import { drawCells, drawGrid, drawLines, drawUnderlay, turnAround, viewStyle, type ChartFrame, type ChartView, type UnderlayView } from "./chart";
+import { glideAt, ringAt } from "./motion";
 import { beadPath, drawBackstitch, drawBeadCell, drawKnot, drawPartial, drawStitchCell } from "./primitives/cells";
 import { font, type CanvasTheme } from "./theme";
 
@@ -26,6 +28,8 @@ export interface ChartScene {
   pattern: Pattern;
   palette: Palette;
   view: ChartView;
+  /** The look's tone for a cloth without a colour of its own. */
+  cloth?: string;
   viewport: Viewport;
   mirror: MirrorMode;
   /** Hover square: cell and brush size; null hides it. */
@@ -45,6 +49,8 @@ export interface ChartScene {
   /** Knots and beads between cells the eraser would take. */
   eraseKnots?: Knot[] | null;
   flash: { cell: number; until: number } | null;
+  /** A button moved the view: from where, to where (only while that is still the view) and when. */
+  glide?: { from: Viewport; to: Viewport; at: number } | null;
   /** Behind: drawn under the stitches. Editing: drawn on top with handles. */
   underlay: (UnderlayView & { editing: boolean }) | null;
   /** Zoomed-in edit frame for the underlay, in canvas px (SPEC §15.15). */
@@ -166,7 +172,7 @@ export class ChartRenderer {
   private contentKey(s: ChartScene): ContentKey {
     const u = s.underlay && !s.underlay.editing ? s.underlay : null;
     return {
-      pattern: s.pattern, w: s.pattern.w, h: s.pattern.h, fabric: s.pattern.fabric, palette: s.palette, view: s.view,
+      pattern: s.pattern, w: s.pattern.w, h: s.pattern.h, fabric: clothColour(s.pattern, s.cloth), palette: s.palette, view: s.view,
       zoom: s.viewport.zoom, offX: s.viewport.offX, offY: s.viewport.offY,
       hidden: (s.hidden ?? []).join(), highlight: s.highlight && s.palette[s.highlight] ? s.highlight : null,
       underlay: u ? JSON.stringify([u.crop, u.rect, u.opacity, u.rotation]) : "", image: u?.image ?? null,
@@ -226,8 +232,8 @@ export class ChartRenderer {
     g.rect(x0, y0, x1 - x0, y1 - y0);
     g.clip();
     g.setTransform(d, 0, 0, d, 0, 0);
-    g.fillStyle = this.theme.stageBackground;
-    g.fillRect(x0 / d, y0 / d, (x1 - x0) / d, (y1 - y0) / d);
+    // round the cloth it's see-through: the page's ground shows there
+    g.clearRect(x0 / d, y0 / d, (x1 - x0) / d, (y1 - y0) / d);
     const full = this.frame(s), { z, ox, oy } = full, m = reachCells(z);
     const f: ChartFrame = {
       ...full,
@@ -241,7 +247,7 @@ export class ChartRenderer {
   /** The stitched chart within frame `f`: fabric, image behind, cells, grid, lines (highlighting fades the rest). */
   private drawContent(g: CanvasRenderingContext2D, s: ChartScene, f: ChartFrame) {
     const t = this.theme, p = s.pattern;
-    const style = this.style(s);
+    const style = { ...this.style(s), cloth: s.cloth };
     const behind = s.underlay && !s.underlay.editing ? s.underlay : undefined;
     const hl = s.highlight && s.palette[s.highlight] ? s.highlight : null;
     // highlighting: everything else is drawn faded, then the highlighted entry on top at full strength
@@ -267,9 +273,15 @@ export class ChartRenderer {
   }
 
   draw() {
-    const s = this.getScene(), g = this.g, t = this.theme, p = s.pattern;
+    let s = this.getScene();
+    const g = this.g, t = this.theme, p = s.pattern;
+    // on the way there; any other move of the view since ends it
+    const way = s.glide && s.glide.to === s.viewport ? (Date.now() - s.glide.at) / t.glide.ms : 1;
+    if (way < 1) s = { ...s, viewport: glideAt(s.glide!.from, s.glide!.to, way) };
     this.updateContent(s);
     g.setTransform(1, 0, 0, 1, 0, 0);
+    // the image is see-through round the cloth: the frame before would show there
+    g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.drawImage(this.layer as CanvasImageSource, 0, 0);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const f = this.frame(s), { z, ox, oy } = f, style = this.style(s);
@@ -298,6 +310,7 @@ export class ChartRenderer {
     this.drawOverlays(s, f);
     this.drawRulers(s, f);
     const flashing = !!s.flash && s.flash.until > Date.now();
+    if (way < 1 || (flashing && ringAt(Date.now() - (s.flash!.until - t.flash.durationMs), t.flash.ringMs))) this.request();
     if (s.selection || s.floating || flashing) this.tick(flashing ? 40 : 120);
   }
 
@@ -412,9 +425,20 @@ export class ChartRenderer {
     if (s.checks) this.drawFindings(s.checks, p, f);
     if (s.match) this.drawMatch(s.match, s, f);
     if (s.flash && s.flash.until > Date.now()) {
-      const [px, py] = cellRect(s.flash.cell), a = (s.flash.until - Date.now()) / t.flash.durationMs;
-      g.fillStyle = `rgba(181,69,47,${0.55 * Math.max(0, Math.min(1, a))})`;
-      g.fillRect(px, py, z, z);
+      const [px, py] = cellRect(s.flash.cell), left = s.flash.until - Date.now();
+      const around = (gap: number, alpha: number) => {
+        g.globalAlpha = alpha;
+        for (const [colour, width] of [[t.flash.halo, 5], [t.accent, 2.5]] as const) {
+          g.strokeStyle = colour;
+          g.lineWidth = width;
+          g.strokeRect(px - gap, py - gap, z + gap * 2, z + gap * 2);
+        }
+      };
+      // the cell's own outline stays a moment after the ring has closed on it
+      around(0, Math.min(1, left / 300));
+      const ring = ringAt(t.flash.durationMs - left, t.flash.ringMs);
+      if (ring) around(ring.gap * z, ring.alpha);
+      g.globalAlpha = 1;
     }
     if (s.hover && s.hover.x >= 0 && s.hover.y >= 0 && s.hover.x < p.w && s.hover.y < p.h) {
       const o = Math.floor((s.hover.size - 1) / 2);
@@ -651,9 +675,9 @@ export class ChartRenderer {
 
   private drawRulers(s: ChartScene, f: ChartFrame) {
     const g = this.g, t = this.theme, R = t.rulers.size, p = s.pattern, { z, ox, oy } = f;
-    g.fillStyle = t.rulers.background;
-    g.fillRect(0, 0, this.width, R);
-    g.fillRect(0, 0, R, this.height);
+    // wiped, not painted over: they stand on the page's ground, and a colour would show as a flat band
+    g.clearRect(0, 0, this.width, R);
+    g.clearRect(0, 0, R, this.height);
     g.fillStyle = t.rulers.text;
     g.font = font(t, 500, 10.5);
     g.textBaseline = "middle";
@@ -681,8 +705,7 @@ export class ChartRenderer {
     const cx = ox + (p.w * z) / 2, cy = oy + (p.h * z) / 2;
     if (cx > R) { g.beginPath(); g.moveTo(cx - 5, R - 8); g.lineTo(cx + 5, R - 8); g.lineTo(cx, R - 1); g.fill(); }
     if (cy > R) { g.beginPath(); g.moveTo(R - 8, cy - 5); g.lineTo(R - 8, cy + 5); g.lineTo(R - 1, cy); g.fill(); }
-    g.fillStyle = t.rulers.background;
-    g.fillRect(0, 0, R, R);
+    g.clearRect(0, 0, R, R);
     g.strokeStyle = t.rulers.line;
     g.lineWidth = 1;
     g.beginPath();

@@ -10,12 +10,11 @@ import { createPattern } from "@/core/pattern/createPattern";
 import type { KeyIndex, PartialKindId, PartialStitch, Pattern, Point, Rect, Segment, CustomColor, Knot } from "@/core/pattern/types";
 import type { MirrorMode } from "@/core/transform/mirror";
 import type { ChartView } from "@/render/chart";
-import type { PickerHighlight, Viewport } from "@/render/ChartRenderer";
-import type { RefWindowData } from "@/persistence/ports";
+import type { ChartScene, PickerHighlight, Viewport } from "@/render/ChartRenderer";
+import type { AccountCopy, RefWindowData } from "@/persistence/ports";
 import type { Handle, UnderlayData } from "@/core/underlay/underlay";
 import type { ChecksState } from "../checks/checks";
 import type { LiveRole } from "../live/LiveSync";
-import type { PatternFile } from "@/core/formats/json/serialize";
 import type { MatchState } from "../matching/matching";
 
 /** A .xbird of a pattern one already has (SPEC §15.43): it replaces one's own, comes in as a new one, or not at all. */
@@ -30,6 +29,8 @@ export interface Toast {
   id: number;
   key: string;
   values?: Record<string, string | number>;
+  /** What was asked for didn't work: it is red and stays until it is closed. */
+  bad?: boolean;
 }
 
 /** Dialogs the UI should show; the editor asks, the UI renders (ARCHITECTURE §5). */
@@ -55,7 +56,7 @@ export type DialogRequest =
   | { type: "pdfPage"; source: string; pages: number; name: string; to: "underlay" | "window"; answer: (page: number | null) => void }
   | { type: "fileChoice" }
   | { type: "pdfPatternIntro" }
-  | { type: "pdfUnreadable"; name: string }
+  | { type: "pdfUnreadable"; file: File }
   | { type: "pdfChart"; file: File; content: PdfContent; read: ChartRead }
   | { type: "samePattern"; name: string; age: "older" | "newer" | "other"; answer: (choice: SamePatternChoice) => void }
   | { type: "unmatchedColours"; count: number; answer: (choice: UnmatchedChoice) => void }
@@ -63,8 +64,8 @@ export type DialogRequest =
   | { type: "textFallback"; ext: string; text: string }
   /** Signed out, before another pattern replaces one with work in it: download, sign in, or replace. */
   | { type: "keepPattern"; then: { command: string; args?: unknown } }
-  /** Changed here and elsewhere since the same revision (SPEC §15.34): which version to go on with. */
-  | { type: "liveConflict"; theirs: { rev: number; doc: PatternFile } };
+  /** Changed here and elsewhere since the same revision (SPEC §15.34): which version to go on with. `mineAt`: when it was changed here (ms). */
+  | { type: "liveConflict"; theirs: AccountCopy; mineAt?: number };
 
 export interface Overlay {
   hover: { x: number; y: number; size: number } | null;
@@ -123,6 +124,8 @@ export interface EditorState {
   selection: { mask: Uint8Array; bounds: Rect } | null;
   floating: FloatingContent | null;
   flash: { cell: number; until: number } | null;
+  /** A button moved the view: the chart draws the way there (never saved). */
+  glide: ChartScene["glide"];
 
   canUndo: boolean;
   canRedo: boolean;
@@ -218,6 +221,7 @@ export const createEditorStore = () =>
     selection: null,
     floating: null,
     flash: null,
+    glide: null,
     canUndo: false,
     canRedo: false,
     savedAt: null,

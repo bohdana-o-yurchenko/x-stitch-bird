@@ -1,0 +1,147 @@
+/* A project's page: places only, the looks are the parts' */
+.back {
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--ink);
+}
+/* the panel at the side, the tabs beside it */
+.cols {
+  flex: 1 0 auto;
+  display: flex;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 48px 48px 40px;
+}
+.main > * {
+  flex-shrink: 0;
+}
+.projectName {
+  margin: 0;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
+  overflow-wrap: anywhere;
+}
+.maker {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--muted);
+}
+.tabLine {
+  margin-bottom: var(--space-5);
+}
+.tabEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  margin-left: auto;
+  padding-block: var(--space-1);
+}
+/* the picture as wide as the ground under it */
+.picture {
+  margin-inline: var(--block-out, 0);
+}
+/* a ground in the column goes out of it, so its words stand in line with the text */
+.out {
+  margin-inline: calc(-1 * var(--space-4));
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.photoButton {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.today {
+  margin-left: var(--space-3);
+  color: var(--accent);
+  font-weight: 600;
+}
+.chartTabs {
+  align-self: flex-start;
+}
+.whatIfInput {
+  width: 84px;
+}
+/* from 920 the page itself doesn't scroll (SPEC §15.84): the panel and the column beside it each do */
+@media (min-width: 920px) {
+  .page.page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .cols {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .main {
+    overflow-y: auto;
+  }
+}
+@media (max-width: 919px) {
+  .cols {
+    flex-direction: column;
+  }
+  .main {
+    padding: 12px 24px 48px;
+  }
+}
+/* a project's files: each a section of its own */
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-after);
+}
+.fileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.thumb {
+  flex: none;
+  width: 64px;
+}
+.fileTile {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-radius: var(--radius-btn);
+  background: var(--sel);
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: lowercase;
+}
+.fileWhat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fileWhat small {
+  color: var(--muted);
+  font: var(--type-note);
+}

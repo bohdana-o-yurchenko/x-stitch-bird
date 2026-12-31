@@ -1,55 +1,48 @@
 "use client";
 
+import type { DragEvent } from "react";
 import type { ProjectPlan } from "@/core/projects/plan";
 import type { Project } from "@/core/projects/projects";
-import type { StashItem } from "@/core/stash/stash";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
-import { DaysLeftSection } from "./DaysLeftSection";
 import { Celebration } from "./Celebration";
-import { NeedsDotView } from "./NeedsDotView";
-import { ProjectChipsSection } from "./ProjectChipsSection";
+import { liftOf } from "./dragImage";
 import { ProjectMenuSection } from "./ProjectMenuSection";
 import { useProjectPicture } from "./useProjectPicture";
 import { ProjectCardView } from "./ProjectCardView";
 import { ProjectGroupsView } from "./ProjectGroupsView";
 import { ProjectLineView, type ItemDrag } from "./ProjectLineView";
-import type { GroupBy, View } from "@/core/projects/queueGroups";
-import s from "./projects.module.css";
-import { useProgressOf } from "./useProgress";
-import { useProjectGroups } from "./useProjectGroups";
+import type { View } from "@/core/projects/queueGroups";
+import { useProjectFacts } from "./useProjectFacts";
+import type { useProjectGroups } from "./useProjectGroups";
 
-type ItemProps = {
-  withStatus: boolean;
-  flash: boolean;
-  over: boolean;
-  movable: boolean;
-  first: boolean;
-  last: boolean;
-  onNudge: (by: -1 | 1) => void;
-  drag: ItemDrag;
-};
+type Groups = ReturnType<typeof useProjectGroups>;
+type ItemProps = Omit<ReturnType<Groups["itemProps"]>, "drag"> & { drag: ItemDrag };
 
 /** Every project in groups, as cards or rows. */
-export function ProjectGroupsSection({ lib, list, plans, patternOf, patterns, stash, view, by, canEdit, onNotice }: {
+export function ProjectGroupsSection({ lib, q, list, plans, patternOf, patterns, view, by, only, canEdit, onNotice }: {
   lib: Library;
+  /** The groups, and what is dragged between them (useProjectGroups; the statuses at the left take from it too). */
+  q: Groups;
   list: Project[];
   plans: ReadonlyMap<string, ProjectPlan>;
   patternOf: (p: Project) => PatternSummary | undefined;
   patterns: PatternSummary[] | null;
-  stash: StashItem[];
   view: View;
-  by: GroupBy;
+  by: ItemProps["by"];
+  only: boolean;
   canEdit: boolean;
   onNotice: (t: string) => void;
 }) {
-  const q = useProjectGroups({ list, plans, stash, by, canEdit });
   const done = q.celebrating && list.find((p) => p.id === q.celebrating!.id);
-  const item = (p: Project, i: number, items: Project[], movable: boolean) => {
-    const props = { ...q.itemProps(p, i, items, movable), lib, p, plan: plans.get(p.id), pattern: patternOf(p), patterns, canEdit, onNotice };
+  const item = (p: Project, i: number, items: Project[]) => {
+    const base = q.itemProps(p, i, items);
+    const { onDragStart } = base.drag;
+    const drag = onDragStart ? { ...base.drag, onDragStart: (e: DragEvent<HTMLDivElement>) => { liftOf(e, p.name); onDragStart(e); } } : base.drag;
+    const props = { ...base, drag, lib, p, plan: plans.get(p.id), pattern: patternOf(p), patterns, canEdit, onNotice };
     return view === "list" ? <ProjectLineSection key={p.id} {...props} /> : <ProjectCardSection key={p.id} {...props} />;
   };
-  return <ProjectGroupsView q={q} list={list} view={view} by={by} item={item}
+  return <ProjectGroupsView q={q} view={view} by={by} only={only} item={item}
     dialogs={done && <Celebrating lib={lib} p={done} plan={q.celebrating!.plan} pattern={patternOf(done)} onClose={q.closeCelebration} />} />;
 }
 
@@ -60,18 +53,14 @@ function Celebrating({ lib, p, plan, pattern, onClose }: { lib: Library; p: Proj
 
 type SectionProps = ItemProps & { lib: Library; p: Project; plan: ProjectPlan | undefined; pattern: PatternSummary | undefined; patterns: PatternSummary[] | null; canEdit: boolean; onNotice: (t: string) => void };
 
-function ProjectLineSection({ lib, p, plan, pattern, patterns, canEdit, onNotice, ...item }: SectionProps) {
-  const pic = useProjectPicture(lib, p, pattern);
-  return <ProjectLineView p={p} place={plan?.place} pic={pic} {...item}
-    chips={<ProjectChipsSection p={p} plan={plan} withStatus={item.withStatus} />} daysLeft={<DaysLeftSection p={p} className={s.daysLeft} />}
-    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
+/** What both looks are given: its picture, what is said of it, ⋯ with the moves in the queue (dragging does the same). */
+function useItem({ lib, p, plan, pattern, patterns, canEdit, onNotice, queued, first, last, onNudge, ...item }: SectionProps) {
+  return {
+    ...item, p, pic: useProjectPicture(lib, p, pattern), facts: useProjectFacts(p, plan),
+    menu: <ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} withFocus move={queued && !(first && last) ? { first, last, by: onNudge } : undefined} />,
+  };
 }
 
-function ProjectCardSection({ lib, p, plan, pattern, patterns, canEdit, onNotice, ...item }: SectionProps) {
-  const pic = useProjectPicture(lib, p, pattern);
-  const { share } = useProgressOf(p);
-  const stitched = share !== null && share > 0 && p.status !== "wish" ? share : null;
-  return <ProjectCardView p={p} pic={pic} stitched={stitched} {...item}
-    needs={<NeedsDotView p={p} plan={plan} />} daysLeft={<DaysLeftSection p={p} className={s.daysLeft} />}
-    menu={<ProjectMenuSection project={p} canEdit={canEdit} onNotice={onNotice} lib={lib} patterns={patterns} />} />;
-}
+// a place in the queue is said where the queue is what's shown; its room is there in every order, so no picture moves
+const ProjectLineSection = (props: SectionProps) => <ProjectLineView {...useItem(props)} place={props.by === "status" ? (props.plan?.place ?? null) : null} />;
+const ProjectCardSection = (props: SectionProps) => <ProjectCardView {...useItem(props)} />;

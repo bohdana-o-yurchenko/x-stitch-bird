@@ -1,42 +1,28 @@
 /* The date field and its calendar (B66): in the theme's colours, the same in every browser. */
 
-/* the control: the day on the left, the calendar mark on the right; wide enough for any day, so it never jumps */
+/* the control: the calendar sign, then the day; wide enough for any day, so it never jumps */
 .field {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   min-width: 9.5em;
-  text-align: left;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.field:hover:not(:disabled) {
-  border-color: var(--muted);
-}
-.field[aria-expanded="true"] {
-  border-color: var(--accent);
-}
 .field[data-invalid] {
-  border-color: var(--danger);
+  box-shadow: inset 0 0 0 2px var(--danger);
 }
 .field:disabled {
   cursor: default;
+}
+.field > svg,
+.field[data-empty] .value {
+  color: var(--muted);
 }
 .value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.field[data-empty] .value {
-  color: var(--muted);
-}
-.icon {
-  flex: none;
-  color: var(--muted);
-}
-.field[aria-expanded="true"] .icon {
-  color: var(--accent);
 }
 
 .popover {
@@ -44,108 +30,71 @@
 }
 
 .calendar {
-  --cell: 34px;
-  display: grid;
-  gap: 4px;
-  width: calc(var(--cell) * 7);
-  font-size: 13px;
+  --day: 34px;
+  width: 290px;
   user-select: none;
 }
-
+:global(html:is([data-form="phone"], [data-form="tablet"])) .calendar {
+  --day: 48px;
+  width: 100%;
+  min-width: 290px;
+}
 .head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
   margin-bottom: 4px;
-}
-.arrow {
-  display: inline-grid;
-  place-items: center;
-  width: var(--control-sm);
-  height: var(--control-sm);
-  padding: 0;
-}
-.arrow:disabled {
-  opacity: 0.35;
-  background: transparent;
 }
 .month {
   flex: 1;
-  text-align: center;
-  font-size: 13.5px;
+  font: var(--type-body);
   font-weight: 600;
-  color: var(--ink);
 }
-
 .weekdays,
 .days {
   display: grid;
-  grid-template-columns: repeat(7, var(--cell));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
 }
 .weekdays span {
-  height: 24px;
+  height: 28px;
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 11.5px;
+  font: var(--type-note);
   text-transform: lowercase;
 }
 .days {
-  grid-auto-rows: var(--cell);
+  grid-template-rows: repeat(6, var(--day));
 }
-
 .day {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin: 1px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
-  font: inherit;
+  font: var(--type-body);
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.day[data-outside] {
-  color: var(--muted);
-  opacity: 0.6;
 }
 .day:hover:not(:disabled) {
-  background: var(--sel);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
-.day:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
-}
-/* today: a ring; the chosen day: filled */
 .day[aria-current="date"] {
-  font-weight: 600;
   box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 .day[aria-pressed="true"],
 .day[aria-pressed="true"]:hover {
-  background: var(--chosen);
-  color: var(--on-chosen);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
-  opacity: 1;
-  box-shadow: none;
-}
-.day[aria-pressed="true"]:focus-visible {
-  outline-offset: 1px;
 }
 .day:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
   cursor: default;
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
-
 .foot {
   display: flex;
   justify-content: center;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
+  padding-top: 4px;
 }

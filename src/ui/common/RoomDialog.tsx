@@ -5,29 +5,32 @@ import { useTranslations } from "next-intl";
 import { canAddPattern, type RoomCheck } from "@/core/access/room";
 import { checkBytes, checkPattern, room } from "@/editor/room";
 import { useRouter } from "@/i18n/navigation";
-import { Modal, ui } from "./widgets";
+import { Modal } from "./widgets";
 import { mbUp } from "@/core/text/bytes";
+import s from "./roomDialog.module.css";
 
 /*
  * No room in the account (SPEC §15.35, quick wins QW5): one dialog wherever something new was about to be added — a
  * pattern (the editor, the patterns page, a project) or a picture or file. Classic (D4): what's full, by how much,
- * what to do; OK, and Manage patterns. Offline it's counted on this device, and says so.
+ * what to do; Got it, and Manage designs. Offline it's counted on this device, and says so.
  */
 
 type RoomRefusal = Extract<RoomCheck, { ok: false }>;
 
 
 export function RoomDialog({ check, local, onClose }: { check: RoomRefusal; local: boolean; onClose: () => void }) {
-  const t = useTranslations("dialogs");
+  const t = useTranslations("dialogs"), tc = useTranslations("common");
   const router = useRouter();
   const patterns = check.reason === "patterns";
   return (
-    <Modal narrow title={t(patterns ? "roomPatternsTitle" : "roomSpaceTitle")} onClose={onClose} testId="room-dialog"
-      buttons={[{ label: t("roomManage"), onClick: () => router.push("/patterns") }, { label: t("ok"), primary: true }]}>
-      <p data-testid="room-reason" data-reason={check.reason}>
-        {patterns ? t("roomPatternsBody", { max: check.max }) : t("roomSpaceBody", { used: mbUp(check.used), max: mbUp(check.max), size: mbUp(check.size ?? 0) })}
-      </p>
-      {local && <p className={ui.hint}>{t("roomLocal")}</p>}
+    <Modal icon="cloud" tone="warn" title={t(patterns ? "roomPatternsTitle" : "roomSpaceTitle")} help="patterns#limits" onClose={onClose} testId="room-dialog"
+      buttons={[{ label: tc("gotIt") }, { label: t("roomManage"), primary: true, onClick: () => router.push("/patterns") }]}>
+      <div className={s.body}>
+        <p data-testid="room-reason" data-reason={check.reason}>
+          {patterns ? t("roomPatternsBody", { max: check.max }) : t("roomSpaceBody", { used: mbUp(check.used), max: mbUp(check.max), size: mbUp(check.size ?? 0) })}
+        </p>
+        {local && <p className={s.local}>{t("roomLocal")}</p>}
+      </div>
     </Modal>
   );
 }

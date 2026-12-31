@@ -31,6 +31,8 @@ export interface Page {
   order?: number;
   /** Where "back" leads. */
   parent?: string;
+  /** In this role's menus only, though everyone may open it by its address (help and old links lead there). */
+  menuOf?: RoleId;
   /** Only on a laptop: a phone or tablet is told so (mobile plan 2.2) — nothing of it is loaded there. */
   laptop?: true;
 }
@@ -51,7 +53,7 @@ export const PAGES = definePages({
   // files shared to the installed app (mobile plan 3.5): the share target's landing; a laptop shows it too, in its frame
   receive: { path: "/receive", needs: { roles: ["stitch"] } },
   stitches: { path: "/stitches", needs: { roles: ["design"], orSignedOut: true }, in: "tabs", order: 60, laptop: true },
-  check: { path: "/check", needs: {}, in: "tabs", order: 70, laptop: true },
+  check: { path: "/check", needs: {}, menuOf: "design", in: "tabs", order: 70, laptop: true },
   account: { path: "/account", needs: { signedIn: true }, in: "account", order: 10 },
   usage: { path: "/stats", needs: { admin: true }, in: "account", order: 20, laptop: true },
   access: { path: "/access", needs: { admin: true }, in: "account", order: 30, laptop: true },
@@ -97,12 +99,14 @@ export const opens = (id: PageId, who: Visitor): boolean => ["yes", "read"].incl
 
 /**
  * A menu's pages for this person, in order. `role`: the one they're in now — pages of other roles only are left out of
- * the tabs (absent: every role's).
+ * the tabs (absent: every role's). A page in one role's menus (`menuOf`) isn't there for someone with other roles only.
  */
 export function menu(place: Place, who: Visitor, role?: RoleId): PageId[] {
   return PAGE_IDS.filter((id) => {
     const p = PAGES[id];
     if (p.in !== place || !opens(id, who)) return false;
+    const had = who.signedIn ? rolesHad(who) : [];
+    if (p.menuOf && ((had.length && !had.includes(p.menuOf)) || (role && who.signedIn && role !== p.menuOf))) return false;
     return !role || !who.signedIn || !p.needs.roles || p.needs.roles.includes(role);
   }).sort((a, b) => (PAGES[a].order ?? 0) - (PAGES[b].order ?? 0));
 }
@@ -129,8 +133,44 @@ export function staysAfterSignIn(id: PageId | null): boolean {
   return PAGES[id].in === "tabs" || !!(signedIn || roles || admin);
 }
 
+/** The page of the app an address leads to, to come back to after signing in; null: none, or not a place to stay. */
+export function backTo(address: string | null): string | null {
+  if (!address || !/^\/(?![/\\])/.test(address)) return null;
+  return inApp(address) && staysAfterSignIn(pageAt(address.split(/[?#]/)[0]!)) ? address : null;
+}
+
+/**
+ * The way on after signing in on the page at `path` (`rest`: its question and hash): through /start, which waits for
+ * the roles (`afterSignIn`) — with `back` when the page may turn out to be theirs. Null: one just stays there.
+ */
+export function signInWay(path: string, rest = ""): { to: string; back: boolean } | null {
+  const id = pageAt(path);
+  if (id === "start") return null;
+  if (!staysAfterSignIn(id)) return { to: "/start?sign-in=1", back: false };
+  const { roles, admin } = PAGES[id!].needs;
+  return roles || admin ? { to: `/start?sign-in=1&back=${encodeURIComponent(path + rest)}`, back: true } : null;
+}
+
+/**
+ * Where signing in at `address` leads: back there — or home, from a page their role lacks (decided 23 Dec 2026) or one
+ * nobody stays on. Null while the roles aren't known.
+ */
+export function afterSignIn(address: string | null, who: Visitor, role?: RoleId): string | null {
+  if (!who.roles) return null;
+  const back = backTo(address);
+  return back && opens(pageAt(back.split(/[?#]/)[0]!)!, who) ? back : hrefOf(homeOf(who, role));
+}
+
+/** "Start a project" on the landing: signing in, asked in the words of a project, then Projects (or home, without that role). */
+export const START_PROJECT = "/start?sign-in=1&for=project";
+/** Whether an address's question is that one. */
+export const startsProject = (search: string): boolean => new URLSearchParams(search).get("for") === "project";
+
 /** The one role a page is for (pages of several, or of none, are in every role's tabs). */
 export const onlyRole = (id: PageId): RoleId | null => (PAGES[id].needs.roles?.length === 1 ? PAGES[id].needs.roles![0]! : null);
+
+/** The one role whose tabs a page is in; null: every role's. */
+export const tabRole = (id: PageId): RoleId | null => (PAGES[id] as Page).menuOf ?? onlyRole(id);
 
 /** Every page of the tabs, in order, whoever looks. */
 export const TAB_PAGES: readonly PageId[] = PAGE_IDS.filter((id) => PAGES[id].in === "tabs").sort((a, b) => (PAGES[a].order ?? 0) - (PAGES[b].order ?? 0));

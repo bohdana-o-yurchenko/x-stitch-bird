@@ -37,6 +37,12 @@ export function useChecksPanel() {
     current.current?.scrollIntoView({ block: "nearest" });
   }, [at]);
 
+  // nothing found: said under the settings, which fill a low panel
+  const nothing = !!checks && !list.length, results = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (nothing) results.current?.scrollIntoView({ block: "nearest" });
+  }, [nothing, checks]);
+
   const change = (next: CheckOptions) => {
     setO(next);
     writeStored(OPTIONS_KEY, next);
@@ -47,7 +53,7 @@ export function useChecksPanel() {
   const groups = [...new Set(list.map(groupOf))].map((g) => ({ g, open: !folded.has(g), items: list.map((f, i) => ({ f, i })).filter(({ f }) => groupOf(f) === g) }));
 
   return {
-    o, change, anyOn, current, at, line, groups,
+    o, change, anyOn, current, results, at, line, groups,
     /** What the last run found, or null before one. */
     found: checks ? { count: list.length, stale: checks.revision !== revision } : null,
     toggle: (g: string) => setFolded((f) => new Set(f.has(g) ? [...f].filter((x) => x !== g) : [...f, g])),

@@ -7,7 +7,7 @@ import type { ColorEntry } from "@/core/color/colorEntry";
 import type { BeadStash, ThreadStash } from "@/core/stash/stash";
 import { wantId, wantUnitOf, type WantUnit } from "@/core/stash/wants";
 import { stashStore } from "@/editor/stash";
-import { showToast } from "../common/PageToast";
+import { showError } from "../common/PageToast";
 import { forget } from "@/editor/stashSitting";
 import { goTo } from "./useSitting";
 import { useOrders } from "./useOrders";
@@ -15,11 +15,11 @@ import { useWants } from "./useWants";
 import { revealRow } from "../hooks/useWindowed";
 
 /*
- * The Stash manager (BACKLOG B61): Floss' and Beads' list as one amount field per colour, for typing a whole stash in
- * one sitting — a number and Enter, the next row. Each field is saved as typed; Ctrl+Z takes back the last one.
+ * The Stash manager (BACKLOG B61): Floss' and Beads' list with one amount per colour, for typing a whole stash in one
+ * sitting — a number and Enter, the next row. Each change is saved at once; Ctrl+Z takes back the last one.
  */
 
-/** Go to a code (the Stash view, by the sort): its amount focused, typed into at once. */
+/** Go to a code (the Stash view, by the sort): its amount focused, a number types into it at once. */
 export function useGoTo(kind: "thread" | "bead", shown: readonly { entry: ColorEntry }[], onMissing?: (code: string) => void) {
   const t = useTranslations("stash");
   const [code, setCode] = useState("");
@@ -38,16 +38,16 @@ export function useGoTo(kind: "thread" | "bead", shown: readonly { entry: ColorE
     const hit = shown.find((i) => i.entry.code.toLowerCase() === q) ?? shown.find((i) => i.entry.code.toLowerCase().startsWith(q));
     if (!hit) {
       onMissing?.(code.trim());
-      showToast(t("goToNone", { code: code.trim() }));
+      showError(t("goToNone", { code: code.trim() }));
       return;
     }
     // the list draws only what's in view: the row brought in first
     revealRow(hit.entry.id);
-    const field = document.querySelector<HTMLInputElement>(`input[data-ref="${CSS.escape(hit.entry.id)}"]`);
-    if (!field) return;
-    field.scrollIntoView({ block: "center" });
-    goTo.from = field.dataset.amount ?? null;
-    field.focus();
+    const amount = document.querySelector<HTMLElement>(`[data-colour="${CSS.escape(hit.entry.id)}"] [data-amount] > button`);
+    if (!amount) return;
+    amount.scrollIntoView({ block: "center" });
+    goTo.from = hit.entry.id;
+    amount.focus();
   };
   return { code, setCode, input, go };
 }

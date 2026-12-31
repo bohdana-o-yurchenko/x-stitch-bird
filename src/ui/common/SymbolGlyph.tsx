@@ -10,7 +10,7 @@ const CUT_OUT = "var(--cut-out, #fff)";
 export function SymbolGlyph({ sym, size = 18 }: { sym: string; size?: number }) {
   const id = useId();
   const shape = shapeSymbol(sym);
-  if (!shape) return <span style={{ fontSize: size, fontWeight: 600, lineHeight: 1 }}>{sym}</span>;
+  if (!shape) return <span style={{ fontFamily: "var(--font-chart), system-ui, sans-serif", fontSize: size, fontWeight: 600, lineHeight: 1 }}>{sym}</span>;
   const box = shape.box ?? 24;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${box} ${box}`} aria-hidden style={{ display: "block", overflow: "visible" }}>

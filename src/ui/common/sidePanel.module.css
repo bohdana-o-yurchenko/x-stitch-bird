@@ -1,0 +1,156 @@
+/* The panel at a side of the window (SidePanel.tsx). --block-pad and --block-out: how a ground in it is padded and how far it goes out of the words' edge;
+   --row-start and --row-end: how far a row of a list to choose from does (Tree, the help's): 12 on the window's side, 10 on the line's */
+.panel {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: clamp(312px, 26vw, 372px);
+  padding-left: 28px;
+  overflow-y: auto;
+  border-radius: 0 var(--radius-ground) 0 0;
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+.right {
+  width: 328px;
+  padding: 0 28px 0 0;
+  border-radius: var(--radius-ground) 0 0 0;
+  box-shadow: var(--shadow-panel-right);
+}
+.wide {
+  width: 372px;
+}
+.slim {
+  width: 276px;
+}
+.part {
+  --block-pad: 12px;
+  --block-out: 0 -12px;
+  --row-start: 12px;
+  --row-end: 12px;
+  position: relative;
+  padding: var(--panel-pad);
+}
+/* a ground in it: 12 px past the words on the window's side only, the other edge is the panel's */
+.panel .part {
+  --block-out: -12px 0;
+  --row-end: 10px;
+}
+.panel.right .part {
+  --block-out: 0 -12px;
+  --row-start: 10px;
+  --row-end: 12px;
+}
+.sheet .part {
+  --block-out: -12px;
+  padding-inline: 0;
+}
+.part + .part:not(.ground)::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--panel-pad) auto;
+  height: 1px;
+  background: var(--l1);
+}
+.sheet .part + .part::before {
+  inset-inline: 0;
+}
+.part.ground,
+.ground + .part {
+  padding-top: 0;
+}
+.part.ground + .part::before {
+  content: none;
+}
+.panel .part:first-child {
+  padding-top: 12px;
+}
+.panel .part:last-child {
+  padding-bottom: 16px;
+}
+.sheet .part:first-child {
+  padding-top: 0;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  font: var(--type-body);
+  font-weight: 600;
+}
+.title > svg {
+  color: var(--accent);
+}
+@media (max-width: 1239px) {
+  .right.wide {
+    width: 328px;
+  }
+  .over {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 70;
+    background: var(--float);
+    box-shadow: var(--shadow-float);
+  }
+  .shut {
+    display: none;
+  }
+  /* over the list, its parts beside one another: the first has the name, the others stand level with what is under it */
+  .row.row {
+    display: flex;
+    width: auto;
+    padding: 0 24px 0 0;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .row.row .part {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px 0 4px 24px;
+  }
+  .row.row .part + .part {
+    padding-top: 46px;
+  }
+  .row.row .part + .part::before {
+    content: none;
+  }
+  .row .part > :last-child:not(h2) {
+    flex: 1;
+  }
+}
+/* on top of the page: the words at the page's margin (24), the grounds 12 past them; no edge of its own */
+@media (max-width: 919px) {
+  /* doubled: it outweighs the wide one's width in a narrow window */
+  .stack.stack {
+    width: 100%;
+    padding: 0 4px;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .stack .part {
+    --block-out: -12px;
+    --row-start: 12px;
+    --row-end: 12px;
+  }
+}
+/* it stays at the top of the page while the rest scrolls under it */
+@media (max-width: 919px) {
+  .strip.strip {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    width: 100%;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: 0 1px 0 var(--l1);
+  }
+}

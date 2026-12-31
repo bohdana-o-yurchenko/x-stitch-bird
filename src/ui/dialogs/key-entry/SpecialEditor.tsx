@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SpecialDef, SpecialLine } from "@/core/pattern/types";
 import { clampSize, fits, sameLine } from "@/core/specials/draw";
 import { BUILT_IN_SPECIALS, cleanSpecialDef, MAX_SPECIAL } from "@/core/specials/specials";
 import type { SpecialDraft } from "@/editor/actions/specials";
-import { cx, Modal, ui } from "../../common/widgets";
-import { SpecialDiagram, arrowHead, diagramScale, threadWidth } from "../../common/SpecialDiagram";
+import { cx, Modal } from "../../common/widgets";
+import { SpecialDiagram, diagramScale } from "../../common/SpecialDiagram";
 import s from "./keyEntry.module.css";
-import { Button, controlClass, IconButton, ModalClose, ModalFoot, NumberField, Select } from "../../kit";
+import { Button, Card, Field, Icon, IconButton, ModalClose, ModalFoot, NumberField, Select, TextField } from "../../kit";
 import { NAME } from "@/core/text/limits";
 
 type Pt = { x: number; y: number };
-
-/** The stage's square, px: every stitch drawn as large as fits in it, a cell at most MAX_CELL (common/SpecialDiagram). */
-const STAGE = 400, MAX_CELL = 400;
 
 const move = <T,>(list: T[], from: number, to: number) => {
   const out = [...list], [x] = out.splice(from, 1);
@@ -61,7 +58,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
   /** While playing: how many stitches are sewn so far. */
   const [shown, setShown] = useState<number | null>(null);
   const area = useRef<SVGSVGElement>(null);
-  const { cell, pad: PAD } = diagramScale(w, h, STAGE, MAX_CELL);
+  const { cell, pad: PAD, W } = diagramScale(w, h, "xl");
   const X = (v: number) => PAD + v * cell, Y = X;
 
   const remove = (i: number) => {
@@ -104,7 +101,8 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
 
   /** The half-grid point nearest the pointer, inside the block. */
   const point = (e: React.PointerEvent): Pt => {
-    const r = area.current!.getBoundingClientRect(), snap = (px: number, max: number) => Math.max(0, Math.min(max, Math.round(((px - PAD) / cell) * 2) / 2));
+    // a narrow place draws it smaller
+    const r = area.current!.getBoundingClientRect(), by = W / r.width, snap = (px: number, max: number) => Math.max(0, Math.min(max, Math.round(((px * by - PAD) / cell) * 2) / 2));
     return { x: snap(e.clientX - r.left, w), y: snap(e.clientY - r.top, h) };
   };
   /**
@@ -137,7 +135,7 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
   return (
     // the same frame as the large dialogs (Print): settings on the left, the work on a stage on the right, one size
     // whatever the stitch — the stitch is drawn as large as the stage allows
-    <Modal title={title} help="key#specials" wide onClose={onClose} className={s.specialEditor} testId="special-editor" dialogProps={{ "data-no-shortcuts": true }}
+    <Modal title={title} help="key#specials" max icon="stitch" onClose={onClose} testId="special-editor" dialogProps={{ "data-no-shortcuts": true }}
       foot={
         <ModalFoot>
           <ModalClose>{t("cancel")}</ModalClose>
@@ -149,41 +147,32 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
       }>
           <div className={s.edLayout}>
             <div className={s.edSettings}>
-              <section className={s.edGroup}>
-                <h3>{t("aboutIt")}</h3>
-                <label className={s.edField}>
-                  <span>{t("name")}</span>
-                  <input className={controlClass()} value={name} maxLength={NAME} placeholder={t("namePlaceholder")} data-testid="special-name" onChange={(e) => setName(e.target.value)} />
-                </label>
-                <div className={s.edField} title={sizeLocked ? t("sizeLocked") : undefined}>
-                  <span>{t("size")}</span>
-                  {/* as the New dialog's size: W and H before the boxes */}
-                  <div className={s.edSize}>
-                    <span className={s.edAxis} aria-hidden>{td("w")}</span>
-                    <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("width")} disabled={sizeLocked} testId="special-w" value={Number.isFinite(wIn) ? wIn : ""} onChange={(v) => setW(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
-                    <span className={s.edTimes}>×</span>
-                    <span className={s.edAxis} aria-hidden>{td("h")}</span>
-                    <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("height")} disabled={sizeLocked} testId="special-h" value={Number.isFinite(hIn) ? hIn : ""} onChange={(v) => setH(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
-                    <span className={ui.hint}>{t("cells")}</span>
-                  </div>
+              <Field label={t("name")}>
+                <TextField value={name} maxLength={NAME} placeholder={t("namePlaceholder")} testId="special-name" onChange={setName} />
+              </Field>
+              <Field label={t("size")} group hint={sizeLocked ? t("sizeLocked") : undefined}>
+                {/* as the New dialog's size: W and H before the boxes */}
+                <div className={s.edSize}>
+                  <span aria-hidden>{td("w")}</span>
+                  <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("width")} disabled={sizeLocked} testId="special-w" value={Number.isFinite(wIn) ? wIn : ""} onChange={(v) => setW(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
+                  <span aria-hidden>×</span>
+                  <span aria-hidden>{td("h")}</span>
+                  <NumberField className={s.edNum} min={1} max={MAX_SPECIAL} label={t("height")} disabled={sizeLocked} testId="special-h" value={Number.isFinite(hIn) ? hIn : ""} onChange={(v) => setH(Number(v))} onBlur={settleSize} onKeyDown={(e) => e.key === "Enter" && settleSize()} />
+                  <span className={s.edCells}>{t("cells")}</span>
                 </div>
-                {sizeLocked && <p className={cx(ui.hint, s.edNote)}>{t("sizeLocked")}</p>}
-                {starts.length > 0 && (
-                  <label className={s.edField}>
-                    <span>{t("startFrom")}</span>
-                    <Select value="" testId="special-start" onChange={(v) => startFrom(v)}>
-                      <option value="">—</option>
-                      {starts.map((d) => <option key={d.id} value={d.id}>{builtInName(d)}</option>)}
-                    </Select>
-                  </label>
-                )}
-              </section>
-              <section className={cx(s.edGroup, s.edStitches)}>
-                <div className={s.edGroupHead}>
-                  <h3 data-testid="special-count">{t("count", { n: lines.length })}</h3>
-                  <Button size="sm" disabled={!lines.length} testId="special-play" onClick={() => { setSel(null); setShown(0); }}>▶ {t("play")}</Button>
-                </div>
-                <ol className={s.specialList} data-testid="special-list">
+              </Field>
+              {starts.length > 0 && (
+                <Field label={t("startFrom")}>
+                  <Select value="" testId="special-start" onChange={(v) => startFrom(v)}>
+                    <option value="">—</option>
+                    {starts.map((d) => <option key={d.id} value={d.id}>{builtInName(d)}</option>)}
+                  </Select>
+                </Field>
+              )}
+              <Card block icon="stitch" className={s.edStitches} title={<span data-testid="special-count">{t("count", { n: lines.length })}</span>}
+                actions={<Button size="sm" disabled={!lines.length} testId="special-play" onClick={() => { setSel(null); setShown(0); }}>{t("play")}</Button>}>
+                {!lines.length && <p className={s.edEmpty}>{t("emptyList")}</p>}
+                <ol className={s.edList} data-testid="special-list">
                   {lines.map((l, i) => (
                     // dragged up or down the list to change the sewing order
                     <li key={i} className={cx(i === sel && s.on, i === dragFrom && s.dragging, dropAt === i && dragFrom !== null && dragFrom !== i && (dropAt < dragFrom ? s.dropBefore : s.dropAfter))}
@@ -201,27 +190,26 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                         setDropAt(null);
                       }}
                       onDragEnd={() => { setDragFrom(null); setDropAt(null); }}>
-                      <span className={s.grip} aria-hidden>⋮⋮</span>
-                      <span className={s.specialListNum}>{i + 1}</span>
-                      <span className={s.specialListText}>{t("stitchN", { up: i * 2 + 1, down: i * 2 + 2 })}</span>
-                      <IconButton label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }}>⇄</IconButton>
-                      <IconButton label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }}>✕</IconButton>
+                      <Icon name="grip" size="sm" />
+                      <span className={s.edNumber}>{i + 1}</span>
+                      <span className={s.edText}>{t("stitchN", { up: i * 2 + 1, down: i * 2 + 2 })}</span>
+                      <IconButton icon="flip" size="sm" variant="quiet" label={t("reverse")} testId="special-reverse" onClick={(e) => { e.stopPropagation(); setLines(lines.map((x, j) => (j === i ? { x1: x.x2, y1: x.y2, x2: x.x1, y2: x.y1 } : x))); }} />
+                      <IconButton icon="trash" size="sm" variant="quiet" label={t("removeStitch")} onClick={(e) => { e.stopPropagation(); remove(i); }} />
                     </li>
                   ))}
-                  {!lines.length && <li className={s.edEmpty}>{t("emptyList")}</li>}
                 </ol>
-                <div className={s.specialSideFoot}>
-                  <Button size="sm" disabled={!lines.length} onClick={() => { setLines(lines.slice(0, -1)); setSel(null); }}>{t("undo")}</Button>
-                  <Button size="sm" disabled={!lines.length} onClick={() => { setLines([]); setSel(null); moveChain(null); }}>{t("clear")}</Button>
-                </div>
-              </section>
+              </Card>
+              <div className={s.drawButtons}>
+                <Button icon="undo" disabled={!lines.length} onClick={() => { setLines(lines.slice(0, -1)); setSel(null); }}>{t("undo")}</Button>
+                <Button icon="eraser" disabled={!lines.length} onClick={() => { setLines([]); setSel(null); moveChain(null); }}>{t("clear")}</Button>
+              </div>
             </div>
             <div className={s.edStage}>
               <div className={s.edSheet}>
                 {/* one stitch at a time, as it's sewn: a click where the needle comes up, a click where it goes down (or a
                     drag from one to the other) — then the next starts afresh wherever; Esc or a right-click lets go of a
                     stitch begun */}
-                <SpecialDiagram w={w} h={h} lines={visible} room={STAGE} maxCell={MAX_CELL} lit={(i) => i === sel || i === hot} svgRef={area} data-testid="special-area" data-drawing={chain ? "" : undefined}
+                <SpecialDiagram w={w} h={h} lines={visible} size="xl" lit={(i) => i === sel || i === hot} svgRef={area} draft={chain && { x1: chain.x, y1: chain.y, x2: (hover ?? chain).x, y2: (hover ?? chain).y }} data-testid="special-area" data-drawing={chain ? "" : undefined}
                   onPointerDown={(e) => {
                     if (e.button === 2) return;
                     e.currentTarget.setPointerCapture(e.pointerId);
@@ -255,26 +243,12 @@ export function SpecialEditor({ initial, asNew, sizeLocked, builtInName, onSave,
                     e.preventDefault();
                     moveChain(null);
                   }}>
-                  {/* the stitch being made, as a stitch: a thread's thickness, dashed, an arrowhead to where it would go
-                      down — in the gradient's deep colour, which every theme (310 too) keeps clear on the paper */}
-                  {chain && hover && (hover.x !== chain.x || hover.y !== chain.y) && (() => {
-                    const width = threadWidth(cell), a = arrowHead(X(chain.x), Y(chain.y), X(hover.x), Y(hover.y), width);
-                    return (
-                      <g className={s.specialPending} data-testid="special-pending">
-                        <line x1={X(chain.x)} y1={Y(chain.y)} x2={a.end.x} y2={a.end.y} strokeWidth={width} strokeDasharray={`${width * 1.6} ${width * 1.2}`} />
-                        <polygon points={a.points} />
-                      </g>
-                    );
-                  })()}
-                  {chain && <circle className={s.specialChainEnd} cx={X(chain.x)} cy={Y(chain.y)} r={Math.max(5, threadWidth(cell) * 0.8)} />}
-                  {hover && <circle className={s.specialHover} cx={X(hover.x)} cy={Y(hover.y)} r={Math.max(6, threadWidth(cell) * 1.2)} />}
+                  {hover && <circle className={s.specialHover} cx={X(hover.x)} cy={Y(hover.y)} r={7} />}
                 </SpecialDiagram>
               </div>
-              <ul className={s.edHints}>
-                <li>{t.rich("hintClick", { b: (c) => <b>{c}</b> })}</li>
-                <li>{t.rich("hintEnd", { b: (c) => <b>{c}</b> })}</li>
-                <li>{t.rich("hintOrder", { b: (c) => <b>{c}</b> })}</li>
-              </ul>
+              <p className={s.edHint}>
+                {(["hintClick", "hintEnd", "hintOrder"] as const).map((k) => <Fragment key={k}>{t.rich(k, { b: (c) => <b>{c}</b> })} </Fragment>)}
+              </p>
             </div>
           </div>
     </Modal>

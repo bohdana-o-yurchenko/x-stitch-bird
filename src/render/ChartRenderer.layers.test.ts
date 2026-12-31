@@ -67,3 +67,41 @@ describe("panning the cached chart (Safari: a canvas drawn onto itself comes out
     for (const { canvas } of t.layers) expect([canvas.width, canvas.height]).toEqual([1200, 800]);
   });
 });
+
+describe("the page's ground shows round the cloth (redesign N3)", () => {
+  const R = theme.rulers.size;
+  /** The cloth at 20 px a cell: 400 × 300, from the rulers on, moved by `offX`. */
+  const onCloth = ([x, , w]: number[], offX: number) => x! >= R + offX - 1 && x! + w! <= R + offX + 401;
+
+  it("paints nothing round the cloth, neither at first nor in the strips panning uncovers", () => {
+    const t = setup();
+    t.pan(30); // the cloth's left edge, and what is left of it
+    for (const offX of [10, -40, 25]) {
+      t.pan(offX);
+      const rects = t.layers.flatMap((l) => l.c.calls("fillRect")) as number[][];
+      expect(rects.length).toBeGreaterThan(0);
+      expect(rects.filter((r) => !onCloth(r, offX))).toEqual([]);
+      // on the screen itself only the rulers' ticks
+      expect((t.screen.calls("fillRect") as number[][]).filter(([, , w, h]) => w! * h! > 5)).toEqual([]);
+    }
+  });
+
+  it("wipes the screen before each frame, so panning leaves no trail; an area is wiped before it is drawn again", () => {
+    const t = setup();
+    t.pan(-10);
+    const names = t.screen.log.map((l) => l[0]);
+    expect(names.indexOf("clearRect")).toBeGreaterThanOrEqual(0);
+    expect(names.indexOf("clearRect")).toBeLessThan(names.indexOf("drawImage"));
+    expect(t.screen.calls("clearRect")[0]).toEqual([0, 0, 1200, 800]);
+    // the strip at the right, uncovered by 10 px: wiped to its edges
+    const strip = t.layers.flatMap((l) => l.c.calls("clearRect"));
+    expect(strip).toEqual([[590, 0, 10, 400]]);
+  });
+
+  it("wipes what is under the rulers and their corner instead of painting it over", () => {
+    const t = setup();
+    t.pan(-10);
+    const [, ...rulers] = t.screen.calls("clearRect");
+    expect(rulers).toEqual([[0, 0, 600, R], [0, 0, R, 400], [0, 0, R, R]]);
+  });
+});

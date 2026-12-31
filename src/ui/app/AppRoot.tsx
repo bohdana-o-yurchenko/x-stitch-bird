@@ -18,6 +18,7 @@ import { CheckEntry } from "../readerCheck/CheckEntry";
 import { StatsEntry } from "../stats/StatsEntry";
 import { StitchesEntry } from "../stitches/StitchesEntry";
 import { AppShell } from "./AppShell";
+import { PageCrash } from "./Crash";
 import { MobileShell } from "../mobile/MobileShell";
 import { MobileSoon } from "../mobile/MobileSoon";
 import { MOBILE_SCREENS } from "@/core/nav/formFactor";
@@ -109,7 +110,7 @@ function AppPages() {
   return (
     <PagesShell key={form}>
       {/* each address its own page (a new project, another year: drawn afresh), under the same bar */}
-      <Fragment key={path}>{page}</Fragment>
+      <PageCrash key={path}>{page}</PageCrash>
       <SessionExpiredHost />
     </PagesShell>
   );

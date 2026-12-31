@@ -7,9 +7,10 @@ import type { CustomColor } from "@/core/pattern/types";
 import type { Plan } from "@/core/projects/plan";
 import type { BeadNeed, Project, ThreadNeed } from "@/core/projects/projects";
 import { ColourPickList } from "../common/ColourPickList";
-import { Modal, cx, ui } from "../common/widgets";
+import { Modal, ui } from "../common/widgets";
+import { MATCH_LEVEL } from "../common/matchLevel";
 import sw from "./swap.module.css";
-import { Button, ButtonGroup, GroupItem, ModalClose, ModalFoot, Tag, Swatch } from "../kit";
+import { Button, ModalClose, ModalFoot, PickList, Placeholder, Swatch, Tabs } from "../kit";
 import { useColourPick, type ColourPick, type PickKind } from "./useColourPick";
 
 /**
@@ -31,7 +32,7 @@ export function SubDialog({ kind: table, need, all, project, own, onPick, onClos
   const own0 = own.find((c) => c.id === need.ref);
   const original: PickKind = libraryColor(need.ref)?.kind === "bead" || own0?.kind === "bead" || (!libraryColor(need.ref) && !own0 && table === "beads") ? "bead" : "thread";
   return (
-    <ColourPickDialog title={t("subTitle", { colour: `${need.brand} ${need.code}` })} kind={original} switchable target={need} held={all.held} own={own} project={{ id: project.id, fabric: project.needs?.fabric }}
+    <ColourPickDialog title={t("subTitle", { colour: `${need.brand} ${need.code}` })} help="project#replace-colour" kind={original} switchable target={need} held={all.held} own={own} project={{ id: project.id, fabric: project.needs?.fabric }}
       pickLabel={(e) => t("subUse", { colour: e ? `${e.brand} ${e.code}` : "" })}
       onPick={(e) => onPick(e.id)} onClose={onClose} />
   );
@@ -42,8 +43,10 @@ export function SubDialog({ kind: table, need, all, project, own, onPick, onClos
  * (the colour being replaced): its figures, the closest ones (the stash's first), a brand and *Only my stash* filter
  * and the whole list nearest first. Without one (adding): the brands' tree and the list.
  */
-export function ColourPickDialog({ title, kind: first, switchable, target: of, held, own, project, pickLabel, onPick, onClose }: {
+export function ColourPickDialog({ title, help, kind: first, switchable, target: of, held, own, project, pickLabel, onPick, onClose }: {
   title: string;
+  /** The question about it in the help. */
+  help: string;
   kind: PickKind;
   switchable?: boolean;
   target?: ColourPick["of"];
@@ -62,12 +65,13 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
     onPick(e);
     onClose();
   };
+  const closest = (id: string) => c.closest.find((x) => x.entry.id === id)!.entry;
   const label = (e: ColorEntry) => `${e.brand} ${e.code}`;
   const summary = !of ? null : !picked || !c.cover ? t("subPick")
     : t(c.cover.short ? (c.cover.inStash ? "subSumShort" : "subSumNone") : "subSumAll", { colour: label(picked), have: c.cover.inStash ?? "", short: c.cover.short ?? "" });
 
   return (
-    <Modal title={title} wide={!!of} full={!of} onClose={onClose}
+    <Modal icon="replace" title={title} help={help} wide={!!of} full={!of} onClose={onClose}
       {...(of ? {
         foot: (
           <ModalFoot>
@@ -78,15 +82,12 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
         ),
       } : { buttons: [{ label: t("cancel") }, { label: picked ? pickLabel(picked) : t("subPick"), primary: true, disabled: !picked, onClick: () => picked && onPick(picked) }] })}>
       <ColourPickList kind={kind} layout={of && c.replaced ? "filters" : "tree"}
-        tools={switchable && <ButtonGroup label={title}>
-          {(["thread", "bead"] as const).map((k) => (
-            <GroupItem key={k} on={kind === k} onClick={() => c.setKind(k)} testId={`sub-kind-${k}`}>{t(k === "thread" ? "floss" : "beads")}</GroupItem>
-          ))}
-        </ButtonGroup>}
+        tools={switchable && <Tabs label={title} value={kind} onChange={c.setKind}
+          options={(["thread", "bead"] as const).map((k) => ({ value: k, label: t(k === "thread" ? "floss" : "beads"), testId: `sub-kind-${k}` }))} />}
         header={of && c.replaced && (
           <>
             <div className={sw.replaced} title={t("subHint")} data-testid="sub-replaced">
-              <Swatch size={40} hex={of.hex} />
+              <Swatch size="lg" hex={of.hex} />
               <span>
                 <b>{`${of.brand} ${of.code}`}</b> <small>{of.name}</small>
                 <span className={sw.figures}>
@@ -98,22 +99,15 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
             {c.closest.length > 0 && (
               <section>
                 <h4 className={sw.title}>{t("subClosest", { colour: `${of.brand} ${of.code}` })}</h4>
-                <ul className={sw.closest} data-testid="sub-list">
-                  {c.closest.map((x) => {
-                    const free = c.freeText(x.entry.id);
-                    return (
-                      <li key={x.entry.id}>
-                        <button type="button" className={cx(sw.option, picked?.id === x.entry.id && sw.on)} aria-pressed={picked?.id === x.entry.id}
-                          onClick={() => c.setPicked(x.entry)} onDoubleClick={() => pick(x.entry)} data-testid="sub-pick">
-                          <Swatch size={24} hex={x.entry.hex} />
-                          <span className={sw.name}><b>{label(x.entry)}</b> <small>{x.entry.name}</small></span>
-                          <small className={sw.how}>{x.how === "chart" ? tt("how_chart") : tt(`close_${x.how}`)}</small>
-                          <span className={sw.free}><Tag tone={free ? "accent" : "default"}>{free ? t("subFree", { a: free }) : t("subToBuy")}</Tag></span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <PickList className={sw.closest} label={t("subClosest", { colour: `${of.brand} ${of.code}` })} testId="sub-list" chosen={picked?.id} onPick={(id) => c.setPicked(closest(id))} onOpen={(id) => pick(closest(id))}
+                  rows={c.closest.map(({ entry: e, how }) => {
+                    const free = c.freeText(e.id);
+                    return {
+                      id: e.id, code: label(e), title: e.name, testId: "sub-pick", sample: <Swatch hex={e.hex} round={e.kind === "bead"} />,
+                      level: how === "chart" ? "chart" : MATCH_LEVEL[how], levelLabel: how === "chart" ? tt("how_chart") : tt(`close_${how}`),
+                      note: free ? t("subFree", { a: free }) : t("subToBuy"), strong: !!free,
+                    };
+                  })} />
               </section>
             )}
           </>
@@ -121,9 +115,7 @@ export function ColourPickDialog({ title, kind: first, switchable, target: of, h
         items={c.shown} brands={c.brands} brand={c.brand} onBrand={c.setBrand} series={c.series} onSeries={c.setSeries} seriesOf={c.seriesOfBrand}
         query={c.query} onQuery={c.setQuery} inStash={c.inStash} onInStash={c.setInStash} stashCount={c.stashCount}
         picked={picked?.id ?? null} onPick={(i) => c.setPicked(i.entry)} onOpen={(i) => pick(i.entry)} rowNote={(i) => c.freeText(i.entry.id)}
-        empty={of
-          ? <p className={sw.empty}>{tt("noMatch")} <Button size="sm" onClick={c.clear} testId="sub-clear">{t("subClear")}</Button></p>
-          : <p className={ui.hint}>{tt("noMatch")}</p>} />
+        empty={<Placeholder size="sm" art="noMatch" title={tt("noMatch")}>{of && <Button size="sm" onClick={c.clear} testId="sub-clear">{t("subClear")}</Button>}</Placeholder>} />
       {!of && !picked && <p className={ui.hint}>{t("subChoose")}</p>}
     </Modal>
   );

@@ -1,34 +1,24 @@
-.cell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-.status {
-  min-width: 0;
-}
-.lines {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 14px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.line {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.sub {
-  color: var(--muted);
-  font-size: 12px;
-}
-.actions {
+.state {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.state > svg {
+  flex: none;
+  color: var(--muted);
+}
+.ok > svg {
+  color: var(--accent);
+}
+.miss {
+  font-weight: 600;
+}
+.miss > svg {
+  color: var(--danger);
+  stroke-width: 2.6;
+}
+.free,
+.listed {
+  color: var(--muted);
 }

@@ -12,7 +12,7 @@ export function DeleteDesignDialog(props: DesignDialogProps) {
   const { p, onClose } = props;
   return (
     <Modal
-      title={td("deleteSavedTitle", { name: p.name })}
+      icon="trash" tone="bad" title={td("deleteSavedTitle", { name: p.name })}
       onClose={onClose}
       buttons={[
         { label: td("cancel") },
@@ -20,7 +20,7 @@ export function DeleteDesignDialog(props: DesignDialogProps) {
         { label: td("deleteSaved"), danger: true, onClick: remove },
       ]}
     >
-      <p data-testid="confirm-delete">{t.rich("deleteBody", { name: p.name, b: (c) => <b>{c}</b> })}</p>
+      <p data-testid="confirm-delete">{t("deleteBody")}</p>
     </Modal>
   );
 }

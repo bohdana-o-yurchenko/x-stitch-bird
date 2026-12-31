@@ -25,14 +25,14 @@ const roomDialog = (page: Page) => page.getByTestId("room-dialog");
 test("20 of 20 patterns: New on the patterns page is stopped before anything is picked — the editor isn't opened", async ({ page, context }) => {
   await freeAccount(context, 20);
   await page.goto("/en/patterns");
-  await expect(page.getByText("Bird 20", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-pattern").getByText("Bird 20", { exact: true })).toBeVisible();
   await expect(page.getByTestId("home-usage")).toHaveAttribute("data-level", "full");
   await page.getByTestId("home-new").getByRole("button").click();
   await page.getByRole("menuitem", { name: "Blank design" }).click();
   await expect(roomDialog(page)).toBeVisible();
-  await expect(page.getByTestId("room-reason")).toContainText("Your account holds 20 patterns");
+  await expect(page.getByTestId("room-reason")).toContainText("Your account holds 20 designs");
   await expect(page).toHaveURL(/\/en\/patterns$/);
-  await roomDialog(page).getByRole("button", { name: "OK" }).click();
+  await roomDialog(page).getByRole("button", { name: "Got it" }).click();
   await expect(roomDialog(page)).toHaveCount(0);
 });
 
@@ -40,14 +40,14 @@ test("20 of 20, offline after one visit: Duplicate is stopped too, counted on th
   const server = await freeAccount(context, 20);
   await page.goto("/en/patterns");
   await expect(page.getByTestId("home-usage")).toHaveAttribute("data-level", "full");
-  await expect(page.getByTitle("More for “Bird 1”", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-pattern").getByTitle("More for “Bird 1”", { exact: true })).toBeVisible();
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
-  await page.getByTitle("More for “Bird 1”", { exact: true }).click();
+  await page.getByTestId("home-pattern").getByTitle("More for “Bird 1”", { exact: true }).click();
   await page.getByRole("menuitem", { name: "Duplicate" }).click();
   await expect(roomDialog(page)).toBeVisible();
   await expect(roomDialog(page)).toContainText("Counted on this device");
-  await roomDialog(page).getByRole("button", { name: "OK" }).click();
+  await roomDialog(page).getByRole("button", { name: "Got it" }).click();
   await context.setOffline(false);
   expect(server.listPatterns()).toHaveLength(20);
 });
@@ -94,7 +94,7 @@ test("space (D3): at 149 of 150 MB a 4 MB photo goes, a 7 MB one doesn't — off
   expect(await add(7)).toBeGreaterThan(6 * MB);
   await expect(roomDialog(page)).toBeVisible();
   await expect(page.getByTestId("room-reason")).toHaveAttribute("data-reason", "space");
-  await roomDialog(page).getByRole("button", { name: "OK" }).click();
+  await roomDialog(page).getByRole("button", { name: "Got it" }).click();
   const before = await page.locator("[data-testid=reference-window]").count();
   expect(await add(4)).toBeLessThan(5 * MB);
   await page.waitForTimeout(500);
@@ -119,4 +119,51 @@ test("Account page offline after a reload: the space as last read, said to be co
   await expect(page.getByTestId("account-space-checked")).toContainText("Counted on this device");
   await expect(page.getByTestId("account-space-patterns")).toContainText("3 of 20");
   await context.setOffline(false);
+});
+
+test("the storage is in the pages' bar only when nearly full, over 75 %; the Account page has it always (redesign L12)", async ({ page, context }) => {
+  const server = await freeAccount(context, 15);
+  await page.goto("/en/patterns");
+  await expect(page.getByTestId("home-pattern").getByText("Bird 15", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("home-usage")).toHaveCount(0);
+  await page.goto("/en/account");
+  await expect(page.getByTestId("account-space-patterns")).toHaveAttribute("data-level", "ok");
+  // the 16th, made on another device
+  server.savePattern({ ...serializePattern(createPattern(10, 10, "Bird 16")), id: "bird16", name: "Bird 16" });
+  await page.reload();
+  await expect(page.getByTestId("account-space-patterns")).toHaveAttribute("data-level", "high");
+  await expect(page.getByTestId("home-usage")).toHaveAttribute("data-level", "high");
+});
+
+test("the Account page: who is signed in stands in a panel at the side, the room and the plan beside it — no settings menu (redesign D1)", async ({ page, context }) => {
+  await freeAccount(context, 3, 12 * MB);
+  await context.route("**/api/auth/get-session*", (r) => r.fulfill({ json: { session: { id: "s", userId: "u", expiresAt: new Date(Date.now() + 864e5).toISOString() }, user: { id: "u", email: "oksana@example.com", name: "Oksana", createdAt: "2026-03-14T12:00:00.000Z", emailVerified: true } } }));
+  await page.goto("/en/account");
+  const panel = page.getByTestId("account-panel"), main = page.getByTestId("account-page");
+  await expect(panel).toContainText("Signed in as");
+  await expect(panel.getByTestId("account-email")).toHaveText("oksana@example.com");
+  await expect(panel).toContainText("Oksana");
+  await expect(panel).toContainText(/14 March 2026|March 14, 2026/);
+  await expect(page.getByRole("navigation", { name: "Settings" })).toHaveCount(0);
+  await expect(page.getByTestId("plan-free")).toContainText("Your plan");
+  await expect(page.getByTestId("plan-free").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByTestId("plan-pro")).toContainText("Coming soon.");
+  const side = (await panel.boundingBox())!;
+  expect(side.x).toBe(0);
+  expect((await main.boundingBox())!.x).toBeGreaterThanOrEqual(side.width);
+  // under 920 the panel goes on top
+  await page.setViewportSize({ width: 720, height: 900 });
+  await expect.poll(async () => (await panel.boundingBox())!.y + (await panel.boundingBox())!.height <= (await main.boundingBox())!.y).toBe(true);
+});
+
+test("a large account nearly full: its numbers with thousands, amber, what to do — and no offer of more to who has Pro (redesign D1)", async ({ page, context }) => {
+  await freeAccount(context, 3);
+  await context.route("**/api/usage", (r) => r.fulfill({ json: { patterns: 212, maxPatterns: 500, photos: 1810 * MB, maxPhotos: 2048 * MB, references: 1680 * MB, projectFiles: 130 * MB, plan: "pro" } }));
+  await page.goto("/en/account");
+  const space = page.getByTestId("account-space-photos");
+  await expect(space).toHaveAttribute("data-level", "high");
+  await expect(space).toContainText("1,810 of 2,048 MB");
+  await expect(space).toContainText("References 1,680 MB");
+  await expect(page.getByTestId("account-space-hint")).toContainText("Almost full.");
+  await expect(page.getByTestId("more-space")).toHaveCount(0);
 });

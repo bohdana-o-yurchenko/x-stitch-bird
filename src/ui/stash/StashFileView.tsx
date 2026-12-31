@@ -3,13 +3,13 @@
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
 import type { StashKind } from "@/core/stash/transfer";
-import { Modal, ui } from "../common/widgets";
+import { Modal } from "../common/widgets";
 import s from "./stashFile.module.css";
-import { ButtonGroup, iconButtonClass, Menu } from "../kit";
+import { Card, Check, MoreMenu, type MenuItem } from "../kit";
 import type { StashRead } from "./useStashFile";
 
 /** ⋯ ▸ this page's part or all of the stash as a CSV; ⋯ ▸ Import; ⋯ ▸ take back the sitting's changes. */
-export function StashFileMenuView({ ready, kind, canEdit, changed, file, importDialog, onExportPart, onExportAll, onPickFile, onFile, onUndoSitting }: {
+export function StashFileMenuView({ ready, kind, canEdit, changed, file, importDialog, extra = [], onExportPart, onExportAll, onPickFile, onFile, onUndoSitting }: {
   kind: StashKind;
   ready: boolean;
   canEdit: boolean;
@@ -18,6 +18,7 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
   file: RefObject<HTMLInputElement | null>;
   /** The import dialog, while a file is read. */
   importDialog: React.ReactNode;
+  extra?: MenuItem[];
   onExportPart: () => void;
   onExportAll: () => void;
   onPickFile: () => void;
@@ -27,11 +28,12 @@ export function StashFileMenuView({ ready, kind, canEdit, changed, file, importD
   const t = useTranslations("stash");
   return (
     <>
-      <Menu className={iconButtonClass({ kind: "more" })} title={t("fileTitle")} label="⋯" testId="stash-file" items={[
-        { label: t(`export_${kind}`), disabled: !ready, onClick: onExportPart },
-        { label: t("exportAll"), disabled: !ready, onClick: onExportAll },
-        ...(canEdit ? [{ label: t("import"), onClick: onPickFile }] : []),
-        ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), testId: "undo-sitting", onClick: onUndoSitting }] : []),
+      <MoreMenu label={t("fileTitle")} testId="stash-file" items={[
+        { label: t(`export_${kind}`), icon: "download", disabled: !ready, onClick: onExportPart },
+        { label: t("exportAll"), icon: "download", disabled: !ready, onClick: onExportAll },
+        ...(canEdit ? [{ label: t("import"), icon: "upload" as const, onClick: onPickFile }] : []),
+        ...(changed > 0 ? ["-" as const, { label: t("undoSitting", { n: changed }), icon: "undo" as const, testId: "undo-sitting", onClick: onUndoSitting }] : []),
+        ...(extra.length ? ["-" as const, ...extra] : []),
       ]} />
       <input ref={file} type="file" accept=".csv,text/csv,text/plain" hidden onChange={(e) => {
         onFile(e.target.files?.[0]);
@@ -55,21 +57,20 @@ export function ImportDialogView({ read, mode, onMode, kinds, found, onGo, onClo
   const t = useTranslations("stash");
   const shown = read.skipped.slice(0, 6);
   return (
-    <Modal title={t("importTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
+    <Modal icon="upload" title={t("importTitle")} help="stash#stash-csv" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t(mode === "add" ? "importAdd" : "importReplace"), primary: true, danger: mode === "replace", disabled: !read.items.length, onClick: onGo }]}>
       <p className={s.file}>{read.name}</p>
-      {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <p className={ui.warn}>{t("importNothing")}</p>}
+      {read.items.length ? <p className={s.found} data-testid="import-found">{found}</p> : <p className={s.nothing}>{t("importNothing")}</p>}
       {read.skipped.length > 0 && (
-        <div className={s.skipped} data-testid="import-skipped">
-          <p>{t("skippedN", { n: read.skipped.length })}</p>
-          <ul>{shown.map((x) => <li key={x.line}>{t(`skipped_${x.why}`, { line: x.line })}</li>)}</ul>
-          {read.skipped.length > shown.length && <p className={ui.hint}>{t("andMore", { n: read.skipped.length - shown.length })}</p>}
-        </div>
+        <Card block icon="alert" title={t("skippedN", { n: read.skipped.length })} className={s.skipped} testId="import-skipped">
+          <ul className={s.lines}>{shown.map((x) => <li key={x.line}>{t(`skipped_${x.why}`, { line: x.line })}</li>)}</ul>
+          {read.skipped.length > shown.length && <p className={s.more}>{t("andMore", { n: read.skipped.length - shown.length })}</p>}
+        </Card>
       )}
       {read.items.length > 0 && (
-        <ButtonGroup look="card" className={s.modes} value={mode} onChange={onMode} options={[
-          { value: "add" as const, label: <><b>{t("modeAdd")}</b><small className={s.modeHint}>{t("modeAddHint")}</small></> },
-          { value: "replace" as const, testId: "import-replace", label: <><b>{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</b><small className={s.modeHint}>{t("modeReplaceHint")}</small></> },
-        ]} />
+        <div className={s.modes} role="radiogroup" aria-label={t("importTitle")}>
+          <Check kind="radio" tile name="import-mode" checked={mode === "add"} onChange={() => onMode("add")} hint={t("modeAddHint")}>{t("modeAdd")}</Check>
+          <Check kind="radio" tile name="import-mode" checked={mode === "replace"} onChange={() => onMode("replace")} hint={t("modeReplaceHint")} testId="import-replace">{t("modeReplace", { kinds: kinds.map((k) => t(`kind_${k}`)).join(", ") })}</Check>
+        </div>
       )}
     </Modal>
   );

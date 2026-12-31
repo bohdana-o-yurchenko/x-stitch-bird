@@ -24,7 +24,10 @@ Source code: <https://github.com/bohdana-o-yurchenko/x-stitch-bird> — linked f
   it. Licence: [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
 - **Onest** — Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest). The Cyrillic in
   `public/fonts/ptashechka-text-cyr-*.ttf`. Licence: [`public/fonts/OFL-Onest.txt`](public/fonts/OFL-Onest.txt).
-- **DM Sans, Fraunces, Nunito** for the interface are loaded through `next/font` (Google Fonts, OFL 1.1).
+- **Fixel** 1.211 — Copyright 2023 MacPaw Inc. (Authors: AlfaBravo and MacPaw; https://fixel.macpaw.com). The interface's
+  font: `src/app/fonts/fixel.woff2` is a cut of it (one width, Latin and Ukrainian, its alternate letters as the usual
+  ones). Licence: [`src/app/fonts/OFL-Fixel.txt`](src/app/fonts/OFL-Fixel.txt).
+- **DM Sans** (the chart's symbols) and **Nunito** (the name пташечка) are loaded through `next/font` (Google Fonts, OFL 1.1).
 
 ### Thread colour data
 - **Anchor and Madeira** colour schemes (`src/core/catalog/data/anchor.json`, `madeira.json`, built by

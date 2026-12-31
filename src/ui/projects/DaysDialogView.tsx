@@ -4,8 +4,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { MAX_RUN, today } from "@/core/projects/progress";
 import { Modal, ui } from "../common/widgets";
 import { DateField } from "../common/DateField";
-import s from "./projects.module.css";
-import { ButtonGroup, controlClass, fieldClass, formatDate, formatNumber, GroupItem } from "../kit";
+import s from "./diary.module.css";
+import { projectStyles as shared } from "../common/projectStyles";
+import { Field, formatDate, formatNumber, Tabs, TextField } from "../kit";
 
 /** Days stitched before, said at once: from, to, the crosses each day or in all; the state and the save come in. */
 export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spread, onSpread, amount, span, days, skipped, first, moves, onSave, onClose }: {
@@ -31,25 +32,22 @@ export function DaysDialogView({ from, onFrom, to, onTo, crosses, onCrosses, spr
   const locale = useLocale();
   const longDate = (d: string) => formatDate(d, "dayLong", locale);
   return (
-    <Modal title={t("bulkTitle")} onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
+    <Modal icon="cal" title={t("bulkTitle")} help="project#log-crosses" onClose={onClose} buttons={[{ label: t("cancel") }, { label: t("addIt"), primary: true, disabled: !days.length, onClick: onSave }]}>
       <div className={s.form} data-testid="days-dialog">
-        <div className={s.npPair}>
-          <label className={fieldClass}>{t("bulkFrom")}<DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></label>
-          <label className={fieldClass}>{t("bulkTo")}<DateField value={to} min={from || undefined} max={today()} onChange={onTo} testId="days-to" /></label>
+        <div className={shared.npPair}>
+          <Field label={t("bulkFrom")} error={span > MAX_RUN ? t("bulkTooMany", { n: MAX_RUN }) : null}><DateField value={from} max={to || today()} onChange={onFrom} testId="days-from" /></Field>
+          <Field label={t("bulkTo")}><DateField value={to} min={from || undefined} max={today()} onChange={onTo} testId="days-to" /></Field>
         </div>
         <div className={s.bulkCrosses}>
-          <label className={fieldClass}>{t("bulkCrosses")}<input className={controlClass()} inputMode="numeric" value={crosses} onChange={(e) => onCrosses(e.target.value)} data-testid="days-crosses" /></label>
-          <ButtonGroup  label={t("bulkCrosses")}>
-            {(["each", "total"] as const).map((v) => (
-              <GroupItem key={v} on={spread === v} onClick={() => onSpread(v)} testId={`days-${v}`}>{t(v === "each" ? "bulkEach" : "bulkTotal")}</GroupItem>
-            ))}
-          </ButtonGroup>
+          <Field label={t("bulkCrosses")}><TextField inputMode="numeric" value={crosses} onChange={onCrosses} testId="days-crosses" /></Field>
+          <Tabs label={t("bulkCrosses")} value={spread} onChange={onSpread}
+            options={(["each", "total"] as const).map((v) => ({ value: v, label: t(v === "each" ? "bulkEach" : "bulkTotal"), testId: `days-${v}` }))} />
         </div>
-        {span > MAX_RUN ? <p className={ui.warn}>{t("bulkTooMany", { n: MAX_RUN })}</p>
+        {span > MAX_RUN ? null
           : days.length ? (
             <p className={ui.hint} data-testid="days-summary">
-              <b>{t("bulkSummary", { days: days.length, n: formatNumber(days.reduce((a, d) => a + d.stitches, 0), locale) })}</b>
-              {skipped > 0 && <> · {t("bulkSkipped", { n: skipped })}</>}
+              <b>{t("bulkSummary", { days: days.length, n: formatNumber(days.reduce((a, d) => a + d.stitches, 0), locale) })}</b>.
+              {skipped > 0 && <> {t("bulkSkipped", { n: skipped })}</>}
               {moves && <> {t("bulkStarts", { date: longDate(first!) })}</>}
             </p>
           ) : span && amount > 0 ? <p className={ui.hint}>{t("bulkNone")}</p> : null}

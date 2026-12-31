@@ -238,7 +238,10 @@ test("3.3: Beads — Preciosa to buy is said in grams on the phone, the same num
   const desk = await laptop.newPage();
   await desk.goto("/en/beads");
   await desk.getByTestId("view-shopping").click();
-  await expect(desk.locator('[data-testid=order-row][data-ref="preciosa:10020"]')).toContainText("10 g", { timeout: 15_000 });
+  // the amount is a field there since the redesign: its number, and the unit beside it
+  const buy = desk.locator('[data-testid=order-row][data-ref="preciosa:10020"]').getByTestId("to-buy");
+  await expect(buy.getByTestId("to-buy-n")).toHaveValue("10", { timeout: 15_000 });
+  await expect(buy).toHaveText("g");
   await laptop.close();
 });
 

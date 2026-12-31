@@ -186,7 +186,7 @@ describe("New ▸ From a PDF chart (SPEC §15.46)", () => {
   it("nothing readable in it, or a broken file: said so, with the way to trace it instead", async () => {
     vi.spyOn(ed.jobs, "run").mockResolvedValue({ symbols: [], grids: [] } as never);
     await io.loadPdfPattern(ed, pdf);
-    expect(ed.state.dialog).toMatchObject({ type: "pdfUnreadable", name: "chart.pdf" });
+    expect(ed.state.dialog).toMatchObject({ type: "pdfUnreadable", file: pdf });
     ed.closeDialog();
     browser.pdfFails = true;
     await io.loadPdfPattern(ed, pdf);

@@ -33,12 +33,14 @@ function measure(list: HTMLElement): Grid | null {
 
 /** Where row 0 would be on the screen: the list's padding stands for the rows above those drawn. */
 const rowsTop = (el: HTMLElement) => el.getBoundingClientRect().top + el.clientTop;
+/** How many times smaller it is seen than it is: in a dialog that is still flying out of its button. */
+const scaleOf = (el: HTMLElement) => (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1) || 1;
 
 /** The items in view and a few rows around: [from, to), whole rows. */
 function inView(el: HTMLElement, g: Grid, count: number): [number, number] {
-  const view = viewOf(scrollerOf(el)), top = rowsTop(el), rows = Math.ceil(count / g.cols);
-  const first = Math.min(rows, Math.max(0, Math.floor((view.top - top) / g.pitch) - OVERSCAN));
-  const last = Math.min(rows, Math.max(first, Math.ceil((view.bottom - top) / g.pitch) + OVERSCAN));
+  const view = viewOf(scrollerOf(el)), top = rowsTop(el), step = g.pitch * scaleOf(el), rows = Math.ceil(count / g.cols);
+  const first = Math.min(rows, Math.max(0, Math.floor((view.top - top) / step) - OVERSCAN));
+  const last = Math.min(rows, Math.max(first, Math.ceil((view.bottom - top) / step) + OVERSCAN));
   return [first * g.cols, Math.min(count, last * g.cols)];
 }
 
@@ -96,10 +98,10 @@ export function useWindowed(list: RefObject<HTMLElement | null>, ids: readonly s
   const reveal = (index: number) => {
     const el = list.current;
     if (!el || !grid || index < 0 || index >= count) return;
-    const top = rowsTop(el) + Math.floor(index / grid.cols) * grid.pitch, bottom = top + grid.pitch;
+    const scale = scaleOf(el), step = grid.pitch * scale, top = rowsTop(el) + Math.floor(index / grid.cols) * step, bottom = top + step;
     const scroller = scrollerOf(el), view = viewOf(scroller);
     const by = top < view.top ? top - view.top : bottom > view.bottom ? bottom - view.bottom : 0;
-    if (by) scroller.scrollBy({ top: by });
+    if (by) scroller.scrollBy({ top: by / scale });
     flushSync(() => setRange(inView(el, grid, count)));
   };
 

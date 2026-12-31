@@ -93,6 +93,8 @@ export class SyncEngine {
   /** Cycles in which the server failed on an item (a 5xx), in a row, by its key. */
   private itemFailures = new Map<string, number>();
   private stopped: SyncStatus["stopped"] = null;
+  /** The stop already told: tried again and stopped the same way, it isn't news. */
+  private told: SyncStatus["stopped"] = null;
   private leader: boolean;
   private closed = false;
   private loaded = false;
@@ -345,10 +347,12 @@ export class SyncEngine {
       this.failures = 0;
       this.connectFailures = 0;
       this.failingSince = null;
+      this.told = null;
     } catch (e) {
       if (e instanceof Stop) {
         this.stopped = e.why;
-        this.emit({ type: "stopped", why: e.why });
+        if (this.told !== e.why) this.emit({ type: "stopped", why: e.why });
+        this.told = e.why;
       } else {
         // anything else (a full disk) is a failed try too: nothing here is waited for, so nothing would catch it
         if (!(e instanceof Transient)) console.error(e);
@@ -463,7 +467,7 @@ export class SyncEngine {
     const before = local ? (local.view !== undefined ? local.view : local.server) : null;
     const rebased = rebase(theirs, entries);
     // a project deleted elsewhere takes its days of progress with it: kept with the notice, for Restore it (mobile 1.8)
-    const notices = noticesFor({ item: theirs, rev: r.rev, changedBy: r.changedBy ?? null }, entries, rebased, this.meta.clientId, before)
+    const notices = noticesFor({ item: theirs, rev: r.rev, changedBy: r.changedBy ?? null, ...(r.updatedAt ? { at: r.updatedAt } : {}) }, entries, rebased, this.meta.clientId, before)
       .map((n) => (n.kind === "deletedElsewhere" && n.itemKind === "project" && n.ours && this.daysOf(n.id).length ? { ...n, days: this.daysOf(n.id) } : n));
     const dropped = new Set(rebased.dropped.map((e) => e.key));
     const kept = entries.filter((e) => !dropped.has(e.key));
@@ -502,7 +506,7 @@ export class SyncEngine {
       // an overridden item: with it, the changes that found nothing to do on the newer copy (B69 H2)
       const rest = notice.kind === "deletedElsewhere" ? others : others.filter((e) => dropped.includes(e));
       if (!entry) continue;
-      if (old && JSON.stringify(old.notice) === JSON.stringify(notice) && (old.dropped?.length ?? 0) === rest.length) continue;
+      if (old && sameNotice(old.notice!, notice) && (old.dropped?.length ?? 0) === rest.length) continue;
       if (old) out.remove.push(old.key!);
       out.add.push({ entry, error: "conflict", at: this.now(), notice, ...(rest.length ? { dropped: rest } : {}) });
     }
@@ -662,23 +666,51 @@ export class SyncEngine {
   }
 
   /**
-   * A kept notice answered: Keep theirs (B2), Restore it (B3), Undo delete (B4) — a new change of the item's own kind.
-   * It throws when this device can't store it; the notice stays then.
+   * A kept notice answered: theirs taken (B2), Restore it (B3), Undo delete (B4) — a new change of the item's own kind.
+   * It throws when this device can't store it; the notice stays then. After a conflict (B2) it gives the way back:
+   * mine again, and the question with it (redesign L9).
    */
-  async answerProblem(key: number) {
+  async answerProblem(key: number): Promise<(() => Promise<void>) | null> {
     await this.ready;
-    const n = this.problemList.find((x) => x.key === key)?.notice;
-    if (!n || n.kind === "clamped") return;
+    const problem = this.problemList.find((x) => x.key === key), n = problem?.notice;
+    if (!n || n.kind === "clamped") return null;
+    const before = this.get(n.itemKind, n.id);
     let item = n.kind === "deletedElsewhere" ? n.ours : n.theirs;
     // only the fields both set go back to theirs: what was done here since stays
     if (n.kind === "overridden") {
-      const now = this.get(n.itemKind, n.id);
-      if (now) item = { ...now, ...Object.fromEntries(n.fields.map((f) => [f, n.theirs[f]])) } as Item;
+      if (before) item = { ...before, ...Object.fromEntries(n.fields.map((f) => [f, n.theirs[f]])) } as Item;
     }
     if (item) await this.apply(n.itemKind, n.id, `${n.itemKind}.put`, [item]);
     // a project comes back with its days of progress (mobile 1.8)
     if (item && n.kind === "deletedElsewhere") for (const day of n.days ?? []) await this.apply("progress", day.id, "progress.put", [day]);
     await this.discardProblem(key);
+    if (n.kind !== "overridden" || !before) return null;
+    return async () => {
+      const now = this.get(n.itemKind, n.id);
+      // what was changed since the answer stays
+      const back = now ? n.fields.filter((f) => JSON.stringify(now[f] ?? null) === JSON.stringify(n.theirs[f] ?? null)) : [];
+      if (now && back.length) await this.apply(n.itemKind, n.id, `${n.itemKind}.put`, [{ ...now, ...Object.fromEntries(back.map((f) => [f, before[f]])) }]);
+      await this.askAgain(problem!);
+    };
+  }
+
+  /** A conflict (B2) answered with what is here already: only the question goes. Gives the way back to it. */
+  async keepProblem(key: number): Promise<(() => Promise<void>) | null> {
+    await this.ready;
+    const problem = this.problemList.find((x) => x.key === key);
+    if (!problem) return null;
+    await this.discardProblem(key);
+    return () => this.askAgain(problem);
+  }
+
+  /** An answered question back in Problems — unless its item is gone, or a newer one about it is there. */
+  private async askAgain(p: Problem) {
+    const { kind, id } = p.entry;
+    if (!this.get(kind, id) || this.problemList.some((x) => x.notice?.kind === p.notice?.kind && x.entry.kind === kind && x.entry.id === id)) return;
+    await this.o.store.write({ addProblems: [{ ...p, key: undefined }] });
+    this.problemList = await this.o.store.problems();
+    this.statusChanged();
+    this.o.channel?.post({ t: "problems" });
   }
 
   /** A set-aside change dropped for good — the only way one ever is (asked first, in the UI). */
@@ -860,6 +892,12 @@ export class SyncEngine {
     return this.meta;
   }
 }
+
+/** The same thing told again: the times alone (another save of the same values) don't make it news. */
+const sameNotice = (a: Notice, b: Notice) => {
+  const plain = (n: Notice) => JSON.stringify({ ...n, at: undefined, mineAt: undefined });
+  return plain(a) === plain(b);
+};
 
 /** Kept notices to write with a merge: the new ones, and the older ones they replace. */
 type Kept = { add: Problem[]; remove: number[] };

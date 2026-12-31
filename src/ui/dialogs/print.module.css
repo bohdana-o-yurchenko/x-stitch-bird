@@ -3,37 +3,30 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(300px, 380px) 1fr;
-  gap: 22px;
+  grid-template-columns: minmax(0, 488px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 32px;
 }
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-4);
+  min-width: 0;
   overflow-y: auto;
-  padding: 2px 4px 8px 0;
 }
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.group h3 {
+.settings > * {
+  flex: none;
   margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
 }
-.groupHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.options {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
-.stack {
+.pair {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 .charts {
   list-style: none;
@@ -41,59 +34,39 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-.chart {
-  border: 1px solid var(--line2);
-  border-radius: 10px;
-  background: var(--surface);
-}
-.chart.open {
-  border-color: var(--accent);
+  gap: var(--space-2);
 }
 .chartHead {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 6px 4px 4px;
+  gap: var(--space-1);
+  margin: 0 -8px 0 0;
 }
 .chartTitle {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
   border: 0;
-  border-radius: 7px;
   background: none;
   color: var(--ink);
-  font: inherit;
-  font-size: 13px;
+  font: var(--type-body);
   text-align: left;
   cursor: pointer;
 }
-.chartTitle:hover {
-  background: var(--sel2);
-}
 .num {
   flex: none;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--line);
-  font-size: 11.5px;
-  font-weight: 600;
+  color: var(--muted);
 }
 .name {
-  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .pagesNote {
-  flex: none;
-  font-size: 11.5px;
+  font: var(--type-caption);
   color: var(--muted);
 }
 .tools {
@@ -101,137 +74,146 @@
   display: flex;
   align-items: center;
 }
-.tools button:disabled {
-  opacity: 0.3;
-}
 .chartBody {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 6px 12px 14px;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--l1);
 }
-.choice {
+.sign {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.diamond,
+.stroke {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+}
+.diamond path {
+  fill: currentColor;
+}
+.stroke path {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.more {
   color: var(--muted);
-}
-.choice > div {
-  align-self: flex-start;
-}
-.building {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background: color-mix(in srgb, var(--stage) 88%, transparent);
-  font-size: 15px;
-}
-.progress {
-  width: min(320px, 70%);
-  height: 8px;
-  border-radius: 4px;
-  background: var(--line2);
-  overflow: hidden;
-}
-.progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transition: width var(--dur-base);
-}
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-.note {
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.off {
-  color: var(--muted);
-}
-.pair {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.inline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
 }
 .preview {
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
 }
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .count {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  font-weight: 600;
+  font: var(--type-group);
 }
 .nav {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--muted);
+  gap: var(--space-2);
+  font: var(--type-body);
+}
+.pageOf {
+  min-width: 110px;
+  text-align: center;
 }
 .sheet {
+  --placeholder-top: 32px;
   flex: 1;
   min-height: 0;
   position: relative;
   display: grid;
   place-items: center;
-  background: var(--stage);
-  border-radius: 10px;
+  border-radius: var(--radius-ground);
+  background: radial-gradient(var(--line2) 1px, transparent 1.5px) 0 0 / 8px 8px var(--fill);
   overflow: hidden;
 }
 /* the whole page in view, whatever its shape (portrait, landscape) */
 .sheet img {
   position: absolute;
-  inset: 14px;
-  width: calc(100% - 28px);
-  height: calc(100% - 28px);
+  inset: var(--space-4);
+  width: calc(100% - 2 * var(--space-4));
+  height: calc(100% - 2 * var(--space-4));
   object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(40, 25, 10, 0.18));
-  transition: opacity var(--dur-fast);
+  filter: drop-shadow(0 2px 8px var(--backdrop));
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
-.stale {
-  opacity: 0.55;
+/* the preview made again: the old page, and what it said of the number of pages, till the new ones are known */
+.sheet .stale {
+  opacity: 0.4;
+}
+.count,
+.pageOf {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.unsure {
+  opacity: 0.45;
+}
+.again {
+  --late: 0.5s;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--float);
+  box-shadow: var(--shadow-float);
+}
+.building {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--backdrop);
+}
+.buildingCard {
+  width: min(320px, 90%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-ground);
+  background: var(--float);
+  box-shadow: var(--shadow-float);
+}
+.progress {
+  width: 100%;
 }
 .status {
-  font-size: 13px;
+  font: var(--type-note);
   color: var(--muted);
+}
+/* the preview's picture, or what it is doing (Async) */
+.previewBox {
+  display: contents;
 }
 
 @media (max-width: 760px) {
   .layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .settings {
+    flex: none;
+    overflow: visible;
   }
   .sheet {
-    min-height: 360px;
+    flex: none;
+    height: 360px;
   }
-}
-
-/* the preview's picture, or what it is doing (AsyncView) */
-.previewBox {
-  display: contents;
 }

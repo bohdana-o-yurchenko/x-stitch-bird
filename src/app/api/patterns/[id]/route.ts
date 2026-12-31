@@ -19,12 +19,12 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/patterns/[i
       c.enqueue(enc.encode(text.slice(at, (at += PIECE))));
     },
   });
-  return new Response(body, { headers: { "content-type": "application/json", "x-rev": String(found.rev) } });
+  return new Response(body, { headers: { "content-type": "application/json", "x-rev": String(found.rev), "x-updated-at": String(found.updatedAt) } });
 }
 
 /**
  * Saves the whole pattern file (the same as a downloaded .xbird). Header `x-base-rev`: the revision the change was
- * made over — 409 `{ rev, doc }` with the account's copy when it has had another save since, `{ rev, deleted }` when
+ * made over — 409 `{ rev, doc, updatedAt }` with the account's copy and its time when it has had another save since, `{ rev, deleted }` when
  * it was deleted since. `x-window`: the window.
  */
 export async function PUT(req: NextRequest, ctx: RouteContext<"/api/patterns/[id]">) {
@@ -41,7 +41,7 @@ export async function PUT(req: NextRequest, ctx: RouteContext<"/api/patterns/[id
   if ("limit" in r) return Response.json({ error: "patternLimit", max: r.limit }, { status: 403 });
   // deleted since: no copy to hand back; a save over this revision brings it back
   if ("deleted" in r) return Response.json({ rev: r.deleted.rev, deleted: true }, { status: 409 });
-  return Response.json({ rev: r.current.rev, doc: r.current.doc }, { status: 409 });
+  return Response.json({ rev: r.current.rev, doc: r.current.doc, ...(r.current.updatedAt ? { updatedAt: r.current.updatedAt } : {}) }, { status: 409 });
 }
 
 export async function DELETE(_req: NextRequest, ctx: RouteContext<"/api/patterns/[id]">) {

@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { showToast } from "../common/PageToast";
 
 export type DeleteAccountProps = { email: string; onDelete: (typed: string) => Promise<boolean>; onClose: () => void; onDeleted: () => void };
 
 /** The email typed to confirm, and the deleting. */
 export function useDeleteAccount({ email, onDelete, onDeleted }: DeleteAccountProps) {
-  const t = useTranslations("accountPage");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -19,10 +16,8 @@ export function useDeleteAccount({ email, onDelete, onDeleted }: DeleteAccountPr
     const ok = await onDelete(typed.trim());
     setBusy(false);
     if (ok) onDeleted();
-    else {
-      setFailed(true);
-      showToast(t("failed"));
-    }
+    // said under the email (DeleteAccountView): the dialog stays
+    else setFailed(true);
     return false as const;
   };
 

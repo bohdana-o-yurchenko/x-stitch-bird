@@ -19,6 +19,10 @@ export class SyncServer {
   page = 1000;
   rows = new Map<string, Row>();
   seq = 0;
+  /** A server from before the time of a change was sent (redesign L9): its answers have none. */
+  noTimes = false;
+  /** Patterns whose small picture the account has (a spec answers its route itself). */
+  previews = new Set<string>();
   /** The changes the server applied, by id (the fuzz test's "reflected"). */
   applied = new Set<string>();
 
@@ -28,7 +32,7 @@ export class SyncServer {
   /** A save over `base` (none: regardless) — refused when the pattern had another save, or a delete, since. */
   savePattern(doc: PatternDoc, base?: number): Answer {
     const now = this.patterns.get(doc.id);
-    if (now && base !== undefined && now.rev !== base) return { status: 409, body: now.deleted ? { rev: now.rev, deleted: true } : { rev: now.rev, doc: now.doc } };
+    if (now && base !== undefined && now.rev !== base) return { status: 409, body: now.deleted ? { rev: now.rev, deleted: true } : { rev: now.rev, doc: now.doc, updatedAt: now.updatedAt } };
     const row = { id: doc.id, rev: (now?.rev ?? 0) + 1, seq: ++this.seq, deleted: false, doc, updatedAt: Date.now() };
     this.patterns.set(doc.id, row);
     return { status: 200, body: { rev: row.rev, updatedAt: row.updatedAt } };
@@ -40,11 +44,17 @@ export class SyncServer {
   }
 
   private summaryOf(p: { id: string; doc: PatternDoc; updatedAt: number }) {
-    return { id: p.id, name: p.doc.name, w: p.doc.w, h: p.doc.h, updatedAt: p.updatedAt, hasPreview: false };
+    return { id: p.id, name: p.doc.name, w: p.doc.w, h: p.doc.h, updatedAt: p.updatedAt, hasPreview: this.previews.has(p.id) };
   }
 
   listPatterns() {
     return [...this.patterns.values()].filter((p) => !p.deleted).map((p) => this.summaryOf(p));
+  }
+
+  private sent(r: Row): SyncRecord {
+    const out: SyncRecord = { ...r };
+    if (this.noTimes) delete out.updatedAt;
+    return out;
   }
 
   private key = (k: string, id: string) => `${k}/${id}`;
@@ -54,14 +64,14 @@ export class SyncServer {
     const patterns = [...this.patterns.values()].map((p) => ({ seq: p.seq, record: null, pattern: { id: p.id, rev: p.rev, seq: p.seq, deleted: p.deleted, header: null, ...(p.deleted ? {} : { summary: this.summaryOf(p) }) } }));
     const all = [...records, ...patterns].filter((r) => r.seq > since).sort((a, b) => a.seq - b.seq);
     const page = all.slice(0, limit);
-    return { records: page.flatMap((r) => (r.record ? [{ ...r.record }] : [])), patterns: page.flatMap((r) => (r.pattern ? [r.pattern] : [])), next: page.length ? page[page.length - 1]!.seq : since, more: all.length > limit, ...(since === 0 ? { total: all.length } : {}) };
+    return { records: page.flatMap((r) => (r.record ? [this.sent(r.record)] : [])), patterns: page.flatMap((r) => (r.pattern ? [r.pattern] : [])), next: page.length ? page[page.length - 1]!.seq : since, more: all.length > limit, ...(since === 0 ? { total: all.length } : {}) };
   }
 
   push(kind: ItemKindId, id: string, data: Item | null, baseRev: number, changeIds: string[], clientId: string): Answer {
     // as the real route (`badId`): an id it can't store is refused
     if (!isItemId(id)) return { status: 400, body: { error: "invalid" } };
     const now = this.rows.get(this.key(kind, id)), changeId = changeIds[changeIds.length - 1]!;
-    const plain = (r: Row): SyncRecord => ({ ...r });
+    const plain = (r: Row): SyncRecord => this.sent(r);
     if (now && now.recent.includes(changeId)) return { status: 200, body: plain(now) };
     if ((now?.rev ?? 0) !== baseRev) return { status: 409, body: { error: "conflict", ...(now ? { record: plain(now) } : {}) } };
     if (data === null && (!now || now.deleted)) return now ? { status: 200, body: plain(now) } : { status: 404, body: { error: "gone" } };
@@ -69,7 +79,7 @@ export class SyncServer {
     if (data !== null && !clean) return { status: 400, body: { error: "invalid" } };
     const row: Row = {
       kind, id, v: 1, rev: (now?.rev ?? 0) + 1, seq: ++this.seq, data: clean as Item | null, deleted: data === null, parent: null,
-      changedBy: clientId, changeId, appVersion: "test", recent: [...[...changeIds].reverse(), ...(now?.recent ?? []).filter((c) => !changeIds.includes(c))].slice(0, 50),
+      changedBy: clientId, changeId, appVersion: "test", updatedAt: Date.now(), recent: [...[...changeIds].reverse(), ...(now?.recent ?? []).filter((c) => !changeIds.includes(c))].slice(0, 50),
     };
     this.rows.set(this.key(kind, id), row);
     changeIds.forEach((c) => this.applied.add(c));
@@ -77,7 +87,7 @@ export class SyncServer {
     const children: readonly string[] = data === null ? ((ITEM_KINDS[kind] as { children?: readonly string[] }).children ?? []) : [];
     for (const [k, r] of this.rows)
       if (children.includes(r.kind) && !r.deleted && (r.data as { project?: string }).project === id)
-        this.rows.set(k, { ...r, rev: r.rev + 1, seq: ++this.seq, deleted: true, changedBy: clientId });
+        this.rows.set(k, { ...r, rev: r.rev + 1, seq: ++this.seq, deleted: true, changedBy: clientId, updatedAt: Date.now() });
     return { status: 200, body: plain(row) };
   }
 

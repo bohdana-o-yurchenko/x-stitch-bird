@@ -1,0 +1,96 @@
+/* A heading that folds its rows (Group.tsx) */
+.head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--control-md);
+}
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: var(--type-group);
+  letter-spacing: var(--track-group);
+}
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+/* anywhere on the line */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+}
+.button:focus-visible {
+  outline: 0;
+}
+.button:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.button:active {
+  opacity: 0.7;
+}
+.sign {
+  flex: none;
+  display: inline-flex;
+  color: var(--accent);
+}
+.count,
+.info,
+.hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+.info,
+.hint {
+  min-width: 0;
+  font: var(--type-note);
+  letter-spacing: 0;
+}
+.arrow {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur-slow) var(--ease-snap), color var(--dur-fast) var(--ease-out);
+}
+.button[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
+}
+.button:hover .arrow {
+  color: var(--ink);
+}
+.tools {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .head {
+  min-height: var(--control-lg);
+}
+
+/* in a page's list the rows stand right under the name */
+.list > .head {
+  min-height: 0;
+  padding-bottom: 6px;
+}
+.list .name {
+  line-height: 1.2;
+}

@@ -1,25 +1,45 @@
-/* the head of a main page's list (SPEC §15.83); ruled off from what's above it only when something is (page.module.css) */
+/* the head of a main page's list (SPEC §15.83) */
 .head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
   margin-bottom: 14px;
 }
-.head h2 {
-  font-family: var(--font-serif), serif;
-  font-size: 20px;
+.head > :is(h1, h2) {
+  flex: none;
   margin: 0;
+  color: var(--ink);
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+  white-space: nowrap;
 }
-/* how many, beside the title: its place kept (up to four digits) */
+/* the "?" stands by the name */
+.head .count + a {
+  margin-left: -8px;
+}
+/* how many, beside the title: its place kept (two digits) */
 .count {
-  display: inline-block;
-  min-width: 4ch;
-  margin-left: -2px;
+  flex: none;
+  min-width: 2ch;
+  margin: 4px 0 0 -10px;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
+  font: var(--type-body);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+/* the list is the page */
+.page > h1 {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  font: var(--type-page);
+  letter-spacing: var(--track-page);
+  text-overflow: ellipsis;
+}
+.page > .count {
+  margin-top: 8px;
+  font: var(--type-group);
+  font-weight: 500;
 }
 .spacer {
   flex: 1;
@@ -28,11 +48,71 @@
   flex: none;
 }
 .search {
-  width: 190px;
+  flex: 0 1 260px;
+  width: 260px;
+  min-width: 96px;
 }
-@media (max-width: 720px) {
-  .search {
-    width: 100%;
-    order: 5;
+.order {
+  flex: none;
+  width: 180px;
+  margin-left: auto;
+}
+@media (max-width: 940px) {
+  .head {
+    flex-wrap: wrap;
+    gap: 10px 12px;
   }
+  .count {
+    margin-left: -6px;
+  }
+  /* the name on a line of its own */
+  .spacer {
+    flex: 1 0 100%;
+    height: 0;
+    margin-top: -10px;
+  }
+}
+/* two rows, at every width: the name with the views and the button, the search and the order under them */
+.two .first {
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.two .count {
+  margin-left: -4px;
+}
+.two .spacer {
+  flex: 1;
+  height: auto;
+  margin-top: 0;
+}
+.under {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* touch, under the page's name */
+.touch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:global(html[data-form="tablet"]) .touch {
+  gap: 12px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.grow > * {
+  width: 100%;
+}
+.filter {
+  flex: none;
+  max-width: 60%;
+}
+.filter span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

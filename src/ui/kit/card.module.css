@@ -1,84 +1,77 @@
-/* A card (B64): a framed box on a page — a head (its name in small capitals, a summary, actions), then its body. */
+/* A group on a page, or a block of settings (Card.tsx). */
 .card {
   min-width: 0;
-  border: 1px solid var(--line2);
-  border-radius: var(--radius-lg);
-  background: var(--panel);
-  overflow: hidden;
-}
-.danger {
-  border-color: color-mix(in srgb, var(--danger) 45%, var(--line2));
 }
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  min-height: 50px;
-  box-sizing: border-box;
-  padding: 8px 12px 8px 16px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
 }
-.head h3 {
+.head > :is(h2, h3) {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font: var(--type-dialog);
+  letter-spacing: var(--track-dialog);
+}
+.head > svg {
+  color: var(--accent);
+}
+/* a section of a page: its name of the section size, the sign close to it */
+.section > .head {
+  column-gap: 10px;
+}
+.section > .head h2 {
+  font: var(--type-section);
+  letter-spacing: var(--track-section);
+}
+.danger > .head > svg {
+  color: var(--danger);
 }
 .meta {
-  font-size: 12.5px;
   color: var(--muted);
+  font: var(--type-note);
 }
 .actions {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 .body {
-  padding: 14px 16px;
-}
-.flush {
-  padding: 0;
-  overflow-x: auto;
-}
-.flush > p {
-  margin: 0;
-}
-/* a plain card: no head band, the body padded and spaced (Account, Help) */
-.plain {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 18px 20px;
 }
-.plain h2 {
+.body > :is(p, h2) {
   margin: 0;
 }
-.folded .head {
-  border-bottom: 0;
+/* the rows' tint goes past the words over them */
+.flush {
+  gap: 0;
+  margin: 0 -16px;
+  overflow-x: auto;
 }
-.foldButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
+
+.block {
+  composes: onSoft from "./ground.module.css";
+  padding: 8px 16px;
+  border-radius: var(--radius-ground);
+  background: var(--fill);
 }
-.foldButton:hover {
-  color: var(--ink);
+.block:has(> .head) {
+  padding: 12px 16px 14px;
 }
-.foldMark {
-  transition: transform var(--dur-fast) var(--ease-out);
+.block + .block {
+  margin-top: 10px;
 }
-.foldButton[aria-expanded="false"] .foldMark {
-  transform: rotate(-90deg);
+.block > .head {
+  gap: 9px;
+  min-height: var(--control-sm);
+  margin-bottom: 6px;
+}
+.block > .head h3 {
+  font: var(--type-group);
+  letter-spacing: -0.01em;
 }

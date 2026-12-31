@@ -7,10 +7,9 @@ import { makerChoices, type Project } from "@/core/projects/projects";
 import { Link, useRouter } from "@/i18n/navigation";
 import { attachPatternFile, setPhoto } from "@/editor/projectEdits";
 import { Async } from "../common/Async";
-import { EmptyState } from "../common/EmptyState";
 import { showToast } from "../common/PageToast";
 import { showRoom } from "../common/RoomDialog";
-import { Button, Card, Sheet, Tag } from "../kit";
+import { Button, Card, Modal, Placeholder, Tag } from "../kit";
 import { NewProjectDialog } from "../projects/NewProjectDialog";
 import { readProgressFile } from "../projects/progressFile";
 import { keepProjectPhoto } from "../projects/projectPhoto";
@@ -36,15 +35,13 @@ export function ReceivedScreen() {
   if (!list.allowed) return null;
   return (
     <section className={s.screen} data-testid="received-page">
-      <Async data={got} failed={false} skeleton={<><CardSkeletons /></>} isEmpty={(l) => !l.length}
-        empty={<EmptyState testId="received-empty" title={t("receivedNone")} hint={t("receivedNoneHint")}><Link href="/projects" className={s.backLink}>{t("toProjects")}</Link></EmptyState>}>
+      <Async data={got} failed={false} isEmpty={(l) => !l.length}
+        empty={<Placeholder art="mail" testId="received-empty" title={t("receivedNone")} hint={t("receivedNoneHint")}><Link href="/projects" className={s.backLink}>{t("toProjects")}</Link></Placeholder>}>
         {(files) => <>{files.map((r, i) => <FileCard key={`${r.file.name}${i}`} r={r} list={list} />)}</>}
       </Async>
     </section>
   );
 }
-
-const CardSkeletons = () => <div aria-busy="true" className={s.screen}><Card title={"…"}>{" "}</Card></div>;
 
 type List = ReturnType<typeof useProjectsList>;
 
@@ -120,9 +117,9 @@ function FileCard({ r, list }: { r: Received; list: List }) {
         {r.kind === "picture" && canEdit && <Button size="lg" variant="primary" busy={busy} onClick={() => setChoosing("photo")} testId="received-photo">{t("addAsPhoto")}</Button>}
       </div>
       {choosing && (
-        <Sheet title={t("pickProject")} onClose={() => setChoosing(null)} buttons={[{ label: t("close") }]} testId="pick-project">
+        <Modal sheet title={t("pickProject")} onClose={() => setChoosing(null)} testId="pick-project">
           {targets.length ? <ul className={s.pickList}>{targets.map((p) => <li key={p.id}><Button size="lg" onClick={() => void pick(p)} testId="pick-project-row">{p.name}</Button></li>)}</ul> : <p className={s.none}>{t("noProjectForIt")}</p>}
-        </Sheet>
+        </Modal>
       )}
       {dialog === "new" && patterns && (
         <NewProjectDialog lib={lib} patterns={patterns} makers={makers} {...(r.kind === "pattern" ? { file: r.file } : progress && progress !== "failed" ? { progress } : {})} onClose={() => setDialog(null)} onCreate={create} />

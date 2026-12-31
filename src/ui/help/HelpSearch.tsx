@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import s from "./help.module.css";
-import { SearchField } from "../kit";
+import { SearchField } from "../common/SearchField";
+import { buttonClass, Icon, Placeholder } from "../kit";
 
 interface Item {
   href: string;
@@ -15,7 +17,8 @@ interface Item {
 const norm = (t: string) => t.toLowerCase().replace(/[’'`*]/g, "").replace(/ё/g, "е");
 
 /** Search every question of the help: all the words typed, in the question or its answer; questions first. */
-export function HelpSearch({ items, placeholder, noMatch }: { items: Item[]; placeholder: string; noMatch: string }) {
+export function HelpSearch({ items, placeholder, mail, write }: { items: Item[]; placeholder: string; mail: string; write: string }) {
+  const t = useTranslations("help");
   const [query, setQuery] = useState("");
   const index = useMemo(() => items.map((it) => ({ it, q: norm(it.q), all: norm(`${it.q} ${it.text}`) })), [items]);
   const words = norm(query).split(/\s+/).filter(Boolean);
@@ -39,7 +42,11 @@ export function HelpSearch({ items, placeholder, noMatch }: { items: Item[]; pla
             </li>
           ))}
         </ul>
-      ) : <p className={s.noMatch}>{noMatch}</p>)}
+      ) : (
+        <Placeholder size="sm" art="noMatch" title={t("nothing")} hint={t("nothingHint")}>
+          <a className={buttonClass({ variant: "primary" })} href={mail}><Icon name="mail" />{write}</a>
+        </Placeholder>
+      ))}
     </>
   );
 }

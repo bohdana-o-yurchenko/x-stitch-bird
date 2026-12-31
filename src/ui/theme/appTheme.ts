@@ -1,40 +1,32 @@
+import { DEFAULT_LOOK, readLook, type Look } from "@/core/looks";
 import { local, storageKey } from "@/core/storageKey";
-/** Colour themes (Menu ▸ Theme): four light accents, one dark and one true black. Only the interface changes — never chart data. */
-export const THEMES = [
-  // swatch = accent, shade = the theme's background (the dot shows both)
-  { id: "terracotta", swatch: "#b5452f", shade: "#efe5d6" },
-  { id: "olive", swatch: "#56682a", shade: "#e2e6d3" },
-  { id: "royal", swatch: "#2a4c9c", shade: "#dfe4ee" },
-  { id: "rose", swatch: "#b03a6c", shade: "#ecdfe5" },
-  { id: "dark", swatch: "#bd93f9", shade: "#282a36" },
-  { id: "black", swatch: "#f5f5f5", shade: "#000000" },
-] as const;
 
-export type ThemeId = (typeof THEMES)[number]["id"];
-
-const THEME_KEY = "theme";
-
-export function savedTheme(): ThemeId {
+/** The look this browser chose (☰ ▸ Theme); the default when nothing is stored, or storage is blocked. */
+export function savedLook(): Look {
   try {
-    const v = local.get(THEME_KEY);
-    return THEMES.some((t) => t.id === v) ? (v as ThemeId) : "terracotta";
+    return readLook(local.get("look"), local.get("theme"));
   } catch {
-    return "terracotta";
+    return DEFAULT_LOOK;
   }
 }
 
 /**
- * Sets the theme on <html> (the default has no attribute) and remembers it in this browser. The browser's colour for
- * the page (the installed app's title bar, SPEC §15.50) follows: the theme's background.
+ * Shows the look: `data-theme` on <html> (the default has none), and the browser's colour for the page (the installed
+ * app's title bar, SPEC §15.50): the look's ground. Remembers nothing: showing isn't choosing.
  */
-export function applyTheme(id: ThemeId) {
-  if (id === "terracotta") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = id;
+export function applyLook(look: Look) {
+  if (look === DEFAULT_LOOK) delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = look;
   themeColour(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+}
+
+/** The person chose it: shown, and remembered in this browser. */
+export function chooseLook(look: Look) {
+  applyLook(look);
   try {
-    local.set(THEME_KEY, id);
+    local.set("look", look);
   } catch {
-    // private mode: the theme just isn't remembered
+    // private mode: the look just isn't remembered
   }
 }
 
@@ -49,5 +41,5 @@ function themeColour(colour: string) {
   meta.content = colour;
 }
 
-/** Runs before the first paint (inlined in the page head) so a dark theme never flashes light. */
-export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("${storageKey(THEME_KEY)}");if(t&&t!=="terracotta")document.documentElement.dataset.theme=t}catch(e){}`;
+/** Runs before the first paint (inlined in the page head) so a dark look never flashes light. */
+export const LOOK_BOOT_SCRIPT = `try{var k=(${readLook.toString()})(localStorage.getItem("${storageKey("look")}"),localStorage.getItem("${storageKey("theme")}"));if(k!=="${DEFAULT_LOOK}")document.documentElement.dataset.theme=k}catch(e){}`;

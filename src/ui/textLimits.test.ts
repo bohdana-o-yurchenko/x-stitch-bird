@@ -1,4 +1,4 @@
-// I9 (B68 §12, §16.1): every text a person types has a limit. The kit's TextField and Combobox take core's NAME by
+// I9 (B68 §12, §16.1): every text a person types has a limit. The kit's TextField and PickField take core's NAME by
 // default; every raw <input> and <textarea> outside the kit says its own — except those that aren't text (a file, a
 // colour, a number typed for a sum) and read-only ones.
 import { readdirSync, readFileSync, statSync } from "node:fs";

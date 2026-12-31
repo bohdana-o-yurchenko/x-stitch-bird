@@ -15,7 +15,6 @@ const FROZEN: [file: string, sha256: string][] = [
   ["xbird-v1.xbird", "15a5ded61d49486e64813387503aa88752c2197c22f728102b18acd113f4560a"],
   ["xbird-v1.3.0.xbird", "1ff6a83b692976d28381b09de0f9f5b097ba9af99b5378ec7f55b859d59d0270"],
   ["legacy/csvFrom1json.csv", "9f5babb094fbe36c260c7c1e4277f8775c09c9fd7cc2585422c5c6a807905a01"],
-  ["legacy/findBlendsTeal.json", "2cb2a9af68b6ac6786ed06223478fdfa92d6a9b8675825cc05744903aa223731"],
   ["legacy/labels1json.json", "e48ac0a1cb4c4d7af2273b960674875fbeda2dd5d961e4c7bd4076cd9732f965"],
   ["legacy/oxsFrom1json.oxs", "7611b7741a840ef2e554ce642a5f4f09211a37e6a4592f60a97104c5db60519a"],
   ["legacy/oxsReport.json", "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"],

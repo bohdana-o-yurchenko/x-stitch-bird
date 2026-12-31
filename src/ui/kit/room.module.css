@@ -1,0 +1,7 @@
+/* a place that is not always taken (Room.tsx) */
+.room {
+  min-width: 0;
+}
+.room:empty {
+  display: none;
+}

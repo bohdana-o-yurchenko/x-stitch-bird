@@ -1,0 +1,165 @@
+/* The bar of every page (PageBar.tsx): on the page's own ground, without a line, in one frame with the page (--frame); its pages stand in the middle */
+.bar {
+  flex: none;
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 32px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--frame);
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.start {
+  display: flex;
+  align-items: center;
+}
+.end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pages {
+  display: flex;
+  gap: 26px;
+  min-width: 0;
+}
+.pages a {
+  padding: 6px 0 7.5px;
+  color: var(--muted);
+  font: var(--type-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.pages a:hover {
+  color: var(--ink);
+}
+/* the page one is on, or has just pressed: the line is pulled to it (usePageLine) */
+.pages a[data-on] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pages a::after {
+  inset: auto 0 0;
+  height: 1.5px;
+  border-radius: 0;
+  background: var(--accent);
+}
+.pages a[data-on]::after {
+  opacity: 1;
+}
+/* the chosen word is heavier: its place is kept for that, so the others don't move */
+.word {
+  display: grid;
+  justify-items: center;
+}
+.word::after {
+  content: attr(data-word);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
+}
+
+/* the role goes on from the name, "пташечка-вишивальниця", and is one button with its ⇅: it rolls the word over (the two
+   stacked, one shown, as the html marks). Its ground, when pointed at, begins under the hyphen */
+.join {
+  white-space: pre;
+}
+.start .switch {
+  margin-left: -5px;
+  padding: 0 7px 0 5px;
+}
+.switch svg {
+  color: var(--muted);
+}
+.switch:hover svg {
+  color: var(--ink);
+}
+.roll {
+  position: relative;
+  display: block;
+  height: 1.2em;
+  /* on ⇅ its width goes to the other word's (usePageLine) */
+  overflow: hidden;
+}
+.size {
+  visibility: hidden;
+}
+.words {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-auto-rows: 1.2em;
+  /* not a button's middle: the shorter word begins where the name ends too */
+  text-align: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.words em {
+  color: var(--accent);
+  font-style: normal;
+}
+:global(html[data-mode="stitch"]) .words {
+  transform: translateY(-1.2em);
+}
+/* one role: no switch */
+:global(html:not([data-modes="both"])) :is(.join, .switch),
+:global(html[data-mode="stitch"]) .forDesign,
+:global(html:not([data-mode="stitch"])) .forStitch,
+/* until the session is known: as this browser was last time (<html data-account="in">) */
+:global(html:not([data-account="in"])) .ifSignedIn,
+:global(html[data-account="in"]) .ifSignedOut {
+  display: none;
+}
+
+/* the name is hidden (AppBrand): only the sign is left */
+@media (max-width: 1040px) {
+  .start .switch {
+    margin-left: 4px;
+    padding: 0 8px;
+  }
+  .switch .roll {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .bar {
+    gap: 20px;
+  }
+  .pages {
+    gap: 18px;
+  }
+}
+@media (max-width: 860px) {
+  .bar {
+    gap: 12px;
+  }
+  .pages {
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .bar {
+    gap: 8px;
+  }
+  .pages {
+    gap: 11px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

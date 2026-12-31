@@ -1,0 +1,95 @@
+.tile {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  color: var(--ink);
+  font: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.tile:hover {
+  background: var(--surface2);
+}
+.tile[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.sample {
+  display: block;
+  height: 88px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.round {
+  width: 76px;
+  height: 76px;
+  margin: 6px auto;
+  border-radius: 50%;
+}
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 4px 0;
+}
+.name b,
+.under b,
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.under {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 4px 4px;
+}
+.title {
+  color: var(--muted);
+  font: var(--type-note);
+}
+.sign {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+}
+.missing .sign {
+  color: var(--danger);
+}
+/* a stitch: its drawing as wide as the tile, its name in two lines */
+.stitch {
+  height: 100%;
+}
+.picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+.stitch .name b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  white-space: normal;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .sample {
+  height: 72px;
+}
+:global(html:is([data-form="phone"], [data-form="tablet"])) .round {
+  width: 62px;
+  height: 62px;
+  margin: 5px auto;
+}
+.under:has(> b) {
+  min-height: 32px;
+  padding-top: 4px;
+}

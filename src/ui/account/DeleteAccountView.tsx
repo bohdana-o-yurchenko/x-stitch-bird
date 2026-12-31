@@ -9,10 +9,11 @@ export function DeleteAccountView({ email, onClose, typed, setTyped, busy, faile
   const t = useTranslations("accountPage");
   const td = useTranslations("dialogs");
   return (
-    <Modal title={t("confirmTitle")} onClose={() => !busy && onClose()} buttons={[{ label: td("cancel"), disabled: busy }, { label: busy ? t("deleting") : t("confirmButton"), danger: true, disabled: !matches || busy, onClick: go }]}>
-      <p style={{ marginTop: 0 }}>{t.rich("confirmBody", { email, b: (c) => <b>{c}</b> })}</p>
-      <Field label={t("confirmLabel")}>
-        {(ids) => <TextField id={ids.id} type="email" maxLength={254} autoComplete="off" autoFocus value={typed} onChange={setTyped} placeholder={email} error={failed} testId="account-delete-email" />}
+    <Modal icon="trash" title={t("confirmTitle")} locked={busy} onClose={onClose} buttons={[{ label: td("cancel") }, { label: t("confirmButton"), danger: true, disabled: !matches, onClick: go }]}>
+      <p>{t("confirmBody")}</p>
+      <p>{t.rich("confirmType", { email, b: (c) => <b style={{ overflowWrap: "anywhere" }}>{c}</b> })}</p>
+      <Field label={t("confirmLabel")} error={failed ? t("failed") : null}>
+        <TextField type="email" maxLength={254} autoComplete="off" autoFocus value={typed} onChange={setTyped} placeholder={email} testId="account-delete-email" />
       </Field>
     </Modal>
   );

@@ -1,0 +1,20 @@
+/* never broken between two digits */
+.roll {
+  white-space: nowrap;
+}
+/* A digit, and its reel, seen only while it turns (Roll.tsx) */
+.digit {
+  position: relative;
+}
+/* a box of its own only then: at rest a number is read as one word */
+.turning {
+  display: inline-block;
+}
+.turning::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  visibility: hidden;
+}

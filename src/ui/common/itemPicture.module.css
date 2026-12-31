@@ -1,0 +1,9 @@
+/* The picture of a design or a project (ItemPicture.tsx) */
+.picture {
+  flex: none;
+}
+/* in a row: its sign isn't lost */
+.picture.small > svg {
+  width: 46cqw;
+  height: 46cqw;
+}

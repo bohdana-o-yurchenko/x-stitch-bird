@@ -1,34 +1,21 @@
-"use client";
+import type { ReactNode } from "react";
+import s from "./side.module.css";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { Disclosure } from "../kit";
-import { readStored, writeStored } from "@/core/storedJson";
-
-const KEY = "sections";
-
-const read = () => readStored(KEY, (v) => (v ?? {}) as Record<string, boolean>);
-
-/** In the side panel the panel draws the header and folds it (SPEC §15.32): a section is then just its content. */
-export const InSidePanel = createContext(false);
-
-/** A collapsible side-panel section whose open/closed state is remembered in this browser (per section `id`). */
-export function Section({ id, title, defaultOpen = false, testId, children }: { id: string; title: string; defaultOpen?: boolean; testId?: string; children: ReactNode }) {
-  const inPanel = useContext(InSidePanel);
-  const [open, setOpen] = useState(() => read()[id] ?? defaultOpen);
-  if (inPanel)
-    return (
-      <div data-section={id} data-testid={testId}>
-        {children}
-      </div>
-    );
-  const toggle = (now: boolean) => {
-    setOpen(now);
-    writeStored(KEY, { ...read(), [id]: now });
-  };
+/** What a side-panel section holds; its name, "?" and ✕ are the panel's (SPEC §15.32). */
+export function Section({ id, testId, children }: { id: string; testId?: string; children: ReactNode }) {
   return (
-    <Disclosure look="section" summary={title} open={open} onToggle={toggle} testId={testId} data={{ "data-section": id }}>
+    <div className={s.section} data-section={id} data-testid={testId}>
       {children}
-    </Disclosure>
+    </div>
   );
 }
 
+/** Lines that belong together, under their name. */
+export function Group({ title, children, testId }: { title?: ReactNode; children: ReactNode; testId?: string }) {
+  return (
+    <div className={s.group} data-testid={testId}>
+      {title && <h4 className={s.groupTitle}>{title}</h4>}
+      {children}
+    </div>
+  );
+}

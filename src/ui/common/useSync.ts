@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import type { Item } from "@/core/sync/rebase";
 import type { Problem } from "@/core/sync/store";
 import { accountSync, type AccountSync } from "@/editor/sync/account";
 import type { SyncEngine, SyncEvent, SyncStatus as Status } from "@/editor/sync/engine";
@@ -13,8 +12,9 @@ import { kindsWaiting, useWaitingPatterns } from "./useWaitingPatterns";
 import { applyUpdate, NO_COPY, offlineCopy, otherBuild, retrySave, updateReady, watchUpdate, worksOffline, type OfflineCopy } from "../install/offline";
 import { useAccountUser } from "../account/useAccountUser";
 import { useFormat } from "./useFormat";
-import { showToast } from "./PageToast";
-import { downloading, loadingLabel, saving, type SyncT } from "./syncWords";
+import { showError, showToast } from "./PageToast";
+import { badgeWords, saving } from "./syncWords";
+import { answer, lineOf, nameOf } from "./syncLines";
 import { netMoment, netOf } from "./syncMoments";
 
 /*
@@ -68,7 +68,7 @@ function useOfflineCopy(down: BackfillState | null): OfflineCopy {
       say();
     };
     if (worksOffline(c, down)) once("offline", () => showToast(t("appSaved")));
-    if (c.phase === "failed" && c.total) once(`failed:${c.version}`, () => showToast(t("appSaveFailed"), () => retrySave(), tc("tryAgain")));
+    if (c.phase === "failed" && c.total) once(`failed:${c.version}`, () => showError(t("appSaveFailed"), () => retrySave(), tc("tryAgain")));
     // (this build saved once more isn't a new version)
     if (c.phase === "saved" && c.update && otherBuild(c.version)) once(`update:${c.version}`, () => showToast(t("updateSaved"), () => applyUpdate(), t("reload")));
   }, [c, down, t, tc]);
@@ -78,45 +78,6 @@ function useStatus(engine: SyncEngine | null): Status | null {
   const [, tick] = useState(0);
   useEffect(() => engine?.onStatus(() => tick((n) => n + 1)), [engine]);
   return engine ? engine.status() : null;
-}
-
-/** The catalogues' id prefixes, as their brands are said (no catalogue loaded for a toast — it's in every bar). */
-const BRANDS: Record<string, string> = { dmc: "DMC", anchor: "Anchor", madeira: "Madeira", dimensions: "Dimensions", avrora: "Avrora", cxc: "CXC", bead: "Mill Hill", preciosa: "Preciosa" };
-
-/**
- * What an item is, said short: its name (a project, a fabric of one's own, a stitch), a colour's brand and number
- * ("DMC 310"), a day of progress by its project and date — else what kind of thing it is.
- */
-export function nameOf(engine: SyncEngine, t: SyncT, p: Problem): string {
-  const { kind, id, args } = p.entry, n = p.notice;
-  const copy = n?.kind === "deletedElsewhere" ? n.ours : n && n.kind !== "clamped" ? n.theirs : null;
-  const typed = args[0] && typeof args[0] === "object" && "id" in args[0] ? (args[0] as Item) : null;
-  const item = copy ?? engine.get(kind, id) ?? typed;
-  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
-  if (kind === "progress") {
-    const project = text(item?.project), day = text(item?.day) ?? id.split(":").pop()!;
-    const name = project ? text(engine.get("project", project)?.name) : null;
-    return `${name ?? t("kinds.progress")} · ${day}`;
-  }
-  if (text(item?.name) && kind !== "floss" && kind !== "bead") return text(item?.name)!;
-  if (text(item?.brand) && text(item?.code)) return `${item!.brand as string} ${item!.code as string}`;
-  if (text(item?.maker)) return [item!.maker, item!.line, item!.colourName].filter(Boolean).join(" ");
-  if (kind === "stash" || kind === "want" || kind === "note") {
-    const ref = text(item?.ref) ?? id.replace(/^[a-z]+:/, "").replace(/[@~].*$/, "");
-    const [prefix, code] = ref.split(":") as [string, string | undefined];
-    return code && BRANDS[prefix] ? `${BRANDS[prefix]} ${code.split("/")[0]}` : ref;
-  }
-  return t(`kinds.${kind}`);
-}
-
-/** A problem as said: what happened to what, and (a notice) the button that answers it. */
-export function lineOf(engine: SyncEngine, t: SyncT, p: Problem): { text: string; action?: string } {
-  const what = nameOf(engine, t, p), n = p.notice;
-  if (!n || n.kind === "clamped") return { text: t("problemLine", { what, why: t(`errors.${p.error}`) }) };
-  const device = engine.deviceName(n.by) ?? t("anotherDevice");
-  if (n.kind === "overridden") return { text: t("overridden", { what, device }), action: t("keepTheirs") };
-  if (n.kind === "deletedElsewhere") return { text: t("deletedElsewhere", { what, device }), action: t("restore") };
-  return { text: t("deletedChanged", { what, device }), action: t("undoDelete") };
 }
 
 /** A pattern deleted on another device (B69 H3, D2): said once the tab is looked at. */
@@ -143,22 +104,20 @@ function usePatternToasts(on: boolean) {
   }, [on, t]);
 }
 
-const answer = (engine: SyncEngine, key: number, failed: string) => engine.answerProblem(key).catch(() => showToast(failed));
-
 /** Engines reset from this tab whose read hasn't finished: told once it has. */
 const resetting = new WeakSet<SyncEngine>();
 
 /** The problems this page has said already (by engine): the toast is a view of the entry, said once per tab. */
 const said = new WeakMap<SyncEngine, Set<number>>();
 
-
 /**
  * The moments, as toasts (§13.2): a notice with its action, a change set aside, going offline, back online. Problems
  * are said from the list — kept there, so a hidden tab says them once it's looked at, and every tab can.
  */
-function useSyncToasts(engine: SyncEngine | null) {
+function useSyncToasts(engine: SyncEngine | null, openPanel: (open: boolean) => void) {
   const t = useTranslations("sync");
   const tc = useTranslations("common");
+  const f = useFormat();
   useEffect(() => {
     if (!engine) return;
     const net = netOf(engine);
@@ -173,8 +132,9 @@ function useSyncToasts(engine: SyncEngine | null) {
         if (shown.has(p.key!) || p.at < performance.timeOrigin) continue;
         shown.add(p.key!);
         net.noticed = true;
-        const line = lineOf(engine, t, p);
-        showToast(line.text, line.action ? () => answer(engine, p.key!, tc("notSaved")) : undefined, line.action);
+        const line = lineOf(engine, t, p, f.moment);
+        if (line.action) showToast(line.text, () => answer(engine, t, p, tc("notSaved")), line.action);
+        else showError(line.text, async () => openPanel(true), t("details")); // refused: red, with the way to its answers
       }
     };
     const offEvents = engine.onEvent((e: SyncEvent) => {
@@ -202,7 +162,7 @@ function useSyncToasts(engine: SyncEngine | null) {
       offStatus();
       document.removeEventListener("visibilitychange", sayProblems);
     };
-  }, [engine, t, tc]);
+  }, [engine, openPanel, t, tc, f]);
 }
 
 /**
@@ -225,10 +185,10 @@ export function useSyncStatus(compact?: boolean) {
   // all sent but a design: not "synced" yet
   const drawn = status?.state === "synced" && patterns ? "syncing" : status?.state;
   const slow = useLate(drawn === "syncing", SLOW_SYNC);
-  useSyncToasts(engine);
+  useSyncToasts(engine, setOpen);
   // (the editor says these itself: it has its own toasts)
   usePatternToasts(!compact);
-  useEffect(() => onStashNotSaved(() => showToast(tc("notSaved"))), [tc]);
+  useEffect(() => onStashNotSaved(() => showError(tc("notSaved"))), [tc]);
   const down = useBackfill();
   // (only the installed app's own window, signed in, downloads the account)
   const copy = useOfflineCopy(owner && installed ? down : null);
@@ -238,21 +198,9 @@ export function useSyncStatus(compact?: boolean) {
     return { ...base, guest: true as const, label: saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : t("guest") };
   }
   const state = drawn!;
-  const icon = state === "offline" ? "cloudOff" : state === "attention" || state === "notSynced" ? "cloudAlert" : state === "syncing" || state === "loading" ? "cloudUp" : "cloudDone";
-  // the account being read in full (first, or after a reset): nothing shows on the pages until it's here — its bar under
-  // the icon (no word: the slot never grows for it) and the label say how far it has come
-  const reading = state !== "offline" && state !== "notSynced" && state !== "attention" ? status.loading : null;
-  const waiting = status.pending + patterns;
-  const word = state === "offline" ? (waiting ? t("offlineWaiting", { n: waiting }) : t("offline"))
-    : state === "notSynced" ? t("notSynced", { n: waiting })
-    : state === "attention" ? (status.stopped ? t(status.stopped === "session" ? "signInAgain" : "updateApp") : t("problemsN", { n: status.problems }))
-    // nothing wrong: a new version waiting, or a question about the download, still says so
-    : update ? t("update")
-    : down.asking !== undefined ? t("picturesAsk")
-    : null;
-  const label = word ?? (reading ? loadingLabel(t, reading) : saving(copy) ? t(copy.update ? "savingUpdate" : "savingApp", { done: copy.done, total: copy.total }) : downloading(down) ? t("downloading", { done: down.done, total: down.total }) : state === "syncing" ? t("syncing") : status.lastSynced ? t("syncedAt", { time: f.date(status.lastSynced, "time") }) : t("synced"));
+  const said = badgeWords(t, (at) => f.date(at, "time"), { state, status, waiting: status.pending + patterns, update, down, copy });
   return {
-    ...base, guest: false as const, state, icon, word, label,
+    ...base, guest: false as const, state, ...said,
     /** Reads everything again from the account; said when done. */
     reset: async () => {
       try {
@@ -260,7 +208,7 @@ export function useSyncStatus(compact?: boolean) {
         resetting.add(engine!);
         showToast(t("resetDone"));
       } catch {
-        showToast(tc("notSaved"));
+        showError(tc("notSaved"));
       }
     },
     discard: (key: number) => engine!.discardProblem(key),
@@ -275,6 +223,7 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
   const [updating, setUpdating] = useState(false);
   const tc = useTranslations("common");
   const t = useTranslations("sync");
+  const f = useFormat();
   return {
     problems, update, updating,
     reload: () => {
@@ -283,10 +232,11 @@ export function useSyncPanel(engine: SyncEngine, status: Status) {
     },
     kinds: kindsWaiting(status, patterns),
     // the sync button says Try again when something is stuck (and trying again could help), else Sync now
-    stuck: status.state === "offline" || status.state === "notSynced" || (status.state === "attention" && !status.stopped),
+    stuck: status.state === "notSynced" || (status.state === "attention" && !status.stopped),
     wake: () => engine.wake(),
-    line: (p: Problem) => lineOf(engine, t, p),
-    answer: (key: number) => void answer(engine, key, tc("notSaved")),
+    line: (p: Problem) => lineOf(engine, t, p, f.moment),
+    answer: (p: Problem) => void answer(engine, t, p, tc("notSaved")),
+    keep: (p: Problem) => void answer(engine, t, p, tc("notSaved"), true),
     retry: (key: number) => void engine.retryProblem(key),
     discardNow: (key: number) => void engine.discardProblem(key),
     report: (p: Problem) => void navigator.clipboard?.writeText(JSON.stringify(p)),

@@ -1,0 +1,32 @@
+/* The stork and the name (AppBrand.tsx) */
+.brand,
+.word {
+  font-family: var(--font-brand), var(--font-heading);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 41px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.name {
+  display: flex;
+}
+@media (max-width: 1040px) {
+  .under1040 .name {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .under760 .name {
+    display: none;
+  }
+}

@@ -12,18 +12,26 @@ import { projectsStore, snapshot, uploadProjectFile, uploadProjectPhoto } from "
 
 const save = (id: string, change: (q: Project) => Project) => void projectsStore.update(id, change);
 
-/** Where a category comes from: kit | stash (switching it resets its colours' own switches); a fabric: its own `from`. */
-export function setSource(pp: ProjectPlan, c: Category, v: Source | "own") {
-  const p = pp.project;
-  const refs = c === "floss" ? pp.threads.map((l) => l.need.ref) : c === "beads" ? pp.beads.map((l) => l.need.ref) : [];
-  if (c === "fabric") return void projectsStore.update(p.id, (q) => withFabric(q, { ...q.fabric, from: v as ProjectFabric["from"] }));
-  save(p.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v as Source }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
-}
-
 /** A change to the project that can be taken back (null: not saved). */
 async function undoable(id: string, change: (q: Project) => Project): Promise<Undo | null> {
   const undo = snapshot({ projects: [id] });
   return (await projectsStore.update(id, change)) ? undo : null;
+}
+
+const refsOf = (pp: ProjectPlan, c: Category) => (c === "floss" ? pp.threads : c === "beads" ? pp.beads : []).map((l) => l.need.ref);
+
+/** The whole category comes from there already, with no colour of it from elsewhere: choosing it changes nothing. */
+export const sourceIs = (pp: ProjectPlan, c: Category, v: Source | "own"): boolean =>
+  c === "fabric" ? pp.project.fabric.from === v : pp.project.sources[c] === v && !refsOf(pp, c).some((ref) => ref in pp.project.overrides);
+
+/**
+ * Where a category comes from: kit | stash (switching it resets its colours' own switches); a fabric: its own `from` (its
+ * piece goes). Undo brings back those too.
+ */
+export function setSource(pp: ProjectPlan, c: Category, v: Source | "own") {
+  if (c === "fabric") return undoable(pp.project.id, (q) => withFabric(q, { ...q.fabric, from: v as ProjectFabric["from"] }));
+  const refs = refsOf(pp, c);
+  return undoable(pp.project.id, (q) => ({ ...q, sources: { ...q.sources, [c]: v as Source }, overrides: Object.fromEntries(Object.entries(q.overrides).filter(([k]) => !refs.includes(k))) }));
 }
 
 /** One colour's own source, kit or stash (an override of its category's source, dropped when it agrees again). */

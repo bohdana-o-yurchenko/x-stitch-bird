@@ -4,13 +4,15 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Library } from "@/editor/library";
 import type { PatternSummary } from "@/editor/types";
+import { EDITOR, Link } from "@/i18n/navigation";
+import { boldNumbers } from "../common/Facts";
 import { ListRow } from "../common/ListRow";
-import { Tile, usePreview } from "../common/Tiles";
-import { formatAgo, formatNumber } from "../kit";
+import { ProjectLine } from "../common/ProjectLine";
+import { Tile, TopCard, usePreview } from "../common/Tiles";
+import { buttonClass, formatAgo } from "../kit";
 import { DesignMenu } from "./DesignMenu";
 import { useDesignDetails } from "./useDesignDetails";
-import { openHref, useOpenDesign, type DesignProps } from "./useDesignMenu";
-import s from "./home.module.css";
+import { openHref, useOpenDesign, type DesignMenuProps } from "./useDesignMenu";
 
 /** "2 hours ago", in the page's language. */
 function useAgo(time: number): string {
@@ -20,39 +22,56 @@ function useAgo(time: number): string {
   return formatAgo(time, now, locale);
 }
 
-/** What a design is, in one line (SPEC §15.83): its designer, size, colours and crosses, when it was changed. */
-export function DesignLine({ p, lib }: { p: PatternSummary; lib: Library }) {
+/** What a design is: its size, colours and crosses (once they are counted), when it was changed. */
+function useDesignFacts(lib: Library, p: PatternSummary) {
   const t = useTranslations("home");
-  const locale = useLocale();
   const d = useDesignDetails(lib, p);
-  const ago = useAgo(p.updatedAt);
-  const n = (v: number) => formatNumber(v, locale);
-  return <span className={s.lineFact} data-testid="home-facts">{[p.designer, t("size", { w: p.w, h: p.h }), d && t("factColours", { colours: d.colours, stitches: n(d.stitches) }), t("factEdited", { when: ago })].filter(Boolean).join(" · ")}</span>;
+  return { size: t("size", { w: p.w, h: p.h }), colours: d && t("factColours", { n: d.colours }), crosses: d && t("factCrosses", { n: d.stitches }), changed: t("factEdited", { when: useAgo(p.updatedAt) }) };
 }
 
-/** Gallery: the picture, the name, when it was changed. */
-export function DesignCard(props: DesignProps) {
-  const { p, lib, onlyHere } = props;
-  const t = useTranslations("home");
-  const src = usePreview(lib, p);
-  const ago = useAgo(p.updatedAt);
+/** Where a design opens: the one open in the editor last is there still, any other is loaded into it. */
+function useWay({ p, lib, isCurrent }: DesignMenuProps) {
   const open = useOpenDesign(lib);
+  return isCurrent ? { href: EDITOR } : { href: openHref(p), onOpen: open(p) };
+}
+
+/** At the right of the list, to go on with: the same card as Projects' in focus (SPEC §15.83). `picture`: of the open one, as it is now; the `first` one's button is the filled one. */
+export function DesignOnTop({ picture, first, ...props }: DesignMenuProps & { picture?: string | null; first?: boolean }) {
+  const { p, lib, isCurrent } = props;
+  const t = useTranslations("home");
+  const saved = usePreview(lib, isCurrent ? null : p);
+  const way = useWay(props), ago = useAgo(p.updatedAt);
   return (
-    <Tile href={openHref(p)} onOpen={open(p)} src={src} overlay={t("size", { w: p.w, h: p.h })} title={p.name} label={t("open", { name: p.name })} testId="home-pattern"
-      sub={onlyHere ? <span className={s.warn}>{t("onlyHereChip")}</span> : ago}
+    <TopCard {...way} src={isCurrent ? (picture ?? null) : saved} title={p.name} label={t("continueTo", { name: p.name })} testId="home-continue"
+      facts={[t("sizeShort", { w: p.w, h: p.h }), t("factEdited", { when: ago })]}
+      action={<Link href={way.href} onClick={way.onOpen} className={buttonClass({ variant: first ? "primary" : "soft" })}>{t("continueButton")}</Link>}
       menu={<DesignMenu {...props} />} />
   );
 }
 
-/** List (SPEC §15.37, §15.83): a row as Projects' — the picture, the name, one line of what it is; ⋯. All of it opens it. */
-export function DesignRow(props: DesignProps) {
+/** Gallery: the picture, the name, its size and when it was changed. */
+export function DesignCard(props: DesignMenuProps) {
   const { p, lib, onlyHere } = props;
   const t = useTranslations("home");
   const src = usePreview(lib, p);
-  const open = useOpenDesign(lib);
+  const ago = useAgo(p.updatedAt);
   return (
-    <ListRow href={openHref(p)} onOpen={open(p)} name={p.name} label={t("open", { name: p.name })} src={src} testId="home-pattern"
-      facts={<>{onlyHere && <span className={s.warn}>{t("onlyHereChip")}</span>}<DesignLine p={p} lib={lib} /></>}
+    <Tile {...useWay(props)} src={src} title={p.name} label={t("open", { name: p.name })} testId="home-pattern"
+      sub={<ProjectLine need={onlyHere ? t("onlyHereChip") : null} rest={[t("sizeShort", { w: p.w, h: p.h }), ago]} />}
+      menu={<DesignMenu {...props} />} />
+  );
+}
+
+/** List (SPEC §15.37, §15.83): a row as Projects' — the picture, the name, what it is, in columns when there is room; ⋯. All of it opens it. */
+export function DesignRow(props: DesignMenuProps) {
+  const { p, lib, onlyHere } = props;
+  const t = useTranslations("home");
+  const src = usePreview(lib, p), f = useDesignFacts(lib, p), here = onlyHere ? t("onlyHereChip") : null;
+  return (
+    <ListRow {...useWay(props)} name={p.name} label={t("open", { name: p.name })} src={src} testId="home-pattern"
+      line={<ProjectLine need={here} rest={[p.designer, f.size, f.colours, f.crosses, f.changed]} testId="home-facts" />}
+      who={here || p.designer ? <ProjectLine need={here} rest={[p.designer]} /> : undefined}
+      cells={[{ of: "size", value: boldNumbers(f.size) }, { of: "colours", value: f.colours && boldNumbers(f.colours) }, { of: "crosses", value: f.crosses && boldNumbers(f.crosses) }, { of: "changed", value: f.changed }]}
       actions={<DesignMenu {...props} />} />
   );
 }

@@ -6,12 +6,24 @@ import { BUILT_IN_BEAD_BRANDS, BUILT_IN_THREAD_BRANDS, ORGANIZER, type Materials
 import type { PatternUses } from "@/core/presets/presets";
 import { NO_LOCKS, type UsesLocks } from "@/core/pattern/uses";
 import { InlineName } from "../common/InlineName";
-import { cx, ui } from "../common/widgets";
+import { KeyIconView } from "../common/KeyIcon";
+import { QUARTER } from "../common/sampleParts";
+import { defaultCanvasTheme } from "@/render/theme";
+import type { PaletteSlot } from "@/core/pattern/palette";
 import { useBrandLabel } from "./brandLabel";
 import { BaseSwitch, CountSelect } from "../common/base";
 import s from "./threads.module.css";
-import { ButtonGroup, Chip, GroupItem, Switch } from "../kit";
-import { sideStyles } from "../common/sideStyles";
+import { Card, Check, Chip, Choice, Select } from "../kit";
+
+/* each kind drawn as the key draws it, in one sample blue floss */
+const FLOSS = { hex: "#48688c", ink: "#ffffff", sym: "", n: 2, st: "full" } as const;
+const STAR = { id: "sample", name: "", w: 2, h: 2, lines: [{ x1: 0, y1: 1, x2: 2, y2: 1 }, { x1: 1, y1: 0, x2: 1, y2: 2 }, { x1: 0, y1: 0, x2: 2, y2: 2 }, { x1: 0, y1: 2, x2: 2, y2: 0 }] };
+const SAMPLES: Record<"back" | "knots" | "partials" | "specials", PaletteSlot> = {
+  back: { ...FLOSS, t: "back" },
+  knots: { ...FLOSS, t: "knot" },
+  partials: { ...FLOSS, t: "thread" },
+  specials: { ...FLOSS, t: "special", special: STAR },
+};
 
 /*
  * What a pattern uses (SPEC §15.63): its kinds of stitches and its materials — the base and count it's stitched on
@@ -21,10 +33,9 @@ import { sideStyles } from "../common/sideStyles";
  */
 
 /**
- * The form: MATERIALS (floss, beads — how they come, then which brands) and STITCHES (cross stitch always; each other
- * kind a switch saying what it adds). What the pattern already has is locked on, its hint saying why. Two densities:
- * the New dialog's, airy — a framed Materials, a list of kinds each with its line; the side panel's (`compact`), as
- * flat as its other sections — headings and dividers, plain switches, what a kind adds in its hint.
+ * The form, a card each: the base and count it's stitched on, floss, beads — how they come, then which brands — and
+ * the stitches (cross stitch always; each other kind a switch saying what it adds). What the design already has is
+ * locked on, saying why. `compact`, in the side panel: no base there, Fabric has it (SPEC §15.69).
  */
 export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoices, beadChoices, compact = false, children }: {
   value: PatternUses;
@@ -36,80 +47,41 @@ export function PatternUsesForm({ value, onChange, locks = NO_LOCKS, threadChoic
   /** More, at the end (the side panel's Save as preset). */
   children?: React.ReactNode;
 }) {
-  const t = useTranslations("patternUses");
+  const t = useTranslations("patternUses"), tf = useTranslations("fabric");
   const m = value.materials, beads = !m.noBeads;
   const set = (patch: Partial<PatternUses>) => onChange({ ...value, ...patch });
   const setM = (patch: Partial<Materials>) => onChange({ ...value, materials: { ...m, ...patch } });
-  const kind = (id: "back" | "knots" | "partials" | "specials", on: boolean, locked: boolean, toggle: (on: boolean) => void) => (
-    <li className={cx(s.useTile, on && s.useOn)} data-testid={`uses-${id}`}>
-      <label className={s.useTileTop} title={locked && on ? t(`${id}Used`) : undefined}>
-        <b>{t(`${id}`)}</b>
-        <Switch onChange={(v) => toggle(v)} checked={on} disabled={locked && on} aria-label={t(id)} />
-      </label>
-      <small>{t(`${id}Short`)}</small>
-    </li>
+  const kind = (id: keyof typeof SAMPLES) => (
+    <Check kind="switch" onChange={(on) => set({ [id]: on })} checked={value[id]} disabled={locks[id] && value[id]} aria-label={t(id)} labelTestId={`uses-${id}`}
+      title={locks[id] && value[id] ? t(`${id}Used`) : undefined} picture={<KeyIconView slot={SAMPLES[id]} part={id === "partials" ? QUARTER : undefined} size={22} view="color" theme={defaultCanvasTheme} fabric={value.fabric.colour} />} hint={locks[id] && value[id] ? t(`${id}Used`) : t(`${id}Short`)}>
+      {t(id)}
+    </Check>
   );
   const f = value.fabric;
   const setF = (patch: Partial<PatternUses["fabric"]>) => onChange({ ...value, fabric: { ...f, ...patch } });
-  const materials = (
-    <>
-      {/* the side panel has Fabric for it (a generic base or a real fabric, SPEC §15.69) */}
-      {!compact && <div className={s.pick} data-testid="uses-fabric">
-        <div className={cx(s.pickRow, s.fabricRow)}>
-          <span className={s.pickLabel}>{t("base")}</span>
-          <BaseSwitch className={s.modes} value={f.base} onChange={(base) => setF({ base })} />
-          <span className={s.fabricCount}>
-            <CountSelect value={f.count} onChange={(count) => setF({ count })} />
-          </span>
-        </div>
-      </div>}
-      <MaterialPick kind="threads" compact={compact} brands={m.brands} choices={threadChoices} defaults={BUILT_IN_THREAD_BRANDS} locked={locks.threads}
-        onChange={(brands, only) => setM({ brands, onlyBrand: only })} />
-      <MaterialPick kind="beads" compact={compact} brands={m.beadBrands} choices={beadChoices} defaults={BUILT_IN_BEAD_BRANDS} locked={locks.beadBrands}
-        none={!beads} noneLocked={locks.beads} onNone={(noBeads) => setM({ noBeads })}
-        onChange={(beadBrands, only) => setM({ beadBrands, onlyBeadBrand: only, noBeads: false })} />
-    </>
-  );
-  // the side panel: like its other sections (Fabric) — a plain switch each, what it adds in its hint
-  if (compact) {
-    const toggle = (id: "back" | "knots" | "partials" | "specials", on: boolean, locked: boolean, change: (on: boolean) => void) => (
-      <Switch onChange={(v) => change(v)} checked={on} disabled={locked && on} aria-label={t(id)} labelTestId={`uses-${id}`} title={locked && on ? t(`${id}Used`) : t(`${id}Adds`)}>
-        {t(id)}
-      </Switch>
-    );
-    return (
-      <div data-testid="pattern-uses">
-        <section className={sideStyles.group}>
-          <h4 className={sideStyles.groupTitle}>{t("materials")}</h4>
-          {materials}
-        </section>
-        <section className={sideStyles.group}>
-          <h4 className={sideStyles.groupTitle}>{t("stitches")}</h4>
-          {toggle("back", value.back, locks.back, (back) => set({ back }))}
-          {toggle("knots", value.knots, locks.knots, (knots) => set({ knots }))}
-          {toggle("partials", value.partials, locks.partials, (partials) => set({ partials }))}
-          {toggle("specials", value.specials, locks.specials, (specials) => set({ specials }))}
-        </section>
-        {children && <section className={sideStyles.group}>{children}</section>}
-      </div>
-    );
-  }
   return (
     <div className={s.uses} data-testid="pattern-uses">
-      {/* materials first, framed: the heart of a pattern */}
-      <section className={cx(s.useGroup, s.materialsBox)}>
-        <h4 className={s.matTitle}>{t("materials")}</h4>
-        {materials}
-      </section>
-      <section className={s.useGroup}>
-        <h4 className={s.matTitle}>{t("stitches")} <span className={s.always}>· {t("crossAlways")}</span></h4>
-        <ul className={s.useGrid}>
-          {kind("back", value.back, locks.back, (back) => set({ back }))}
-          {kind("knots", value.knots, locks.knots, (knots) => set({ knots }))}
-          {kind("partials", value.partials, locks.partials, (partials) => set({ partials }))}
-          {kind("specials", value.specials, locks.specials, (specials) => set({ specials }))}
-        </ul>
-      </section>
+      {!compact && (
+        <Card block icon="cloth" title={t("base")} testId="uses-fabric" actions={<BaseSwitch value={f.base} onChange={(base) => setF({ base })} />}>
+          <Choice label={tf("count")}>
+            <CountSelect value={f.count} onChange={(count) => setF({ count })} />
+          </Choice>
+        </Card>
+      )}
+      <MaterialPick kind="threads" brands={m.brands} choices={threadChoices} defaults={BUILT_IN_THREAD_BRANDS} locked={locks.threads}
+        onChange={(brands, only) => setM({ brands, onlyBrand: only })} />
+      <MaterialPick kind="beads" brands={m.beadBrands} choices={beadChoices} defaults={BUILT_IN_BEAD_BRANDS} locked={locks.beadBrands}
+        none={!beads} noneLocked={locks.beads} onNone={(noBeads) => setM({ noBeads })}
+        onChange={(beadBrands, only) => setM({ beadBrands, onlyBeadBrand: only, noBeads: false })} />
+      <Card block icon="stitch" title={t("stitches")} meta={t("crossAlways")}>
+        <div className={s.kinds}>
+          {kind("back")}
+          {kind("knots")}
+          {kind("partials")}
+          {kind("specials")}
+        </div>
+      </Card>
+      {children}
     </div>
   );
 }
@@ -119,12 +91,11 @@ type Mode = "none" | "one" | "several" | "organizer";
 
 /**
  * Floss (or beads): first how they come — **One brand** (the usual), **Several brands**, a **Numbered organizer**;
- * for beads also **No beads** — as one row of buttons; then, for a brand or brands, the brands as chips: one picked,
+ * for beads also **No beads** — picked from a list; then, for a brand or brands, the brands as chips: one picked,
  * or several ticked, and **＋ Your own** to name one. Brands the key uses stay; modes they rule out are greyed.
  */
-function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, noneLocked, onNone, onChange }: {
+function MaterialPick({ kind, brands, choices, defaults, locked, none, noneLocked, onNone, onChange }: {
   kind: "threads" | "beads";
-  compact?: boolean;
   brands: string[];
   choices: readonly string[];
   defaults: readonly string[];
@@ -172,29 +143,19 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
     else onChange([b], true);
   };
   const title = t(kind === "threads" ? "floss" : "beadBrand");
+  const why = noneLocked ? t("beadsUsed") : modes.some(off) ? t("modeLocked") : undefined;
   return (
-    <div className={cx(s.pick, compact && s.pickCompact)} data-testid={`uses-${kind}`}>
-      <div className={s.pickRow}>
-        <span className={s.pickLabel}>{title}</span>
-        <ButtonGroup className={s.modes} label={title} testId={`uses-${kind}-mode`}>
-          {modes.map((x) => (
-            <GroupItem key={x} on={mode === x} data-mode={x} disabled={off(x)}
-              title={off(x) ? t(x === "none" ? "beadsUsed" : "modeLocked") : undefined} onClick={() => setMode(x)}>
-              {t(`mode_${x}`)}
-            </GroupItem>
-          ))}
-        </ButtonGroup>
-      </div>
-      <div className={s.pickBody} data-pick-body>
+    <Card block icon={kind === "threads" ? "spool" : "bead"} title={title} testId={`uses-${kind}`}
+      actions={<Select size="sm" className={s.modes} label={title} testId={`uses-${kind}-mode`} value={mode} onChange={setMode} title={why}
+        options={modes.map((x) => ({ value: x, label: t(`mode_${x}`), disabled: off(x) }))} />}>
+      <div data-pick-body>
         {(mode === "one" || mode === "several") && (
           <div className={s.chips} role="group" aria-label={title} data-testid={`materials-${kind}`}>
             {all.map((b) => {
               const on = brands.includes(b);
               const fixed = mode === "several" ? locked.has(b) || (on && brands.length === 1) : !on && usedBrands.length > 0;
               return (
-                <Chip key={b} pressed={on} disabled={fixed}
-                  title={locked.has(b) ? t("brandUsed", { brand: label(b) }) : undefined} onClick={() => chip(b)}>
-                  {mode === "several" && on && <span className={s.tick} aria-hidden>✓</span>}
+                <Chip key={b} pressed={on} disabled={fixed} title={locked.has(b) ? t("brandUsed", { brand: label(b) }) : undefined} onClick={() => chip(b)}>
                   {label(b)}
                 </Chip>
               );
@@ -206,9 +167,9 @@ function MaterialPick({ kind, compact, brands, choices, defaults, locked, none, 
             )}
           </div>
         )}
-        {mode === "organizer" && <p className={cx(ui.hint, s.pickHint)}>{t(kind === "threads" ? "organizerThreads" : "organizerBeads")}</p>}
-        {mode === "none" && <p className={cx(ui.hint, s.pickHint)}>{t("noBeadsHint")}</p>}
+        {mode === "organizer" && <p className={s.hint}>{t(kind === "threads" ? "organizerThreads" : "organizerBeads")}</p>}
+        {mode === "none" && <p className={s.hint}>{t("noBeadsHint")}</p>}
       </div>
-    </div>
+    </Card>
   );
 }
